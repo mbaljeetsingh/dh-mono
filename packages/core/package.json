@@ -1,0 +1,23 @@
+{
+  "name": "@dh/core",
+  "version": "0.0.0",
+  "private": true,
+  "description": "The daily Hukamnama contract and the rules every surface shares. No framework.",
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts",
+    "./fixtures/*": "./fixtures/*"
+  },
+  "scripts": {
+    "test": "vp test",
+    "fixture": "vpx scripts/make-fixture.ts"
+  },
+  "dependencies": {
+    "zod": "catalog:"
+  },
+  "devDependencies": {
+    "@types/node": "catalog:",
+    "typescript": "catalog:",
+    "vite-plus": "catalog:"
+  }
+}

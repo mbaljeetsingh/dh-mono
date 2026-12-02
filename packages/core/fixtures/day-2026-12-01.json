@@ -1,0 +1,953 @@
+{
+  "version": 1,
+  "date": "2026-12-01",
+  "place": {
+    "id": "darbar-sahib",
+    "name": "Sri Darbar Sahib, Amritsar"
+  },
+  "publishedAt": "2026-12-01T00:01:00+00:00",
+  "shabad": {
+    "id": 2356,
+    "ang": 623,
+    "raag": {
+      "gurmukhi": "ਰਾਗੁ ਸੋਰਠਿ",
+      "english": "Raag Sorath"
+    },
+    "writer": {
+      "english": "Guru Arjan Dev Ji"
+    },
+    "source": {
+      "gurmukhi": "ਸ੍ਰੀ ਗੁਰੂ ਗ੍ਰੰਥ ਸਾਹਿਬ ਜੀ",
+      "english": "Sri Guru Granth Sahib Ji"
+    }
+  },
+  "verses": [
+    {
+      "id": 26946,
+      "gurmukhi": "ਸੋਰਠਿ ਮਹਲਾ ੫ ॥",
+      "larivaar": "ਸੋਰਠਿਮਹਲਾ੫॥",
+      "visraam": [
+        {
+          "word": 0,
+          "kind": "secondary"
+        }
+      ],
+      "translations": {
+        "en": {
+          "text": "Sorat'h, Fifth Mehla:",
+          "source": "bdb"
+        },
+        "pa": {
+          "text": "ਸੋਰਠਿ ਪੰਜਵੀਂ ਪਾਤਿਸ਼ਾਹੀ।",
+          "source": "ms"
+        },
+        "es": {
+          "text": "Sorath, Mejl Guru Aryan, Quinto Canal Divino.",
+          "source": "sn"
+        }
+      },
+      "transliterations": {
+        "en": "soraTh mahalaa panjavaa ||",
+        "hi": "सोरठि महला ५ ॥",
+        "ur": "سورٹھ مهلا ۵ ۔۔",
+        "ipa": "sɔrəʈʰ məhəlɑ pəŋd͡ʒʋɑ."
+      }
+    },
+    {
+      "id": 26947,
+      "gurmukhi": "ਵਿਚਿ ਕਰਤਾ ਪੁਰਖੁ ਖਲੋਆ ॥",
+      "larivaar": "ਵਿਚਿਕਰਤਾਪੁਰਖੁਖਲੋਆ॥",
+      "visraam": [
+        {
+          "word": 0,
+          "kind": "main"
+        }
+      ],
+      "translations": {
+        "en": {
+          "text": "The Creator Lord Himself stood between us,",
+          "source": "bdb"
+        },
+        "pa": {
+          "text": "ਸਰਬ-ਵਿਆਪਕ ਕਰਤਾਰ ਆਪ ਉਸ ਦੀ ਸਹੈਤਾ ਕਰਦਾ ਹੈ,",
+          "source": "ss"
+        },
+        "hi": {
+          "text": "सर्व-व्यापक करतार खुद उसकी सहायता करता है।",
+          "source": "ss"
+        },
+        "es": {
+          "text": "El Señor Creador se volvió mi Soporte y ningún mal me acogió.",
+          "source": "sn"
+        }
+      },
+      "transliterations": {
+        "en": "vich karataa purakh khaloaa ||",
+        "hi": "विचि करता पुरखु खलोआ ॥",
+        "ur": "وِچ کرتا پُرکھ کھلوآ ۔۔",
+        "ipa": "ʋɪt͡ʃ kərət̪ɑ pʊrəkʰ kʰəlɔəɑ."
+      }
+    },
+    {
+      "id": 26948,
+      "gurmukhi": "ਵਾਲੁ ਨ ਵਿੰਗਾ ਹੋਆ ॥",
+      "larivaar": "ਵਾਲੁਨਵਿੰਗਾਹੋਆ॥",
+      "visraam": [
+        {
+          "word": 0,
+          "kind": "main"
+        }
+      ],
+      "translations": {
+        "en": {
+          "text": "and not a hair upon my head was touched.",
+          "source": "bdb"
+        },
+        "pa": {
+          "text": "(ਉਸ ਦੀ ਆਤਮਕ ਰਾਸਿ-ਪੂੰਜੀ ਦਾ) ਰਤਾ ਭਰ ਭੀ ਨੁਕਸਾਨ ਨਹੀਂ ਹੁੰਦਾ",
+          "source": "ss"
+        },
+        "hi": {
+          "text": "(उसकी आत्मिक राशि-पूँजी का) रक्ती भर भी नुकसान नहीं होता।",
+          "source": "ss"
+        },
+        "es": {
+          "text": "El Guru me ha dado la Ablución;",
+          "source": "sn"
+        }
+      },
+      "transliterations": {
+        "en": "vaal na vi(n)gaa hoaa ||",
+        "hi": "वालु न विंगा होआ ॥",
+        "ur": "وال ن وںگا هوآ ۔۔",
+        "ipa": "ʋɑl nə ʋɪŋGɑ hɔəɑ."
+      }
+    },
+    {
+      "id": 26949,
+      "gurmukhi": "ਮਜਨੁ ਗੁਰ ਆਂਦਾ ਰਾਸੇ ॥",
+      "larivaar": "ਮਜਨੁਗੁਰਆਂਦਾਰਾਸੇ॥",
+      "visraam": [
+        {
+          "word": 0,
+          "kind": "main"
+        }
+      ],
+      "translations": {
+        "en": {
+          "text": "The Guru made my cleansing bath successful;",
+          "source": "bdb"
+        },
+        "pa": {
+          "text": "ਭਾਈ! ਸਾਧ ਸੰਗਤਿ ਵਿਚ ਜਿਸ ਮਨੁੱਖ ਦਾ) ਆਤਮਕ ਇਸ਼ਨਾਨ ਗੁਰੂ ਨੇ ਸਫਲ ਕਰ ਦਿੱਤਾ,",
+          "source": "ss"
+        },
+        "hi": {
+          "text": "(हे भाई ! साध-संगति में जिस मनुष्य का) आत्मिक स्नान गुरू ने सफल कर दिया।",
+          "source": "ss"
+        },
+        "es": {
+          "text": "meditando en el Señor",
+          "source": "sn"
+        }
+      },
+      "transliterations": {
+        "en": "majan gur aa(n)dhaa raase ||",
+        "hi": "मजनु गुर आँदा रासे ॥",
+        "ur": "مجن گُر آںدا راسے ۔۔",
+        "ipa": "məd͡ʒən Gʊr əɑⁿəd̪ɑ rɑse."
+      }
+    },
+    {
+      "id": 26950,
+      "gurmukhi": "ਜਪਿ ਹਰਿ ਹਰਿ ਕਿਲਵਿਖ ਨਾਸੇ ॥੧॥",
+      "larivaar": "ਜਪਿਹਰਿਹਰਿਕਿਲਵਿਖਨਾਸੇ॥੧॥",
+      "visraam": [
+        {
+          "word": 2,
+          "kind": "main"
+        }
+      ],
+      "translations": {
+        "en": {
+          "text": "meditating on the Lord, Har, Har, my sins were erased. ||1||",
+          "source": "bdb"
+        },
+        "pa": {
+          "text": "ਉਹ ਮਨੁੱਖ ਸਦਾ ਪਰਮਾਤਮਾ ਦਾ ਨਾਮ ਜਪ ਜਪ ਕੇ (ਆਪਣੇ ਸਾਰੇ) ਪਾਪ ਨਾਸ ਕਰ ਲੈਂਦਾ ਹੈ ।",
+          "source": "ss"
+        },
+        "hi": {
+          "text": "वह मनुष्य सदा परमात्मा का नाम जप-जप के (अपने सारे) पाप नाश कर लेता है।1।",
+          "source": "ss"
+        },
+        "es": {
+          "text": "mis faltas han sido lavadas. (1)",
+          "source": "sn"
+        }
+      },
+      "transliterations": {
+        "en": "jap har har kilavikh naase ||1||",
+        "hi": "जपि हरि हरि किलविख नासे ॥१॥",
+        "ur": "جپ هرِ هرِ کلوکھ ناسے ۔۔۱۔۔",
+        "ipa": "d͡ʒəp hər hər kɪləʋɪkʰ nɑse.1."
+      }
+    },
+    {
+      "id": 26951,
+      "gurmukhi": "ਸੰਤਹੁ ਰਾਮਦਾਸ ਸਰੋਵਰੁ ਨੀਕਾ ॥",
+      "larivaar": "ਸੰਤਹੁਰਾਮਦਾਸਸਰੋਵਰੁਨੀਕਾ॥",
+      "visraam": [
+        {
+          "word": 0,
+          "kind": "main"
+        }
+      ],
+      "translations": {
+        "en": {
+          "text": "O Saints, the purifying pool of Ram Das is sublime.",
+          "source": "bdb"
+        },
+        "pa": {
+          "text": "ਹੇ ਸੰਤ ਜਨੋ! ਸਾਧ ਸੰਗਤਿ (ਇਕ) ਸੁੰਦਰ (ਅਸਥਾਨ) ਹੈ । ਜੇਹੜਾ ਮਨੁੱਖ (ਸਾਧ ਸੰਗਤਿ ਵਿਚ) ਆਤਮਕ ਇਸ਼ਨਾਨ ਕਰਦਾ ਹੈ (ਮਨ ਨੂੰ ਨਾਮ-ਜਲ ਨਾਲ ਪਵਿਤ੍ਰ ਕਰਦਾ ਹੈ)",
+          "source": "ss"
+        },
+        "hi": {
+          "text": "हे संत जनो ! साध-संगति (एक) सुंदर (स्थान) है।",
+          "source": "ss"
+        },
+        "es": {
+          "text": "Oh Santos, el Lago de Ram Das es lo más Bello y quien sea que se bañe en Él,",
+          "source": "sn"
+        }
+      },
+      "transliterations": {
+        "en": "sa(n)tahu raamadhaas sarovar neekaa ||",
+        "hi": "संतहु रामदास सरोवरु नीका ॥",
+        "ur": "سںتهُ رامداس سروور نیِکا ۔۔",
+        "ipa": "səŋt̪əh rɑməd̪ɑs sərɔʋər nikɑ."
+      }
+    },
+    {
+      "id": 26952,
+      "gurmukhi": "ਜੋ ਨਾਵੈ ਸੋ ਕੁਲੁ ਤਰਾਵੈ ਉਧਾਰੁ ਹੋਆ ਹੈ ਜੀ ਕਾ ॥੧॥ ਰਹਾਉ ॥",
+      "larivaar": "ਜੋਨਾਵੈਸੋਕੁਲੁਤਰਾਵੈਉਧਾਰੁਹੋਆਹੈਜੀਕਾ॥੧॥ਰਹਾਉ॥",
+      "visraam": [
+        {
+          "word": 4,
+          "kind": "main"
+        }
+      ],
+      "translations": {
+        "en": {
+          "text": "Whoever bathes in it, his family and ancestry are saved, and his soul is saved as well. ||1||Pause||",
+          "source": "bdb"
+        },
+        "pa": {
+          "text": "ਉਸ ਦੀ ਜਿੰਦ ਦਾ (ਵਿਕਾਰਾਂ ਤੋਂ) ਪਾਰ-ਉਤਾਰਾ ਹੋ ਜਾਂਦਾ ਹੈ, ਉਹ ਆਪਣੀ ਸਾਰੀ ਕੁਲ ਨੂੰ ਭੀ (ਸੰਸਾਰ-ਸਮੰੁਦਰ ਤੋਂ) ਪਾਰ ਲੰਘਾ ਲੈਂਦਾ ਹੈ ।",
+          "source": "ss"
+        },
+        "hi": {
+          "text": "जो मनुष्य (साध-संगति में) आत्मिक स्नान करता है (मन को नाम-जल से पवित्र करता है)।उसके जीवन का (विकारों से) पार-उतारा हो जाता है।वह अपनी सारी कुल को भी (संसार समुंद्र से) पार लंघा लेता है। 1।रहाउ।",
+          "source": "ss"
+        },
+        "es": {
+          "text": "logra que su ascendencia sea bendecida. (1‑Pausa)",
+          "source": "sn"
+        }
+      },
+      "transliterations": {
+        "en": "jo naavai so kul taraavai udhaar hoaa hai jee kaa ||1|| rahaau ||",
+        "hi": "जो नावै सो कुलु तरावै उधारु होआ है जी का ॥१॥ रहाउ ॥",
+        "ur": "جو ناوَے سو کُل تراوَے اُدھار هوآ هَے جیِ کا ۔۔۱۔۔ رهاا ۔۔",
+        "ipa": "d͡ʒɔ nɑʋæ sɔ kʊl t̪ərɑʋæ oʊt̪ɑr hɔəɑ hæ d͡ʒi kɑ.1. rəhɑo."
+      }
+    },
+    {
+      "id": 26953,
+      "gurmukhi": "ਜੈ ਜੈ ਕਾਰੁ ਜਗੁ ਗਾਵੈ ॥",
+      "larivaar": "ਜੈਜੈਕਾਰੁਜਗੁਗਾਵੈ॥",
+      "visraam": [
+        {
+          "word": 2,
+          "kind": "main"
+        }
+      ],
+      "translations": {
+        "en": {
+          "text": "The world sings cheers of victory,",
+          "source": "bdb"
+        },
+        "pa": {
+          "text": "। ਸਾਰਾ ਜਗਤ ਉਸ ਦੀ ਸੋਭਾ ਦਾ ਗੀਤ ਗਾਂਦਾ ਹੈ,",
+          "source": "ss"
+        },
+        "hi": {
+          "text": "सारा जगत उसकी शोभा के गीत गाता है।",
+          "source": "ss"
+        },
+        "es": {
+          "text": "Es aclamado en el mundo entero; los deseos de su mente son cumplidos.",
+          "source": "sn"
+        }
+      },
+      "transliterations": {
+        "en": "jai jai kaar jag gaavai ||",
+        "hi": "जै जै कारु जगु गावै ॥",
+        "ur": "جَے جَے کار جگ گاوَے ۔۔",
+        "ipa": "d͡ʒæ d͡ʒæ kɑr d͡ʒəG Gɑʋæ."
+      }
+    },
+    {
+      "id": 26954,
+      "gurmukhi": "ਮਨ ਚਿੰਦਿਅੜੇ ਫਲ ਪਾਵੈ ॥",
+      "larivaar": "ਮਨਚਿੰਦਿਅੜੇਫਲਪਾਵੈ॥",
+      "visraam": [
+        {
+          "word": 1,
+          "kind": "main"
+        }
+      ],
+      "translations": {
+        "en": {
+          "text": "and the fruits of his mind's desires are obtained.",
+          "source": "bdb"
+        },
+        "pa": {
+          "text": "ਉਹ ਮਨੁੱਖ ਮਨ-ਚਿਤਵੇ ਫਲ ਹਾਸਲ ਕਰ ਲੈਂਦਾ ਹੈ",
+          "source": "ss"
+        },
+        "hi": {
+          "text": "वह मनुष्य मन-वांछित फल हासिल कर लेता है।",
+          "source": "ss"
+        },
+        "es": {
+          "text": "Bañándose, su mente está en Paz,",
+          "source": "sn"
+        }
+      },
+      "transliterations": {
+        "en": "man chi(n)dhiaRe fal paavai ||",
+        "hi": "मन चिंदिअड़े फल पावै ॥",
+        "ur": "من چںداڑے پھل پاوَے ۔۔",
+        "ipa": "mən t͡ʃɪŋd̪ɪəɽe fəl pɑʋæ."
+      }
+    },
+    {
+      "id": 26955,
+      "gurmukhi": "ਸਹੀ ਸਲਾਮਤਿ ਨਾਇ ਆਏ ॥ ਅਪਣਾ ਪ੍ਰਭੂ ਧਿਆਏ ॥੨॥",
+      "larivaar": "ਸਹੀਸਲਾਮਤਿਨਾਇਆਏ॥ਅਪਣਾਪ੍ਰਭੂਧਿਆਏ॥੨॥",
+      "visraam": [],
+      "translations": {
+        "en": {
+          "text": "Whoever comes and bathes here, and meditates on his God, is safe and sound. ||2||",
+          "source": "bdb"
+        },
+        "pa": {
+          "text": "ਹੇ ਭਾਈ! (ਜੇਹੜਾ ਮਨੁੱਖ ਰਾਮ ਦੇ ਦਾਸਾਂ ਦੇ ਸਰੋਵਰ ਵਿਚ ਟਿਕ ਕੇ) ਆਪਣੇ ਪਰਮਾਤਮਾ ਦਾ ਆਰਾਧਨ ਕਰਦਾ ਹੈ, (ਉਹ ਮਨੁੱਖ ਇਸ ਸਤਸੰਗ-ਸਰੋਵਰ ਵਿਚ ਆਤਮਕ) ਇਸ਼ਨਾਨ ਕਰ ਕੇ ਆਪਣੀ ਆਤਮਕ ਜੀਵਨ ਦੀ ਰਾਸਿ-ਪੂੰਜੀ ਨੂੰ ਪੂਰਨ ਤੌਰ ਤੇ ਬਚਾ ਲੈਂਦਾ ਹੈ",
+          "source": "ss"
+        },
+        "hi": {
+          "text": "(हे भाई ! वह मनुष्य इस सत्संग-सरोवर में आत्मिक) स्नान कर के अपनी आत्मिक जीवन की राशि-पूँजी को पूर्ण-तौर पर बचा लेता है। (जो मनुष्य राम के दासों के सरोवर में टिक के) अपने परमात्मा की आराधना करता है।2।",
+          "source": "ss"
+        },
+        "es": {
+          "text": "pues él medita en su Señor, el Dios. (2)",
+          "source": "sn"
+        }
+      },
+      "transliterations": {
+        "en": "sahee salaamat nai aae || apanaa prabhoo dhiaae ||2||",
+        "hi": "सही सलामति नाइ आए ॥ अपणा प्रभू धिआए ॥२॥",
+        "ur": "سهیِ سلامت ناا آاے ۔۔ اپݨا پربھُو دھآاے ۔۔۲۔۔",
+        "ipa": "səhi səlɑmət̪ nɑeɪ əɑee. əpəɳɑ pɹəɓu t̪ɪəɑee.2."
+      }
+    },
+    {
+      "id": 26956,
+      "gurmukhi": "ਸੰਤ ਸਰੋਵਰ ਨਾਵੈ ॥",
+      "larivaar": "ਸੰਤਸਰੋਵਰਨਾਵੈ॥",
+      "visraam": [
+        {
+          "word": 1,
+          "kind": "main"
+        }
+      ],
+      "translations": {
+        "en": {
+          "text": "One who bathes in the healing pool of the Saints,",
+          "source": "bdb"
+        },
+        "pa": {
+          "text": "ਹੇ ਭਾਈ! ਜੇਹੜਾ ਮਨੁੱਖ ਸੰਤਾਂ ਦੇ ਸਰੋਵਰ ਵਿਚ (ਸਾਧ ਸੰਗਤਿ ਵਿਚ) ਆਤਮਕ ਇਸ਼ਨਾਨ ਕਰਦਾ ਹੈ",
+          "source": "ss"
+        },
+        "hi": {
+          "text": "हे भाई ! जो मनुष्य संतो के सरोवर में (साध-संगति में) आत्मिक स्नान करता है।",
+          "source": "ss"
+        },
+        "es": {
+          "text": "Aquél que baña su ser en el lago de los Santos,",
+          "source": "sn"
+        }
+      },
+      "transliterations": {
+        "en": "sa(n)t sarovar naavai ||",
+        "hi": "संत सरोवर नावै ॥",
+        "ur": "سںت سروور ناوَے ۔۔",
+        "ipa": "səŋt̪ sərɔʋər nɑʋæ."
+      }
+    },
+    {
+      "id": 26957,
+      "gurmukhi": "ਸੋ ਜਨੁ ਪਰਮ ਗਤਿ ਪਾਵੈ ॥",
+      "larivaar": "ਸੋਜਨੁਪਰਮਗਤਿਪਾਵੈ॥",
+      "visraam": [],
+      "translations": {
+        "en": {
+          "text": "that humble being obtains the supreme status.",
+          "source": "bdb"
+        },
+        "pa": {
+          "text": "ਉਹ ਮਨੁੱਖ ਸਭ ਤੋਂ ਆਤਮਕ ਅਵਸਥਾ ਹਾਸਲ ਕਰ ਲੈਂਦਾ ਹੈ ।",
+          "source": "ss"
+        },
+        "hi": {
+          "text": "वह मनुष्य सबसे उच्च आत्मिक अवस्था हासिल कर लेता है।",
+          "source": "ss"
+        },
+        "es": {
+          "text": "recibe el Éxtasis Supremo.",
+          "source": "sn"
+        }
+      },
+      "transliterations": {
+        "en": "so jan param gat paavai ||",
+        "hi": "सो जनु परम गति पावै ॥",
+        "ur": "سو جن پرم گت پاوَے ۔۔",
+        "ipa": "sɔ d͡ʒən pərəm Gət̪ pɑʋæ."
+      }
+    },
+    {
+      "id": 26958,
+      "gurmukhi": "ਮਰੈ ਨ ਆਵੈ ਜਾਈ ॥",
+      "larivaar": "ਮਰੈਨਆਵੈਜਾਈ॥",
+      "visraam": [
+        {
+          "word": 1,
+          "kind": "main"
+        }
+      ],
+      "translations": {
+        "en": {
+          "text": "He does not die, or come and go in reincarnation;",
+          "source": "bdb"
+        },
+        "pa": {
+          "text": "ਉਹ ਜਨਮ ਮਰਨ ਦੇ ਗੇੜ ਵਿਚ ਨਹੀਂ ਪੈਂਦਾ",
+          "source": "ss"
+        },
+        "hi": {
+          "text": "वह जनम-मरण के चक्कर में नहीं पड़ता।",
+          "source": "ss"
+        },
+        "es": {
+          "text": "Él no muere, ni se va, ni viene otra vez,",
+          "source": "sn"
+        }
+      },
+      "transliterations": {
+        "en": "marai na aavai jaiee ||",
+        "hi": "मरै न आवै जाई ॥",
+        "ur": "مرَے ن آوَے جاای ۔۔",
+        "ipa": "məræ nə əɑʋæ d͡ʒɑei."
+      }
+    },
+    {
+      "id": 26959,
+      "gurmukhi": "ਹਰਿ ਹਰਿ ਨਾਮੁ ਧਿਆਈ ॥੩॥",
+      "larivaar": "ਹਰਿਹਰਿਨਾਮੁਧਿਆਈ॥੩॥",
+      "visraam": [
+        {
+          "word": 2,
+          "kind": "main"
+        }
+      ],
+      "translations": {
+        "en": {
+          "text": "he meditates on the Name of the Lord, Har, Har. ||3||",
+          "source": "bdb"
+        },
+        "pa": {
+          "text": "ਜੇਹੜਾ ਮਨੁੱਖ ਸਦਾ ਪਰਮਾਤਮਾ ਦਾ ਨਾਮ ਸਿਮਰਦਾ ਰਹਿੰਦਾ ਹੈ",
+          "source": "ss"
+        },
+        "hi": {
+          "text": "जो मनुष्य सदा परमात्मा का नाम सिमरता रहता है। 3।",
+          "source": "ss"
+        },
+        "es": {
+          "text": "pues él habita sólo en el Nombre del Señor. (3)",
+          "source": "sn"
+        }
+      },
+      "transliterations": {
+        "en": "har har naam dhiaaiee ||3||",
+        "hi": "हरि हरि नामु धिआई ॥३॥",
+        "ur": "هر هرِ نام دھآای ۔۔۳۔۔",
+        "ipa": "hər hər nɑm t̪ɪəɑei.3."
+      }
+    },
+    {
+      "id": 26960,
+      "gurmukhi": "ਇਹੁ ਬ੍ਰਹਮ ਬਿਚਾਰੁ ਸੁ ਜਾਨੈ ॥",
+      "larivaar": "ਇਹੁਬ੍ਰਹਮਬਿਚਾਰੁਸੁਜਾਨੈ॥",
+      "visraam": [
+        {
+          "word": 2,
+          "kind": "main"
+        }
+      ],
+      "translations": {
+        "en": {
+          "text": "He alone knows this about God,",
+          "source": "bdb"
+        },
+        "pa": {
+          "text": "ਹੇ ਭਾਈ! ਪਰਮਾਤਮਾ ਨਾਲ ਮਿਲਾਪ ਦੀ ਇਸ ਵਿਚਾਰ ਨੂੰ ਉਹ ਮਨੁੱਖ ਸਮਝਦਾ ਹੈ,",
+          "source": "ss"
+        },
+        "hi": {
+          "text": "हे भाई ! परमात्मा के मिलाप की इस विचार को वही मनुष्य समझता है",
+          "source": "ss"
+        },
+        "es": {
+          "text": "Sólo conoce la Sabiduría del Señor aquél al que el Señor",
+          "source": "sn"
+        }
+      },
+      "transliterations": {
+        "en": "eih braham bichaaru su jaanai ||",
+        "hi": "इहु ब्रहम बिचारु सु जानै ॥",
+        "ur": "ِاهُ برهم بچار سُ جانَے ۔۔",
+        "ipa": "eɪh bɹəhəm bɪt͡ʃɑr s d͡ʒɑnæ."
+      }
+    },
+    {
+      "id": 26961,
+      "gurmukhi": "ਜਿਸੁ ਦਇਆਲੁ ਹੋਇ ਭਗਵਾਨੈ ॥",
+      "larivaar": "ਜਿਸੁਦਇਆਲੁਹੋਇਭਗਵਾਨੈ॥",
+      "visraam": [
+        {
+          "word": 0,
+          "kind": "main"
+        }
+      ],
+      "translations": {
+        "en": {
+          "text": "whom God blesses with His kindness.",
+          "source": "bdb"
+        },
+        "pa": {
+          "text": "ਜਿਸ ਉੱਤੇ ਪਰਮਾਤਮਾ ਆਪ ਦਇਆਵਾਨ ਹੁੰਦਾ ਹੈ",
+          "source": "ss"
+        },
+        "hi": {
+          "text": "जिस पर परमात्मा खुद दयावान होता है।",
+          "source": "ss"
+        },
+        "es": {
+          "text": "bendice con Su Misericordia.",
+          "source": "sn"
+        }
+      },
+      "transliterations": {
+        "en": "jis dhiaal hoi bhagavaanai ||",
+        "hi": "जिसु दइआलु होइ भगवानै ॥",
+        "ur": "جِس دایال هوا بھگوانَے ۔۔",
+        "ipa": "d͡ʒɪs d̪ɪɑl hɔeɪ ɓəGəʋɑnæ."
+      }
+    },
+    {
+      "id": 26962,
+      "gurmukhi": "ਬਾਬਾ ਨਾਨਕ ਪ੍ਰਭ ਸਰਣਾਈ ॥",
+      "larivaar": "ਬਾਬਾਨਾਨਕਪ੍ਰਭਸਰਣਾਈ॥",
+      "visraam": [
+        {
+          "word": 1,
+          "kind": "main"
+        }
+      ],
+      "translations": {
+        "en": {
+          "text": "Baba Nanak seeks the Sanctuary of God;",
+          "source": "bdb"
+        },
+        "pa": {
+          "text": "ਹੇ ਭਾਈ! ਜੇਹੜਾ ਮਨੁੱਖ ਪਰਮਾਤਮਾ ਦੀ ਸ਼ਰਨ ਪਿਆ ਰਹਿੰਦਾ ਹੈ",
+          "source": "ss"
+        },
+        "hi": {
+          "text": "हे नानक ! (कह–) हे भाई ! जो मनुष्य परमात्मा की शरण पड़ा रहता है।",
+          "source": "ss"
+        },
+        "es": {
+          "text": "Nanak busca el Refugio del Señor, el Dios;",
+          "source": "sn"
+        }
+      },
+      "transliterations": {
+        "en": "baabaa naanak prabh saranaiee ||",
+        "hi": "बाबा नानक प्रभ सरणाई ॥",
+        "ur": "بابا نانک پربھ سرݨاای ۔۔",
+        "ipa": "bɑbɑ nɑnək pɹəɓ sərəɳɑei."
+      }
+    },
+    {
+      "id": 26963,
+      "gurmukhi": "ਸਭ ਚਿੰਤਾ ਗਣਤ ਮਿਟਾਈ ॥੪॥੭॥੫੭॥",
+      "larivaar": "ਸਭਚਿੰਤਾਗਣਤਮਿਟਾਈ॥੪॥੭॥੫੭॥",
+      "visraam": [
+        {
+          "word": 2,
+          "kind": "main"
+        }
+      ],
+      "translations": {
+        "en": {
+          "text": "all his worries and anxieties are dispelled. ||4||7||57||",
+          "source": "bdb"
+        },
+        "pa": {
+          "text": "ਉਹ ਆਪਣਾ ਹਰੇਕ ਕਿਸਮ ਦਾ ਚਿੰਤਾ-ਫ਼ਿਕਰ ਦੂਰ ਕਰ ਲੈਂਦਾ ਹੈ ।੪।੭।੫੭।",
+          "source": "ss"
+        },
+        "hi": {
+          "text": "वह अपनी हरेक किस्म की चिंता-फिक्र दूर कर लेता है। 4। 7। 57।",
+          "source": "ss"
+        },
+        "es": {
+          "text": "todas sus aflicciones y sus preocupaciones son cubiertas. (4‑7‑57)",
+          "source": "sn"
+        }
+      },
+      "transliterations": {
+        "en": "sabh chi(n)taa ganat miTaiee ||4||7||57||",
+        "hi": "सभ चिंता गणत मिटाई ॥४॥७॥५७॥",
+        "ur": "سبھ چںتا گݨت مٹاای ۔۔۴۔۔۷۔۔۵۷۔۔",
+        "ipa": "səɓ t͡ʃɪŋt̪ɑ Gəɳət̪ mɪʈɑei.4.7.5ə7."
+      }
+    }
+  ],
+  "audio": {
+    "recitation": {
+      "url": "https://hs.sgpc.net/uploadhukamnama/hukamnama.mp3",
+      "lastModified": "2026-12-01T00:33:57+00:00",
+      "durationSec": 417,
+      "lines": [
+        {
+          "verse": 0,
+          "start": 18,
+          "end": 28
+        },
+        {
+          "verse": 1,
+          "start": 34,
+          "end": 46
+        },
+        {
+          "verse": 2,
+          "start": 48,
+          "end": 56
+        },
+        {
+          "verse": 3,
+          "start": 58,
+          "end": 66
+        },
+        {
+          "verse": 4,
+          "start": 68,
+          "end": 80
+        },
+        {
+          "verse": 1,
+          "start": 80,
+          "end": 90
+        },
+        {
+          "verse": 2,
+          "start": 90,
+          "end": 100
+        },
+        {
+          "verse": 3,
+          "start": 100,
+          "end": 110
+        },
+        {
+          "verse": 4,
+          "start": 112,
+          "end": 122
+        },
+        {
+          "verse": 5,
+          "start": 124,
+          "end": 140
+        },
+        {
+          "verse": 6,
+          "start": 140,
+          "end": 172
+        },
+        {
+          "verse": 7,
+          "start": 172,
+          "end": 182
+        },
+        {
+          "verse": 8,
+          "start": 182,
+          "end": 192
+        },
+        {
+          "verse": 9,
+          "start": 194,
+          "end": 216
+        },
+        {
+          "verse": 10,
+          "start": 216,
+          "end": 224
+        },
+        {
+          "verse": 11,
+          "start": 228,
+          "end": 236
+        },
+        {
+          "verse": 12,
+          "start": 238,
+          "end": 246
+        },
+        {
+          "verse": 13,
+          "start": 248,
+          "end": 256
+        },
+        {
+          "verse": 14,
+          "start": 256,
+          "end": 266
+        },
+        {
+          "verse": 15,
+          "start": 268,
+          "end": 280
+        },
+        {
+          "verse": 16,
+          "start": 280,
+          "end": 290
+        },
+        {
+          "verse": 17,
+          "start": 290,
+          "end": 302
+        },
+        {
+          "verse": 14,
+          "start": 302,
+          "end": 312
+        },
+        {
+          "verse": 15,
+          "start": 314,
+          "end": 328
+        },
+        {
+          "verse": 16,
+          "start": 328,
+          "end": 338
+        },
+        {
+          "verse": 17,
+          "start": 338,
+          "end": 352
+        },
+        {
+          "verse": 0,
+          "start": 372,
+          "end": 378
+        },
+        {
+          "verse": 1,
+          "start": 382,
+          "end": 390
+        },
+        {
+          "verse": 2,
+          "start": 390,
+          "end": 396
+        },
+        {
+          "verse": 3,
+          "start": 396,
+          "end": 404
+        },
+        {
+          "verse": 4,
+          "start": 404,
+          "end": 414
+        }
+      ]
+    },
+    "katha": {
+      "url": "https://hs.sgpc.net/uploadkatha/katha.mp3",
+      "lastModified": "2026-12-01T03:57:05+00:00",
+      "durationSec": 3623,
+      "chapters": [
+        {
+          "start": 8,
+          "verse": 0
+        },
+        {
+          "start": 18,
+          "verse": 1
+        },
+        {
+          "start": 26,
+          "verse": 2
+        },
+        {
+          "start": 40,
+          "verse": 4
+        },
+        {
+          "start": 48,
+          "verse": 1
+        },
+        {
+          "start": 56,
+          "verse": 2
+        },
+        {
+          "start": 70,
+          "verse": 4
+        },
+        {
+          "start": 78,
+          "verse": 5
+        },
+        {
+          "start": 90,
+          "verse": 6
+        },
+        {
+          "start": 108,
+          "verse": 7
+        },
+        {
+          "start": 114,
+          "verse": 8
+        },
+        {
+          "start": 122,
+          "verse": 9
+        },
+        {
+          "start": 138,
+          "verse": 10
+        },
+        {
+          "start": 144,
+          "verse": 11
+        },
+        {
+          "start": 152,
+          "verse": 12
+        },
+        {
+          "start": 158,
+          "verse": 13
+        },
+        {
+          "start": 166,
+          "verse": 14
+        },
+        {
+          "start": 174,
+          "verse": 15
+        },
+        {
+          "start": 182,
+          "verse": 16
+        },
+        {
+          "start": 188,
+          "verse": 17
+        },
+        {
+          "start": 196,
+          "verse": 14
+        },
+        {
+          "start": 204,
+          "verse": 15
+        },
+        {
+          "start": 212,
+          "verse": 16
+        },
+        {
+          "start": 218,
+          "verse": 17
+        },
+        {
+          "start": 404,
+          "verse": 1
+        },
+        {
+          "start": 1076,
+          "verse": 1
+        },
+        {
+          "start": 1212,
+          "verse": 1
+        },
+        {
+          "start": 1224,
+          "verse": 2
+        },
+        {
+          "start": 1358,
+          "verse": 4
+        },
+        {
+          "start": 1388,
+          "verse": 5
+        },
+        {
+          "start": 2002,
+          "verse": 5
+        },
+        {
+          "start": 2286,
+          "verse": 9
+        },
+        {
+          "start": 2342,
+          "verse": 10
+        },
+        {
+          "start": 2604,
+          "verse": 11
+        },
+        {
+          "start": 2722,
+          "verse": 16
+        }
+      ]
+    }
+  }
+}

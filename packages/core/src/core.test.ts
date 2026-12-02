@@ -1,0 +1,99 @@
+import { readFileSync } from "node:fs";
+import { describe, expect, it } from "vite-plus/test";
+import {
+  dayFromBaniDb,
+  firstStartOf,
+  larivaarClusters,
+  parseDay,
+  timingsMatch,
+  toGurmukhiDigits,
+  verseAt,
+  wordsWithVisraam,
+  wrappableLarivaar,
+  type BaniDbHukamnama,
+} from "./index.ts";
+
+const read = (name: string) =>
+  JSON.parse(readFileSync(new URL(`../fixtures/${name}`, import.meta.url), "utf8"));
+const banidb = read("banidb-2026-12-01.json") as BaniDbHukamnama;
+const fixture = parseDay(read("day-2026-12-01.json"));
+
+describe("dayFromBaniDb", () => {
+  const day = dayFromBaniDb(banidb);
+
+  it("maps the shabad details", () => {
+    expect(day.date).toBe("2026-12-01");
+    expect(day.shabad).toMatchObject({ id: 2356, ang: 623, raag: { english: "Raag Sorath" } });
+    expect(day.shabad.writer.english).toBe("Guru Arjan Dev Ji");
+    expect(day.verses).toHaveLength(18);
+  });
+
+  it("keeps each translation's source, Sahib Singh first for Punjabi", () => {
+    const rahao = day.verses[5]!;
+    expect(rahao.gurmukhi).toBe("ਸੰਤਹੁ ਰਾਮਦਾਸ ਸਰੋਵਰੁ ਨੀਕਾ ॥");
+    expect(rahao.translations.en).toEqual({
+      text: "O Saints, the purifying pool of Ram Das is sublime.",
+      source: "bdb",
+    });
+    expect(rahao.translations.pa?.source).toBe("ss");
+  });
+
+  it("maps visraam marks to word positions", () => {
+    expect(day.verses[4]!.visraam).toEqual([{ word: 2, kind: "main" }]);
+    expect(day.verses[0]!.visraam).toEqual([{ word: 0, kind: "secondary" }]);
+  });
+
+  it("rejects a response with no shabads", () => {
+    expect(() => dayFromBaniDb({ ...banidb, shabads: [] })).toThrow();
+  });
+});
+
+describe("read-along", () => {
+  const lines = fixture.audio.recitation!.lines!;
+
+  it("finds the verse being read", () => {
+    expect(verseAt(lines, 130)).toBe(5); // the Rahao line, read from 2:04
+    expect(verseAt(lines, 285)).toBe(16);
+  });
+
+  it("returns null between timed stretches and outside the recording", () => {
+    expect(verseAt(lines, 0)).toBeNull();
+    expect(verseAt(lines, 10_000)).toBeNull();
+  });
+
+  it("follows repeats by time, not by order", () => {
+    // The reader goes back over verses 1–4 after reading them once.
+    expect(verseAt(lines, 40)).toBe(1);
+    expect(verseAt(lines, 85)).toBe(1);
+  });
+
+  it("finds where a verse is first read", () => {
+    expect(firstStartOf(lines, 5)).toBe(124);
+    expect(firstStartOf(lines, 99)).toBeNull();
+  });
+
+  it("only trusts timings made from the file at the URL now", () => {
+    const audio = fixture.audio.recitation!;
+    expect(timingsMatch(audio, "Tue, 01 Dec 2026 00:33:57 GMT")).toBe(true);
+    expect(timingsMatch(audio, "Wed, 02 Dec 2026 00:40:12 GMT")).toBe(false);
+    expect(timingsMatch(audio, null)).toBe(false);
+  });
+});
+
+describe("gurmukhi", () => {
+  it("writes Gurmukhi numerals", () => {
+    expect(toGurmukhiDigits(623)).toBe("੬੨੩");
+  });
+
+  it("marks words with their visraam", () => {
+    const words = wordsWithVisraam(fixture.verses[4]!);
+    expect(words[2]).toEqual({ text: "ਹਰਿ", visraam: "main" });
+    expect(words[0]).toEqual({ text: "ਜਪਿ" });
+  });
+
+  it("splits Larivaar into whole akhars, keeping half letters joined", () => {
+    expect(larivaarClusters("ਪ੍ਰਭੂ")).toEqual(["ਪ੍ਰ", "ਭੂ"]);
+    expect(larivaarClusters("ਸੰਤਹੁ")).toEqual(["ਸੰ", "ਤ", "ਹੁ"]);
+    expect(wrappableLarivaar("ਸੰਤਹੁ").split("​").join("")).toBe("ਸੰਤਹੁ");
+  });
+});

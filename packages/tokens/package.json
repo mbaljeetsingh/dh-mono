@@ -1,0 +1,14 @@
+{
+  "name": "@dh/tokens",
+  "private": true,
+  "description": "The palette, copied from kp-mono's @kp/tokens so Hukam and Kirtan Player read as one family. Edit tokens.css, then run generate.",
+  "type": "module",
+  "exports": {
+    "./tokens.css": "./tokens.css",
+    "./tokens-native.css": "./tokens-native.css",
+    "./colors": "./colors.ts"
+  },
+  "scripts": {
+    "generate": "node scripts/generate.mjs"
+  }
+}
