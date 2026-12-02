@@ -57,7 +57,7 @@ vp run -r test             # tests in every package
 vp run ready               # check and test (build joins once apps exist): run before every push
 ```
 
-The mobile app needs a dev build (MMKV is a native module, so Expo Go can't run it). From `apps/mobile`, with `LANG=en_US.UTF-8` set or CocoaPods fails on Unicode paths:
+The mobile app needs a dev build (MMKV is a native module, so Expo Go can't run it). From `apps/mobile`, with a UTF-8 locale (`LANG=en_US.UTF-8`); CocoaPods fails under any other:
 
 ```bash
 pnpm exec expo run:ios     # prebuild, pods, build and install on the simulator, then Metro
