@@ -95,9 +95,10 @@ export function comingUp(
   count: number,
   list: readonly Observance[] = SAMPLE_OBSERVANCES,
 ): Observance[] {
+  // Not toSorted: Hermes doesn't have it.
   return list
     .filter((o) => (o.until ?? o.date) >= from)
-    .toSorted((a, b) => a.date.localeCompare(b.date))
+    .sort((a, b) => a.date.localeCompare(b.date))
     .slice(0, count);
 }
 

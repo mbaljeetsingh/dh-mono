@@ -123,6 +123,9 @@ function TimingsNote({ day }: { day: Day }) {
   const note = usePlayer((s) => {
     if (s.track?.day.date !== day.date || s.track.day.shabad.id !== day.shabad.id) return null;
     if (s.lastModified === undefined || s.trusted) return null;
+    if (s.lastModified === null) {
+      return "Couldn't check which recording is at the link, so lines won't light.";
+    }
     return s.track.kind === "recitation"
       ? "The file at SGPC's link has changed since these line timings were made, so lines won't light."
       : "The file at SGPC's link has changed since these chapters were made, so they won't follow.";

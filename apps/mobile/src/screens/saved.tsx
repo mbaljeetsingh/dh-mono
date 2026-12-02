@@ -4,7 +4,7 @@
  * account in v1. "Moments" and downloads from the mockup come later.
  */
 import { useRouter } from "expo-router";
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { Pressable, ScrollView, Text, TextInput, View } from "react-native";
 
 import { Icon } from "@/components/icon";
@@ -75,7 +75,8 @@ function SavedRow({
   const router = useRouter();
   const colors = useColors();
   const [editing, setEditing] = useState(false);
-  const [text, setText] = useState(item.note ?? "");
+  // Uncontrolled, as in the line sheet: a controlled field drops fast keystrokes.
+  const text = useRef(item.note ?? "");
 
   const open = () => {
     if (!item.date) return; // a Vaak has no day to open again
@@ -110,10 +111,10 @@ function SavedRow({
       {editing ? (
         <TextInput
           autoFocus
-          value={text}
-          onChangeText={setText}
+          defaultValue={item.note ?? ""}
+          onChangeText={(t) => (text.current = t)}
           onEndEditing={() => {
-            onNote(text);
+            onNote(text.current);
             setEditing(false);
           }}
           placeholder="A short note"

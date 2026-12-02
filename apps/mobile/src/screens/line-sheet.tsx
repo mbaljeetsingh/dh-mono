@@ -4,7 +4,7 @@
  * line: play it from where it is first read, save it with a note, share it.
  */
 import { firstStartOf, type Day } from "@dh/core";
-import { useState } from "react";
+import { useRef } from "react";
 import { Pressable, ScrollView, Text, TextInput, View } from "react-native";
 
 import { player, trackFor, usePlayer } from "@/audio/player";
@@ -169,12 +169,14 @@ function NoteField({
   onSave: (key: string, note: string) => void;
 }) {
   const colors = useColors();
-  const [text, setText] = useState(note ?? "");
+  // Uncontrolled: a controlled field drops keystrokes typed quickly while
+  // each one round-trips through React.
+  const text = useRef(note ?? "");
   return (
     <TextInput
-      value={text}
-      onChangeText={setText}
-      onEndEditing={() => onSave(itemKey, text)}
+      defaultValue={note ?? ""}
+      onChangeText={(t) => (text.current = t)}
+      onEndEditing={() => onSave(itemKey, text.current)}
       placeholder="Add a note (for whom, or why)"
       placeholderTextColor={colors.subtleForeground}
       maxLength={NOTE_MAX}

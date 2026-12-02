@@ -243,7 +243,7 @@ function Transport({ katha, trusted }: { katha: boolean; trusted: boolean }) {
 
 /** Timings that don't fit the file: say so, rather than light the wrong line. */
 function Untimed({ day }: { day: Day }) {
-  const checked = usePlayer((s) => s.lastModified !== undefined);
+  const lastModified = usePlayer((s) => s.lastModified);
   return (
     <View className="flex-1 justify-center gap-4 px-8">
       <Text
@@ -253,9 +253,11 @@ function Untimed({ day }: { day: Day }) {
         {day.verses[1]?.gurmukhi ?? day.verses[0]!.gurmukhi}
       </Text>
       <Text style={{ color: c.mutedForeground }} className="text-center text-sm">
-        {checked
-          ? "SGPC's file has changed since this day's line timings were made, so lines won't light. The audio plays as it is."
-          : "Checking the recording…"}
+        {lastModified === null
+          ? "Couldn't check which recording is at the link, so lines won't light. The audio plays as it is."
+          : lastModified
+            ? "SGPC's file has changed since this day's line timings were made, so lines won't light. The audio plays as it is."
+            : "Checking the recording…"}
       </Text>
     </View>
   );

@@ -3,7 +3,7 @@
  * the same names, then visraam, text size and appearance. Everything is kept
  * on this phone; there is no account in v1.
  */
-import { useState } from "react";
+import { useRef } from "react";
 import { Pressable, ScrollView, Text, TextInput, View } from "react-native";
 import { useMMKVString } from "react-native-mmkv";
 
@@ -126,15 +126,17 @@ export function Settings() {
 function DeveloperSection() {
   const colors = useColors();
   const [base, setBase] = useMMKVString(DEV_AUDIO_BASE_KEY, mmkv);
-  const [text, setText] = useState(base ?? "");
+  // Uncontrolled: a controlled field drops keystrokes typed quickly (it cut
+  // "http://localhost:8790" to "http://loc" on the simulator).
+  const text = useRef(base ?? "");
   return (
     <Section title="Developer">
       <View className="gap-2 px-4 py-3">
         <Text className="text-base text-foreground">Audio server</Text>
         <TextInput
-          value={text}
-          onChangeText={setText}
-          onEndEditing={() => setBase(text.trim() || undefined)}
+          defaultValue={base ?? ""}
+          onChangeText={(t) => (text.current = t)}
+          onEndEditing={() => setBase(text.current.trim() || undefined)}
           placeholder="http://localhost:8790 (empty: SGPC)"
           placeholderTextColor={colors.subtleForeground}
           autoCapitalize="none"

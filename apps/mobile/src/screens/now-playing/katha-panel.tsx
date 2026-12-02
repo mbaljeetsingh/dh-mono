@@ -19,7 +19,7 @@ const c = palettes.dark;
 export function KathaPanel({ day }: { day: Day }) {
   const chapters = usePlayer((s) => s.track?.audio.chapters ?? []);
   const trusted = usePlayer((s) => s.trusted);
-  const checked = usePlayer((s) => s.lastModified !== undefined);
+  const lastModified = usePlayer((s) => s.lastModified);
   const current = usePlayer((s) => s.chapter);
   const scroll = useRef<ComponentRef<typeof ScrollView>>(null);
   const ys = useRef(new Map<number, number>());
@@ -37,9 +37,11 @@ export function KathaPanel({ day }: { day: Day }) {
     return (
       <View className="flex-1 justify-center px-8">
         <Text style={{ color: c.mutedForeground }} className="text-center text-sm">
-          {checked
-            ? "SGPC's Katha file has changed since these chapters were made, so they're hidden. The Katha plays as it is."
-            : "Checking the recording…"}
+          {lastModified === null
+            ? "Couldn't check which recording is at the link, so chapters are hidden. The Katha plays as it is."
+            : lastModified
+              ? "SGPC's Katha file has changed since these chapters were made, so they're hidden. The Katha plays as it is."
+              : "Checking the recording…"}
         </Text>
       </View>
     );

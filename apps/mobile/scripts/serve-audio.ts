@@ -24,6 +24,7 @@ const port = Number(process.argv[3] ?? 8790);
 
 createServer((req, res) => {
   const name = basename(decodeURIComponent(new URL(req.url ?? "/", "http://x").pathname));
+  console.log(req.method, req.url, req.headers.range ?? "");
   let size: number;
   let mtime: Date;
   try {
