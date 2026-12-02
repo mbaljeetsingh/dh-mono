@@ -1,0 +1,81 @@
+/**
+ * The one player instance, and the hooks that read it.
+ *
+ * Selectors are not optional: position updates ten times a second, so a
+ * component reading the whole store would re-render at 10 Hz for as long as
+ * anything plays. Read `verse`, `chapter` or `playing`; read `position` only
+ * where a clock or seek bar is drawn.
+ */
+import type { Day } from "@dh/core";
+import { useStore } from "zustand";
+
+import { longDate } from "@/utils/format-date";
+import {
+  createPlayerStore,
+  type PlayerState,
+  type Track,
+  type TrackKind,
+} from "@/utils/player-store";
+import { mmkv } from "@/utils/storage";
+
+import { createNativeAudioDriver } from "./driver";
+
+/**
+ * Dev only: a server holding copies of the day's audio, for when SGPC's file
+ * has moved on from the one the fixture timings were made from. Files are
+ * looked up as `hukamnama-YYYY-MM-DD.mp3` and `katha-YYYY-MM-DD.mp3`; the
+ * server's own Last-Modified still decides whether lines light
+ * (`scripts/serve-audio.ts` sets it from each file's mtime).
+ */
+export const DEV_AUDIO_BASE_KEY = "dh:dev-audio-base";
+
+const FILE_PREFIX: Record<TrackKind, string> = { recitation: "hukamnama", katha: "katha" };
+
+/** What to load for a day's recitation or Katha, or null if that day has none. */
+export function trackFor(day: Day, kind: TrackKind): Track | null {
+  const audio = day.audio[kind];
+  if (!audio) return null;
+  const devBase = __DEV__ ? mmkv.getString(DEV_AUDIO_BASE_KEY)?.trim() : undefined;
+  const url = devBase
+    ? `${devBase.replace(/\/$/, "")}/${FILE_PREFIX[kind]}-${day.date}.mp3`
+    : audio.url;
+  return { day, kind, audio, url };
+}
+
+async function lastModifiedOf(url: string): Promise<string | null> {
+  const res = await fetch(url, { method: "HEAD" });
+  return res.ok ? res.headers.get("last-modified") : null;
+}
+
+export const playerStore = createPlayerStore({
+  driver: createNativeAudioDriver((status) => playerStore.getState().onStatus(status)),
+  lastModifiedOf,
+  // The lock screen's title is the line being read (blueprint screen 9).
+  describe: (track, verse) => {
+    const line = verse === null ? undefined : track.day.verses[verse]?.gurmukhi;
+    const what = track.kind === "katha" ? "Katha" : "Hukamnama";
+    return line
+      ? { title: line, artist: `${what} · Sri Darbar Sahib` }
+      : { title: `${what} · ${longDate(track.day.date)}`, artist: "Sri Darbar Sahib, Amritsar" };
+  },
+});
+
+export function usePlayer<T>(selector: (state: PlayerState) => T): T {
+  return useStore(playerStore, selector);
+}
+
+/** Actions never change identity, so reading them causes no re-renders. */
+export const player = {
+  open: (...args: Parameters<PlayerState["open"]>) => playerStore.getState().open(...args),
+  toggle: () => playerStore.getState().toggle(),
+  play: () => playerStore.getState().play(),
+  pause: () => playerStore.getState().pause(),
+  seek: (seconds: number) => playerStore.getState().seek(seconds),
+};
+
+/** The verse lit for this Day (by recitation or Katha), or null. */
+export function useLitVerse(day: Day): number | null {
+  return usePlayer((s) =>
+    s.track?.day.date === day.date && s.track.day.shabad.id === day.shabad.id ? s.verse : null,
+  );
+}

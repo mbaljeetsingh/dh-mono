@@ -1,15 +1,27 @@
 /**
- * Today's Hukamnama.
+ * Which Day a screen shows.
  *
- * Until the poll cron writes real days, every app starts from the recorded
- * fixture (AGENTS.md). Parsed through the contract like any file from the
- * network would be, so the screens are already reading a checked `Day`.
+ * Today is the newest day held; any other is opened by date (Calendar, Saved).
+ * The Vaak is not a dated Hukamnama, so routes refer to it as "vaak" and it is
+ * read from the Vaak store. Each is a checked `Day`, so one Ang view serves all.
  */
-import { parseDay, type Day } from "@dh/core";
-import fixture from "@dh/core/fixtures/day-2026-12-01.json";
+import type { Day } from "@dh/core";
 
-const today = parseDay(fixture);
+import { loadDay, newestDay } from "@/utils/days";
 
-export function useDay(): Day {
-  return today;
+import { useVaak } from "./use-vaak";
+
+/** A route's reference to a day: a date, or "vaak". */
+export type DayRef = string;
+
+export const VAAK: DayRef = "vaak";
+
+export function useToday(): Day {
+  return newestDay();
+}
+
+export function useDayRef(ref: DayRef | undefined): Day | null {
+  const vaak = useVaak((s) => s.day);
+  if (ref === VAAK) return vaak;
+  return ref ? loadDay(ref) : newestDay();
 }

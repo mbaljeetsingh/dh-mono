@@ -1,10 +1,5 @@
-import { Placeholder } from "@/screens/placeholder";
+import { Saved } from "@/screens/saved";
 
 export default function SavedRoute() {
-  return (
-    <Placeholder
-      title="Saved"
-      note="Hukamnamas, lines and moments you keep. They stay on this phone."
-    />
-  );
+  return <Saved />;
 }

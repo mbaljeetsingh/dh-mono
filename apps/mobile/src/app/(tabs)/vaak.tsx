@@ -1,5 +1,5 @@
-import { Placeholder } from "@/screens/placeholder";
+import { Vaak } from "@/screens/vaak";
 
 export default function VaakRoute() {
-  return <Placeholder title="Vaak" note="Take a Vaak: a random Ang of Sri Guru Granth Sahib Ji." />;
+  return <Vaak />;
 }

@@ -1,10 +1,5 @@
-import { Placeholder } from "@/screens/placeholder";
+import { Calendar } from "@/screens/calendar";
 
 export default function CalendarRoute() {
-  return (
-    <Placeholder
-      title="Calendar"
-      note="Every day's Hukamnama, with Sangrand and Gurpurabs marked."
-    />
-  );
+  return <Calendar />;
 }

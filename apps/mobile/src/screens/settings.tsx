@@ -3,15 +3,20 @@
  * the same names, then visraam, text size and appearance. Everything is kept
  * on this phone; there is no account in v1.
  */
-import { Pressable, ScrollView, Text, View } from "react-native";
+import { useState } from "react";
+import { Pressable, ScrollView, Text, TextInput, View } from "react-native";
+import { useMMKVString } from "react-native-mmkv";
+
+import { DEV_AUDIO_BASE_KEY } from "@/audio/player";
 
 import { VerseWords } from "@/components/gurbani";
 import { Segmented } from "@/components/segmented";
 import { Switch } from "@/components/ui/switch";
-import { useDay } from "@/hooks/use-day";
+import { useToday } from "@/hooks/use-day";
 import { useReadingSettings } from "@/hooks/use-reading-settings";
-import { useThemeChoice, type ThemeChoice } from "@/hooks/use-theme";
+import { useColors, useThemeChoice, type ThemeChoice } from "@/hooks/use-theme";
 import { clampTextSize, TEXT_SIZE, type ReadingSettings } from "@/utils/reading-settings";
+import { mmkv } from "@/utils/storage";
 import { rahaoVerses } from "@/utils/verse-roles";
 
 type Toggle = { key: keyof ReadingSettings; label: string; detail?: string };
@@ -35,7 +40,7 @@ const APPEARANCE = [
 export function Settings() {
   const [settings, update] = useReadingSettings();
   const [theme, setTheme] = useThemeChoice();
-  const day = useDay();
+  const day = useToday();
   // The preview is today's Rahao line, so the choices show on what will be read.
   const previewIndex = [...rahaoVerses(day.verses)].sort((a, b) => a - b)[0] ?? 0;
   const preview = day.verses[previewIndex]!;
@@ -102,11 +107,46 @@ export function Settings() {
         </View>
       </Section>
 
+      {__DEV__ ? <DeveloperSection /> : null}
+
       <Text className="px-2 text-xs leading-5 text-subtle-foreground">
         The Hukamnama is from Sri Darbar Sahib, Amritsar, through BaniDB. Translations name their
         source wherever they appear. Your settings stay on this phone.
       </Text>
     </ScrollView>
+  );
+}
+
+/**
+ * Dev builds only: point the player at local copies of the audio
+ * (apps/mobile/scripts/serve-audio.ts), for testing read-along after SGPC has
+ * overwritten the file a day's timings were made from. Lines still light only
+ * if that server's Last-Modified matches the timings.
+ */
+function DeveloperSection() {
+  const colors = useColors();
+  const [base, setBase] = useMMKVString(DEV_AUDIO_BASE_KEY, mmkv);
+  const [text, setText] = useState(base ?? "");
+  return (
+    <Section title="Developer">
+      <View className="gap-2 px-4 py-3">
+        <Text className="text-base text-foreground">Audio server</Text>
+        <TextInput
+          value={text}
+          onChangeText={setText}
+          onEndEditing={() => setBase(text.trim() || undefined)}
+          placeholder="http://localhost:8790 (empty: SGPC)"
+          placeholderTextColor={colors.subtleForeground}
+          autoCapitalize="none"
+          autoCorrect={false}
+          keyboardType="url"
+          className="rounded-lg border border-border px-3 py-2 text-sm text-foreground"
+        />
+        <Text className="text-xs text-subtle-foreground">
+          Used the next time something starts playing.
+        </Text>
+      </View>
+    </Section>
   );
 }
 

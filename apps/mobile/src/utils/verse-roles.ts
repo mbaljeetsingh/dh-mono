@@ -36,3 +36,14 @@ export function rahaoVerses(verses: readonly Pick<Verse, "gurmukhi">[]): Set<num
   });
   return out;
 }
+
+/**
+ * The line to lead with when the shabad is shown in one line (a share, a
+ * saved card, the lock screen before anything is lit): the first line of the
+ * Rahao, its central thought, else the first line after the heading.
+ */
+export function featuredVerse(verses: readonly Pick<Verse, "gurmukhi">[]): number {
+  const rahao = [...rahaoVerses(verses)].sort((a, b) => a - b)[0];
+  if (rahao !== undefined) return rahao;
+  return isHeading(verses, 0) ? 1 : 0;
+}

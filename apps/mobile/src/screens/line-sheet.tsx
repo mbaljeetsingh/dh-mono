@@ -1,24 +1,44 @@
 /**
  * The line sheet (blueprint screen 5): every translation and transliteration
- * of one line, each with its source named.
- *
- * Where the line falls in the recitation and Katha joins this sheet with the
- * player, once audio is in.
+ * of one line, each with its source named, and what can be done with the
+ * line: play it from where it is first read, save it with a note, share it.
  */
-import type { Verse } from "@dh/core";
-import { ScrollView, Text, View } from "react-native";
+import { firstStartOf, type Day } from "@dh/core";
+import { useState } from "react";
+import { Pressable, ScrollView, Text, TextInput, View } from "react-native";
 
+import { player, trackFor, usePlayer } from "@/audio/player";
 import { VerseWords } from "@/components/gurbani";
+import { Icon } from "@/components/icon";
 import { useReadingSettings } from "@/hooks/use-reading-settings";
+import { useSaved } from "@/hooks/use-saved";
+import { openShareMenu } from "@/hooks/use-share";
+import { useColors } from "@/hooks/use-theme";
+import { lineKey, NOTE_MAX } from "@/utils/saved";
 import { sourceName } from "@/utils/sources";
 
 /** Transliterations carry no source key in the Day: BaniDB makes them all. */
 const TRANSLITERATION_SOURCE = "BaniDB";
 
-export function LineSheet({ verse }: { verse: Verse }) {
+export function LineSheet({ day, index, vaak }: { day: Day; index: number; vaak: boolean }) {
+  const verse = day.verses[index]!;
   const [settings] = useReadingSettings();
+  const colors = useColors();
+  const saved = useSaved();
+  const isSaved = saved.isLineSaved(day, index);
+  const item = saved.items.find((i) => i.key === lineKey(day, index));
   const { en, pa, hi, es } = verse.translations;
   const tr = verse.transliterations;
+
+  // "Play from here" only where the timings are known to fit the file: before
+  // the check has run, and for a file that has moved on, a time is a guess.
+  const recitation = day.audio.recitation;
+  const start = recitation?.lines ? firstStartOf(recitation.lines, index) : null;
+  const playable = usePlayer((s) => {
+    if (start === null) return false;
+    if (s.track?.day.date !== day.date || s.track.kind !== "recitation") return true;
+    return s.lastModified === undefined || s.trusted;
+  });
 
   const translations = [
     en && { label: "English", source: en.source, text: en.text },
@@ -35,7 +55,12 @@ export function LineSheet({ verse }: { verse: Verse }) {
   ].filter((row) => !!row);
 
   return (
-    <ScrollView className="flex-1 bg-background" contentContainerClassName="gap-5 px-5 pb-10 pt-8">
+    <ScrollView
+      className="flex-1 bg-background"
+      contentContainerClassName="gap-5 px-5 pb-10 pt-8"
+      keyboardShouldPersistTaps="handled"
+      automaticallyAdjustKeyboardInsets
+    >
       <View className="items-center gap-1">
         <Text className="text-center font-gurmukhi-bold text-2xl leading-9 text-primary">
           <VerseWords verse={verse} visraam={settings.visraam} larivaar={settings.larivaar} />
@@ -44,6 +69,36 @@ export function LineSheet({ verse }: { verse: Verse }) {
           <Text className="text-center text-sm italic text-muted-foreground">{tr.en}</Text>
         ) : null}
       </View>
+
+      <View className="flex-row justify-center gap-2">
+        {start !== null && !vaak ? (
+          <Action
+            label="Play from here"
+            sf="play.fill"
+            md="play_arrow"
+            disabled={!playable}
+            onPress={() => {
+              const track = trackFor(day, "recitation");
+              if (track) player.open(track, { startAt: start });
+            }}
+          />
+        ) : null}
+        <Action
+          label={isSaved ? "Saved" : "Save"}
+          sf={isSaved ? "heart.fill" : "heart"}
+          md="favorite"
+          tint={isSaved ? colors.primary : undefined}
+          onPress={() => saved.toggleLine(day, index, vaak)}
+        />
+        <Action
+          label="Share"
+          sf="square.and.arrow.up"
+          md="share"
+          onPress={() => openShareMenu(day, { verse: index, vaak })}
+        />
+      </View>
+
+      {item ? <NoteField itemKey={item.key} note={item.note} onSave={saved.setNote} /> : null}
 
       <Section title="Translations">
         {translations.map((row) => (
@@ -69,6 +124,63 @@ export function LineSheet({ verse }: { verse: Verse }) {
         ))}
       </Section>
     </ScrollView>
+  );
+}
+
+function Action({
+  label,
+  sf,
+  md,
+  tint,
+  disabled,
+  onPress,
+}: {
+  label: string;
+  sf: Parameters<typeof Icon>[0]["sf"];
+  md: string;
+  tint?: string;
+  disabled?: boolean;
+  onPress: () => void;
+}) {
+  const colors = useColors();
+  return (
+    <Pressable
+      accessibilityRole="button"
+      accessibilityLabel={label}
+      disabled={disabled}
+      onPress={onPress}
+      className="h-10 flex-row items-center gap-2 rounded-full bg-muted px-4 active:bg-secondary"
+      style={disabled ? { opacity: 0.45 } : undefined}
+    >
+      <Icon sf={sf} md={md} size={15} color={tint ?? colors.foreground} />
+      <Text className="text-sm font-semibold text-foreground">{label}</Text>
+    </Pressable>
+  );
+}
+
+/** The saved line's note, written in place and kept when the field loses focus. */
+function NoteField({
+  itemKey,
+  note,
+  onSave,
+}: {
+  itemKey: string;
+  note: string | undefined;
+  onSave: (key: string, note: string) => void;
+}) {
+  const colors = useColors();
+  const [text, setText] = useState(note ?? "");
+  return (
+    <TextInput
+      value={text}
+      onChangeText={setText}
+      onEndEditing={() => onSave(itemKey, text)}
+      placeholder="Add a note (for whom, or why)"
+      placeholderTextColor={colors.subtleForeground}
+      maxLength={NOTE_MAX}
+      returnKeyType="done"
+      className="rounded-xl border border-border bg-card px-4 py-3 text-base text-foreground"
+    />
   );
 }
 

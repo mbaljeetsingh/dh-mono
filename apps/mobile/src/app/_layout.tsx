@@ -1,6 +1,8 @@
 import "../global.css";
 // Applies the saved Appearance at import, before the first frame.
 import "@/hooks/use-theme";
+// Creates the one player at launch, so the lock screen and the mini player find it.
+import "@/audio/player";
 
 import {
   MuktaMahee_500Medium,
@@ -79,6 +81,17 @@ export default function RootLayout() {
           }}
         />
         <Stack.Screen name="settings" options={{ title: "Settings", presentation: "card" }} />
+        <Stack.Screen name="day/[date]" options={{ title: "", headerBackTitle: "Back" }} />
+        {/* Always dark, whatever the app's theme (AGENTS.md). */}
+        <Stack.Screen
+          name="now-playing"
+          options={{
+            presentation: "fullScreenModal",
+            headerShown: false,
+            animation: "slide_from_bottom",
+            contentStyle: { backgroundColor: "#121720" },
+          }}
+        />
       </Stack>
     </ThemeProvider>
   );
