@@ -19,7 +19,11 @@ apps/
   web/              TanStack Start + Void. One Cloudflare deployment holds everything server-side:
     src/routes/       pages and API routes (TanStack Start); routeTree.gen.ts is generated
     src/components/   page parts; ui/ is shadcn on Base UI (components.json)
-    src/days.ts       the only way pages get a Day (server functions; the fixture now, R2 later)
+    src/days.ts       the only way pages get a Day (server functions; the fixtures now, R2 later),
+                      and `checkRecordings`, the HEAD of SGPC's files (no CORS, so not from the browser)
+    src/lib/          the page's rules, each with its test: player.ts (one <audio>, Media Session),
+                      settings.ts (localStorage → attributes on <html>), recording.ts (play/light gate),
+                      timeline.ts, deep-link.ts (`?t=`, `?line=`, `audio=katha`), share.ts, share-image.ts
     src/poll-hukamnama.ts  the poll's logic and its tests, kept out of crons/ (every file there is a job)
     src/pipeline/     timings merge, aligner trigger, alert timing, Expo sending, device API (tested)
     crons/            scheduled jobs, thin wrappers over src/: the morning poll, the 15-minute alerts
@@ -64,6 +68,8 @@ vp run ready               # check and test (build joins once apps exist): run b
 ```
 
 In `apps/web`, `pnpm dev` serves the site at https://dailyhukamnama.localhost through [portless](https://portless.sh), as kp-mono does (`/` is the newest day, `/YYYY-MM-DD` any day held). Crons don't fire in dev: the dev server prints a `curl` with a trigger token for `/__void/scheduled`, and the poll then writes to local R2 under `.void/`.
+
+Reading settings never touch a cookie (it would bypass Void's cache): the server renders every view and translation, and a `<head>` script writes the reader's choices onto `<html>` for CSS to apply before first paint (`src/lib/settings.ts`). Lines light only when the recording's Last-Modified matches the timings (`src/lib/recording.ts`); SGPC replaces the files at midnight IST, so to try read-along later in the day, save that morning's copies first (`curl -R -o apps/web/.dev-audio/recitation-YYYY-MM-DD.mp3 <url>`, likewise `katha-…`). The dev server serves them at `/dev-audio/` and the page falls back to them when they match; they are gitignored and never deployed.
 
 The mobile app needs a dev build (MMKV is a native module, so Expo Go can't run it). From `apps/mobile`, with a UTF-8 locale (`LANG=en_US.UTF-8`); CocoaPods fails under any other:
 
