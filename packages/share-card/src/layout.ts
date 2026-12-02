@@ -30,7 +30,12 @@ export const SIZES: Record<Format, { width: number; height: number }> = {
   line: { width: 1080, height: 1080 },
 };
 
-export const SITE = "dailyhukamnama.beejaysoft.com";
+/**
+ * The handle printed at the foot of every share image, where people can find us.
+ * A social handle rather than the website: the app may launch before the site.
+ * Change it here when the accounts are set up.
+ */
+export const HANDLE = "@dailyhukamnama";
 
 /** Font files for Mukta Mahee, by weight, as URLs the page can load (data: URLs work). */
 export type FontUrls = Record<500 | 600 | 700 | 800, string>;
@@ -146,7 +151,7 @@ function lineParts(day: Day, opts: CardOptions): Parts {
         opts.at !== undefined
           ? `<span class="play">${PLAY}${timestamp(opts.at)}</span>`
           : "<span></span>"
-      }<span>ਅੰਗ ${toGurmukhiDigits(day.shabad.ang)}</span><span class="site">${SITE}</span></div>`,
+      }<span>ਅੰਗ ${toGurmukhiDigits(day.shabad.ang)}</span><span class="site">${HANDLE}</span></div>`,
     // A single verse never needs to drop its translation at these sizes.
     steps: fitSteps(RANGES.line, { translation: !!tr }),
   };
@@ -155,7 +160,7 @@ function lineParts(day: Day, opts: CardOptions): Parts {
 function footer(day: Day): string {
   return `<div class="divider">${toSvg(lotusDivider())}</div>
     <div class="foot"><span>${esc(punjabiDate(day.date))}</span><span>ਅੰਗ ${toGurmukhiDigits(day.shabad.ang)}</span></div>
-    <div class="site">${SITE}</div>`;
+    <div class="site">${HANDLE}</div>`;
 }
 
 /** The card for one Day in one format, as a standalone HTML page. */

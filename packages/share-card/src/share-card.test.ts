@@ -120,7 +120,7 @@ describe("layout", () => {
     expect(html).toContain("ਸਭ ਚਿੰਤਾ ਗਣਤ");
     expect(html).toContain("ਵਿਆਖਿਆ · ਪ੍ਰੋ. ਸਾਹਿਬ ਸਿੰਘ");
     expect(html).toContain("ਅੰਗ ੬੨੩");
-    expect(html).toContain("dailyhukamnama.beejaysoft.com");
+    expect(html).toContain("@dailyhukamnama");
     expect(html).toContain("width:1080px;height:1920px");
   });
 
