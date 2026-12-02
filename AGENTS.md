@@ -15,13 +15,17 @@ The structure follows each tool's own standard rather than inventing one: Vite+'
 
 ```
 apps/
-  web/              TanStack Start + Void (coming). One Cloudflare deployment holds everything server-side:
-    src/routes/       pages and API routes (TanStack Start)
-    crons/            scheduled jobs: the morning poll of BaniDB and SGPC
-    queues/           queue consumers: sending pushes
-    db/               schema.ts + migrations/ (D1: devices, alert times, calendar days)
-    env.ts            validated environment variables (`void/env`)
-    void.config.ts    Void overrides only; resources are inferred from code
+  web/              TanStack Start + Void. One Cloudflare deployment holds everything server-side:
+    src/routes/       pages and API routes (TanStack Start); routeTree.gen.ts is generated
+    src/components/   page parts; ui/ is shadcn on Base UI (components.json)
+    src/days.ts       the only way pages get a Day (server functions; the fixture now, R2 later)
+    src/poll-hukamnama.ts  the poll's logic and its tests, kept out of crons/ (every file there is a job)
+    crons/            scheduled jobs: the morning poll of BaniDB and SGPC, a thin wrapper over src/
+    queues/           (coming) queue consumers: sending pushes
+    db/               (coming) schema.ts + migrations/ (D1: devices, alert times, calendar days)
+    env.ts            (when the first variable is needed) validated environment variables (`void/env`)
+    void.config.ts    Void overrides only (caching, prerender); resources are inferred from code
+    void.lock.json    written by Void, committed; .void/ and .cloudflare/ are generated and ignored
   mobile/           Expo SDK 58, per Expo's structure guide (Expo Router, NativeWind v5, MMKV):
     src/app/          routes only: every file is a route ((tabs)/, line/[verse] sheet, settings)
     src/screens/      screen bodies the routes render; private parts colocated
@@ -56,6 +60,8 @@ vp check                   # format + lint + type-check, whole repo
 vp run -r test             # tests in every package
 vp run ready               # check and test (build joins once apps exist): run before every push
 ```
+
+In `apps/web`, `vp dev` serves the site (`/` is the newest day, `/YYYY-MM-DD` any day held). Crons don't fire in dev: the dev server prints a `curl` with a trigger token for `/__void/scheduled`, and the poll then writes to local R2 under `.void/`.
 
 The mobile app needs a dev build (MMKV is a native module, so Expo Go can't run it). From `apps/mobile`, with a UTF-8 locale (`LANG=en_US.UTF-8`); CocoaPods fails under any other:
 
