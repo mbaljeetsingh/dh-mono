@@ -17,7 +17,8 @@
 # Output goes to the web app: each kind is PUT to /api/timings/<date>/<kind>,
 # which stores it beside the day in R2; the poll merges it into the day file
 # (the only writer of day files) when its lastModified is the day's. It is also
-# kept as a run artifact. Needs, in the repo's Actions settings:
+# kept as a run artifact, with the day's share images (packages/share-card,
+# drawn by Chromium). Needs, in the repo's Actions settings:
 #   secret   DH_ALIGNER_TOKEN  the web app's ALIGNER_TOKEN
 #   variable DH_WEB_ORIGIN     e.g. https://dailyhukamnama.com
 # Without them the run still aligns and keeps the artifact, and says it did
@@ -115,6 +116,16 @@ jobs:
             echo
           done
 
+      # The share images (Status, Post, Line), from the finished Day. Chromium
+      # draws them here because the Worker-capable Satori mis-shapes Gurmukhi
+      # (packages/share-card/README.md). Nothing is uploaded yet: once R2
+      # exists they go at share/$DATE/{status,post,line}.png beside
+      # days/$DATE.json. Until then they ride along in the run's artifact.
+      - run: vp exec playwright install --with-deps chromium-headless-shell
+        working-directory: tools/share-render
+      - run: vpx render.ts --day "../aligner/day-$DATE.json" --out "../aligner/share/$DATE"
+        working-directory: tools/share-render
+
       - uses: actions/upload-artifact@v4
         if: always()
         with:
@@ -124,3 +135,4 @@ jobs:
             tools/aligner/day-${{ inputs.date }}.json
             tools/aligner/recitation.json
             tools/aligner/katha.json
+            tools/aligner/share/
