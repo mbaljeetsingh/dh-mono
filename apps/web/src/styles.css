@@ -1,0 +1,79 @@
+@import "tailwindcss";
+@import "@fontsource-variable/geist";
+@import "@fontsource/mukta-mahee/500.css";
+@import "@fontsource/mukta-mahee/600.css";
+@import "@fontsource/mukta-mahee/700.css";
+@import "@fontsource/mukta-mahee/800.css";
+@import "tw-animate-css";
+
+/*
+ * `dark:` follows the `.dark` class on <html>, not the operating system: light is the
+ * default and dark is the reader's one switch. Tailwind's built-in variant would follow
+ * prefers-color-scheme instead, and the two would disagree exactly when they differ.
+ */
+@custom-variant dark (&:where(.dark, .dark *));
+
+/* The palette, shared with Kirtan Player and the Expo app. */
+@import "@dh/tokens/tokens.css";
+
+@theme {
+  --font-sans: "Geist Variable", system-ui, -apple-system, "Segoe UI", sans-serif;
+  /* Heavy sans Gurmukhi, like the Hukamnama images people share. */
+  --font-gurmukhi: "Mukta Mahee", "Noto Sans Gurmukhi", "Raavi", sans-serif;
+}
+
+:root {
+  /* Visraam: amber for the main pause, green for the secondary (SikhiToTheMax, iGurbani). */
+  --visraam-main: #b86e12;
+  --visraam-secondary: #1f7a17;
+  --teeka: #475569;
+}
+
+.dark {
+  --visraam-main: #e09a45;
+  --visraam-secondary: #6fbf66;
+  --teeka: #a8b3c2;
+}
+
+@theme inline {
+  --color-visraam-main: var(--visraam-main);
+  --color-visraam-secondary: var(--visraam-secondary);
+  --color-teeka: var(--teeka);
+}
+
+@layer base {
+  /* Tailwind 4's bare `border` is currentColor; shadcn components expect the border token. */
+  *,
+  ::after,
+  ::before,
+  ::backdrop,
+  ::file-selector-button {
+    border-color: var(--color-border, currentColor);
+  }
+
+  body {
+    color: var(--foreground);
+    background-color: var(--background);
+    font-family: var(--font-sans);
+  }
+}
+
+/*
+ * The Ang leaf: a plain ruled margin, as on a printed Saroop. A firm outer rule and a fine
+ * inner one, square corners, no ornament. The rules are the highlight amber so the page
+ * reads as paper in both themes.
+ */
+@utility ang-leaf {
+  --rule: color-mix(in srgb, var(--highlight) 78%, transparent);
+  --rule-soft: color-mix(in srgb, var(--highlight) 42%, transparent);
+  background: var(--background);
+  border: 1.5px solid var(--rule);
+  box-shadow:
+    inset 0 0 0 4px var(--background),
+    inset 0 0 0 5px var(--rule-soft),
+    0 1px 2px rgb(15 23 42 / 0.06);
+}
+
+@utility ang-rule {
+  border-top: 1px solid color-mix(in srgb, var(--highlight) 42%, transparent);
+}
