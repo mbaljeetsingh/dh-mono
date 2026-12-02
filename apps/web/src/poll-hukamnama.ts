@@ -5,6 +5,7 @@
  * window. It is the only code that talks to BaniDB. Most runs find nothing new, so it
  * writes only when the Day it builds differs from what is stored.
  */
+import { amritsarDate } from "./lib/amritsar-date.ts";
 import { type Audio, Day, dayFromBaniDb, parseDay, type BaniDbHukamnama } from "@dh/core";
 
 export const BANIDB_TODAY = "https://api.banidb.com/v2/hukamnamas/today";
@@ -118,9 +119,4 @@ async function readDay(store: DayStore, key: string): Promise<Day | null> {
     // An unreadable file is replaced by a good one rather than blocking the poll.
     return null;
   }
-}
-
-/** The calendar date in Amritsar (IST, UTC+5:30, no daylight saving) at an instant. */
-export function amritsarDate(at: Date): string {
-  return new Date(at.getTime() + 5.5 * 3600_000).toISOString().slice(0, 10);
 }

@@ -11,10 +11,9 @@ import { useStored } from "@/lib/use-stored";
 
 /** Desktop: calendar on the left, the Ang page in the centre, listening on the right. */
 export function DayView({ page }: { page: DayPage }) {
-  const { day, dates } = page;
+  const { day, dates, recordingsAreToday } = page;
   const [view, setView] = useStored<View>("hukam:view", "lines");
   const [shown, setShown] = useStored<Shown>("hukam:shown", { en: true, pa: true });
-  const latest = dates.at(-1) === day.date;
 
   return (
     <div className="flex min-h-dvh flex-col bg-card">
@@ -75,23 +74,21 @@ export function DayView({ page }: { page: DayPage }) {
         </aside>
 
         <aside className="flex flex-col gap-4 border-t px-4 py-6 lg:order-3 lg:border-t-0 lg:border-l">
-          <Listen day={day} latest={latest} />
+          <Listen day={day} playable={recordingsAreToday} />
         </aside>
       </div>
     </div>
   );
 }
 
-/**
- * SGPC overwrites the same MP3 URL every morning, so the file at the URL is only this day's
- * on the newest day. Older days show no player rather than the wrong recording.
- */
-function Listen({ day, latest }: { day: Day; latest: boolean }) {
+/** The day's recordings, offered only while the files at SGPC's URLs are still this day's. */
+function Listen({ day, playable }: { day: Day; playable: boolean }) {
   const { recitation, katha } = day.audio;
-  if (!latest || (!recitation && !katha)) {
+  if (!playable || (!recitation && !katha)) {
     return (
       <p className="text-sm text-muted-foreground">
-        Recordings are kept for the latest day only: Darbar Sahib replaces them every morning.
+        Darbar Sahib replaces the recitation and Katha every morning, so they can be played on the
+        day only.
       </p>
     );
   }

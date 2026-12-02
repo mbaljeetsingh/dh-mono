@@ -3,7 +3,6 @@ import banidb from "@dh/core/fixtures/banidb-2026-12-01.json";
 import { describe, expect, it, vi } from "vite-plus/test";
 
 import {
-  amritsarDate,
   BANIDB_TODAY,
   type DayStore,
   dayKey,
@@ -160,12 +159,5 @@ describe("pollHukamnama", () => {
       /503/,
     );
     expect(put).not.toHaveBeenCalled();
-  });
-});
-
-describe("amritsarDate", () => {
-  it("rolls over at midnight IST, 18:30 UTC", () => {
-    expect(amritsarDate(new Date("2026-11-30T18:29:59Z"))).toBe("2026-11-30");
-    expect(amritsarDate(new Date("2026-11-30T18:30:00Z"))).toBe("2026-12-01");
   });
 });
