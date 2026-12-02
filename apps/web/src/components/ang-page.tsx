@@ -5,17 +5,32 @@ import {
   toGurmukhiDigits,
   wordsWithVisraam,
 } from "@dh/core";
-import { Fragment } from "react";
+import { Ellipsis } from "lucide-react";
+import { Fragment, useEffect, useRef } from "react";
 
+import { litVerse, usePlayer } from "@/lib/player";
 import { isHeading, rahaoVerses } from "@/lib/shabad";
 import { sourceName } from "@/lib/sources";
 import { cn } from "@/lib/utils";
 
-export type View = "lines" | "page";
-export type Shown = { en: boolean; pa: boolean };
-
-/** The day's shabad set as a leaf of the Saroop: ruled margin, Ang and Raag at the top. */
-export function AngPage({ day, view, shown }: { day: Day; view: View; shown: Shown }) {
+/**
+ * The day's shabad set as a leaf of the Saroop: ruled margin, Ang and Raag at the top.
+ *
+ * Both views and every translation and transliteration are always rendered; the reader's
+ * settings, as attributes on <html>, decide with CSS which show (styles.css). So the
+ * cached HTML is the same for everyone and nothing flashes while the page loads.
+ */
+export function AngPage({
+  day,
+  onOpenLine,
+  pointedLine,
+}: {
+  day: Day;
+  /** Open the line sheet for a verse. */
+  onOpenLine: (verse: number) => void;
+  /** A verse a link pointed at (`?line=`), marked once and scrolled to. */
+  pointedLine: number | null;
+}) {
   const { shabad, verses } = day;
   const rahao = rahaoVerses(verses);
   const sources = {
@@ -23,11 +38,29 @@ export function AngPage({ day, view, shown }: { day: Day; view: View; shown: Sho
     pa: mainSource(verses.map((v) => v.translations.pa)),
   };
   const headingIndex = verses[0] && isHeading(verses[0].gurmukhi) ? 0 : -1;
+  const lit = usePlayer((s) => litVerse(s, day.date));
+  const leaf = useRef<HTMLElement>(null);
+
+  useFollow(leaf, lit);
+  useEffect(() => {
+    if (pointedLine === null) return;
+    const el = leaf.current?.querySelector(`.view-lines [data-verse="${pointedLine}"]`);
+    el?.scrollIntoView({ block: "center" });
+  }, [pointedLine]);
+
+  // A click on a line opens its sheet, unless the reader was selecting text to copy.
+  function open(verse: number) {
+    if (window.getSelection()?.isCollapsed === false) return;
+    onOpenLine(verse);
+  }
 
   return (
-    <article className="ang-leaf mx-auto flex w-full max-w-[640px] flex-col gap-3 px-6 pt-8 pb-6 sm:px-10">
+    <article
+      ref={leaf}
+      className="ang-leaf mx-auto flex w-full max-w-[640px] flex-col gap-3 px-4 pt-7 pb-6 sm:px-10 sm:pt-8"
+    >
       <header className="flex flex-col items-center gap-2">
-        <p className="flex flex-wrap justify-center gap-x-2.5 font-gurmukhi text-sm font-medium text-muted-foreground">
+        <p className="shabad-info flex flex-wrap justify-center gap-x-2.5 font-gurmukhi text-sm font-medium text-muted-foreground">
           <span lang="pa">ਅੰਗ {toGurmukhiDigits(shabad.ang)}</span>
           <span aria-hidden>·</span>
           <span lang="pa">{shabad.raag.gurmukhi}</span>
@@ -42,52 +75,89 @@ export function AngPage({ day, view, shown }: { day: Day; view: View; shown: Sho
         <div className="ang-rule mx-auto w-1/3" />
       </header>
 
-      {view === "lines" ? (
-        <ol className="flex flex-col gap-4">
-          {verses.map((verse, i) => (
-            <li key={verse.id} className="flex flex-col gap-1 text-center">
-              <Gurbani
-                verse={verse}
-                rahao={rahao.has(i)}
-                className="text-[1.375rem] leading-normal"
-              />
-              {shown.en && verse.translations.en && (
-                <TranslationLine t={verse.translations.en} main={sources.en} lang="en" />
-              )}
-              {shown.pa && verse.translations.pa && (
-                <TranslationLine t={verse.translations.pa} main={sources.pa} lang="pa" />
-              )}
-            </li>
-          ))}
-        </ol>
-      ) : (
-        <div className="flex flex-col gap-2">
-          {headingIndex === 0 && (
-            <Gurbani verse={verses[0]!} className="text-center text-lg leading-normal" />
-          )}
-          {/* One justified block, the way the shabad sits on the Ang. Words stay apart
-              (padchhed) for readability. */}
-          <p
-            lang="pa"
-            className="text-justify font-gurmukhi text-[1.25rem] leading-[1.9] font-semibold text-verse [text-align-last:center]"
+      <ol className="view-lines flex flex-col gap-1.5">
+        {verses.map((verse, i) => (
+          <li
+            key={verse.id}
+            data-verse={i}
+            data-lit={lit === i || undefined}
+            data-pointed={pointedLine === i || undefined}
+            className="verse-line group relative flex cursor-pointer flex-col gap-1 rounded-r-md px-3 py-2 text-center"
+            onClick={() => open(i)}
           >
-            {verses.map((verse, i) =>
-              i === headingIndex ? null : (
-                <Fragment key={verse.id}>
-                  <Gurbani verse={verse} rahao={rahao.has(i)} inline />{" "}
-                </Fragment>
-              ),
+            <Gurbani verse={verse} rahao={rahao.has(i)} className="gurbani-line" />
+            {verse.transliterations.en && (
+              <p lang="en" className="tr-en text-[0.85rem] text-subtle-foreground italic">
+                {verse.transliterations.en}
+              </p>
             )}
-          </p>
-        </div>
-      )}
+            {verse.transliterations.hi && (
+              <p lang="hi" className="tr-hi text-[0.9rem] text-subtle-foreground">
+                {verse.transliterations.hi}
+              </p>
+            )}
+            {verse.translations.en && (
+              <TranslationLine t={verse.translations.en} main={sources.en} lang="en" />
+            )}
+            {verse.translations.pa && (
+              <TranslationLine t={verse.translations.pa} main={sources.pa} lang="pa" />
+            )}
+            {/* Mouse and touch open the sheet from anywhere on the line; keyboards get this. */}
+            <button
+              type="button"
+              className="absolute top-1.5 right-0 grid size-7 place-items-center rounded-md text-subtle-foreground opacity-0 transition-opacity group-hover:opacity-100 hover:bg-accent focus-visible:opacity-100 focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none"
+              aria-label={`Line ${i + 1}: translations, timings and sharing`}
+              onClick={(e) => {
+                e.stopPropagation();
+                onOpenLine(i);
+              }}
+            >
+              <Ellipsis className="size-4" />
+            </button>
+          </li>
+        ))}
+      </ol>
+
+      <div className="view-page flex flex-col gap-2">
+        {headingIndex === 0 && (
+          <Gurbani verse={verses[0]!} className="gurbani-page-heading text-center" />
+        )}
+        {/* One justified block, the way the shabad sits on the Ang. Words stay apart
+            (padchhed) for readability unless Larivaar is on. */}
+        <p
+          lang="pa"
+          className="gurbani gurbani-page text-justify font-gurmukhi font-semibold text-verse [text-align-last:center]"
+        >
+          {verses.map((verse, i) =>
+            i === headingIndex ? null : (
+              <Fragment key={verse.id}>
+                <span
+                  data-verse={i}
+                  data-lit={lit === i || undefined}
+                  className="verse-inline cursor-pointer rounded-sm focus-visible:ring-2 focus-visible:ring-ring/50 focus-visible:outline-none"
+                  role="button"
+                  tabIndex={0}
+                  onClick={() => open(i)}
+                  onKeyDown={(e) => {
+                    if (e.key !== "Enter" && e.key !== " ") return;
+                    e.preventDefault();
+                    onOpenLine(i);
+                  }}
+                >
+                  <Gurbani verse={verse} rahao={rahao.has(i)} inline />
+                </span>{" "}
+              </Fragment>
+            ),
+          )}
+        </p>
+      </div>
 
       <footer className="mt-2 flex flex-col items-center gap-0.5 text-center text-xs text-subtle-foreground">
-        {view === "lines" && shown.en && sources.en && (
-          <p>English translation: {sourceName(sources.en)}</p>
+        {sources.en && (
+          <p className="t-en only-lines">English translation: {sourceName(sources.en)}</p>
         )}
-        {view === "lines" && shown.pa && sources.pa && (
-          <p>
+        {sources.pa && (
+          <p className="t-pa only-lines">
             <span lang="pa" className="font-gurmukhi">
               ਪੰਜਾਬੀ ਟੀਕਾ
             </span>
@@ -100,8 +170,38 @@ export function AngPage({ day, view, shown }: { day: Day; view: View; shown: Sho
   );
 }
 
-/** A verse in bold Khalsa blue, visraam words coloured: amber the main pause, green the shorter. */
-function Gurbani({
+/**
+ * Keep the lit line in view while it plays, without fighting the reader: only when it has
+ * left the screen, and not within a few seconds of the reader scrolling themselves.
+ */
+function useFollow(leaf: React.RefObject<HTMLElement | null>, lit: number | null) {
+  const lastUserScroll = useRef(0);
+  useEffect(() => {
+    const mark = () => (lastUserScroll.current = Date.now());
+    window.addEventListener("wheel", mark, { passive: true });
+    window.addEventListener("touchmove", mark, { passive: true });
+    return () => {
+      window.removeEventListener("wheel", mark);
+      window.removeEventListener("touchmove", mark);
+    };
+  }, []);
+  useEffect(() => {
+    if (lit === null || Date.now() - lastUserScroll.current < 4000) return;
+    const view = document.documentElement.dataset.view === "page" ? "view-page" : "view-lines";
+    const el = leaf.current?.querySelector<HTMLElement>(`.${view} [data-verse="${lit}"]`);
+    if (!el) return;
+    const r = el.getBoundingClientRect();
+    if (r.top >= 64 && r.bottom <= window.innerHeight - 96) return;
+    const smooth = !matchMedia("(prefers-reduced-motion: reduce)").matches;
+    el.scrollIntoView({ block: "center", behavior: smooth ? "smooth" : "auto" });
+  }, [leaf, lit]);
+}
+
+/**
+ * A verse in bold Khalsa blue, visraam words coloured: amber the main pause, green the
+ * shorter. Word gaps are their own spans so Larivaar can close them up with CSS.
+ */
+export function Gurbani({
   verse,
   rahao = false,
   inline = false,
@@ -118,18 +218,16 @@ function Gurbani({
     <Tag
       lang="pa"
       className={cn(
-        "font-gurmukhi text-verse",
+        "gurbani font-gurmukhi text-verse",
         rahao ? "font-extrabold" : inline ? "font-semibold" : "font-bold",
         className,
       )}
     >
       {words.map((w, i) => (
         <Fragment key={i}>
-          {i > 0 && " "}
+          {i > 0 && <span className="w-sep"> </span>}
           {w.visraam ? (
-            <span className={w.visraam === "main" ? "text-visraam-main" : "text-visraam-secondary"}>
-              {w.text}
-            </span>
+            <span className={w.visraam === "main" ? "vis-main" : "vis-secondary"}>{w.text}</span>
           ) : (
             w.text
           )}
@@ -154,8 +252,8 @@ function TranslationLine({
       className={cn(
         "mx-auto max-w-[52ch] text-pretty",
         lang === "en"
-          ? "text-[0.9rem] leading-snug text-muted-foreground"
-          : "font-gurmukhi text-[0.95rem] leading-normal text-teeka",
+          ? "t-en text-[calc(0.9rem*var(--gurbani-scale,1))] leading-snug text-muted-foreground"
+          : "t-pa font-gurmukhi text-[calc(0.95rem*var(--gurbani-scale,1))] leading-normal text-teeka",
       )}
     >
       {t.text}

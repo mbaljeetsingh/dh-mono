@@ -3,3 +3,5 @@
 .void-wrangler.jsonc
 .tanstack/
 .cloudflare/
+# Local copies of SGPC recordings for trying read-along in dev (vite.config.ts). Never committed or deployed.
+.dev-audio/
