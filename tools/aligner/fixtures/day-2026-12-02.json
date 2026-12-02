@@ -1,0 +1,414 @@
+{
+  "version": 1,
+  "date": "2026-12-02",
+  "place": {
+    "id": "darbar-sahib",
+    "name": "Sri Darbar Sahib, Amritsar"
+  },
+  "shabad": {
+    "id": 2560,
+    "ang": 671,
+    "raag": {
+      "gurmukhi": "ਰਾਗੁ ਧਨਾਸਰੀ",
+      "english": "Raag Dhanaasree"
+    },
+    "writer": {
+      "english": "Guru Arjan Dev Ji"
+    },
+    "source": {
+      "gurmukhi": "ਸ੍ਰੀ ਗੁਰੂ ਗ੍ਰੰਥ ਸਾਹਿਬ ਜੀ",
+      "english": "Sri Guru Granth Sahib Ji"
+    }
+  },
+  "verses": [
+    {
+      "id": 29029,
+      "gurmukhi": "ਧਨਾਸਰੀ ਮਹਲਾ ੫ ॥",
+      "larivaar": "ਧਨਾਸਰੀਮਹਲਾ੫॥",
+      "visraam": [
+        {
+          "word": 0,
+          "kind": "secondary"
+        }
+      ],
+      "translations": {
+        "en": {
+          "text": "Dhanaasaree, Fifth Mehla:",
+          "source": "bdb"
+        },
+        "pa": {
+          "text": "ਧਨਾਸਰੀ ਪੰਜਵੀਂ ਪਾਤਿਸ਼ਾਹੀ।",
+          "source": "ms"
+        },
+        "es": {
+          "text": "Dhanasri, Mejl Guru Aryan, Quinto Canal Divino.",
+          "source": "sn"
+        }
+      },
+      "transliterations": {
+        "en": "dhanaasaree mahalaa panjavaa ||",
+        "hi": "धनासरी महला ५ ॥",
+        "ur": "دھناسریِ مهلا ۵ ۔۔",
+        "ipa": "t̪ənɑsəri məhəlɑ pəŋd͡ʒʋɑ."
+      }
+    },
+    {
+      "id": 29030,
+      "gurmukhi": "ਜਿਸ ਕਾ ਤਨੁ ਮਨੁ ਧਨੁ ਸਭੁ ਤਿਸ ਕਾ ਸੋਈ ਸੁਘੜੁ ਸੁਜਾਨੀ ॥",
+      "larivaar": "ਜਿਸਕਾਤਨੁਮਨੁਧਨੁਸਭੁਤਿਸਕਾਸੋਈਸੁਘੜੁਸੁਜਾਨੀ॥",
+      "visraam": [
+        {
+          "word": 7,
+          "kind": "main"
+        },
+        {
+          "word": 3,
+          "kind": "secondary"
+        }
+      ],
+      "translations": {
+        "en": {
+          "text": "Body, mind, wealth and everything belong to Him; He alone is all-wise and all-knowing.",
+          "source": "bdb"
+        },
+        "pa": {
+          "text": "ਹੇ ਭਾਈ! ਜਿਸ ਪ੍ਰਭੂ ਦਾ ਦਿੱਤਾ ਹੋਇਆ ਇਹ ਸਰੀਰ ਤੇ ਮਨ ਹੈ, ਇਹ ਸਾਰਾ ਧਨ-ਪਦਾਰਥ ਭੀ ਉਸੇ ਦਾ ਦਿੱਤਾ ਹੋਇਆ ਹੈ, ਉਹੀ ਸੁਚੱਜਾ ਹੈ ਤੇ ਸਿਆਣਾ ਹੈ ।",
+          "source": "ss"
+        },
+        "hi": {
+          "text": "हे भाई ! जिस प्रभू का दिया हुआ ये शरीर और मन है।ये सारा धन-पदार्थ भी उसी का दिया हुआ है।वही सुचॅजा है और समझदार है।",
+          "source": "ss"
+        },
+        "es": {
+          "text": "Solo es Todo Sabio, Aquél a quien pertenecen nuestro cuerpo, mente y riquezas.",
+          "source": "sn"
+        }
+      },
+      "transliterations": {
+        "en": "jis kaa tan man dhan sabh tis kaa soiee sughaR sujaanee ||",
+        "hi": "जिस का तनु मनु धनु सभु तिस का सोई सुघड़ु सुजानी ॥",
+        "ur": "جِس کا تن من دھن سبھ تس کا سوای سُگھڑ سُجانیِ ۔۔",
+        "ipa": "d͡ʒɪs kɑ t̪ən mən t̪ən səɓ t̪ɪs kɑ sɔei sʊGʰəɽ sʊd͡ʒɑni."
+      }
+    },
+    {
+      "id": 29031,
+      "gurmukhi": "ਤਿਨ ਹੀ ਸੁਣਿਆ ਦੁਖੁ ਸੁਖੁ ਮੇਰਾ ਤਉ ਬਿਧਿ ਨੀਕੀ ਖਟਾਨੀ ॥੧॥",
+      "larivaar": "ਤਿਨਹੀਸੁਣਿਆਦੁਖੁਸੁਖੁਮੇਰਾਤਉਬਿਧਿਨੀਕੀਖਟਾਨੀ॥੧॥",
+      "visraam": [
+        {
+          "word": 5,
+          "kind": "main"
+        }
+      ],
+      "translations": {
+        "en": {
+          "text": "He listens to my pains and pleasures, and then my condition improves. ||1||",
+          "source": "bdb"
+        },
+        "pa": {
+          "text": "ਅਸਾਂ ਜੀਵਾਂ ਦਾ ਦੁੱਖ ਸੁਖ (ਸਦਾ) ਉਸ ਪਰਮਾਤਮਾ ਨੇ ਹੀ ਸੁਣਿਆ ਹੈ, (ਜਦੋਂ ਉਹ ਸਾਡੀ ਅਰਦਾਸ-ਅਰਜ਼ੋਈ ਸੁਣਦਾ ਹੈ) ਤਦੋਂ (ਸਾਡੀ) ਹਾਲਤ ਚੰਗੀ ਬਣ ਜਾਂਦੀ ਹੈ ।੧",
+          "source": "ss"
+        },
+        "hi": {
+          "text": "हम जीवों का दुख-सुख (सदा) उस परमात्मा ने ही सुना है।(जब वह हमारी प्रार्थना आरजू सुनता है) तब (हमारी) हालत अच्छी बन जाती है। 1।",
+          "source": "ss"
+        },
+        "es": {
+          "text": "Sólo ese Dios escucha y sabe de mis dichas y de mis tristezas. Es así como mi mente se vuelve íntegra. (1)",
+          "source": "sn"
+        }
+      },
+      "transliterations": {
+        "en": "tin hee suniaa dhukh sukh meraa tau bidh neekee khaTaanee ||1||",
+        "hi": "तिन ही सुणिआ दुखु सुखु मेरा तउ बिधि नीकी खटानी ॥१॥",
+        "ur": "تٍن هیِ سُݨآ دُکھ سُکھ مےرا تا بدھ نیِکیِ کھٹانیِ ۔۔۱۔۔",
+        "ipa": "t̪ɪn hi sʊɳɪəɑ d̪ʊkʰ sʊkʰ merɑ t̪o bɪt̪ə̀ niki kʰəʈɑni.1."
+      }
+    },
+    {
+      "id": 29032,
+      "gurmukhi": "ਜੀਅ ਕੀ ਏਕੈ ਹੀ ਪਹਿ ਮਾਨੀ ॥",
+      "larivaar": "ਜੀਅਕੀਏਕੈਹੀਪਹਿਮਾਨੀ॥",
+      "visraam": [
+        {
+          "word": 1,
+          "kind": "main"
+        }
+      ],
+      "translations": {
+        "en": {
+          "text": "My soul is satisfied with the One Lord alone.",
+          "source": "bdb"
+        },
+        "pa": {
+          "text": "ਹੇ ਭਾਈ! ਜਿੰਦ ਦੀ (ਅਰਦਾਸ) ਇਕ ਪਰਮਾਤਮਾ ਦੇ ਕੋਲ ਹੀ ਮੰਨੀ ਜਾਂਦੀ ਹੈ",
+          "source": "ss"
+        },
+        "hi": {
+          "text": "हे भाई ! जिंद की (अरदास) एक परमात्मा के पास ही मानी जाती है।",
+          "source": "ss"
+        },
+        "es": {
+          "text": "Mi mente está satisfecha con mi Único Señor.",
+          "source": "sn"
+        }
+      },
+      "transliterations": {
+        "en": "jeea kee ekai hee peh maanee ||",
+        "hi": "जीअ की एकै ही पहि मानी ॥",
+        "ur": "جیِا کیِ اےکَے هیِ پهِ مانیِ ۔۔",
+        "ipa": "d͡ʒiə ki eekæ hi pəh mɑni."
+      }
+    },
+    {
+      "id": 29033,
+      "gurmukhi": "ਅਵਰਿ ਜਤਨ ਕਰਿ ਰਹੇ ਬਹੁਤੇਰੇ ਤਿਨ ਤਿਲੁ ਨਹੀ ਕੀਮਤਿ ਜਾਨੀ ॥ ਰਹਾਉ ॥",
+      "larivaar": "ਅਵਰਿਜਤਨਕਰਿਰਹੇਬਹੁਤੇਰੇਤਿਨਤਿਲੁਨਹੀਕੀਮਤਿਜਾਨੀ॥ਰਹਾਉ॥",
+      "visraam": [
+        {
+          "word": 4,
+          "kind": "main"
+        }
+      ],
+      "translations": {
+        "en": {
+          "text": "People make all sorts of other efforts, but they have no value at all. ||Pause||",
+          "source": "bdb"
+        },
+        "pa": {
+          "text": "(ਪਰਮਾਤਮਾ ਦੇ ਆਸਰੇ ਤੋਂ ਬਿਨਾ ਲੋਕ) ਹੋਰ ਬਥੇਰੇ ਜਤਨ ਕਰ ਕੇ ਥੱਕ ਜਾਂਦੇ ਹਨ, ਉਹਨਾਂ ਜਤਨਾਂ ਦਾ ਮੁੱਲ ਇਕ ਤਿਲ ਜਿਤਨਾ ਭੀ ਨਹੀਂ ਸਮਝਿਆ ਜਾਂਦਾ ।ਰਹਾਉ",
+          "source": "ss"
+        },
+        "hi": {
+          "text": "(परमात्मा के आसरे के बिना लोग) और ज्यादा यत्न करके थक जाते हैं।उन प्रयत्नों का मूल्य एक तिल जितना भी नहीं समझा जाता।रहाउ।",
+          "source": "ss"
+        },
+        "es": {
+          "text": "He hecho muchos otros esfuerzos, pero mi mente no les da ningún valor. (Pausa)",
+          "source": "sn"
+        }
+      },
+      "transliterations": {
+        "en": "avar jatan kar rahe bahutere tin til nahee keemat jaanee || rahaau ||",
+        "hi": "अवरि जतन करि रहे बहुतेरे तिन तिलु नही कीमति जानी ॥ रहाउ ॥",
+        "ur": "اور جتن کر رهے بهُتےرے تن تل نهیِ کیِمت جانیِ ۔۔ رهاا ۔۔",
+        "ipa": "əʋər d͡ʒət̪ən kər rəhe bəhʊt̪ere t̪ɪn t̪ɪl nəhi kimət̪ d͡ʒɑni. rəhɑo."
+      }
+    },
+    {
+      "id": 29034,
+      "gurmukhi": "ਅੰਮ੍ਰਿਤ ਨਾਮੁ ਨਿਰਮੋਲਕੁ ਹੀਰਾ ਗੁਰਿ ਦੀਨੋ ਮੰਤਾਨੀ ॥",
+      "larivaar": "ਅੰਮ੍ਰਿਤਨਾਮੁਨਿਰਮੋਲਕੁਹੀਰਾਗੁਰਿਦੀਨੋਮੰਤਾਨੀ॥",
+      "visraam": [
+        {
+          "word": 3,
+          "kind": "main"
+        }
+      ],
+      "translations": {
+        "en": {
+          "text": "The Ambrosial Naam, the Name of the Lord, is a priceless jewel. The Guru has given me this advice.",
+          "source": "bdb"
+        },
+        "pa": {
+          "text": "ਹੇ ਭਾਈ! ਪਰਮਾਤਮਾ ਦਾ ਨਾਮ ਆਤਮਕ ਜੀਵਨ ਦੇਣ ਵਾਲਾ ਹੈ, ਨਾਮ ਇਕ ਐਸਾ ਹੀਰਾ ਹੈ ਜੇਹੜਾ ਕਿਸੇ ਮੁੱਲ ਤੋਂ ਨਹੀਂ ਮਿਲ ਸਕਦਾ ।",
+          "source": "ss"
+        },
+        "hi": {
+          "text": "हे भाई ! परमात्मा का नाम आत्मिक जीवन देने वाला है।नाम एक ऐसा हीरा है जो किसी मूल्य से नहीं मिल सकता।गुरू ने ये नाम-मंत्र (जिसय मनुष्य को) दे दिया।",
+          "source": "ss"
+        },
+        "es": {
+          "text": "El Naam Ambrosial, el Nombre del Señor, es la Joya Preciosa, esto lo aprendí del Guru.",
+          "source": "sn"
+        }
+      },
+      "transliterations": {
+        "en": "a(n)mirat naam niramolak heeraa gur dheeno ma(n)taanee ||",
+        "hi": "अंमृत नामु निरमोलकु हीरा गुरि दीनो मंतानी ॥",
+        "ur": "اںمرت نام نرمولک هیِرا گُر دیٍنو مںتانیِ ۔۔",
+        "ipa": "əŋmɪɹət̪ nɑm nɪrəmɔlək hirɑ Gʊr d̪inɔ məŋt̪ɑni."
+      }
+    },
+    {
+      "id": 29035,
+      "gurmukhi": "ਡਿਗੈ ਨ ਡੋਲੈ ਦ੍ਰਿੜੁ ਕਰਿ ਰਹਿਓ ਪੂਰਨ ਹੋਇ ਤ੍ਰਿਪਤਾਨੀ ॥੨॥",
+      "larivaar": "ਡਿਗੈਨਡੋਲੈਦ੍ਰਿੜੁਕਰਿਰਹਿਓਪੂਰਨਹੋਇਤ੍ਰਿਪਤਾਨੀ॥੨॥",
+      "visraam": [
+        {
+          "word": 5,
+          "kind": "main"
+        }
+      ],
+      "translations": {
+        "en": {
+          "text": "It cannot be lost, and it cannot be shaken off; it remains steady, and I am perfectly satisfied with it. ||2||",
+          "source": "bdb"
+        },
+        "pa": {
+          "text": "ਗੁਰੂ ਨੇ ਇਹ ਨਾਮ-ਮੰਤਰ (ਜਿਸ ਮਨੁੱਖ ਨੂੰ) ਦੇ ਦਿੱਤਾ, ਉਹ ਮਨੁੱਖ (ਵਿਕਾਰਾਂ ਵਿਚ) ਡਿੱਗਦਾ ਨਹੀਂ, ਡੋਲਦਾ ਨਹੀਂ, ਉਹ ਮਨੁੱਖ ਪੱਕੇ ਇਰਾਦੇ ਵਾਲਾ ਬਣ ਜਾਂਦਾ ਹੈ, ਉਹ ਮੁਕੰਮਲ ਤੌਰ ਤੇ (ਮਾਇਆ ਵਲੋਂ) ਸੰਤੋਖੀ ਰਹਿੰਦਾ ਹੈ ।੨।",
+          "source": "ss"
+        },
+        "hi": {
+          "text": "वह मनुष्य (विकारों में) गिरता नहीं।डोलता नहीं।वह मनुष्य पक्के इरादे वाला बन जाता है।वह मुक्मल तौर पर (माया की ओर से) संतुष्ट रहता है। 2।",
+          "source": "ss"
+        },
+        "es": {
+          "text": "No se puede perder y ser alterado, “permanece constante”, este Mantra está profundamente engarzado en mi mente y me provee de total satisfacción. (2)",
+          "source": "sn"
+        }
+      },
+      "transliterations": {
+        "en": "ddigai na ddolai dhiraR kar rahio pooran hoi tirapataanee ||2||",
+        "hi": "डिगै न डोलै दृड़ु करि रहिओ पूरन होइ तृपतानी ॥२॥",
+        "ur": "ڈِگَے ن ڈولَے درڑ کر رهِاو پُورن هوا ترپتانیِ ۔۔۲۔۔",
+        "ipa": "ɖɪGæ nə ɖɔlæ d̪ɪɹəɽ kər rəhɪo purən hɔeɪ t̪ɪɹəpət̪ɑni.2."
+      }
+    },
+    {
+      "id": 29036,
+      "gurmukhi": "ਓਇ ਜੁ ਬੀਚ ਹਮ ਤੁਮ ਕਛੁ ਹੋਤੇ ਤਿਨ ਕੀ ਬਾਤ ਬਿਲਾਨੀ ॥",
+      "larivaar": "ਓਇਜੁਬੀਚਹਮਤੁਮਕਛੁਹੋਤੇਤਿਨਕੀਬਾਤਬਿਲਾਨੀ॥",
+      "visraam": [
+        {
+          "word": 6,
+          "kind": "main"
+        }
+      ],
+      "translations": {
+        "en": {
+          "text": "Those things which tore me away from You, Lord, are now gone.",
+          "source": "bdb"
+        },
+        "pa": {
+          "text": "ਹੇ ਭਾਈ! ਜਿਸ ਮਨੁੱਖ ਨੂੰ ਗੁਰੂ ਪਾਸੋਂ ਨਾਮ-ਹੀਰਾ ਮਿਲ ਜਾਂਦਾ ਹੈ, ਉਸ ਦੇ ਅੰਦਰੋਂ) ਉਹਨਾਂ ਮੇਰ-ਤੇਰ ਵਾਲੇ ਸਾਰੇ ਵਿਤਕਰਿਆਂ ਦੀ ਗੱਲ ਮੁੱਕ ਜਾਂਦੀ ਹੈ ਜੋ ਜਗਤ ਵਿਚ ਬੜੇ ਪ੍ਰਬਲ ਹਨ ।",
+          "source": "ss"
+        },
+        "hi": {
+          "text": "(हे भाई ! जिस मनुष्य को गुरू की तरफ से नाम-हीरा मिल जाता है।उसके अंदर से) उस मेर-तेर वाले सारे भेदभाव वाली बात खत्म हो जाती है जो जगत में बड़े प्रबल हैं।",
+          "source": "ss"
+        },
+        "es": {
+          "text": "Eso que me alejó de Ti y me destrozó, oh mi Señor, ahora se ha ido.",
+          "source": "sn"
+        }
+      },
+      "transliterations": {
+        "en": "oi ju beech ham tum kachh hote tin kee baat bilaanee ||",
+        "hi": "ओइ जु बीच हम तुम कछु होते तिन की बात बिलानी ॥",
+        "ur": "اوِا جُ بیِچ هم تُم کچھ هوتے تن کیِ بات بلانیِ ۔۔",
+        "ipa": "oeɪ d͡ʒ bit͡ʃ həm t̪ʊm kəɕ hɔt̪e t̪ɪn ki bɑt̪ bɪlɑni."
+      }
+    },
+    {
+      "id": 29037,
+      "gurmukhi": "ਅਲੰਕਾਰ ਮਿਲਿ ਥੈਲੀ ਹੋਈ ਹੈ ਤਾ ਤੇ ਕਨਿਕ ਵਖਾਨੀ ॥੩॥",
+      "larivaar": "ਅਲੰਕਾਰਮਿਲਿਥੈਲੀਹੋਈਹੈਤਾਤੇਕਨਿਕਵਖਾਨੀ॥੩॥",
+      "visraam": [],
+      "translations": {
+        "en": {
+          "text": "When golden ornaments are melted down into a lump, they are still said to be gold. ||3||",
+          "source": "bdb"
+        },
+        "pa": {
+          "text": "ਉਸ ਮਨੁੱਖ ਨੂੰ ਹਰ ਪਾਸੇ ਪਰਮਾਤਮਾ ਹੀ ਇਉਂ ਦਿੱਸਦਾ ਹੈ, ਜਿਵੇਂ) ਅਨੇਕਾਂ ਗਹਣੇ ਮਿਲ ਕੇ (ਗਾਲੇ ਜਾ ਕੇ) ਰੈਣੀ ਬਣ ਜਾਂਦੀ ਹੈ, ਤੇ, ਉਸ ਢੇਲੀ ਤੋਂ ਉਹ ਸੋਨਾ ਹੀ ਅਖਵਾਂਦੀ ਹੈ ।੩।",
+          "source": "ss"
+        },
+        "hi": {
+          "text": "(उस मनुष्य को हर तरफ से परमात्मा ही ऐसा दिखता है।जैसे) अनेकों गहने मिल के (गलाए जाने पर) रैणी बन जाते हैं।और उस ढेली के रूप में भी वह सोना ही कहलाते हैं। 3।",
+          "source": "ss"
+        },
+        "es": {
+          "text": "Así como los ornamentos dorados fueron echados al fuego y fundidos, y siguen siendo oro. (3)",
+          "source": "sn"
+        }
+      },
+      "transliterations": {
+        "en": "ala(n)kaar mil thailee hoiee hai taa te kanik vakhaanee ||3||",
+        "hi": "अलंकार मिलि थैली होई है ता ते कनिक वखानी ॥३॥",
+        "ur": "الµکار مل تھَےلیِ هوای هَے تا تے کنِک وکھانیِ ۔۔۳۔۔",
+        "ipa": "ələⁿkɑr mɪl t̪ʰæli hɔei hæ t̪ɑ t̪e kənɪk ʋəkʰɑni.3."
+      }
+    },
+    {
+      "id": 29038,
+      "gurmukhi": "ਪ੍ਰਗਟਿਓ ਜੋਤਿ ਸਹਜ ਸੁਖ ਸੋਭਾ ਬਾਜੇ ਅਨਹਤ ਬਾਨੀ ॥",
+      "larivaar": "ਪ੍ਰਗਟਿਓਜੋਤਿਸਹਜਸੁਖਸੋਭਾਬਾਜੇਅਨਹਤਬਾਨੀ॥",
+      "visraam": [
+        {
+          "word": 4,
+          "kind": "main"
+        },
+        {
+          "word": 1,
+          "kind": "secondary"
+        }
+      ],
+      "translations": {
+        "en": {
+          "text": "The Divine Light has illuminated me, and I am filled with celestial peace and glory; the unstruck melody of the Lord's Bani resounds within me.",
+          "source": "bdb"
+        },
+        "pa": {
+          "text": "ਹੇ ਭਾਈ! ਜਿਸ ਮਨੁੱਖ ਦੇ ਅੰਦਰ ਗੁਰੂ ਦੀ ਕਿਰਪਾ ਨਾਲ) ਪਰਮਾਤਮਾ ਦੀ ਜੋਤਿ ਦਾ ਪਰਕਾਸ਼ ਹੋ ਜਾਂਦਾ ਹੈ, ਉਸ ਦੇ ਅੰਦਰ ਆਤਮਕ ਅਡੋਲਤਾ ਦੇ ਆਨੰਦ ਪੈਦਾ ਹੋ ਜਾਂਦੇ ਹਨ,",
+          "source": "ss"
+        },
+        "hi": {
+          "text": "(हे भाई ! जिस मनुष्य के अंदर गुरू की कृपा से) परमात्मा की ज्योति का प्रकाश हो जाता है।उसके अंदर आत्मिक अडोलता के आनंद पैदा हो जाते हैं।उसको हर जगह शोभा मिलती है।उसके हृदय में सिफत सालाह की बाणी के (मानो) एक-रस बाजे बजते रहते हैं।",
+          "source": "ss"
+        },
+        "es": {
+          "text": "Mi mente está iluminada con la Divina Luz de Dios, y está llena de Gloria, de Paz y de la Alabanza a Dios y en mi interior resuena la Melodía Celestial del Bani del Señor.",
+          "source": "sn"
+        }
+      },
+      "transliterations": {
+        "en": "pragaTio jot sahaj sukh sobhaa baaje anahat baanee ||",
+        "hi": "प्रगटिओ जोति सहज सुख सोभा बाजे अनहत बानी ॥",
+        "ur": "پرگٹاو جوت سهج سُکھ سوبھا باجے انهت بانیِ ۔۔",
+        "ipa": "pɹəGəʈɪo d͡ʒɔt̪ səhəd͡ʒ sʊkʰ sɔɓɑ bɑd͡ʒe ənəhət̪ bɑni."
+      }
+    },
+    {
+      "id": 29039,
+      "gurmukhi": "ਕਹੁ ਨਾਨਕ ਨਿਹਚਲ ਘਰੁ ਬਾਧਿਓ ਗੁਰਿ ਕੀਓ ਬੰਧਾਨੀ ॥੪॥੫॥",
+      "larivaar": "ਕਹੁਨਾਨਕਨਿਹਚਲਘਰੁਬਾਧਿਓਗੁਰਿਕੀਓਬੰਧਾਨੀ॥੪॥੫॥",
+      "visraam": [
+        {
+          "word": 4,
+          "kind": "main"
+        },
+        {
+          "word": 1,
+          "kind": "secondary"
+        }
+      ],
+      "translations": {
+        "en": {
+          "text": "Says Nanak, I have built my eternal home; the Guru has constructed it for me. ||4||5||",
+          "source": "bdb"
+        },
+        "pa": {
+          "text": "ਉਸ ਨੂੰ ਹਰ ਥਾਂ ਸੋਭਾ ਮਿਲਦੀ ਹੈ, ਉਸ ਦੇ ਹਿਰਦੇ ਵਿਚ ਸਿਫ਼ਤਿ-ਸਾਲਾਹ ਦੀ ਬਾਣੀ ਦੇ (ਮਾਨੋ) ਇਕ-ਰਸ ਵਾਜੇ ਵੱਜਦੇ ਰਹਿੰਦੇ ਹਨ । ਹੇ ਨਾਨਕ! ਆਖ—ਗੁਰੂ ਨੇ ਜਿਸ ਮਨੁੱਖ ਵਾਸਤੇ ਇਹ ਪ੍ਰਬੰਧ ਕਰ ਦਿੱਤਾ, ਉਹ ਮਨੁੱਖ ਸਦਾ ਲਈ ਪ੍ਰਭੂ-ਚਰਨਾਂ ਵਿਚ ਟਿਕਾਣਾ ਪ੍ਰਾਪਤ ਕਰ ਲੈਂਦਾ ਹੈ ।੪।੫।",
+          "source": "ss"
+        },
+        "hi": {
+          "text": "हे नानक ! कह– गुरू ने जिस मनुष्य के वास्ते ये प्रबंध कर दिया।वह मनुष्य सदा के लिए प्रभू-चरनों में ठिकाना प्राप्त कर लेता है। 4। 5।",
+          "source": "ss"
+        },
+        "es": {
+          "text": "Dice Nanak, he construido mi Hogar Eterno, el Guru lo construyó para mí. (4-5)",
+          "source": "sn"
+        }
+      },
+      "transliterations": {
+        "en": "kahu naanak nihachal ghar baadhio gur keeo ba(n)dhaanee ||4||5||",
+        "hi": "कहु नानक निहचल घरु बाधिओ गुरि कीओ बंधानी ॥४॥५॥",
+        "ur": "کهُ نانک نهچل گھر بادھاو گُر کیِاو بںدھانیِ ۔۔۴۔۔۵۔۔",
+        "ipa": "kəh nɑnək nɪhət͡ʃəl Gʰər bɑt̪ɪo Gʊr kio bəŋt̪ɑni.4.5."
+      }
+    }
+  ],
+  "audio": {}
+}

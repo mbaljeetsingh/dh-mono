@@ -48,6 +48,22 @@ importers:
 
   packages/tokens: {}
 
+  tools/aligner:
+    dependencies:
+      '@dh/core':
+        specifier: workspace:*
+        version: link:../../packages/core
+    devDependencies:
+      '@types/node':
+        specifier: 'catalog:'
+        version: 26.6.11
+      typescript:
+        specifier: 'catalog:'
+        version: 7.0.2
+      vite-plus:
+        specifier: 'catalog:'
+        version: 1.8.0(@types/node@26.6.11)(@vitest/ui@5.1.1(vitest@5.1.1))(typescript@7.0.2)
+
 packages:
 
   '@babel/code-frame@7.29.7':

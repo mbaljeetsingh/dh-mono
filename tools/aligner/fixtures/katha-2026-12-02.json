@@ -1,0 +1,55 @@
+{
+  "url": "https://hs.sgpc.net/uploadkatha/katha.mp3",
+  "lastModified": "2026-12-02T03:47:00+00:00",
+  "durationSec": 3659.78,
+  "chapters": [
+    {
+      "start": 9.9,
+      "label": "Shabad read in full"
+    },
+    {
+      "start": 400.3,
+      "verse": 0
+    },
+    {
+      "start": 445.0,
+      "verse": 1
+    },
+    {
+      "start": 618.8,
+      "verse": 2
+    },
+    {
+      "start": 900.7,
+      "verse": 3
+    },
+    {
+      "start": 970.9,
+      "verse": 4
+    },
+    {
+      "start": 1646.55,
+      "verse": 5
+    },
+    {
+      "start": 1945.6,
+      "verse": 6
+    },
+    {
+      "start": 2330.75,
+      "verse": 7
+    },
+    {
+      "start": 2404.6,
+      "verse": 8
+    },
+    {
+      "start": 2499.8,
+      "verse": 9
+    },
+    {
+      "start": 2596.3,
+      "verse": 10
+    }
+  ]
+}

@@ -1,0 +1,81 @@
+# Read-along timings for one day: SGPC's recitation and Katha audio, aligned
+# to that day's Hukamnama (tools/aligner). Modelled on kp-mono's align.yml.
+#
+# By hand for now (Actions -> align -> Run workflow). SGPC overwrites the same
+# two MP3 URLs every day, so only today's audio can be aligned: the run fails
+# unless the files' Last-Modified falls on the date asked for (IST), rather
+# than writing one day's timings against another day's verses.
+#
+# Cost, from kp-mono's measurements of this model on this runner (4 vCPU):
+# one forward pass is RTF ~0.075, the per-window short pass RTF ~0.16. The
+# 7-minute recitation uses both (~2 min); the hour of Katha only the forward
+# pass (~5 min). The ASR model (184 MB) is cached between runs.
+#
+# Output is an artifact (the Day with both audio blocks, validated against
+# @dh/core's schema). Writing it to R2 waits for the web app's poll cron.
+name: align
+on:
+  workflow_dispatch:
+    inputs:
+      date:
+        description: "Day to align, YYYY-MM-DD (IST). Must be today: SGPC keeps only today's audio."
+        required: true
+
+jobs:
+  align:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    concurrency:
+      group: align-${{ inputs.date }}
+      cancel-in-progress: false
+    defaults:
+      run:
+        working-directory: tools/aligner
+    env:
+      DATE: ${{ inputs.date }}
+    steps:
+      - uses: actions/checkout@v5
+      - uses: voidzero-dev/setup-vp@v1.21.2
+        with:
+          node-version-file: .nvmrc
+          cache: true
+      - uses: astral-sh/setup-uv@v5
+        with:
+          enable-cache: true
+          cache-dependency-glob: tools/aligner/pyproject.toml
+      # The key names the pinned revision (runtime.REVISION): a cache hit is
+      # never re-saved, so a key left over from another model would restore
+      # that model forever.
+      - uses: actions/cache@v4
+        with:
+          path: ~/.cache/huggingface
+          key: hf-karansea-ctc-5fd2e89e
+      # Audio is decoded by shelling out to ffmpeg, which the runner image
+      # does not carry and uv cannot install.
+      - run: sudo apt-get update && sudo apt-get install -y ffmpeg
+      - run: uv venv && uv pip install -e .
+
+      - name: Check SGPC's files are this date's
+        run: |
+          for url in https://hs.sgpc.net/uploadhukamnama/hukamnama.mp3 https://hs.sgpc.net/uploadkatha/katha.mp3; do
+            lm=$(curl -sfI "$url" | tr -d '\r' | sed -n 's/^last-modified: //Ip')
+            ist=$(TZ=Asia/Kolkata date -d "$lm" +%F)
+            echo "$url: $lm ($ist IST)"
+            if [ "$ist" != "$DATE" ]; then
+              echo "::error::$url is from $ist, not $DATE; SGPC keeps only the latest file"
+              exit 1
+            fi
+          done
+
+      - run: vpx scripts/day.ts --date "$DATE" --out day.json
+      - run: uv run align --day day.json --kind recitation --out recitation.json
+      - run: uv run align --day day.json --kind katha --out katha.json
+      - run: vpx scripts/validate.ts --day day.json --recitation recitation.json --katha katha.json --out "day-$DATE.json"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: day-${{ inputs.date }}
+          path: |
+            tools/aligner/day-${{ inputs.date }}.json
+            tools/aligner/recitation.json
+            tools/aligner/katha.json

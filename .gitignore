@@ -31,3 +31,9 @@ dist-ssr
 
 # AI agent worktrees
 .claude/worktrees/
+
+# Python (tools/aligner)
+.venv/
+__pycache__/
+*.egg-info/
+tools/aligner/cache/

@@ -1,0 +1,28 @@
+# Python in a TypeScript monorepo, on purpose: this is where the ASR model
+# lives, and its tooling is Python's. Nothing here runs in an app. It runs in
+# GitHub Actions (or by hand), and the apps only read the Day JSON it feeds.
+[project]
+name = "hukam-aligner"
+version = "0.1.0"
+description = "Turns a day's SGPC Hukamnama and Katha audio into read-along data in @dh/core's Day format"
+requires-python = ">=3.11"
+# No torch: the ASR model is an ONNX export on onnxruntime's CPU provider,
+# which is what lets a run fit on a free runner (kp-mono's reason too).
+dependencies = [
+  "onnxruntime",
+  "sentencepiece",
+  "numpy",
+  "huggingface_hub",
+  "soundfile",
+  "rapidfuzz",
+]
+
+[project.scripts]
+align = "hukam_aligner.cli:main"
+
+[build-system]
+requires = ["setuptools>=69"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools.packages.find]
+where = ["src"]
