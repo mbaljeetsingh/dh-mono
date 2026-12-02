@@ -2,7 +2,7 @@ import { Moon, Sun } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
 
-export const THEME_KEY = "hukam:theme";
+export const THEME_KEY = "dh:theme";
 
 /**
  * Runs in <head> before first paint so a dark-mode reader never sees a white flash. The

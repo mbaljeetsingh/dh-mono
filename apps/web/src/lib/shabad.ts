@@ -39,7 +39,7 @@ export function longDate(date: string): string {
 }
 
 export function pageTitle(day: Day): string {
-  return `Hukamnama, ${longDate(day.date)} · Ang ${day.shabad.ang} · Hukam`;
+  return `Hukamnama, ${longDate(day.date)} · Ang ${day.shabad.ang} · Daily Hukamnama`;
 }
 
 export function pageDescription(day: Day): string {

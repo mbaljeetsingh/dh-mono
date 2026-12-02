@@ -13,7 +13,7 @@ import soundfile as sf
 
 from .runtime import SR
 
-UA = "hukam-aligner/0.1"
+UA = "dh-aligner/0.1"
 
 
 def iso(http_date):

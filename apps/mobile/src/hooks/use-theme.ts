@@ -1,7 +1,7 @@
 /**
  * Light, Dark, or whatever the phone says, remembered on this phone.
  *
- * Hukam is light by default (AGENTS.md), so anything unrecognised, including
+ * Daily Hukamnama is light by default (AGENTS.md), so anything unrecognised, including
  * a first launch, reads as Light rather than following the phone.
  *
  * The choice goes to React Native's Appearance, not only to NativeWind:

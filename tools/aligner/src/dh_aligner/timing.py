@@ -4,8 +4,8 @@ crossing refinement.
 Ported from kp-mono packages/aligner/timing.py at 6f51797 (2026-11-02):
 `shifted`, `frames_of`, `align_two_scale` and `refine_boundaries` are
 unchanged. The constants are kp-mono's, measured on kirtan; see where each is
-used for whether Hukam's speech needed them different. Dropped: fetching,
-caching, Supabase and the per-rendition span logic, which Hukam has no use for
+used for whether Daily Hukamnama's speech needed them different. Dropped: fetching,
+caching, Supabase and the per-rendition span logic, which Daily Hukamnama has no use for
 (one recording, one shabad).
 """
 

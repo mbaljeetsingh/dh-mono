@@ -12,15 +12,15 @@ import { useStored } from "@/lib/use-stored";
 /** Desktop: calendar on the left, the Ang page in the centre, listening on the right. */
 export function DayView({ page }: { page: DayPage }) {
   const { day, dates, recordingsAreToday } = page;
-  const [view, setView] = useStored<View>("hukam:view", "lines");
-  const [shown, setShown] = useStored<Shown>("hukam:shown", { en: true, pa: true });
+  const [view, setView] = useStored<View>("dh:view", "lines");
+  const [shown, setShown] = useStored<Shown>("dh:shown", { en: true, pa: true });
 
   return (
     <div className="flex min-h-dvh flex-col bg-card">
       <header className="sticky top-0 z-10 border-b bg-background/95 backdrop-blur">
         <div className="mx-auto flex max-w-[1240px] items-center gap-3 px-4 py-2.5">
           <Link to="/" className="text-base font-semibold tracking-tight">
-            Hukam
+            Daily Hukamnama
           </Link>
           <div className="min-w-0 flex-1 truncate text-sm text-muted-foreground">
             <time dateTime={day.date}>{longDate(day.date)}</time>

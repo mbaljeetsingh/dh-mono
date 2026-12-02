@@ -1,4 +1,4 @@
-# Hukam (dh-mono)
+# Daily Hukamnama (dh-mono)
 
 The daily Hukamnama from Sri Darbar Sahib, Amritsar: the text as it sits on the Ang, its recitation and Katha with every line lit as it is read, an alert the moment it's published, and a WhatsApp Status image worth sharing. iOS, Android and web.
 

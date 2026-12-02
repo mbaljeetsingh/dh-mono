@@ -17,7 +17,7 @@ export type ReadingSettings = {
   textSize: number;
 };
 
-export const READING_KEY = "hukam:reading";
+export const READING_KEY = "dh:reading";
 
 export const TEXT_SIZE = { min: 16, max: 32, step: 2 } as const;
 

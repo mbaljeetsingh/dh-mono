@@ -2,7 +2,7 @@
 # lives, and its tooling is Python's. Nothing here runs in an app. It runs in
 # GitHub Actions (or by hand), and the apps only read the Day JSON it feeds.
 [project]
-name = "hukam-aligner"
+name = "dh-aligner"
 version = "0.1.0"
 description = "Turns a day's SGPC Hukamnama and Katha audio into read-along data in @dh/core's Day format"
 requires-python = ">=3.11"
@@ -18,7 +18,7 @@ dependencies = [
 ]
 
 [project.scripts]
-align = "hukam_aligner.cli:main"
+align = "dh_aligner.cli:main"
 
 [build-system]
 requires = ["setuptools>=69"]

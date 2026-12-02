@@ -3,7 +3,7 @@
 Ported from kp-mono packages/aligner/runtime.py at 6f51797 (2026-11-02). Kept:
 the pinned model, chunked emissions, greedy CTC decode, the window grid and
 both transcription passes, unchanged. Dropped: Supabase, the transcript
-bucket and BaniDB, which Hukam does not need (the Day file carries the verses).
+bucket and BaniDB, which Daily Hukamnama does not need (the Day file carries the verses).
 Added: `emissions_all`, the stitched frames on their own, which both passes
 here are cut from.
 """

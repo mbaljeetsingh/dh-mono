@@ -1,7 +1,7 @@
 """Where each line starts and ends, to the model's 40 ms frame: a CTC forced
 alignment of the line sequence the window matcher found.
 
-New in Hukam, not in kp-mono. The window matcher (timing.py) is good at WHICH
+New in Daily Hukamnama, not in kp-mono. The window matcher (timing.py) is good at WHICH
 line is being read and in what order, and kp-mono's boundaries are tuned for
 kirtan, where a line is sung for 20-60 seconds. SGPC's reader takes 8-20
 seconds a line, and on 2 Dec 2026 the window boundaries landed 2-4 s after

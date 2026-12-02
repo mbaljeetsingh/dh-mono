@@ -1,6 +1,6 @@
 # Ported from kp-mono packages/aligner/matcher.py at 6f51797 (2026-11-02).
 # Changed: imports `fold` from this package instead of kp-mono's `align`.
-# Hukam does not use candidate_lines/is_header: a Hukamnama's heading is read
+# Daily Hukamnama does not use candidate_lines/is_header: a Hukamnama's heading is read
 # aloud ("ਧਨਾਸਰੀ ਮਹਲਾ ਪੰਜਵਾਂ"), so verse 0 must be able to win (see lines.py).
 """The aligner, consolidated: everything that survived measurement.
 

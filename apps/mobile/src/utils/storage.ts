@@ -8,4 +8,4 @@
 import { createMMKV } from "react-native-mmkv";
 
 // v4 is a factory over nitro-modules; `new MMKV()` was the v3 API.
-export const mmkv = createMMKV({ id: "hukam" });
+export const mmkv = createMMKV({ id: "dailyhukamnama" });

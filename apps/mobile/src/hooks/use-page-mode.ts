@@ -6,6 +6,6 @@ import { mmkv } from "@/utils/storage";
 export type PageMode = "lines" | "page";
 
 export function usePageMode(): [PageMode, (mode: PageMode) => void] {
-  const [raw, setRaw] = useMMKVString("hukam:page-mode", mmkv);
+  const [raw, setRaw] = useMMKVString("dh:page-mode", mmkv);
   return [raw === "page" ? "page" : "lines", setRaw];
 }
