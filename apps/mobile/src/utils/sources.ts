@@ -1,0 +1,17 @@
+/**
+ * Who wrote each translation, by BaniDB source key. Sources are always named
+ * (AGENTS.md): every translation on screen carries one of these.
+ */
+const SOURCES: Record<string, string> = {
+  bdb: "BaniDB",
+  ss: "Prof. Sahib Singh",
+  ft: "Faridkot Teeka",
+  ms: "Manmohan Singh",
+  ssk: "Sant Singh Khalsa",
+  sn: "SikhNet",
+};
+
+/** The source's name, or its key when BaniDB adds one we have not named yet. */
+export function sourceName(key: string): string {
+  return SOURCES[key] ?? key;
+}

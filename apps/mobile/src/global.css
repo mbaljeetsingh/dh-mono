@@ -1,0 +1,30 @@
+/*
+ * NativeWind v5 is CSS-first: there is no tailwind.config.js, so the theme is
+ * whatever this file imports, which is kp-mono's palette through @dh/tokens.
+ */
+@import "tailwindcss/theme.css" layer(theme);
+@import "tailwindcss/preflight.css" layer(base);
+@import "tailwindcss/utilities.css";
+@import "nativewind/theme";
+
+/* Light on :root, dark under prefers-color-scheme, which follows Appearance (src/hooks/use-theme.ts). */
+@import "@dh/tokens/tokens-native.css";
+
+/*
+ * Gurbani is set in Mukta Mahee, the heavy sans Gurmukhi of the images people
+ * share. Each weight is registered as its own family in the root layout, the
+ * one form iOS and Android resolve the same way, so never stack `font-bold` on
+ * these: the weight is already in the family, and asking a single-weight
+ * family for a bolder face falls back to the system font.
+ */
+@utility font-gurmukhi {
+  font-family: "MuktaMahee-Medium";
+}
+
+@utility font-gurmukhi-bold {
+  font-family: "MuktaMahee-Bold";
+}
+
+@utility font-gurmukhi-heavy {
+  font-family: "MuktaMahee-ExtraBold";
+}
