@@ -3,7 +3,7 @@ import { describe, expect, it } from "vite-plus/test";
 import { parseDay } from "@dh/core";
 import { DARBAR, darbarFrame, lotusDivider, type SvgNode, toSvg } from "./frame.ts";
 import { cardHtml, defaultVerse, gurbaniHtml } from "./layout.ts";
-import { normalizeText, punjabiDate, timestamp, viakhya } from "./text.ts";
+import { normalizeText, punjabiDate, shabadText, timestamp, viakhya } from "./text.ts";
 
 const day = parseDay(
   JSON.parse(
@@ -21,6 +21,18 @@ describe("text", () => {
   it("moves tippi after the vowel sign it was typed before (BaniDB's ਸਮੰੁਦਰ)", () => {
     expect(normalizeText("ਸੰਸਾਰ-ਸਮੰੁਦਰ")).toBe("ਸੰਸਾਰ-ਸਮੁੰਦਰ");
     expect(normalizeText("ਨਹੀਂ ਹੁੰਦਾ")).toBe("ਨਹੀਂ ਹੁੰਦਾ"); // already right: untouched
+  });
+
+  it("leaves BaniDB's Gurbani exactly as it is, on every sample day", () => {
+    for (const path of [
+      "../../core/fixtures/day-2026-12-01.json",
+      "../days/day-2025-12-18.json",
+      "../days/day-2025-12-26.json",
+      "../days/day-2026-04-26.json",
+    ]) {
+      const { verses } = parseDay(JSON.parse(readFileSync(new URL(path, import.meta.url), "utf8")));
+      expect(shabadText(verses)).toBe(verses.map((v) => v.gurmukhi).join(" "));
+    }
   });
 
   it("joins the doubled danda left where verses' teeka run together", () => {
@@ -103,7 +115,8 @@ describe("layout", () => {
     expect(defaultVerse(day)).toBe(6);
     const html = cardHtml(day, "line", { fonts, at: 140 });
     expect(html).toContain("ਰਹਾਉ");
-    expect(html).toContain("▶ 2:20");
+    expect(html).toContain('aria-label="▶"');
+    expect(html).toContain("2:20</span>");
     expect(() => cardHtml(day, "line", { fonts, verse: 99 })).toThrow(/out of range/);
   });
 });

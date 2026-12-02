@@ -62,6 +62,9 @@ const RANGES: Record<Format, FitRange> = {
 
 const c = palettes.light;
 
+/** Drawn, not typed: Mukta Mahee has no ▶, and the morning run's Ubuntu would substitute another font's. */
+const PLAY = `<svg class="tri" viewBox="0 0 10 12" aria-label="▶"><path d="M0 0L10 6L0 12Z" fill="${c.verse}"/></svg>`;
+
 const esc = (s: string) => s.replace(/[&<>"]/g, (ch) => `&#${ch.charCodeAt(0)};`);
 
 /**
@@ -141,7 +144,7 @@ function lineParts(day: Day, opts: CardOptions): Parts {
     footer: `<div class="divider">${toSvg(lotusDivider())}</div>
       <div class="foot three">${
         opts.at !== undefined
-          ? `<span class="play">▶ ${timestamp(opts.at)}</span>`
+          ? `<span class="play">${PLAY}${timestamp(opts.at)}</span>`
           : "<span></span>"
       }<span>ਅੰਗ ${toGurmukhiDigits(day.shabad.ang)}</span><span class="site">${SITE}</span></div>`,
     // A single verse never needs to drop its translation at these sizes.
@@ -207,6 +210,7 @@ footer .site{font-size:24px;font-weight:600;color:${c.mutedForeground};letter-sp
 .foot.three>:first-child{text-align:left}.foot.three>:last-child{text-align:right}
 .nb{white-space:nowrap}
 .play{color:${c.verse};font-weight:700}
+.tri{width:.62em;height:.74em;margin-right:.35em;vertical-align:-.02em}
 </style></head>
 <body><div class="card">
 <div class="frame">${frame}</div>

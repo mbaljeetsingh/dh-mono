@@ -14,12 +14,17 @@ const misordered = new RegExp(`([${NASAL}])([${VOWEL_SIGNS}])`, "g");
  * are run together, and collapses whitespace.
  */
 export function normalizeText(text: string): string {
-  return text.replace(misordered, "$2$1").replace(/।\s*।/g, "।").replace(/\s+/g, " ").trim();
+  return cleanGurmukhi(text).replace(/।\s*।/g, "।");
+}
+
+/** Only the mark reordering and whitespace: all Gurbani gets, and a no-op on BaniDB's. */
+function cleanGurmukhi(text: string): string {
+  return text.replace(misordered, "$2$1").replace(/\s+/g, " ").trim();
 }
 
 /** The whole shabad as one paragraph. */
 export function shabadText(verses: readonly Verse[]): string {
-  return normalizeText(verses.map((v) => v.gurmukhi).join(" "));
+  return cleanGurmukhi(verses.map((v) => v.gurmukhi).join(" "));
 }
 
 /** Who a translation is by, as the card credits it. Unknown keys show as-is. */

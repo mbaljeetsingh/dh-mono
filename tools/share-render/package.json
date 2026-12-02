@@ -10,7 +10,7 @@
   "dependencies": {
     "@dh/core": "workspace:*",
     "@dh/share-card": "workspace:*",
-    "playwright": "1.65.2"
+    "playwright": "catalog:"
   },
   "devDependencies": {
     "@types/node": "catalog:",
