@@ -9,8 +9,8 @@
  *
  * Sizes are in design units: the kit was drawn for a 270-wide card, and a
  * 1080-wide image shows it at scale 4. Corners are drawn once at a fixed
- * size; edge bands are pattern tiles in user space, so they repeat along any
- * length instead of stretching.
+ * size; edge bands are whole vine tiles between the corners (see vineBand),
+ * so they repeat along any length instead of stretching.
  */
 import { palettes } from "@dh/tokens/colors";
 
@@ -92,20 +92,13 @@ export const MOTIF = {
 
 export const BEL_TILE = { width: 22, height: 12 };
 
-/** The vine tile as a <pattern>; vertical bands use the same tile turned 90°. */
-function vineTile(defs: SvgNode, id: string, vertical: boolean, scale = 1) {
-  const p = el(
-    "pattern",
-    {
-      id,
-      width: r2(BEL_TILE.width * scale),
-      height: r2(BEL_TILE.height * scale),
-      patternUnits: "userSpaceOnUse",
-      ...(vertical ? { patternTransform: "rotate(90)" } : {}),
-    },
-    defs,
-  );
-  const g = el("g", { transform: `scale(${scale})` }, p);
+/**
+ * One vine tile, 22 × 12, centred on y = 6. Drawn as plain paths (not a
+ * <pattern>): a pattern anchors its tiles to the page origin, so each band
+ * started at a different point of the vine and the ends were cut off against
+ * the corners. react-native-svg's pattern support is also patchy.
+ */
+function vineTile(g: SvgNode) {
   el(
     "path",
     {
@@ -145,6 +138,33 @@ function vineTile(defs: SvgNode, id: string, vertical: boolean, scale = 1) {
   el("circle", { cx: 11, cy: 6, r: 0.9, fill: ORN2 }, g);
 }
 
+/**
+ * A band of whole vine tiles from `start` to `end` along one side, its centre
+ * line at `centre`. The tile count is rounded so the band ends exactly at the
+ * corners (each tile stretches or shrinks a few percent at most), and every
+ * band starts at the same point of the vine.
+ */
+function vineBand(
+  parent: SvgNode,
+  start: number,
+  end: number,
+  centre: number,
+  vertical: boolean,
+): void {
+  const length = end - start;
+  const n = Math.max(1, Math.round(length / BEL_TILE.width));
+  const step = length / n;
+  const sx = r2(step / BEL_TILE.width);
+  for (let k = 0; k < n; k++) {
+    const at = r2(start + k * step);
+    const transform = vertical
+      ? // rotate(90) turns the tile's length along +y; +6 puts its centre line on `centre`.
+        `translate(${r2(centre + BEL_TILE.height / 2)} ${at}) rotate(90) scale(${sx} 1)`
+      : `translate(${at} ${r2(centre - BEL_TILE.height / 2)}) scale(${sx} 1)`;
+    vineTile(el("g", { transform }, parent));
+  }
+}
+
 /* ---- the frame ---- */
 
 /** Where things sit, in design units from the edge. */
@@ -161,7 +181,7 @@ export const DARBAR = {
 
 /**
  * The Darbar frame for a w × h card (design units), as a full-size <svg>.
- * `id` prefixes the pattern ids so several frames can share a page.
+ * `id` names the band groups so several frames can share a page.
  */
 export function darbarFrame(w: number, h: number, id = "darbar"): SvgNode {
   const { outer: o, band, corner: s, inner: i } = DARBAR;
@@ -170,7 +190,6 @@ export function darbarFrame(w: number, h: number, id = "darbar"): SvgNode {
     viewBox: `0 0 ${r2(w)} ${r2(h)}`,
     "aria-hidden": "true",
   });
-  const defs = el("defs", {}, svg);
   el(
     "rect",
     {
@@ -185,16 +204,27 @@ export function darbarFrame(w: number, h: number, id = "darbar"): SvgNode {
     svg,
   );
 
-  const ih = `${id}-h`;
-  const iv = `${id}-v`;
-  vineTile(defs, ih, false);
-  vineTile(defs, iv, true);
-  const bandH = { width: r2(w - 2 * o - 4), height: band, fill: `url(#${ih})` };
-  const bandV = { width: band, height: r2(h - 2 * o - 4), fill: `url(#${iv})` };
-  el("rect", { x: o + 2, y: o + 1.5, ...bandH }, svg);
-  el("rect", { x: o + 2, y: r2(h - o - 1.5 - band), ...bandH }, svg);
-  el("rect", { x: o + 1.5, y: o + 2, ...bandV }, svg);
-  el("rect", { x: r2(w - o - 1.5 - band), y: o + 2, ...bandV }, svg);
+  // Bands run between the corner squares. The top and left bands are drawn
+  // once; the bottom and right are their mirror images, so all four sides
+  // read the same and meet the corners the same way.
+  const from = o + s + 1;
+  const centre = o + 1.5 + band / 2;
+  const top = el("g", { "data-band": `${id}-top` }, svg);
+  vineBand(top, from, w - from, centre, false);
+  const left = el("g", { "data-band": `${id}-left` }, svg);
+  vineBand(left, from, h - from, centre, true);
+  const bottom = el(
+    "g",
+    { "data-band": `${id}-bottom`, transform: `translate(0 ${r2(h)}) scale(1 -1)` },
+    svg,
+  );
+  bottom.children = top.children;
+  const right = el(
+    "g",
+    { "data-band": `${id}-right`, transform: `translate(${r2(w)} 0) scale(-1 1)` },
+    svg,
+  );
+  right.children = left.children;
 
   el(
     "rect",

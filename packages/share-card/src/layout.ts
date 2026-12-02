@@ -192,7 +192,7 @@ header,footer{flex:none}
 .divider{display:flex;justify-content:center;margin:18px 0 10px}
 .divider svg{width:60%;height:auto}
 .divider.small{margin:calc(var(--g) * .45) 0 calc(var(--g) * .2)}
-.divider.small svg{width:34%}
+.divider.small svg{width:60%}
 .body{flex:1;min-height:0;display:flex;flex-direction:column;padding:12px 0}
 .fit{margin:auto 0;width:100%}
 .gurbani{font-size:var(--g);font-weight:700;line-height:1.55;color:${c.verse};text-align:justify;text-align-last:center;overflow-wrap:anywhere}

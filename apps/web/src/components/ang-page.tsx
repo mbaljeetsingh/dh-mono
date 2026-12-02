@@ -14,7 +14,7 @@ import { sourceName } from "@/lib/sources";
 import { cn } from "@/lib/utils";
 
 /**
- * The day's shabad set as a leaf of the Saroop: ruled margin, Ang and Raag at the top.
+ * The day's shabad with the Ang and Raag at the top. No border: frames are for share images.
  *
  * Both views and every translation and transliteration are always rendered; the reader's
  * settings, as attributes on <html>, decide with CSS which show (styles.css). So the

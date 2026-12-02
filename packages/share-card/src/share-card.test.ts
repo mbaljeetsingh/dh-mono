@@ -69,15 +69,33 @@ describe("frame", () => {
     expect(corners(270, 480)[0]).toEqual([DARBAR.corner + 2, DARBAR.corner + 2]);
   });
 
-  it("fills the edge bands with a repeating tile, not a stretched drawing", () => {
-    const svg = darbarFrame(270, 480, "t");
-    const patterns = find(svg, (n) => n.tag === "pattern");
-    expect(patterns.map((p) => p.attrs.id)).toEqual(["t-h", "t-v"]);
-    expect(
-      patterns.every((p) => p.attrs.width === 22 && p.attrs.patternUnits === "userSpaceOnUse"),
-    ).toBe(true);
-    const bands = find(svg, (n) => String(n.attrs.fill).startsWith("url(#t-"));
-    expect(bands).toHaveLength(4);
+  it("fills each side with whole vine tiles that end exactly at the corners", () => {
+    for (const [w, h] of [
+      [270, 480],
+      [270, 337.5],
+      [270, 270],
+    ] as const) {
+      const svg = darbarFrame(w, h, "t");
+      expect(find(svg, (n) => n.tag === "pattern")).toHaveLength(0);
+      const band = (name: string) => find(svg, (n) => n.attrs["data-band"] === `t-${name}`)[0]!;
+      const tiles = (name: string) => band(name).children;
+      // Bottom and right are mirrors of top and left, so all four sides match.
+      expect(tiles("bottom")).toBe(tiles("top"));
+      expect(tiles("right")).toBe(tiles("left"));
+      // Whole tiles, each within 10% of the drawn 22 units.
+      for (const side of ["top", "left"]) {
+        const scales = tiles(side).map((g) =>
+          Number(/scale\(([\d.]+) 1\)/.exec(String(g.attrs.transform))![1]),
+        );
+        expect(scales.every((s) => s > 0.9 && s < 1.1)).toBe(true);
+      }
+      // The last top tile ends where the right corner begins.
+      const top = tiles("top");
+      const last = /translate\(([\d.]+) /.exec(String(top.at(-1)!.attrs.transform))![1];
+      const scale = Number(/scale\(([\d.]+) 1\)/.exec(String(top.at(-1)!.attrs.transform))![1]);
+      const from = DARBAR.outer + DARBAR.corner + 1;
+      expect(Number(last) + 22 * scale).toBeCloseTo(w - from, 0);
+    }
   });
 
   it("serialises to SVG markup", () => {

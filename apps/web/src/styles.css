@@ -59,19 +59,11 @@
 }
 
 /*
- * The Ang leaf: a plain ruled margin, as on a printed Saroop. A firm outer rule and a fine
- * inner one, square corners, no ornament. The rules are the highlight amber so the page
- * reads as paper in both themes.
+ * The Ang page: no border. Frames and ornament live only on share images (AGENTS.md), so
+ * the page on screen is just the Gurbani on the background.
  */
 @utility ang-leaf {
-  --rule: color-mix(in srgb, var(--highlight) 78%, transparent);
-  --rule-soft: color-mix(in srgb, var(--highlight) 42%, transparent);
   background: var(--background);
-  border: 1.5px solid var(--rule);
-  box-shadow:
-    inset 0 0 0 4px var(--background),
-    inset 0 0 0 5px var(--rule-soft),
-    0 1px 2px rgb(15 23 42 / 0.06);
 }
 
 @utility ang-rule {
