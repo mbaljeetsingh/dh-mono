@@ -68,8 +68,9 @@ async function send(message: SendMessage, deps: PushDeps): Promise<PushOutcome> 
   }));
 
   if (deps.dryRun) {
-    log(
-      `push (dry run): ${message.alert} ${message.date} to ${targets.length} device(s): ${message.title} / ${message.body}`,
+    // A warning, so production left on the default (PUSH_DRY_RUN unset) shows in the logs.
+    (deps.log ?? console.warn)(
+      `push (dry run, PUSH_DRY_RUN is not false): ${message.alert} ${message.date} to ${targets.length} device(s): ${message.title} / ${message.body}`,
     );
     await deps.devices.markSent(
       targets.map((t) => t.id),
