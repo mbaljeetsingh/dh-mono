@@ -7,6 +7,8 @@ const untouched = [
   "packages/tokens/tokens-native.css",
   // Snapshot of the published blueprint artifact; the live copy is the link in AGENTS.md.
   "docs/blueprint.html",
+  // Rewritten by TanStack Router's generator on every dev and build run.
+  "apps/web/src/routeTree.gen.ts",
 ];
 
 export default defineConfig({
