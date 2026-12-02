@@ -21,10 +21,11 @@ apps/
     src/components/   page parts; ui/ is shadcn on Base UI (components.json)
     src/days.ts       the only way pages get a Day (server functions; the fixture now, R2 later)
     src/poll-hukamnama.ts  the poll's logic and its tests, kept out of crons/ (every file there is a job)
-    crons/            scheduled jobs: the morning poll of BaniDB and SGPC, a thin wrapper over src/
-    queues/           (coming) queue consumers: sending pushes
-    db/               (coming) schema.ts + migrations/ (D1: devices, alert times, calendar days)
-    env.ts            (when the first variable is needed) validated environment variables (`void/env`)
+    src/pipeline/     timings merge, aligner trigger, alert timing, Expo sending, device API (tested)
+    crons/            scheduled jobs, thin wrappers over src/: the morning poll, the 15-minute alerts
+    queues/           queue consumers: push.ts sends through Expo
+    db/               schema.ts + migrations/ (D1: devices, calendar days, rate limits)
+    env.ts            validated server values (`void/env`); all optional, see "The pipeline"
     void.config.ts    Void overrides only (caching, prerender); resources are inferred from code
     void.lock.json    written by Void, committed; .void/ and .cloudflare/ are generated and ignored
   mobile/           Expo SDK 58, per Expo's structure guide (Expo Router, NativeWind v5, MMKV):
@@ -71,6 +72,41 @@ pnpm exec expo run:ios     # prebuild, pods, build and install on the simulator,
 ```
 
 Use `pnpm exec`, not `npx`: the root `devEngines` rejects npm.
+
+## The pipeline
+
+**One writer per file.** Only the poll (`src/poll-hukamnama.ts`, run by `crons/poll-hukamnama.ts`) writes `days/<date>.json` and `today.json`. Anything else with something for a day leaves it beside the day and the poll folds it in on its next run:
+
+| R2 key                                                          | Written by                                        | Read by       |
+| --------------------------------------------------------------- | ------------------------------------------------- | ------------- |
+| `days/<date>.json`, `today.json`                                | the poll only                                     | every surface |
+| `timings/<date>/<kind>.json` (`kind` = `recitation` \| `katha`) | `PUT /api/timings/<date>/<kind>` (from align.yml) | the poll      |
+| `timings/<date>/<kind>.requested`                               | the poll, once GitHub accepts a dispatch          | the poll      |
+
+The poll merges an upload only when its `url` and `lastModified` are exactly the day's audio's (`mergeTimings` in `src/pipeline/timings.ts`): stale uploads, for a file SGPC has since replaced, are never merged; an upload for a day or recording the poll has not seen yet waits for a later poll. The poll runs every 2 minutes 22:00–01:58 UTC and every 5 minutes to 07:55 UTC, because the Katha recording lands hours after the Hukamnama (03:47 UTC on 2 Dec 2026) and timings follow it by minutes.
+
+**The morning, in order:**
+
+1. The poll writes a new day. If it is that Amritsar date's first write, it queues "Today's Hukamnama is here" (the Rahao line as the body) for `published` devices, and for `at my time` devices whose time came in the 3 hours before (`dueAtPublish`).
+2. For each of today's recordings with no timings, the poll starts `align.yml` (`workflow_dispatch`, inputs `date` and `kind`); a failed dispatch is retried next poll, and each file is aligned once.
+3. align.yml aligns that kind and PUTs the output to `/api/timings/<date>/<kind>` (bearer `ALIGNER_TOKEN`), which validates it and stores it under `timings/`.
+4. The next poll merges it. When Katha chapters first reach today's day, it queues "Katha is ready" for devices that asked for it.
+5. `crons/alerts-at-time.ts`, every 15 minutes, queues `at my time` devices whose local time (by their IANA zone, DST included) falls in that window after publication (`dueInWindow`).
+6. `queues/push.ts` sends each message (≤100 devices) as one Expo request, skips devices already told about that day, deletes tokens Expo calls `DeviceNotRegistered` in a ticket or, 15 minutes later, a receipt.
+
+**Devices** (`/api/devices`, no accounts): `PUT` registers or updates by Expo push token (`token`, `platform`, `timeZone`, `alertMode` `published`|`at_time`, `alertTime` `HH:MM`, `kathaReady`, `calendarDays`); `DELETE` with `{ token }` unregisters. Zod validation, 2 KB bodies, 30 writes an hour per IP (hashed) in D1. `calendar_days` (date, kind, name) exists for Sangrand/Gurpurab; nothing fills or sends it yet.
+
+**Secrets.** All optional in `env.ts`; without one its feature logs that it is off. Set with `void secret put NAME`; never commit them.
+
+| Where          | Name                                                | For                                                                    |
+| -------------- | --------------------------------------------------- | ---------------------------------------------------------------------- |
+| Void (web app) | `ALIGNER_TOKEN`                                     | accepting align.yml's uploads (otherwise 503)                          |
+| Void           | `GITHUB_DISPATCH_TOKEN`, `GITHUB_REPOSITORY`        | starting align.yml: fine-grained token, Actions: write on `owner/name` |
+| Void           | `PUSH_DRY_RUN`                                      | defaults to on (log, don't send); set `false` in production            |
+| Void           | `EXPO_ACCESS_TOKEN`                                 | only if Expo's enhanced push security is on                            |
+| GitHub Actions | secret `DH_ALIGNER_TOKEN`, variable `DH_WEB_ORIGIN` | align.yml's upload (same value as `ALIGNER_TOKEN`; the site's origin)  |
+
+**Locally** (`apps/web`): `pnpm exec void db migrate` once, then `pnpm dev`. Crons run through the printed `/__void/scheduled` curl (`"cron":"*/2 22,23,0,1 * * *"` for the poll, `"*/15 * * * *"` for alerts). Void 1.12 gives a framework-mode (TanStack Start) dev server no queue producer binding, so a local send logs `push queue unbound … not queued: [messages]` instead; POST those messages to `/__void/queue` (`"queue":"push"`) to run the consumer. Deploy binds the queue normally. Put `ALIGNER_TOKEN=…` in `apps/web/.env` to try uploads.
 
 ## Deploying
 

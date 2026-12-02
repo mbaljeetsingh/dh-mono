@@ -1,17 +1,30 @@
 /**
- * The morning poll: BaniDB's Hukamnama plus SGPC's two recordings, as one Day.
+ * The morning poll: BaniDB's Hukamnama, SGPC's two recordings and the aligner's timings
+ * for them, as one Day.
  *
- * The cron in crons/poll-hukamnama.ts calls this every two minutes through the morning
- * window. It is the only code that talks to BaniDB. Most runs find nothing new, so it
- * writes only when the Day it builds differs from what is stored.
+ * The cron in crons/poll-hukamnama.ts calls this through the morning. It is the only code
+ * that talks to BaniDB and the only code that writes `days/<date>.json` and `today.json`;
+ * everything else that has something for a day (the aligner's timings) leaves it beside
+ * the day in R2 for this to fold in. Most runs find nothing new, so it writes only when the
+ * Day it builds differs from what is stored.
  */
+import { Audio, Day, dayFromBaniDb, parseDay, type BaniDbHukamnama } from "@dh/core";
+
 import { amritsarDate } from "./lib/amritsar-date.ts";
-import { type Audio, Day, dayFromBaniDb, parseDay, type BaniDbHukamnama } from "@dh/core";
+import {
+  AUDIO_URLS,
+  hasTimings,
+  KINDS,
+  type Kind,
+  type MergeOutcome,
+  mergeTimings,
+  type Timings,
+  timingsKey,
+} from "./pipeline/timings.ts";
 
 export const BANIDB_TODAY = "https://api.banidb.com/v2/hukamnamas/today";
-/** SGPC overwrites these same two URLs every morning, so their Last-Modified tells the days apart. */
-export const RECITATION_URL = "https://hs.sgpc.net/uploadhukamnama/hukamnama.mp3";
-export const KATHA_URL = "https://hs.sgpc.net/uploadkatha/katha.mp3";
+export const RECITATION_URL = AUDIO_URLS.recitation;
+export const KATHA_URL = AUDIO_URLS.katha;
 
 export interface DayStore {
   get(key: string): Promise<string | null>;
@@ -28,6 +41,14 @@ export interface PollResult {
   date: string;
   /** Keys written this run; empty when nothing changed. */
   wrote: string[];
+  /** The day as stored after this run. */
+  day: Day;
+  /** The first write of a day seen on its own Amritsar date: time for "Today's Hukamnama is here". */
+  firstPublished: boolean;
+  /** Katha chapters reached the day this run, on its own date: time for "Katha is ready". */
+  kathaReady: boolean;
+  /** What happened to each kind's uploaded timings, if there were any. */
+  timings: Partial<Record<Kind, MergeOutcome>>;
 }
 
 export const dayKey = (date: string) => `days/${date}.json`;
@@ -44,7 +65,7 @@ export async function pollHukamnama({ fetch, store, now }: PollDeps): Promise<Po
     lastModified(fetch, KATHA_URL),
   ]);
 
-  const day = Day.parse({
+  const built = Day.parse({
     ...fresh,
     // When we first saw it. Kept from the stored day so a re-poll is not a change; only
     // set on the Amritsar day itself, so an early poll that still gets yesterday's
@@ -60,6 +81,8 @@ export async function pollHukamnama({ fetch, store, now }: PollDeps): Promise<Po
     },
   });
 
+  const { day, outcomes } = mergeTimings(built, await readTimings(store, built.date));
+
   const json = JSON.stringify(day);
   const wrote: string[] = [];
   if (!stored || JSON.stringify(stored) !== json) {
@@ -74,7 +97,32 @@ export async function pollHukamnama({ fetch, store, now }: PollDeps): Promise<Po
     wrote.push(TODAY_KEY);
   }
 
-  return { date: day.date, wrote };
+  const onItsDay = amritsarDate(now) === day.date;
+  return {
+    date: day.date,
+    wrote,
+    day,
+    firstPublished: !stored && day.publishedAt !== undefined,
+    kathaReady: onItsDay && hasTimings(day.audio.katha) && !hasTimings(stored?.audio.katha),
+    timings: outcomes,
+  };
+}
+
+/** The aligner's uploads for a date, each parsed; a missing or unreadable one is left out. */
+async function readTimings(store: DayStore, date: string): Promise<Timings> {
+  const timings: Timings = {};
+  await Promise.all(
+    KINDS.map(async (kind) => {
+      const raw = await store.get(timingsKey(date, kind));
+      if (raw === null) return;
+      try {
+        timings[kind] = Audio.parse(JSON.parse(raw));
+      } catch {
+        // The upload endpoint validates before storing, so this is a damaged object: skip it.
+      }
+    }),
+  );
+  return timings;
 }
 
 /**

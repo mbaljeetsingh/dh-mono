@@ -11,6 +11,7 @@ import {
   RECITATION_URL,
   TODAY_KEY,
 } from "./poll-hukamnama.ts";
+import { timingsKey } from "./pipeline/timings.ts";
 
 const DATE = "2026-12-01";
 // 6:01 AM in Amritsar on the day.
@@ -51,7 +52,12 @@ describe("pollHukamnama", () => {
     const { store, read } = memoryStore();
     const result = await pollHukamnama({ fetch: fakeFetch(), store, now: NOW });
 
-    expect(result).toEqual({ date: DATE, wrote: [dayKey(DATE), TODAY_KEY] });
+    expect(result).toMatchObject({
+      date: DATE,
+      wrote: [dayKey(DATE), TODAY_KEY],
+      firstPublished: true,
+      kathaReady: false,
+    });
     const day = read(dayKey(DATE));
     expect(day.shabad.ang).toBe(623);
     expect(day.publishedAt).toBe(NOW.toISOString());
@@ -159,5 +165,102 @@ describe("pollHukamnama", () => {
       /503/,
     );
     expect(put).not.toHaveBeenCalled();
+  });
+
+  describe("the aligner's timings", () => {
+    // As the aligner writes them: its own spelling of SGPC's Last-Modified.
+    const recitation = {
+      url: RECITATION_URL,
+      lastModified: "2026-12-01T00:33:57+00:00",
+      durationSec: 417.5,
+      lines: [
+        { verse: 0, start: 2, end: 6 },
+        { verse: 1, start: 6, end: 12 },
+      ],
+    };
+    const katha = {
+      url: KATHA_URL,
+      lastModified: "2026-12-01T03:57:05+00:00",
+      durationSec: 3600,
+      chapters: [
+        { start: 10, label: "Shabad read in full" },
+        { start: 400, verse: 1 },
+      ],
+    };
+    const later = new Date("2026-12-01T04:10:00Z");
+
+    it("merges uploads made from the day's own files", async () => {
+      const { store, files, read } = memoryStore();
+      await pollHukamnama({ fetch: fakeFetch(), store, now: NOW });
+      files.set(timingsKey(DATE, "recitation"), JSON.stringify(recitation));
+      files.set(timingsKey(DATE, "katha"), JSON.stringify(katha));
+
+      const result = await pollHukamnama({ fetch: fakeFetch(), store, now: later });
+
+      expect(result.timings).toEqual({ recitation: "merged", katha: "merged" });
+      expect(result.wrote).toEqual([dayKey(DATE), TODAY_KEY]);
+      expect(result.kathaReady).toBe(true);
+      const day = read(dayKey(DATE));
+      expect(day.audio.recitation).toEqual({
+        url: RECITATION_URL,
+        lastModified: "2026-12-01T00:33:57.000Z",
+        durationSec: 417.5,
+        lines: recitation.lines,
+      });
+      expect(day.audio.katha?.chapters).toEqual(katha.chapters);
+      expect(read(TODAY_KEY)).toEqual(day);
+
+      // The next poll finds them already in: no write, and no second "Katha is ready".
+      const again = await pollHukamnama({ fetch: fakeFetch(), store, now: later });
+      expect(again.wrote).toEqual([]);
+      expect(again.timings).toEqual({ recitation: "current", katha: "current" });
+      expect(again.kathaReady).toBe(false);
+    });
+
+    it("ignores timings made from a file SGPC has since replaced", async () => {
+      const { store, files, read } = memoryStore();
+      const replaced = "Tue, 01 Dec 2026 01:10:00 GMT";
+      await pollHukamnama({ fetch: fakeFetch({ recitation: replaced }), store, now: NOW });
+      files.set(timingsKey(DATE, "recitation"), JSON.stringify(recitation));
+
+      const result = await pollHukamnama({
+        fetch: fakeFetch({ recitation: replaced }),
+        store,
+        now: later,
+      });
+
+      expect(result.timings).toEqual({ recitation: "stale" });
+      expect(result.wrote).toEqual([]);
+      expect(read(dayKey(DATE)).audio.recitation?.lines).toBeUndefined();
+    });
+
+    it("waits while the day has no recording for them, then merges on a later poll", async () => {
+      const { store, files, read } = memoryStore();
+      // Uploaded before the poll has seen SGPC's new katha.mp3 (still yesterday's file).
+      files.set(timingsKey(DATE, "katha"), JSON.stringify(katha));
+      const early = await pollHukamnama({
+        fetch: fakeFetch({ katha: YESTERDAY_MODIFIED }),
+        store,
+        now: NOW,
+      });
+      expect(early.timings).toEqual({ katha: "waiting" });
+      expect(read(dayKey(DATE)).audio.katha).toBeUndefined();
+      expect(files.has(timingsKey(DATE, "katha"))).toBe(true);
+
+      const result = await pollHukamnama({ fetch: fakeFetch(), store, now: later });
+      expect(result.timings).toEqual({ katha: "merged" });
+      expect(read(dayKey(DATE)).audio.katha?.chapters).toEqual(katha.chapters);
+    });
+
+    it("waits while the day itself does not exist yet", async () => {
+      const { store, files } = memoryStore();
+      // Timings for 2 Dec, while BaniDB still serves 1 Dec: nothing for 2 Dec is written.
+      files.set(timingsKey("2026-12-02", "recitation"), JSON.stringify(recitation));
+      const result = await pollHukamnama({ fetch: fakeFetch(), store, now: NOW });
+      expect(result.date).toBe(DATE);
+      expect(result.timings).toEqual({});
+      expect(files.has(dayKey("2026-12-02"))).toBe(false);
+      expect(files.has(timingsKey("2026-12-02", "recitation"))).toBe(true);
+    });
   });
 });
