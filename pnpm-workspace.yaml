@@ -18,14 +18,16 @@ catalog:
   "@tailwindcss/vite": ^4.3.5
   "@tanstack/react-router": ^1.170.46
   "@tanstack/react-start": ^1.170.0
-  "@types/react": ^19.2.2
+  "@types/react": ~19.3.0
   "@types/react-dom": ^19.2.2
   "@vitejs/plugin-react": ^6.3.0
   class-variance-authority: ^0.7.1
   clsx: ^2.1.1
   lucide-react: ^1.85.0
-  react: ^19.2.3
-  react-dom: ^19.2.3
+  # Exact, and Expo SDK 58's version: React Native requires the React it was built
+  # against, and web and mobile share this one copy.
+  react: 19.3.0
+  react-dom: 19.3.0
   tailwind-merge: ^3.7.3
   tailwindcss: ^4.3.5
   tw-animate-css: ^1.4.0

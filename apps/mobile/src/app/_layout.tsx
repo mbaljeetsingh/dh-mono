@@ -1,0 +1,85 @@
+import "../global.css";
+// Applies the saved Appearance at import, before the first frame.
+import "@/hooks/use-theme";
+
+import {
+  MuktaMahee_500Medium,
+  MuktaMahee_700Bold,
+  MuktaMahee_800ExtraBold,
+} from "@expo-google-fonts/mukta-mahee";
+import { useFonts } from "expo-font";
+import { DarkTheme, DefaultTheme, Stack, ThemeProvider } from "expo-router";
+import * as SplashScreen from "expo-splash-screen";
+import { StatusBar } from "expo-status-bar";
+import { useEffect } from "react";
+import { useColorScheme } from "react-native";
+
+import { useColors } from "@/hooks/use-theme";
+
+// Held until the fonts are in, so Gurbani is never drawn in the system face
+// first and then swapped. They are bundled, so this is a few milliseconds.
+void SplashScreen.preventAutoHideAsync();
+
+/*
+ * One family per weight, named as global.css names them. iOS resolves a font
+ * by its PostScript name and Android by its file name; registering each weight
+ * under a name of our own is the one form both read the same.
+ */
+const FONTS = {
+  "MuktaMahee-Medium": MuktaMahee_500Medium,
+  "MuktaMahee-Bold": MuktaMahee_700Bold,
+  "MuktaMahee-ExtraBold": MuktaMahee_800ExtraBold,
+};
+
+// The tabs are always the bottom of the stack, however the app was opened (a deep
+// link to a line sheet would otherwise have nothing to go back to).
+export const unstable_settings = { anchor: "(tabs)" };
+
+export default function RootLayout() {
+  const scheme = useColorScheme();
+  const colors = useColors();
+  const [fontsReady, fontError] = useFonts(FONTS);
+
+  useEffect(() => {
+    // A font that fails to load is not worth a blank app: show the system face.
+    if (fontsReady || fontError) void SplashScreen.hideAsync();
+  }, [fontsReady, fontError]);
+
+  if (!fontsReady && !fontError) return null;
+
+  const navTheme = scheme === "dark" ? DarkTheme : DefaultTheme;
+
+  return (
+    <ThemeProvider
+      value={{
+        ...navTheme,
+        colors: {
+          ...navTheme.colors,
+          primary: colors.primary,
+          background: colors.background,
+          card: colors.background,
+          text: colors.foreground,
+          border: colors.border,
+        },
+      }}
+    >
+      {/* `auto` follows Appearance, which the theme choice sets. */}
+      <StatusBar style="auto" />
+      <Stack screenOptions={{ contentStyle: { backgroundColor: colors.background } }}>
+        {/* The title is what the back button on Settings reads. */}
+        <Stack.Screen name="(tabs)" options={{ headerShown: false, title: "Today" }} />
+        <Stack.Screen
+          name="line/[verse]"
+          options={{
+            presentation: "formSheet",
+            sheetAllowedDetents: [0.6, 1],
+            sheetGrabberVisible: true,
+            headerShown: false,
+            contentStyle: { backgroundColor: colors.background },
+          }}
+        />
+        <Stack.Screen name="settings" options={{ title: "Settings", presentation: "card" }} />
+      </Stack>
+    </ThemeProvider>
+  );
+}
