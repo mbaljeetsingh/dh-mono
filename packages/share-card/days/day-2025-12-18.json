@@ -1,0 +1,2162 @@
+{
+  "version": 1,
+  "date": "2025-12-18",
+  "place": {
+    "id": "darbar-sahib",
+    "name": "Sri Darbar Sahib, Amritsar"
+  },
+  "shabad": {
+    "id": 3480,
+    "ang": 952,
+    "raag": {
+      "gurmukhi": "ਰਾਗੁ ਰਾਮਕਲੀ",
+      "english": "Raag Raamkalee"
+    },
+    "writer": {
+      "english": "Guru Nanak Dev Ji"
+    },
+    "source": {
+      "gurmukhi": "ਸ੍ਰੀ ਗੁਰੂ ਗ੍ਰੰਥ ਸਾਹਿਬ ਜੀ",
+      "english": "Sri Guru Granth Sahib Ji"
+    }
+  },
+  "verses": [
+    {
+      "id": 40649,
+      "gurmukhi": "ਸਲੋਕ ਮਃ ੧ ॥",
+      "larivaar": "ਸਲੋਕਮਃ੧॥",
+      "visraam": [],
+      "translations": {
+        "en": {
+          "text": "Shalok, First Mehla:",
+          "source": "bdb"
+        },
+        "pa": {
+          "text": "ਸਲੋਕ ਪਹਿਲੀ ਪਾਤਿਸ਼ਾਹਿ।",
+          "source": "ms"
+        },
+        "es": {
+          "text": "Shlok, Mejl Guru Nanak, Primer Canal Divino.",
+          "source": "sn"
+        }
+      },
+      "transliterations": {
+        "en": "salok mahalaa pehilaa ||",
+        "hi": "सलोक म: १ ॥",
+        "ur": "سلوک مÚ ۱ ۔۔",
+        "ipa": "səlɔk mahalaa pəhɪlɑ."
+      }
+    },
+    {
+      "id": 40650,
+      "gurmukhi": "ਨਾ ਸਤਿ ਦੁਖੀਆ ਨਾ ਸਤਿ ਸੁਖੀਆ ਨਾ ਸਤਿ ਪਾਣੀ ਜੰਤ ਫਿਰਹਿ ॥",
+      "larivaar": "ਨਾਸਤਿਦੁਖੀਆਨਾਸਤਿਸੁਖੀਆਨਾਸਤਿਪਾਣੀਜੰਤਫਿਰਹਿ॥",
+      "visraam": [
+        {
+          "word": 5,
+          "kind": "main"
+        },
+        {
+          "word": 2,
+          "kind": "secondary"
+        },
+        {
+          "word": 7,
+          "kind": "secondary"
+        }
+      ],
+      "translations": {
+        "en": {
+          "text": "There is no Truth in suffering, there is no Truth in comfort. There is no Truth in wandering like animals through the water.",
+          "source": "bdb"
+        },
+        "pa": {
+          "text": "(ਤਪ ਆਦਿਕਾਂ ਨਾਲ) ਦੁਖੀ ਹੋਣ ਵਿਚ (ਸਿੱਧੀ ਤੇ ਵਡਿਆਈ ਦੀ ਪ੍ਰਾਪਤੀ) ਨਹੀਂ ਹੈ, ਸੁਖ-ਰਹਿਣਾ ਹੋਣ ਵਿਚ ਭੀ ਨਹੀਂ ਤੇ ਪਾਣੀ ਵਿਚ ਖਲੋਣ ਵਿਚ ਭੀ ਨਹੀਂ ਹੈ (ਨਹੀਂ ਤਾਂ ਬੇਅੰਤ) ਜੀਵ ਪਾਣੀ ਵਿਚ ਹੀ ਫਿਰਦੇ ਹਨ (ਉਹਨਾਂ ਨੂੰ ਸੁਤੇ ਹੀ ਸਿੱਧੀ ਮਿਲ ਜਾਂਦੀ) ।",
+          "source": "ss"
+        },
+        "hi": {
+          "text": "(तप आदि से) दुखी होने में (सिद्धि और महानता की प्राप्ति) नहीं है। सुख में भी नहीं। और पानी में खड़े हो के भी नहीं है (अगर ऐसा होता तो बेअंत) जीव जो पानी में ही विचरते हैं (उन्हें सहज ही सिद्धि मिल जाती)।",
+          "source": "ss"
+        },
+        "es": {
+          "text": "Uno no obtiene la Verdad a través del sufrimiento, ni a través del gozo, o vagando como los peces en el lago.",
+          "source": "sn"
+        }
+      },
+      "transliterations": {
+        "en": "naa sat dhukheeaa naa sat sukheeaa naa sat paanee ja(n)t fireh ||",
+        "hi": "ना सति दुखीआ ना सति सुखीआ ना सति पाणी जंत फिरहि ॥",
+        "ur": "نا ست دُکھیِآ نا ستِ سُکھیِآ نا ستِ پاݨیِ جںت پھره ۔۔",
+        "ipa": "nɑ sət̪ d̪ʊkʰiəɑ nɑ sət̪ sʊkʰiəɑ nɑ sət̪ pɑɳi d͡ʒəŋt̪ fɪrəh."
+      }
+    },
+    {
+      "id": 40651,
+      "gurmukhi": "ਨਾ ਸਤਿ ਮੂੰਡ ਮੁਡਾਈ ਕੇਸੀ ਨਾ ਸਤਿ ਪੜਿਆ ਦੇਸ ਫਿਰਹਿ ॥",
+      "larivaar": "ਨਾਸਤਿਮੂੰਡਮੁਡਾਈਕੇਸੀਨਾਸਤਿਪੜਿਆਦੇਸਫਿਰਹਿ॥",
+      "visraam": [
+        {
+          "word": 4,
+          "kind": "main"
+        },
+        {
+          "word": 6,
+          "kind": "secondary"
+        }
+      ],
+      "translations": {
+        "en": {
+          "text": "There is no Truth in shaving one's head; there is no Truth is studying the scriptures or wandering in foreign lands.",
+          "source": "bdb"
+        },
+        "pa": {
+          "text": "ਸਿਰ ਦੇ ਕੇਸ ਮੁਨਾਣ ਵਿਚ (ਭਾਵ, ਰੁੰਡ-ਮੁੰਡ ਹੋ ਜਾਣ ਵਿਚ) ਸਿੱਧੀ ਨਹੀਂ ਹੈ; ਇਸ ਗੱਲ ਵਿਚ ਭੀ (ਜਨਮ-ਮਨੋਰਥ ਦੀ) ਸਿੱਧੀ ਨਹੀਂ ਕਿ ਵਿਦਵਾਨ ਬਣ ਕੇ (ਹੋਰ ਲੋਕਾਂ ਨੂੰ ਚਰਚਾ ਵਿਚ ਜਿੱਤਣ ਲਈ) ਦੇਸਾਂ ਦੇਸਾਂ ਵਿਚ ਫਿਰੀਏ ।",
+          "source": "ss"
+        },
+        "hi": {
+          "text": "सिर के केश मुनाने में (भाव। रुंड-मुंड हो जाने पर) सिद्धि नहीं है; इस बात में भी (जीवन-मनोरथ की) सिद्धि नहीं कि विद्वान बन के (और लोगों को चर्चा में जीतने के लिए) देश-देशांतरों में फिरें।",
+          "source": "ss"
+        },
+        "es": {
+          "text": "Tampoco rasurándose la cabeza, ni vagando por el mundo o quedándose inmóvil como los árboles o las piedras o poniéndose como un cisne.",
+          "source": "sn"
+        }
+      },
+      "transliterations": {
+        "en": "naa sat moo(n)dd muddaiee kesee naa sat paRiaa dhes fireh ||",
+        "hi": "ना सति मूँड मुडाई केसी ना सति पड़िआ देस फिरहि ॥",
+        "ur": "نا ست مُوںڈ مُڈاای کےسیِ نا ستِ پڑِآ دےس پھره ۔۔",
+        "ipa": "nɑ sət̪ muŋɖ mʊɖɑei kesi nɑ sət̪ pəɽɪəɑ d̪es fɪrəh."
+      }
+    },
+    {
+      "id": 40652,
+      "gurmukhi": "ਨਾ ਸਤਿ ਰੁਖੀ ਬਿਰਖੀ ਪਥਰ ਆਪੁ ਤਛਾਵਹਿ ਦੁਖ ਸਹਹਿ ॥",
+      "larivaar": "ਨਾਸਤਿਰੁਖੀਬਿਰਖੀਪਥਰਆਪੁਤਛਾਵਹਿਦੁਖਸਹਹਿ॥",
+      "visraam": [
+        {
+          "word": 4,
+          "kind": "main"
+        }
+      ],
+      "translations": {
+        "en": {
+          "text": "There is no Truth in trees, plants or stones, in mutilating oneself or suffering in pain.",
+          "source": "bdb"
+        },
+        "pa": {
+          "text": "ਰੁੱਖਾਂ ਬਿਰਖਾਂ ਤੇ ਪੱਥਰਾਂ ਵਿਚ ਭੀ ਸਿੱਧੀ ਨਹੀਂ ਹੈ, ਇਹ ਆਪਣੇ ਆਪ ਨੂੰ ਕਟਾਂਦੇ ਹਨ ਤੇ (ਕਈ ਕਿਸਮ ਦੇ) ਦੁੱਖ ਸਹਾਰਦੇ ਹਨ (ਭਾਵ, ਰੁੱਖਾਂ ਬਿਰਖਾਂ ਪੱਥਰਾਂ ਵਾਂਗ ਜੜ੍ਹ ਹੋ ਕੇ ਆਪਣੇ ਉਤੇ ਕਈ ਕਸ਼ਟ ਸਹਾਰਿਆਂ ਭੀ ਜਨਮ-ਮਨੋਰਥ ਦੀ ਸਿੱਧੀ ਪ੍ਰਾਪਤ ਨਹੀਂ ਹੁੰਦੀ) ।",
+          "source": "ss"
+        },
+        "hi": {
+          "text": "रुखों-वृक्षों और पत्थरों पर भी सिद्धि नहीं है ये अपने आप को कटाते हैं और (कई किस्म के) दुख बर्दाश्त करते हैं (भाव। रुखो-वृक्षों व पत्थरों की तरह ही जड़ हो के अपने ऊपर कई तरह के कष्ट सहने से भी जनम-मनोरथ की सिद्धि प्राप्त नहीं होती)।",
+          "source": "ss"
+        },
+        "es": {
+          "text": "Tampoco por encadenar a los elefantes o juntar las vacas en el establo.",
+          "source": "sn"
+        }
+      },
+      "transliterations": {
+        "en": "naa sat rukhee birakhee pathar aap tachhaaveh dhukh saheh ||",
+        "hi": "ना सति रुखी बिरखी पथर आपु तछावहि दुख सहहि ॥",
+        "ur": "نا ست رُکھیِ برکھیِ پتھر آپ تچھاوه دُکھ سههِ ۔۔",
+        "ipa": "nɑ sət̪ rʊkʰi bɪrəkʰi pət̪ʰər əɑp t̪əɕɑʋəh d̪ʊkʰ səhəh."
+      }
+    },
+    {
+      "id": 40653,
+      "gurmukhi": "ਨਾ ਸਤਿ ਹਸਤੀ ਬਧੇ ਸੰਗਲ ਨਾ ਸਤਿ ਗਾਈ ਘਾਹੁ ਚਰਹਿ ॥",
+      "larivaar": "ਨਾਸਤਿਹਸਤੀਬਧੇਸੰਗਲਨਾਸਤਿਗਾਈਘਾਹੁਚਰਹਿ॥",
+      "visraam": [
+        {
+          "word": 4,
+          "kind": "main"
+        },
+        {
+          "word": 6,
+          "kind": "secondary"
+        }
+      ],
+      "translations": {
+        "en": {
+          "text": "There is no Truth in binding elephants in chains; there is no Truth in grazing cows.",
+          "source": "bdb"
+        },
+        "pa": {
+          "text": "(ਸੰਗਲ ਲੱਕ ਨਾਲ ਬੰਨ੍ਹਣ ਵਿਚ ਭੀ) ਸਿੱਧੀ ਨਹੀਂ ਹੈ, ਹਾਥੀ ਸੰਗਲਾਂ ਨਾਲ ਬੱਧੇ ਪਏ ਹੁੰਦੇ ਹਨ; (ਕੰਦ-ਮੂਲ ਖਾਣ ਵਿਚ ਭੀ) ਸਿੱਧੀ ਨਹੀਂ ਹੈ, ਗਾਈਆਂ ਘਾਹ ਚੁਗਦੀਆਂ ਹੀ ਹਨ (ਭਾਵ, ਹਾਥੀਆਂ ਵਾਂਗ ਸੰਗਲ ਬੰਨ੍ਹਿਆਂ ਤੇ ਗਾਈਆਂ ਵਾਂਗ ਕੰਦ-ਮੂਲ ਖਾਧਿਆਂ ਸਿੱਧੀ ਦੀ ਪ੍ਰਾਪਤੀ ਨਹੀਂ ਹੈ) ।",
+          "source": "ss"
+        },
+        "hi": {
+          "text": "(कमर के साथ संगल बाँधने से भी) सिद्धि नहीं है। हाथी संगलों से ही बँधे होते हैं; (कंद-मूल खाने में भी) सिद्धि नहीं है। गाएं घास चुगती ही हैं (भाव। हाथियों की तरह संगल बाँधने में और गायों की तरह कंद-मूल खाने में भी सिद्धि की प्राप्ति नहीं है)।",
+          "source": "ss"
+        },
+        "es": {
+          "text": "Sólo aquél a quien el Señor bendice, obtiene la Verdad;",
+          "source": "sn"
+        }
+      },
+      "transliterations": {
+        "en": "naa sat hasatee badhe sa(n)gal naa sat gaiee ghaahu chareh ||",
+        "hi": "ना सति हसती बधे संगल ना सति गाई घाहु चरहि ॥",
+        "ur": "نا ست هستیِ بدھے سںگل نا ستِ گاای گھاهُ چره ۔۔",
+        "ipa": "nɑ sət̪ həsət̪i bət̪e səŋGəl nɑ sət̪ Gɑei Gʰɑh t͡ʃərəh."
+      }
+    },
+    {
+      "id": 40654,
+      "gurmukhi": "ਜਿਸੁ ਹਥਿ ਸਿਧਿ ਦੇਵੈ ਜੇ ਸੋਈ ਜਿਸ ਨੋ ਦੇਇ ਤਿਸੁ ਆਇ ਮਿਲੈ ॥",
+      "larivaar": "ਜਿਸੁਹਥਿਸਿਧਿਦੇਵੈਜੇਸੋਈਜਿਸਨੋਦੇਇਤਿਸੁਆਇਮਿਲੈ॥",
+      "visraam": [],
+      "translations": {
+        "en": {
+          "text": "He alone grants it, whose hands hold spritual perfection; he alone receives it, unto whom it is given.",
+          "source": "bdb"
+        },
+        "pa": {
+          "text": "ਜਿਸ ਪ੍ਰਭੂ ਦੇ ਹੱਥ ਵਿਚ ਸਫਲਤਾ ਹੈ ਜੇ ਉਹ ਆਪ ਦੇਵੇ ਤਾਂ ਜਿਸ ਨੂੰ ਦੇਂਦਾ ਹੈ ਉਸ ਨੂੰ ਪ੍ਰਾਪਤ ਹੁੰਦੀ ਹੈ ।",
+          "source": "ss"
+        },
+        "hi": {
+          "text": "जिस प्रभू के हाथ में सफलता है अगर वह स्वयं दे और जिसको देता है उसको प्राप्त होती है।",
+          "source": "ss"
+        },
+        "es": {
+          "text": "sí, dice Nanak, sólo será bendecido con Gloria, aquél en cuyo interior resuena la Palabra del Shabd del Guru.",
+          "source": "sn"
+        }
+      },
+      "transliterations": {
+        "en": "jis hath sidh dhevai je soiee jis no dhei tis aai milai ||",
+        "hi": "जिसु हथि सिधि देवै जे सोई जिस नो देइ तिसु आइ मिलै ॥",
+        "ur": "جِس هتھ سدھِ دےوَے جے سوای جس نو دےا تس آِا ملَے ۔۔",
+        "ipa": "d͡ʒɪs hət̪ʰ sɪt̪ə̀ d̪eʋæ d͡ʒe sɔei d͡ʒɪs nɔ d̪eeɪ t̪ɪs əɑeɪ mɪlæ."
+      }
+    },
+    {
+      "id": 40655,
+      "gurmukhi": "ਨਾਨਕ ਤਾ ਕਉ ਮਿਲੈ ਵਡਾਈ ਜਿਸੁ ਘਟ ਭੀਤਰਿ ਸਬਦੁ ਰਵੈ ॥",
+      "larivaar": "ਨਾਨਕਤਾਕਉਮਿਲੈਵਡਾਈਜਿਸੁਘਟਭੀਤਰਿਸਬਦੁਰਵੈ॥",
+      "visraam": [
+        {
+          "word": 4,
+          "kind": "main"
+        },
+        {
+          "word": 0,
+          "kind": "secondary"
+        }
+      ],
+      "translations": {
+        "en": {
+          "text": "O Nanak, he alone is blessed with glorious greatness, whose heart is filled with the Word of the Shabad.",
+          "source": "bdb"
+        },
+        "pa": {
+          "text": "ਹੇ ਨਾਨਕ! ਵਡਿਆਈ ਉਸ ਜੀਵ ਨੂੰ ਮਿਲਦੀ ਹੈ ਜਿਸ ਦੇ ਹਿਰਦੇ ਵਿਚ (ਪ੍ਰਭੂ ਦੀ ਸਿਫ਼ਤਿ-ਸਾਲਾਹ ਦਾ) ਸ਼ਬਦ ਹਰ ਵੇਲੇ ਮੌਜੂਦ ਹੈ ।",
+          "source": "ss"
+        },
+        "hi": {
+          "text": "हे नानक ! महानता (आदर व वडिआई) उस जीव को मिलता है जिसके हृदय में (प्रभू की सिफतसालाह का) शबद हर वक्त मौजूद है।",
+          "source": "ss"
+        },
+        "es": {
+          "text": "Todos los corazones son míos, dice Dios,",
+          "source": "sn"
+        }
+      },
+      "transliterations": {
+        "en": "naanak taa kau milai vaddaiee jis ghaT bheetar sabadh ravai ||",
+        "hi": "नानक ता कउ मिलै वडाई जिसु घट भीतरि सबदु रवै ॥",
+        "ur": "نانک تا کا ملَے وڈاای جس گھٹ بھیِتر سبد روَے ۔۔",
+        "ipa": "nɑnək t̪ɑ ko mɪlæ ʋəɖɑei d͡ʒɪs Gʰəʈ ɓit̪ər səbəd̪ rəʋæ."
+      }
+    },
+    {
+      "id": 40656,
+      "gurmukhi": "ਸਭਿ ਘਟ ਮੇਰੇ ਹਉ ਸਭਨਾ ਅੰਦਰਿ ਜਿਸਹਿ ਖੁਆਈ ਤਿਸੁ ਕਉਣੁ ਕਹੈ ॥",
+      "larivaar": "ਸਭਿਘਟਮੇਰੇਹਉਸਭਨਾਅੰਦਰਿਜਿਸਹਿਖੁਆਈਤਿਸੁਕਉਣੁਕਹੈ॥",
+      "visraam": [
+        {
+          "word": 5,
+          "kind": "main"
+        },
+        {
+          "word": 2,
+          "kind": "secondary"
+        }
+      ],
+      "translations": {
+        "en": {
+          "text": "God says, all hearts are mine, and I am in all hearts. Who can explain this to one who is confused?",
+          "source": "bdb"
+        },
+        "pa": {
+          "text": "(ਪ੍ਰਭੂ ਤਾਂ ਇਉਂ ਆਖਦਾ ਹੈ ਕਿ ਜੀਵਾਂ ਦੇ) ਸਾਰੇ ਸਰੀਰ ਮੇਰੇ (ਸਰੀਰ) ਹਨ, ਮੈਂ ਸਭਨਾਂ ਵਿਚ ਵੱਸਦਾ ਹਾਂ,",
+          "source": "ss"
+        },
+        "hi": {
+          "text": "(प्रभू तो ऐसे कहता है कि जीवों के) सारे शरीर मेरे (शरीर) हैं। मैं सबमें बसता हूँ। जिस जीव को मैं गलत रास्ते पर डाल देता हूँ उसको कौन समझा सकता है।",
+          "source": "ss"
+        },
+        "es": {
+          "text": "y aquél que es desviado por Mí del Sendero, ¿quién lo podrá regresar?",
+          "source": "sn"
+        }
+      },
+      "transliterations": {
+        "en": "sabh ghaT mere hau sabhanaa a(n)dhar jiseh khuaaiee tis kaun kahai ||",
+        "hi": "सभि घट मेरे हउ सभना अंदरि जिसहि खुआई तिसु कउणु कहै ॥",
+        "ur": "سبھ گھٹ مےرے ها سبھنا اںدر جسه کھُآای تس کاݨ کهَے ۔۔",
+        "ipa": "səɓ Gʰəʈ mere ho səɓənɑ əŋd̪ər d͡ʒɪsəh kʰʊəɑei t̪ɪs koʊɳ kəhæ."
+      }
+    },
+    {
+      "id": 40657,
+      "gurmukhi": "ਜਿਸਹਿ ਦਿਖਾਲਾ ਵਾਟੜੀ ਤਿਸਹਿ ਭੁਲਾਵੈ ਕਉਣੁ ॥",
+      "larivaar": "ਜਿਸਹਿਦਿਖਾਲਾਵਾਟੜੀਤਿਸਹਿਭੁਲਾਵੈਕਉਣੁ॥",
+      "visraam": [
+        {
+          "word": 2,
+          "kind": "main"
+        }
+      ],
+      "translations": {
+        "en": {
+          "text": "Who can confuse that being, unto whom I have shown the Way?",
+          "source": "bdb"
+        },
+        "pa": {
+          "text": "ਜਿਸ ਜੀਵ ਨੂੰ ਮੈਂ ਕੁਰਾਹੇ ਪਾ ਦੇਂਦਾ ਹਾਂ ਉਸ ਨੂੰ ਕੌਣ ਸਮਝਾ ਸਕਦਾ ਹੈ? ਜਿਸ ਨੂੰ ਮੈਂ ਸੋਹਣਾ ਰਸਤਾ ਵਿਖਾ ਦੇਂਦਾ ਹਾਂ ਉਸ ਨੂੰ ਕੌਣ ਭੁਲਾ ਸਕਦਾ ਹੈ?",
+          "source": "ss"
+        },
+        "hi": {
+          "text": "जिसको मैं सुंदर (बढ़िया) रास्ता दिखा देता हूँ उसको कौन भुला सकता है।",
+          "source": "ss"
+        },
+        "es": {
+          "text": "Y a aquél a quien muestro el Sendero, ¿quién lo podría desviar?",
+          "source": "sn"
+        }
+      },
+      "transliterations": {
+        "en": "jiseh dhikhaalaa vaaTaRee tiseh bhulaavai kaun ||",
+        "hi": "जिसहि दिखाला वाटड़ी तिसहि भुलावै कउणु ॥",
+        "ur": "جِسه دکھالا واٹڑیِ تسه بھُلاوَے کاݨ ۔۔",
+        "ipa": "d͡ʒɪsəh d̪ɪkʰɑlɑ ʋɑʈəɽi t̪ɪsəh ɓʊlɑʋæ koʊɳ."
+      }
+    },
+    {
+      "id": 40658,
+      "gurmukhi": "ਜਿਸਹਿ ਭੁਲਾਈ ਪੰਧ ਸਿਰਿ ਤਿਸਹਿ ਦਿਖਾਵੈ ਕਉਣੁ ॥੧॥",
+      "larivaar": "ਜਿਸਹਿਭੁਲਾਈਪੰਧਸਿਰਿਤਿਸਹਿਦਿਖਾਵੈਕਉਣੁ॥੧॥",
+      "visraam": [
+        {
+          "word": 3,
+          "kind": "main"
+        }
+      ],
+      "translations": {
+        "en": {
+          "text": "And who can show the Path to that being whom I have confused since the beginning of time? ||1||",
+          "source": "bdb"
+        },
+        "pa": {
+          "text": "ਜਿਸ ਨੂੰ ਮੈਂ (ਜ਼ਿੰਦਗੀ ਦੇ) ਸਫ਼ਰ ਦੇ ਸ਼ੁਰੂ ਵਿਚ ਹੀ ਭੁਲਾ ਦਿਆਂ ਉਸ ਨੂੰ ਰਸਤਾ ਕੌਣ ਵਿਖਾ ਸਕਦਾ ਹੈ? ।੧।",
+          "source": "ss"
+        },
+        "hi": {
+          "text": "जिसको मैंने (जिंदगी के) सफर के आरम्भ में भटका दिया उसको रास्ता कौन दिखा सकता है। 1।",
+          "source": "ss"
+        },
+        "es": {
+          "text": "Y aquél que se ha perdido de Mí desde el principio de su viaje, ¿quién le puede mostrar el Camino?(1)",
+          "source": "sn"
+        }
+      },
+      "transliterations": {
+        "en": "jiseh bhulaiee pa(n)dh sir tiseh dhikhaavai kaun ||1||",
+        "hi": "जिसहि भुलाई पंध सिरि तिसहि दिखावै कउणु ॥१॥",
+        "ur": "جِسه بھُلاای پںدھ سر تسه دکھاوَے کاݨ ۔۔۱۔۔",
+        "ipa": "d͡ʒɪsəh ɓʊlɑei pəŋt̪ə̀ sɪr t̪ɪsəh d̪ɪkʰɑʋæ koʊɳ.1."
+      }
+    },
+    {
+      "id": 40659,
+      "gurmukhi": "ਮਃ ੧ ॥",
+      "larivaar": "ਮਃ੧॥",
+      "visraam": [],
+      "translations": {
+        "en": {
+          "text": "First Mehla:",
+          "source": "bdb"
+        },
+        "pa": {
+          "text": "ਪਹਿਲੀ ਪਾਤਸ਼ਾਹੀ।",
+          "source": "ms"
+        },
+        "es": {
+          "text": "Mejl Guru Nanak, Primer Canal Divino.",
+          "source": "sn"
+        }
+      },
+      "transliterations": {
+        "en": "mahalaa pehilaa ||",
+        "hi": "म: १ ॥",
+        "ur": "مÚ ۱ ۔۔",
+        "ipa": "mahalaa pəhɪlɑ."
+      }
+    },
+    {
+      "id": 40660,
+      "gurmukhi": "ਸੋ ਗਿਰਹੀ ਜੋ ਨਿਗ੍ਰਹੁ ਕਰੈ ॥",
+      "larivaar": "ਸੋਗਿਰਹੀਜੋਨਿਗ੍ਰਹੁਕਰੈ॥",
+      "visraam": [
+        {
+          "word": 1,
+          "kind": "main"
+        }
+      ],
+      "translations": {
+        "en": {
+          "text": "He alone is a householder, who restrains his passions",
+          "source": "bdb"
+        },
+        "pa": {
+          "text": "(ਅਸਲ) ਗ੍ਰਿਹਸਤੀ ਉਹ ਹੈ ਜੋ ਇੰਦ੍ਰਿਆਂ ਨੂੰ ਵਿਕਾਰਾਂ ਵਲੋਂ ਰੋਕਦਾ ਹੈ,",
+          "source": "ss"
+        },
+        "hi": {
+          "text": "(असल) गृहस्ती वह है जो इन्द्रियों को विकारों की ओर से रोकता है।",
+          "source": "ss"
+        },
+        "es": {
+          "text": "Sólo es sostenedor de hogar, quien disciplina los deseos de sus sentidos",
+          "source": "sn"
+        }
+      },
+      "transliterations": {
+        "en": "so girahee jo nigrahu karai ||",
+        "hi": "सो गिरही जो निग्रहु करै ॥",
+        "ur": "سو گرهیِ جو نگرهُ کرَے ۔۔",
+        "ipa": "sɔ Gɪrəhi d͡ʒɔ nɪGɹəh kəræ."
+      }
+    },
+    {
+      "id": 40661,
+      "gurmukhi": "ਜਪੁ ਤਪੁ ਸੰਜਮੁ ਭੀਖਿਆ ਕਰੈ ॥",
+      "larivaar": "ਜਪੁਤਪੁਸੰਜਮੁਭੀਖਿਆਕਰੈ॥",
+      "visraam": [
+        {
+          "word": 2,
+          "kind": "main"
+        }
+      ],
+      "translations": {
+        "en": {
+          "text": "and begs for meditation, austerity and self-discipline.",
+          "source": "bdb"
+        },
+        "pa": {
+          "text": "ਜੋ (ਪ੍ਰਭੂ ਪਾਸੋਂ) ਜਪ ਤਪ ਤੇ ਸੰਜਮ-ਰੂਪ ਖ਼ੈਰ ਮੰਗਦਾ ਹੈ;",
+          "source": "ss"
+        },
+        "hi": {
+          "text": "जो (प्रभू से) जप-तप और संजम रूपी खैर माँगता है।",
+          "source": "ss"
+        },
+        "es": {
+          "text": "y pide por la Contemplación de Dios, la austeridad y el autocontrol;",
+          "source": "sn"
+        }
+      },
+      "transliterations": {
+        "en": "jap tap sa(n)jam bheekhiaa karai ||",
+        "hi": "जपु तपु संजमु भीखिआ करै ॥",
+        "ur": "جپ تپ سںجم بھیِکھآ کرَے ۔۔",
+        "ipa": "d͡ʒəp t̪əp səŋd͡ʒəm ɓikʰɪəɑ kəræ."
+      }
+    },
+    {
+      "id": 40662,
+      "gurmukhi": "ਪੁੰਨ ਦਾਨ ਕਾ ਕਰੇ ਸਰੀਰੁ ॥",
+      "larivaar": "ਪੁੰਨਦਾਨਕਾਕਰੇਸਰੀਰੁ॥",
+      "visraam": [
+        {
+          "word": 2,
+          "kind": "main"
+        }
+      ],
+      "translations": {
+        "en": {
+          "text": "He gives donations to charity with his body;",
+          "source": "bdb"
+        },
+        "pa": {
+          "text": "ਜੋ ਆਪਣਾ ਸਰੀਰ (ਭੀ) ਪੁੰਨ ਦਾਨ ਵਾਲਾ ਹੀ ਬਣਾ ਲੈਂਦਾ ਹੈ (ਭਾਵ, ਖ਼ਲਕਤ ਦੀ ਸੇਵਾ ਤੇ ਭਲਾਈ ਕਰਨ ਦਾ ਸੁਭਾਵ ਜਿਸ ਦੇ ਸਰੀਰ ਨਾਲ ਰਚ-ਮਿਚ ਜਾਂਦਾ ਹੈ);",
+          "source": "ss"
+        },
+        "hi": {
+          "text": "जो अपना शरीर भी पुन्य-दान वाला ही बना लेता है (भाव। ख़लकत की सेवा व भलाई करने का स्वभाव जिसके शरीर के साथ रच-मिच जाता है);",
+          "source": "ss"
+        },
+        "es": {
+          "text": "el que da en caridad todo lo que puede a través de su cuerpo;",
+          "source": "sn"
+        }
+      },
+      "transliterations": {
+        "en": "pu(n)n dhaan kaa kare sareer ||",
+        "hi": "पुँन दान का करे सरीरु ॥",
+        "ur": "پُنّ دان کا کرے سریِر ۔۔",
+        "ipa": "pʊŋn d̪ɑn kɑ kəre sərir."
+      }
+    },
+    {
+      "id": 40663,
+      "gurmukhi": "ਸੋ ਗਿਰਹੀ ਗੰਗਾ ਕਾ ਨੀਰੁ ॥",
+      "larivaar": "ਸੋਗਿਰਹੀਗੰਗਾਕਾਨੀਰੁ॥",
+      "visraam": [
+        {
+          "word": 1,
+          "kind": "main"
+        }
+      ],
+      "translations": {
+        "en": {
+          "text": "such a householder is as pure as the water of the Ganges.",
+          "source": "bdb"
+        },
+        "pa": {
+          "text": "ਉਹ ਗ੍ਰਿਹਸਤੀ ਗੰਗਾ ਜਲ (ਵਰਗਾ ਪਵਿਤ੍ਰ) ਹੋ ਜਾਂਦਾ ਹੈ ।",
+          "source": "ss"
+        },
+        "hi": {
+          "text": "वह गृहस्ती गंगा जल (जैसा पवित्र) हो जाता है।",
+          "source": "ss"
+        },
+        "es": {
+          "text": "sí, tal sostenedor de hogar es puro como las aguas del Ganges.",
+          "source": "sn"
+        }
+      },
+      "transliterations": {
+        "en": "so girahee ga(n)gaa kaa neer ||",
+        "hi": "सो गिरही गंगा का नीरु ॥",
+        "ur": "سو گرهیِ گںگا کا نیِر ۔۔",
+        "ipa": "sɔ Gɪrəhi GəŋGɑ kɑ nir."
+      }
+    },
+    {
+      "id": 40664,
+      "gurmukhi": "ਬੋਲੈ ਈਸਰੁ ਸਤਿ ਸਰੂਪੁ ॥",
+      "larivaar": "ਬੋਲੈਈਸਰੁਸਤਿਸਰੂਪੁ॥",
+      "visraam": [
+        {
+          "word": 1,
+          "kind": "main"
+        },
+        {
+          "word": 0,
+          "kind": "secondary"
+        }
+      ],
+      "translations": {
+        "en": {
+          "text": "Says Eeshar, the Lord is the embodiment of Truth.",
+          "source": "bdb"
+        },
+        "pa": {
+          "text": "ਜੇ ਈਸ਼ਰ (ਜੋਗੀ ਭੀ ਅਸਲ ਗ੍ਰਿਹਸਤੀ ਵਾਲੀ ਇਹ ਜੁਗਤਿ ਵਰਤ ਕੇ) ਸਦਾ-ਥਿਰ ਰਹਿਣ ਵਾਲੇ ਪ੍ਰਭੂ ਨੂੰ ਜਪੇ ਤਾਂ ਇਹ ਭੀ ਪਰਮ ਬ੍ਰਹਮ ਵਿਚ ਲੀਨ ਹੋ ਜਾਏ,",
+          "source": "ss"
+        },
+        "hi": {
+          "text": "अगर ईशर (जोगी भी असल गृहस्ती वाली ये जुगति लगा के) सदा-स्थिर रहने वाले प्रभू को जपे तो",
+          "source": "ss"
+        },
+        "es": {
+          "text": "Dice Ishar, el Yogui, nuestro Dios Benévolo es la Encarnación de la Verdad;",
+          "source": "sn"
+        }
+      },
+      "transliterations": {
+        "en": "bolai ieesar sat saroop ||",
+        "hi": "बोलै ईसरु सति सरूपु ॥",
+        "ur": "بولَے ایسر ست سرُوپ ۔۔",
+        "ipa": "bɔlæ eisər sət̪ sərup."
+      }
+    },
+    {
+      "id": 40665,
+      "gurmukhi": "ਪਰਮ ਤੰਤ ਮਹਿ ਰੇਖ ਨ ਰੂਪੁ ॥੨॥",
+      "larivaar": "ਪਰਮਤੰਤਮਹਿਰੇਖਨਰੂਪੁ॥੨॥",
+      "visraam": [
+        {
+          "word": 2,
+          "kind": "main"
+        }
+      ],
+      "translations": {
+        "en": {
+          "text": "The supreme essence of reality has no shape or form. ||2||",
+          "source": "bdb"
+        },
+        "pa": {
+          "text": "ਇਸ ਦਾ ਕੋਈ (ਵੱਖਰਾ) ਰੂਪ ਰੇਖ ਨਾਹ ਰਹਿ ਜਾਏ (ਭਾਵ, ਹੇ ਈਸ਼ਰ ਜੋਗੀ! ਜੇ ਤੂੰ ਭੀ ਉਪਰ-ਦੱਸੀ ਜੁਗਤਿ ਨਾਲ ਪ੍ਰਭੂ ਨੂੰ ਜਪੇਂ ਤਾਂ ਤੂੰ ਭੀ ਪਰਮ ਬ੍ਰਹਮ ਵਿਚ ਇਕ-ਮਿਕ ਹੋ ਜਾਏਂ; ਗ੍ਰਿਹਸਤ ਤਿਆਗਣ ਦੀ ਲੋੜ ਹੀ ਨਾਹ ਪਏਗੀ) ।੨।",
+          "source": "ss"
+        },
+        "hi": {
+          "text": "ये भी परम ब्रहम में लीन हो जाए। इसकी कोई (अलग) रूप-रेखा ना रह जाय (अर्थात। हे ईशर जोगी ! अगर तू भी ऊपर बताई हुई जुगति से प्रभू को जपे तो तू भी परम-ब्रहम में एक-मेक हो जाए; गृहस्त त्यागने की आवश्यक्ता ही नहीं पड़ेगी)। 2।",
+          "source": "ss"
+        },
+        "es": {
+          "text": "sí, la Esencia Primordial de la Realidad, Sin Forma y Sin Signo.(2)",
+          "source": "sn"
+        }
+      },
+      "transliterations": {
+        "en": "param ta(n)t meh rekh na roop ||2||",
+        "hi": "परम तंत महि रेख न रूपु ॥२॥",
+        "ur": "پرم تںت مهِ رےکھ ن رُوپ ۔۔۲۔۔",
+        "ipa": "pərəm t̪əŋt̪ məh rekʰ nə rup.2."
+      }
+    },
+    {
+      "id": 40666,
+      "gurmukhi": "ਮਃ ੧ ॥",
+      "larivaar": "ਮਃ੧॥",
+      "visraam": [],
+      "translations": {
+        "en": {
+          "text": "First Mehla:",
+          "source": "bdb"
+        },
+        "pa": {
+          "text": "ਪਹਿਲੀ ਪਾਤਸ਼ਾਹੀ।",
+          "source": "ms"
+        },
+        "es": {
+          "text": "Mejl Guru Nanak, Primer Canal Divino",
+          "source": "sn"
+        }
+      },
+      "transliterations": {
+        "en": "mahalaa pehilaa ||",
+        "hi": "म: १ ॥",
+        "ur": "مÚ ۱ ۔۔",
+        "ipa": "mahalaa pəhɪlɑ."
+      }
+    },
+    {
+      "id": 40667,
+      "gurmukhi": "ਸੋ ਅਉਧੂਤੀ ਜੋ ਧੂਪੈ ਆਪੁ ॥",
+      "larivaar": "ਸੋਅਉਧੂਤੀਜੋਧੂਪੈਆਪੁ॥",
+      "visraam": [
+        {
+          "word": 1,
+          "kind": "main"
+        }
+      ],
+      "translations": {
+        "en": {
+          "text": "He alone is a detached hermit, who burns away his self-conceit.",
+          "source": "bdb"
+        },
+        "pa": {
+          "text": "(ਅਸਲ) ਅਵਧੂਤ ਉਹ ਹੈ ਜੋ ਆਪਾ-ਭਾਵ ਨੂੰ ਸਾੜ ਦੇਂਦਾ ਹੈ;",
+          "source": "ss"
+        },
+        "hi": {
+          "text": "(असल) अवधूत वह है जो स्वै भाव (अहंकार) को जला देता है;",
+          "source": "ss"
+        },
+        "es": {
+          "text": "Sólo es un ermitaño desapegado el que quema y consume su engreimiento,",
+          "source": "sn"
+        }
+      },
+      "transliterations": {
+        "en": "so aaudhootee jo dhoopai aap ||",
+        "hi": "सो अउधूती जो धूपै आपु ॥",
+        "ur": "سو اادھُوتیِ جو دھُوپَے آپ ۔۔",
+        "ipa": "sɔ əoʊt̪ut̪i d͡ʒɔ t̪upæ əɑp."
+      }
+    },
+    {
+      "id": 40668,
+      "gurmukhi": "ਭਿਖਿਆ ਭੋਜਨੁ ਕਰੈ ਸੰਤਾਪੁ ॥",
+      "larivaar": "ਭਿਖਿਆਭੋਜਨੁਕਰੈਸੰਤਾਪੁ॥",
+      "visraam": [
+        {
+          "word": 1,
+          "kind": "main"
+        }
+      ],
+      "translations": {
+        "en": {
+          "text": "He begs for suffering as his food.",
+          "source": "bdb"
+        },
+        "pa": {
+          "text": "ਜੋ ਖਿੱਝ ਨੂੰ ਮੰਗ ਮੰਗ ਕੇ ਲਿਆਂਦਾ ਹੋਇਆ ਭੋਜਨ ਬਣਾਂਦਾ ਹੈ (ਜੋ ਮੰਗ ਮੰਗ ਕੇ ਲਿਆਂਦੇ ਹੋਏ ਟੁਕੜੇ ਖਾਣ ਦੇ ਥਾਂ ਖਿੱਝ ਨੂੰ ਛਕ ਜਾਵੇ, ਮੁਕਾ ਦੇਵੇ);",
+          "source": "ss"
+        },
+        "hi": {
+          "text": "जो संताप (खिझ) को मांग-मांग के लाया हुआ भोजन बनाता है (जो मांग-मांग के लाए हुए टुकड़े खाने की जगह संताप को ही खा जाय। समाप्त कर दे);",
+          "source": "ss"
+        },
+        "es": {
+          "text": "hace del sufrimiento su comida,",
+          "source": "sn"
+        }
+      },
+      "transliterations": {
+        "en": "bhikhiaa bhojan karai sa(n)taap ||",
+        "hi": "भिखिआ भोजनु करै संतापु ॥",
+        "ur": "بھِکھآ بھوجن کرَے سںتاپ ۔۔",
+        "ipa": "ɓɪkʰɪəɑ ɓɔd͡ʒən kəræ səŋt̪ɑp."
+      }
+    },
+    {
+      "id": 40669,
+      "gurmukhi": "ਅਉਹਠ ਪਟਣ ਮਹਿ ਭੀਖਿਆ ਕਰੈ ॥",
+      "larivaar": "ਅਉਹਠਪਟਣਮਹਿਭੀਖਿਆਕਰੈ॥",
+      "visraam": [],
+      "translations": {
+        "en": {
+          "text": "In the city of the heart, he begs for charity.",
+          "source": "bdb"
+        },
+        "pa": {
+          "text": "ਜੋ ਹਿਰਦੇ ਰੂਪ ਸ਼ਹਿਰ ਵਿਚ ਟਿਕ ਕੇ (ਪ੍ਰਭੂ ਤੋਂ) ਖ਼ੈਰ ਮੰਗਦਾ ਹੈ,",
+          "source": "ss"
+        },
+        "hi": {
+          "text": "जो हृदय-रूपी शहर में टिक के (प्रभू से) खैर माँगता है।",
+          "source": "ss"
+        },
+        "es": {
+          "text": "y pide caridad en la ciudad de su corazón.",
+          "source": "sn"
+        }
+      },
+      "transliterations": {
+        "en": "aauhaTh paTan meh bheekhiaa karai ||",
+        "hi": "अउहठ पटण महि भीखिआ करै ॥",
+        "ur": "ااهٹھ پٹݨ مهِ بھیِکھآ کرَے ۔۔",
+        "ipa": "əoʊhəʈʰ pəʈəɳ məh ɓikʰɪəɑ kəræ."
+      }
+    },
+    {
+      "id": 40670,
+      "gurmukhi": "ਸੋ ਅਉਧੂਤੀ ਸਿਵ ਪੁਰਿ ਚੜੈ ॥",
+      "larivaar": "ਸੋਅਉਧੂਤੀਸਿਵਪੁਰਿਚੜੈ॥",
+      "visraam": [
+        {
+          "word": 1,
+          "kind": "main"
+        }
+      ],
+      "translations": {
+        "en": {
+          "text": "Such a renunciate ascends to the City of God.",
+          "source": "bdb"
+        },
+        "pa": {
+          "text": "ਉਹ ਅਵਧੂਤ ਕਲਿਆਣ-ਰੂਪ ਪ੍ਰਭੂ ਦੇ ਦੇਸ ਵਿਚ ਅੱਪੜ ਜਾਂਦਾ ਹੈ ।",
+          "source": "ss"
+        },
+        "hi": {
+          "text": "वह अवधूत कल्याण-रूप प्रभू के देश में पहुँच जाता है।",
+          "source": "ss"
+        },
+        "es": {
+          "text": "Tal desapegado llega hasta la Ciudad de Dios.",
+          "source": "sn"
+        }
+      },
+      "transliterations": {
+        "en": "so aaudhootee siv pur chaRai ||",
+        "hi": "सो अउधूती सिव पुरि चड़ै ॥",
+        "ur": "سو اادھُوتیِ سو پُر چڑَے ۔۔",
+        "ipa": "sɔ əoʊt̪ut̪i sɪʋ pʊr t͡ʃəɽæ."
+      }
+    },
+    {
+      "id": 40671,
+      "gurmukhi": "ਬੋਲੈ ਗੋਰਖੁ ਸਤਿ ਸਰੂਪੁ ॥",
+      "larivaar": "ਬੋਲੈਗੋਰਖੁਸਤਿਸਰੂਪੁ॥",
+      "visraam": [
+        {
+          "word": 1,
+          "kind": "main"
+        },
+        {
+          "word": 0,
+          "kind": "secondary"
+        }
+      ],
+      "translations": {
+        "en": {
+          "text": "Says Gorakh, God is the embodiment of Truth;",
+          "source": "bdb"
+        },
+        "pa": {
+          "text": "ਜੇ ਗੋਰਖ (ਜੋਗੀ ਭੀ ਇਸ ਅਵਧੂਤ ਦੀ ਜੁਗਤਿ ਵਰਤ ਕੇ) ਸਤਿ-ਸਰੂਪ ਪ੍ਰਭੂ ਨੂੰ ਜਪੇ",
+          "source": "ss"
+        },
+        "hi": {
+          "text": "अगर गोरख (जोगी भी इस अवधूत की जुगति प्रयोग करके) सति-स्वरूप प्रभू को जपे तो",
+          "source": "ss"
+        },
+        "es": {
+          "text": "Dice Gorak, el Yogui, nuestro Dios Benévolo es la Encarnación de la Verdad;",
+          "source": "sn"
+        }
+      },
+      "transliterations": {
+        "en": "bolai gorakh sat saroop ||",
+        "hi": "बोलै गोरखु सति सरूपु ॥",
+        "ur": "بولَے گورکھ ست سرُوپ ۔۔",
+        "ipa": "bɔlæ Gɔrəkʰ sət̪ sərup."
+      }
+    },
+    {
+      "id": 40672,
+      "gurmukhi": "ਪਰਮ ਤੰਤ ਮਹਿ ਰੇਖ ਨ ਰੂਪੁ ॥੩॥",
+      "larivaar": "ਪਰਮਤੰਤਮਹਿਰੇਖਨਰੂਪੁ॥੩॥",
+      "visraam": [
+        {
+          "word": 2,
+          "kind": "main"
+        }
+      ],
+      "translations": {
+        "en": {
+          "text": "the supreme essence of reality has no shape or form. ||3||",
+          "source": "bdb"
+        },
+        "pa": {
+          "text": "ਤਾਂ (ਇਹ ਗੋਰਖ ਭੀ) ਪਰਮ ਬ੍ਰਹਮ ਵਿਚ ਲੀਨ ਹੋ ਜਾਏ, ਇਸ ਦਾ ਕੋਈ (ਵੱਖਰਾ) ਰੂਪ ਰੇਖ ਨਾਹ ਰਹਿ ਜਾਏ ।੩।",
+          "source": "ss"
+        },
+        "hi": {
+          "text": "(ये गोरख भी) परम ब्रहम में लीन हो जाए। इसकी कोई (अलग) रूप-रेखा ना रह जाए। 3।",
+          "source": "ss"
+        },
+        "es": {
+          "text": "sí, la Esencia Primordial de la Realidad, Sin Forma y Sin Signo.(3)",
+          "source": "sn"
+        }
+      },
+      "transliterations": {
+        "en": "param ta(n)t meh rekh na roop ||3||",
+        "hi": "परम तंत महि रेख न रूपु ॥३॥",
+        "ur": "پرم تںت مهِ رےکھ ن رُوپ ۔۔۳۔۔",
+        "ipa": "pərəm t̪əŋt̪ məh rekʰ nə rup.3."
+      }
+    },
+    {
+      "id": 40673,
+      "gurmukhi": "ਮਃ ੧ ॥",
+      "larivaar": "ਮਃ੧॥",
+      "visraam": [],
+      "translations": {
+        "en": {
+          "text": "First Mehla:",
+          "source": "bdb"
+        },
+        "pa": {
+          "text": "ਪਹਿਲੀ ਪਾਤਿਸ਼ਾਹੀ।",
+          "source": "ms"
+        },
+        "es": {
+          "text": "Mejl Guru Nanak, Primer Canal Divino.",
+          "source": "sn"
+        }
+      },
+      "transliterations": {
+        "en": "mahalaa pehilaa ||",
+        "hi": "म: १ ॥",
+        "ur": "مÚ ۱ ۔۔",
+        "ipa": "mahalaa pəhɪlɑ."
+      }
+    },
+    {
+      "id": 40674,
+      "gurmukhi": "ਸੋ ਉਦਾਸੀ ਜਿ ਪਾਲੇ ਉਦਾਸੁ ॥",
+      "larivaar": "ਸੋਉਦਾਸੀਜਿਪਾਲੇਉਦਾਸੁ॥",
+      "visraam": [
+        {
+          "word": 1,
+          "kind": "main"
+        }
+      ],
+      "translations": {
+        "en": {
+          "text": "He alone is an Udasi, a shaven-headed renunciate, who embraces renunciation.",
+          "source": "bdb"
+        },
+        "pa": {
+          "text": "(ਅਸਲ) ਵਿਰਕਤ ਉਹ ਹੈ ਜੋ ਉਪਰਾਮਤਾ ਨੂੰ ਸਦਾ ਕਾਇਮ ਰੱਖਦਾ ਹੈ,",
+          "source": "ss"
+        },
+        "hi": {
+          "text": "(असल) विरक्त वह है जो उपरामता को सदा कायम रखता है।",
+          "source": "ss"
+        },
+        "es": {
+          "text": "Sólo es un udasi el que practica la renunciación",
+          "source": "sn"
+        }
+      },
+      "transliterations": {
+        "en": "so udhaasee j paale udhaas ||",
+        "hi": "सो उदासी जि पाले उदासु ॥",
+        "ur": "سو اُداسیِ ج پالے اُداس ۔۔",
+        "ipa": "sɔ oʊd̪ɑsi d͡ʒ pɑle oʊd̪ɑs."
+      }
+    },
+    {
+      "id": 40675,
+      "gurmukhi": "ਅਰਧ ਉਰਧ ਕਰੇ ਨਿਰੰਜਨ ਵਾਸੁ ॥",
+      "larivaar": "ਅਰਧਉਰਧਕਰੇਨਿਰੰਜਨਵਾਸੁ॥",
+      "visraam": [
+        {
+          "word": 1,
+          "kind": "main"
+        }
+      ],
+      "translations": {
+        "en": {
+          "text": "He sees the Immaculate Lord dwelling in both the upper and lower regions.",
+          "source": "bdb"
+        },
+        "pa": {
+          "text": "ਹਰ ਥਾਂ ਮਾਇਆ-ਰਹਿਤ ਪ੍ਰਭੂ ਦਾ ਨਿਵਾਸ ਜਾਣਦਾ ਹੈ;",
+          "source": "ss"
+        },
+        "hi": {
+          "text": "हर जगह माया-रहित प्रभू का निवास जानता है;",
+          "source": "ss"
+        },
+        "es": {
+          "text": "y ve al Absoluto, al Dios Inmaculado, por todas partes,",
+          "source": "sn"
+        }
+      },
+      "transliterations": {
+        "en": "aradh uradh kare nira(n)jan vaas ||",
+        "hi": "अरध उरध करे निरंजन वासु ॥",
+        "ur": "اردھ اُردھ کرے نرںجن واس ۔۔",
+        "ipa": "ərət̪ə̀ oʊrət̪ə̀ kəre nɪrəŋd͡ʒən ʋɑs."
+      }
+    },
+    {
+      "id": 40676,
+      "gurmukhi": "ਚੰਦ ਸੂਰਜ ਕੀ ਪਾਏ ਗੰਢਿ ॥",
+      "larivaar": "ਚੰਦਸੂਰਜਕੀਪਾਏਗੰਢਿ॥",
+      "visraam": [
+        {
+          "word": 2,
+          "kind": "main"
+        }
+      ],
+      "translations": {
+        "en": {
+          "text": "He balances the sun and the moon energies.",
+          "source": "bdb"
+        },
+        "pa": {
+          "text": "(ਆਪਣੇ ਹਿਰਦੇ ਵਿਚ) ਸ਼ਾਂਤੀ ਤੇ ਗਿਆਨ ਦੋਹਾਂ ਨੂੰ ਇਕੱਠਾ ਕਰਦਾ ਹੈ;",
+          "source": "ss"
+        },
+        "hi": {
+          "text": "(अपने हृदय में) शांति और ज्ञान दोनों को इकट्ठा करता है;",
+          "source": "ss"
+        },
+        "es": {
+          "text": "arriba y abajo, polariza en su ser la luna de la Paz y el sol de la Sabiduría.",
+          "source": "sn"
+        }
+      },
+      "transliterations": {
+        "en": "cha(n)dh sooraj kee paae ga(n)dd ||",
+        "hi": "चंद सूरज की पाए गंढि ॥",
+        "ur": "چںد سُورج کیِ پااے گںڈھ ۔۔",
+        "ipa": "t͡ʃəŋd̪ surəd͡ʒ ki pɑee Gəŋʈə̀."
+      }
+    },
+    {
+      "id": 40677,
+      "gurmukhi": "ਤਿਸੁ ਉਦਾਸੀ ਕਾ ਪੜੈ ਨ ਕੰਧੁ ॥",
+      "larivaar": "ਤਿਸੁਉਦਾਸੀਕਾਪੜੈਨਕੰਧੁ॥",
+      "visraam": [
+        {
+          "word": 2,
+          "kind": "main"
+        }
+      ],
+      "translations": {
+        "en": {
+          "text": "The body-wall of such an Udasi does not collapse.",
+          "source": "bdb"
+        },
+        "pa": {
+          "text": "ਉਸ ਵਿਰਕਤ ਮਨੁੱਖ ਦਾ ਸਰੀਰ (ਵਿਕਾਰਾਂ ਵਿਚ) ਨਹੀਂ ਡਿੱਗਦਾ ।",
+          "source": "ss"
+        },
+        "hi": {
+          "text": "उस विरक्त मनुष्य का शरीर (विकारों में) नहीं गिरता।",
+          "source": "ss"
+        },
+        "es": {
+          "text": "Tal udasi nunca será destruido. Dice Gopi Chand, el Yogui,",
+          "source": "sn"
+        }
+      },
+      "transliterations": {
+        "en": "tis udhaasee kaa paRai na ka(n)dh ||",
+        "hi": "तिसु उदासी का पड़ै न कंधु ॥",
+        "ur": "تِس اُداسیِ کا پڑَے ن کںدھ ۔۔",
+        "ipa": "t̪ɪs oʊd̪ɑsi kɑ pəɽæ nə kəŋt̪."
+      }
+    },
+    {
+      "id": 40678,
+      "gurmukhi": "ਬੋਲੈ ਗੋਪੀ ਚੰਦੁ ਸਤਿ ਸਰੂਪੁ ॥",
+      "larivaar": "ਬੋਲੈਗੋਪੀਚੰਦੁਸਤਿਸਰੂਪੁ॥",
+      "visraam": [
+        {
+          "word": 2,
+          "kind": "main"
+        },
+        {
+          "word": 0,
+          "kind": "secondary"
+        }
+      ],
+      "translations": {
+        "en": {
+          "text": "Says Gopi Chand, God is the embodiment of Truth;",
+          "source": "bdb"
+        },
+        "pa": {
+          "text": "ਜੇ ਗੋਪੀ ਚੰਦ (ਭੀ ਇਸ ਉਦਾਸੀ ਦੀ ਜੁਗਤਿ ਵਰਤ ਕੇ) ਸਤਿ-ਸਰੂਪ ਪ੍ਰਭੂ ਨੂੰ ਜਪੇ ਤਾਂ (ਇਹ ਗੋਪੀ ਚੰਦ ਭੀ) ਪਰਮ ਬ੍ਰਹਮ ਵਿਚ ਲੀਨ ਹੋ ਜਾਏ,",
+          "source": "ss"
+        },
+        "hi": {
+          "text": "अगर गोपी चंद (जोगी) (भी इस उदासी की जुगति बरत के) सति-स्वरूप प्रभू को जपे तो",
+          "source": "ss"
+        },
+        "es": {
+          "text": "nuestro Dios Benévolo es la Encarnación de la Verdad;",
+          "source": "sn"
+        }
+      },
+      "transliterations": {
+        "en": "bolai gopee cha(n)dh sat saroop ||",
+        "hi": "बोलै गोपी चंदु सति सरूपु ॥",
+        "ur": "بولَے گوپیِ چںد ست سرُوپ ۔۔",
+        "ipa": "bɔlæ Gɔpi t͡ʃəŋd̪ sət̪ sərup."
+      }
+    },
+    {
+      "id": 40679,
+      "gurmukhi": "ਪਰਮ ਤੰਤ ਮਹਿ ਰੇਖ ਨ ਰੂਪੁ ॥੪॥",
+      "larivaar": "ਪਰਮਤੰਤਮਹਿਰੇਖਨਰੂਪੁ॥੪॥",
+      "visraam": [
+        {
+          "word": 2,
+          "kind": "main"
+        }
+      ],
+      "translations": {
+        "en": {
+          "text": "the supreme essence of reality has no shape or form. ||4||",
+          "source": "bdb"
+        },
+        "pa": {
+          "text": "ਇਸ ਦਾ ਕੋਈ (ਵੱਖਰਾ) ਰੂਪ ਰੇਖ ਨਾਹ ਰਹਿ ਜਾਏ ।੪।",
+          "source": "ss"
+        },
+        "hi": {
+          "text": "(ये गोपीचंद भी) परम ब्रहम में लीन हो जाए। इसका कोई (अलग) रूप-रेख ना रह जाए। 4।",
+          "source": "ss"
+        },
+        "es": {
+          "text": "sí, la  Esencia Primordial de la Realidad, Sin Forma y Sin Signo.(4)",
+          "source": "sn"
+        }
+      },
+      "transliterations": {
+        "en": "param ta(n)t meh rekh na roop ||4||",
+        "hi": "परम तंत महि रेख न रूपु ॥४॥",
+        "ur": "پرم تںت مهِ رےکھ ن رُوپ ۔۔۴۔۔",
+        "ipa": "pərəm t̪əŋt̪ məh rekʰ nə rup.4."
+      }
+    },
+    {
+      "id": 40680,
+      "gurmukhi": "ਮਃ ੧ ॥",
+      "larivaar": "ਮਃ੧॥",
+      "visraam": [],
+      "translations": {
+        "en": {
+          "text": "First Mehla:",
+          "source": "bdb"
+        },
+        "pa": {
+          "text": "ਪਹਿਲੀ ਪਾਤਿਸ਼ਾਹੀ।",
+          "source": "ms"
+        },
+        "es": {
+          "text": "Mejl Guru Nanak, Primer Canal Divino.",
+          "source": "sn"
+        }
+      },
+      "transliterations": {
+        "en": "mahalaa pehilaa ||",
+        "hi": "म: १ ॥",
+        "ur": "مÚ ۱ ۔۔",
+        "ipa": "mahalaa pəhɪlɑ."
+      }
+    },
+    {
+      "id": 40681,
+      "gurmukhi": "ਸੋ ਪਾਖੰਡੀ ਜਿ ਕਾਇਆ ਪਖਾਲੇ ॥",
+      "larivaar": "ਸੋਪਾਖੰਡੀਜਿਕਾਇਆਪਖਾਲੇ॥",
+      "visraam": [
+        {
+          "word": 1,
+          "kind": "main"
+        }
+      ],
+      "translations": {
+        "en": {
+          "text": "He alone is a Paakhandi, who cleanses his body of filth.",
+          "source": "bdb"
+        },
+        "pa": {
+          "text": "(ਅਸਲੀ) ਨਾਸਤਕ ਉਹ ਹੈ ਜੋ (ਪਰਮਾਤਮਾ ਦੀ ਹਸਤੀ ਨਾਹ ਮੰਨਣ ਦੇ ਥਾਂ) ਸਰੀਰ ਨੂੰ ਧੋਵੇ",
+          "source": "ss"
+        },
+        "hi": {
+          "text": "(असली) नास्तिक वह है जो (परमात्मा की हस्ती ना मानने की जगह) शरीर को धोए (भाव। शरीर में से पापों की मौजूदगी मिटा दे)।",
+          "source": "ss"
+        },
+        "es": {
+          "text": "Sólo es un buen pakandi, aquél que purifica su cuerpo",
+          "source": "sn"
+        }
+      },
+      "transliterations": {
+        "en": "so paakha(n)ddee j kaiaa pakhaale ||",
+        "hi": "सो पाखंडी जि काइआ पखाले ॥",
+        "ur": "سو پاکھںڈیِ ج کاایا پکھالے ۔۔",
+        "ipa": "sɔ pɑkʰəŋɖi d͡ʒ kɑɪɑ pəkʰɑle."
+      }
+    },
+    {
+      "id": 40682,
+      "gurmukhi": "ਕਾਇਆ ਕੀ ਅਗਨਿ ਬ੍ਰਹਮੁ ਪਰਜਾਲੇ ॥",
+      "larivaar": "ਕਾਇਆਕੀਅਗਨਿਬ੍ਰਹਮੁਪਰਜਾਲੇ॥",
+      "visraam": [
+        {
+          "word": 2,
+          "kind": "main"
+        }
+      ],
+      "translations": {
+        "en": {
+          "text": "The fire of his body illuminates God within.",
+          "source": "bdb"
+        },
+        "pa": {
+          "text": "(ਭਾਵ, ਸਰੀਰ ਵਿਚੋਂ ਪਾਪਾਂ ਦੀ ਹਸਤੀ ਮਿਟਾ ਦੇਵੇ), ਜੋ ਆਪਣੇ ਸਰੀਰ ਵਿਚ ਰੱਬੀ ਜੋਤਿ ਜਗਾਂਦਾ ਹੈ,",
+          "source": "ss"
+        },
+        "hi": {
+          "text": "जो अपने शरीर में ईश्वरीय ज्योति जगाता है।",
+          "source": "ss"
+        },
+        "es": {
+          "text": "para que su fuego corporal logre iluminar a Dios en su interior.",
+          "source": "sn"
+        }
+      },
+      "transliterations": {
+        "en": "kaiaa kee agan braham parajaale ||",
+        "hi": "काइआ की अगनि ब्रहमु परजाले ॥",
+        "ur": "کااآ کیِ اگن برهم پرجالے ۔۔",
+        "ipa": "kɑɪɑ ki əGən bɹəhəm pərəd͡ʒɑle."
+      }
+    },
+    {
+      "id": 40683,
+      "gurmukhi": "ਸੁਪਨੈ ਬਿੰਦੁ ਨ ਦੇਈ ਝਰਣਾ ॥",
+      "larivaar": "ਸੁਪਨੈਬਿੰਦੁਨਦੇਈਝਰਣਾ॥",
+      "visraam": [
+        {
+          "word": 0,
+          "kind": "main"
+        }
+      ],
+      "translations": {
+        "en": {
+          "text": "He does not waste his energy in wet dreams.",
+          "source": "bdb"
+        },
+        "pa": {
+          "text": "ਸੁਫ਼ਨੇ ਵਿਚ ਭੀ ਵੀਰਜ ਨੂੰ ਡਿੱਗਣ ਨਹੀਂ ਦੇਂਦਾ (ਭਾਵ, ਸੁਫ਼ਨੇ ਵਿਚ ਭੀ ਆਪਣੇ ਆਪ ਨੂੰ ਕਾਮ-ਵੱਸ ਨਹੀਂ ਹੋਣ ਦੇਂਦਾ);",
+          "source": "ss"
+        },
+        "hi": {
+          "text": "सपने में भी वीर्य को गिरने नहीं देता (भाव। सपने में भी अपने आप को काम-वश नहीं होने देता);",
+          "source": "ss"
+        },
+        "es": {
+          "text": "Él, aún en sus sueños, controla su deseo sexual.",
+          "source": "sn"
+        }
+      },
+      "transliterations": {
+        "en": "supanai bi(n)dh na dheiee jharanaa ||",
+        "hi": "सुपनै बिंदु न देई झरणा ॥",
+        "ur": "سُپنَے بںد ن دےای جھرݨا ۔۔",
+        "ipa": "sʊpənæ bɪŋd̪ nə d̪eei ɖ͡ʐərəɳɑ."
+      }
+    },
+    {
+      "id": 40684,
+      "gurmukhi": "ਤਿਸੁ ਪਾਖੰਡੀ ਜਰਾ ਨ ਮਰਣਾ ॥",
+      "larivaar": "ਤਿਸੁਪਾਖੰਡੀਜਰਾਨਮਰਣਾ॥",
+      "visraam": [
+        {
+          "word": 1,
+          "kind": "main"
+        }
+      ],
+      "translations": {
+        "en": {
+          "text": "Such a Paakhandi does not grow old or die.",
+          "source": "bdb"
+        },
+        "pa": {
+          "text": "ਉਸ ਨਾਸਤਕ ਨੂੰ (ਭਾਵ, ਉਸ ਮਨੁੱਖ ਨੂੰ ਜਿਸ ਨੇ ਆਪਣੇ ਅੰਦਰੋਂ ਪਾਪਾਂ ਦਾ ਨਾਸ ਕਰ ਦਿੱਤਾ ਹੈ) ਬੁਢੇਪਾ ਤੇ ਮੌਤ ਪੋਹ ਨਹੀਂ ਸਕਦੇ (ਭਾਵ, ਇਹਨਾਂ ਦਾ ਡਰ ਉਸ ਨੂੰ ਪੋਂਹਦਾ ਨਹੀਂ) ।",
+          "source": "ss"
+        },
+        "hi": {
+          "text": "उस नास्तिक को (भाव। उस मनुष्य को जिसने अपने अंदर से पापों का नाश कर दिया है) बुढ़ापा और मौत (उसे) छू नहीं सकते (भाव। वह इनके डर से मुक्त हो जाता है)।",
+          "source": "ss"
+        },
+        "es": {
+          "text": "Tal pakandi ni muere ni avejenta, dice Charpat,",
+          "source": "sn"
+        }
+      },
+      "transliterations": {
+        "en": "tis paakha(n)ddee jaraa na maranaa ||",
+        "hi": "तिसु पाखंडी जरा न मरणा ॥",
+        "ur": "تِس پاکھںڈیِ جرا ن مرݨا ۔۔",
+        "ipa": "t̪ɪs pɑkʰəŋɖi d͡ʒərɑ nə mərəɳɑ."
+      }
+    },
+    {
+      "id": 40685,
+      "gurmukhi": "ਬੋਲੈ ਚਰਪਟੁ ਸਤਿ ਸਰੂਪੁ ॥",
+      "larivaar": "ਬੋਲੈਚਰਪਟੁਸਤਿਸਰੂਪੁ॥",
+      "visraam": [
+        {
+          "word": 1,
+          "kind": "main"
+        },
+        {
+          "word": 0,
+          "kind": "secondary"
+        }
+      ],
+      "translations": {
+        "en": {
+          "text": "Says Charpat, God is the embodiment of Truth;",
+          "source": "bdb"
+        },
+        "pa": {
+          "text": "ਜੇ ਚਰਪਟ (ਭੀ ਇਸ ਨਾਸਤਕ ਦੀ ਜੁਗਤਿ ਵਰਤ ਕੇ) ਸਤਿ ਸਰੂਪ ਪ੍ਰਭੂ ਨੂੰ ਜਪੇ",
+          "source": "ss"
+        },
+        "hi": {
+          "text": "अगर चरपट (भी ऐसी नास्तिक जुगति बरत के) सति-स्वरूप प्रभू को जपे तो",
+          "source": "ss"
+        },
+        "es": {
+          "text": "el Yogui, nuestro Dios es la Encarnación de la Verdad;",
+          "source": "sn"
+        }
+      },
+      "transliterations": {
+        "en": "bolai charapaT sat saroop ||",
+        "hi": "बोलै चरपटु सति सरूपु ॥",
+        "ur": "بولَے چرپٹ ست سرُوپ ۔۔",
+        "ipa": "bɔlæ t͡ʃərəpəʈ sət̪ sərup."
+      }
+    },
+    {
+      "id": 40686,
+      "gurmukhi": "ਪਰਮ ਤੰਤ ਮਹਿ ਰੇਖ ਨ ਰੂਪੁ ॥੫॥",
+      "larivaar": "ਪਰਮਤੰਤਮਹਿਰੇਖਨਰੂਪੁ॥੫॥",
+      "visraam": [
+        {
+          "word": 2,
+          "kind": "main"
+        }
+      ],
+      "translations": {
+        "en": {
+          "text": "the supreme essence of reality has no shape or form. ||5||",
+          "source": "bdb"
+        },
+        "pa": {
+          "text": "ਤਾਂ (ਇਹ ਚਰਪਟ ਭੀ) ਪਰਮ ਬ੍ਰਹਮ ਵਿਚ ਲੀਨ ਹੋ ਜਾਏ, ਇਸ ਦਾ ਕੋਈ (ਵੱਖਰਾ) ਰੂਪ ਰੇਖ ਨਾਹ ਰਹਿ ਜਾਏ ।੫।",
+          "source": "ss"
+        },
+        "hi": {
+          "text": "(ये चरपट भी) परम ब्रहम में लीन हो जाए। इसकी कोई (अलग) रूप-रेखा ना रह जाए। 5।",
+          "source": "ss"
+        },
+        "es": {
+          "text": "la Esencia Primordial de la Realidad, Sin Forma y Sin Signo.(5)",
+          "source": "sn"
+        }
+      },
+      "transliterations": {
+        "en": "param ta(n)t meh rekh na roop ||5||",
+        "hi": "परम तंत महि रेख न रूपु ॥५॥",
+        "ur": "پرم تںت مهِ رےکھ ن رُوپ ۔۔۵۔۔",
+        "ipa": "pərəm t̪əŋt̪ məh rekʰ nə rup.5."
+      }
+    },
+    {
+      "id": 40687,
+      "gurmukhi": "ਮਃ ੧ ॥",
+      "larivaar": "ਮਃ੧॥",
+      "visraam": [],
+      "translations": {
+        "en": {
+          "text": "First Mehla:",
+          "source": "bdb"
+        },
+        "pa": {
+          "text": "ਪਹਿਲੀ ਪਾਤਿਸ਼ਾਹੀ।",
+          "source": "ms"
+        },
+        "es": {
+          "text": "Mejl Guru Nanak, Primer Canal Divino.",
+          "source": "sn"
+        }
+      },
+      "transliterations": {
+        "en": "mahalaa pehilaa ||",
+        "hi": "म: १ ॥",
+        "ur": "مÚ ۱ ۔۔",
+        "ipa": "mahalaa pəhɪlɑ."
+      }
+    },
+    {
+      "id": 40688,
+      "gurmukhi": "ਸੋ ਬੈਰਾਗੀ ਜਿ ਉਲਟੇ ਬ੍ਰਹਮੁ ॥",
+      "larivaar": "ਸੋਬੈਰਾਗੀਜਿਉਲਟੇਬ੍ਰਹਮੁ॥",
+      "visraam": [
+        {
+          "word": 1,
+          "kind": "main"
+        }
+      ],
+      "translations": {
+        "en": {
+          "text": "He alone is a Bairaagi, who turns himself toward God.",
+          "source": "bdb"
+        },
+        "pa": {
+          "text": "(ਅਸਲ) ਵੈਰਾਗੀ ਉਹ ਹੈ ਜੋ ਪ੍ਰਭੂ ਨੂੰ (ਆਪਣੇ ਹਿਰਦੇ ਵਲ) ਪਰਤਾਂਦਾ ਹੈ (ਭਾਵ, ਜੋ ਪ੍ਰਭੂ-ਪਤੀ ਨੂੰ ਆਪਣੀ ਹਿਰਦੇ-ਸੇਜ ਤੇ ਲਿਆ ਵਸਾਂਦਾ ਹੈ),",
+          "source": "ss"
+        },
+        "hi": {
+          "text": "(असल) बैरागी वह है जो प्रभू को (अपने हृदय की ओर) पलटाता है (अर्थात। जो प्रभू पति को अपनी हृदय-सेज पर ला बसाता है)।",
+          "source": "ss"
+        },
+        "es": {
+          "text": "Sólo es un buen beragui, quien se entona en el Señor",
+          "source": "sn"
+        }
+      },
+      "transliterations": {
+        "en": "so bairaagee j ulaTe braham ||",
+        "hi": "सो बैरागी जि उलटे ब्रहमु ॥",
+        "ur": "سو بَےراگیِ ج اُلٹے برهم ۔۔",
+        "ipa": "sɔ bærɑGi d͡ʒ oʊləʈe bɹəhəm."
+      }
+    },
+    {
+      "id": 40689,
+      "gurmukhi": "ਗਗਨ ਮੰਡਲ ਮਹਿ ਰੋਪੈ ਥੰਮੁ ॥",
+      "larivaar": "ਗਗਨਮੰਡਲਮਹਿਰੋਪੈਥੰਮੁ॥",
+      "visraam": [
+        {
+          "word": 2,
+          "kind": "main"
+        }
+      ],
+      "translations": {
+        "en": {
+          "text": "In the Tenth Gate, the sky of the mind, he erects his pillar.",
+          "source": "bdb"
+        },
+        "pa": {
+          "text": "ਜੋ ਪ੍ਰਭੂ ਦਾ ਨਾਮ-ਰੂਪ ਥੰਮ੍ਹ ਦਸਮ ਦੁਆਰਾ (ਰੂਪ ਸ਼ਾਮੀਆਨੇ) ਵਿਚ ਖੜ੍ਹਾ ਕਰਦਾ ਹੈ (ਭਾਵ, ਜੋ ਮਨੁੱਖ ਪ੍ਰਭੂ ਦੇ ਨਾਮ ਨੂੰ ਇਸ ਤਰ੍ਹਾਂ ਆਪਣਾ ਸਹਾਰਾ ਬਣਾਂਦਾ ਹੈ",
+          "source": "ss"
+        },
+        "hi": {
+          "text": "जो प्रभू का नाम-रूप दसम द्वार (रूपी शामियाने) में खड़ा करता है (भाव। जो मनुष्य प्रभू के नाम को इस तरह अपना सहारा बनाता है कि उसकी सुरति सदा ऊपर को प्रभू-चरणों में टिकी रहती है। मायावी पदार्थों के प्रभाव में नीचे नहीं गिरती)।",
+          "source": "ss"
+        },
+        "es": {
+          "text": "y soporta el Cielo de la Décima Puerta con el Pilar de Dios,",
+          "source": "sn"
+        }
+      },
+      "transliterations": {
+        "en": "gagan ma(n)ddal meh ropai tha(n)m ||",
+        "hi": "गगन मंडल महि रोपै थंमु ॥",
+        "ur": "گگن مںڈل مهِ روپَے تھںم ۔۔",
+        "ipa": "GəGən məŋɖəl məh rɔpæ t̪ʰəŋm."
+      }
+    },
+    {
+      "id": 40690,
+      "gurmukhi": "ਅਹਿਨਿਸਿ ਅੰਤਰਿ ਰਹੈ ਧਿਆਨਿ ॥",
+      "larivaar": "ਅਹਿਨਿਸਿਅੰਤਰਿਰਹੈਧਿਆਨਿ॥",
+      "visraam": [
+        {
+          "word": 1,
+          "kind": "main"
+        }
+      ],
+      "translations": {
+        "en": {
+          "text": "Night and day, he remains in deep inner meditation.",
+          "source": "bdb"
+        },
+        "pa": {
+          "text": "ਕਿ ਉਸ ਦੀ ਸੁਰਤਿ ਸਦਾ ਉਤਾਂਹ ਪ੍ਰਭੂ-ਚਰਨਾਂ ਵਿਚ ਟਿਕੀ ਰਹਿੰਦੀ ਹੈ, ਹੇਠਾਂ ਮਾਇਕ ਪਦਾਰਥਾਂ ਵਿਚ ਨਹੀਂ ਡਿੱਗਦੀ), ਜੋ ਦਿਨ ਰਾਤ ਆਪਣੇ ਅੰਦਰ ਹੀ (ਭਾਵ, ਹਿਰਦੇ ਵਿਚ ਹੀ) ਪ੍ਰਭੂ ਦੀ ਯਾਦ ਵਿਚ ਜੁੜਿਆ ਰਹਿੰਦਾ ਹੈ ।",
+          "source": "ss"
+        },
+        "hi": {
+          "text": "जो दिन-रात अपने अंदर ही (भाव। हृदय में ही) प्रभू की याद में जुड़ा रहता है।",
+          "source": "ss"
+        },
+        "es": {
+          "text": "al vivir en constante Meditación en su ser interior;",
+          "source": "sn"
+        }
+      },
+      "transliterations": {
+        "en": "ahinis a(n)tar rahai dhiaan ||",
+        "hi": "अहिनिसि अंतरि रहै धिआनि ॥",
+        "ur": "اهٍنس اںتر رهَے دھآن ۔۔",
+        "ipa": "əhɪnɪs əŋt̪ər rəhæ t̪ɪəɑn."
+      }
+    },
+    {
+      "id": 40691,
+      "gurmukhi": "ਤੇ ਬੈਰਾਗੀ ਸਤ ਸਮਾਨਿ ॥",
+      "larivaar": "ਤੇਬੈਰਾਗੀਸਤਸਮਾਨਿ॥",
+      "visraam": [
+        {
+          "word": 1,
+          "kind": "main"
+        }
+      ],
+      "translations": {
+        "en": {
+          "text": "Such a Bairaagi is just like the True Lord.",
+          "source": "bdb"
+        },
+        "pa": {
+          "text": "ਅਜੇਹੇ ਬੈਰਾਗੀ ਪ੍ਰਭੂ ਦਾ ਰੂਪ ਹੋ ਜਾਂਦੇ ਹਨ ।",
+          "source": "ss"
+        },
+        "hi": {
+          "text": "ऐसे बैरागी प्रभू का रूप हो जाते हैं।",
+          "source": "ss"
+        },
+        "es": {
+          "text": "sí, ese beragui es como el Verdadero Señor.",
+          "source": "sn"
+        }
+      },
+      "transliterations": {
+        "en": "te bairaagee sat samaan ||",
+        "hi": "ते बैरागी सत समानि ॥",
+        "ur": "تے بَےراگیِ ست سمان ۔۔",
+        "ipa": "t̪e bærɑGi sət̪ səmɑn."
+      }
+    },
+    {
+      "id": 40692,
+      "gurmukhi": "ਬੋਲੈ ਭਰਥਰਿ ਸਤਿ ਸਰੂਪੁ ॥",
+      "larivaar": "ਬੋਲੈਭਰਥਰਿਸਤਿਸਰੂਪੁ॥",
+      "visraam": [
+        {
+          "word": 1,
+          "kind": "main"
+        },
+        {
+          "word": 0,
+          "kind": "secondary"
+        }
+      ],
+      "translations": {
+        "en": {
+          "text": "Says Bhart'har, God is the embodiment of Truth;",
+          "source": "bdb"
+        },
+        "pa": {
+          "text": "ਜੇ ਭਰਥਰੀ (ਭੀ ਐਸੇ ਬੈਰਾਗੀ ਦੀ ਜੁਗਤਿ ਵਰਤ ਕੇ) ਸਤਿ-ਸਰੂਪ ਪ੍ਰਭੂ ਨੂੰ ਜਪੇ ਤਾਂ (ਇਹ ਭਰਥਰੀ ਭੀ) ਪਰਮ ਬ੍ਰਹਮ ਵਿਚ ਲੀਨ ਹੋ ਜਾਏ,",
+          "source": "ss"
+        },
+        "hi": {
+          "text": "अगर भरथरी (भी ऐसे बैरागी की जुगति बरत के) सति-स्वरूप प्रभू को जपे तो",
+          "source": "ss"
+        },
+        "es": {
+          "text": "Dice Bartar, el Yogui, nuestro Dios es la Encarnación de la Verdad;",
+          "source": "sn"
+        }
+      },
+      "transliterations": {
+        "en": "bolai bharathar sat saroop ||",
+        "hi": "बोलै भरथरि सति सरूपु ॥",
+        "ur": "بولَے بھرتھر ست سرُوپ ۔۔",
+        "ipa": "bɔlæ ɓərət̪ʰər sət̪ sərup."
+      }
+    },
+    {
+      "id": 40693,
+      "gurmukhi": "ਪਰਮ ਤੰਤ ਮਹਿ ਰੇਖ ਨ ਰੂਪੁ ॥੬॥",
+      "larivaar": "ਪਰਮਤੰਤਮਹਿਰੇਖਨਰੂਪੁ॥੬॥",
+      "visraam": [
+        {
+          "word": 2,
+          "kind": "main"
+        }
+      ],
+      "translations": {
+        "en": {
+          "text": "the supreme essence of reality has no shape or form. ||6||",
+          "source": "bdb"
+        },
+        "pa": {
+          "text": "ਇਸ ਦਾ ਕੋਈ (ਵੱਖਰਾ) ਰੂਪ ਰੇਖ ਨਾਹ ਰਹਿ ਜਾਏ ।੬।",
+          "source": "ss"
+        },
+        "hi": {
+          "text": "(ये भरथरी भी) परम ब्रहम में लीन हो जाए। इसकी कोई (अलग) रूप-रेखा ना रह जाए। 6।",
+          "source": "ss"
+        },
+        "es": {
+          "text": "la Esencia Primordial de la Realidad, Sin Forma y Sin Signo. (6)",
+          "source": "sn"
+        }
+      },
+      "transliterations": {
+        "en": "param ta(n)t meh rekh na roop ||6||",
+        "hi": "परम तंत महि रेख न रूपु ॥६॥",
+        "ur": "پرم تںت مهِ رےکھ ن رُوپ ۔۔۶۔۔",
+        "ipa": "pərəm t̪əŋt̪ məh rekʰ nə rup.6."
+      }
+    },
+    {
+      "id": 40694,
+      "gurmukhi": "ਮਃ ੧ ॥",
+      "larivaar": "ਮਃ੧॥",
+      "visraam": [],
+      "translations": {
+        "en": {
+          "text": "First Mehla:",
+          "source": "bdb"
+        },
+        "pa": {
+          "text": "ਪਹਿਲੀ ਪਾਤਸ਼ਾਹੀ।",
+          "source": "ms"
+        },
+        "es": {
+          "text": "Mejl Guru Nanak, Primer Canal Divino.",
+          "source": "sn"
+        }
+      },
+      "transliterations": {
+        "en": "mahalaa pehilaa ||",
+        "hi": "म: १ ॥",
+        "ur": "مÚ ۱ ۔۔",
+        "ipa": "mahalaa pəhɪlɑ."
+      }
+    },
+    {
+      "id": 40695,
+      "gurmukhi": "ਕਿਉ ਮਰੈ ਮੰਦਾ ਕਿਉ ਜੀਵੈ ਜੁਗਤਿ ॥",
+      "larivaar": "ਕਿਉਮਰੈਮੰਦਾਕਿਉਜੀਵੈਜੁਗਤਿ॥",
+      "visraam": [
+        {
+          "word": 2,
+          "kind": "main"
+        }
+      ],
+      "translations": {
+        "en": {
+          "text": "How is evil eradicated? How can the true way of life be found?",
+          "source": "bdb"
+        },
+        "pa": {
+          "text": "(ਕਿਉਂਕਿ) ਇਸ ਜੁਗਤਿ ਨਾਲ ਨਾਹ (ਮਨ ਵਿਚੋਂ) ਵਿਕਾਰ ਦੂਰ ਹੁੰਦਾ ਹੈ ਨਾਹ ਹੀ (ਉੱਚਾ) ਜੀਵਨ ਮਿਲਦਾ ਹੈ ।",
+          "source": "ss"
+        },
+        "hi": {
+          "text": "इस जुगति से ना (मन में से) विकार दूर होता है ना ही (ऊँचा) जीवन मिलता है।(अत:)",
+          "source": "ss"
+        },
+        "es": {
+          "text": "¿Cómo es que la maldad puede ser erradicada, cómo se puede encontrar el Sendero?",
+          "source": "sn"
+        }
+      },
+      "transliterations": {
+        "en": "kiau marai ma(n)dhaa kiau jeevai jugat ||",
+        "hi": "किउ मरै मंदा किउ जीवै जुगति ॥",
+        "ur": "کِا مرَے مںدا کا جیِوَے جُگت ۔۔",
+        "ipa": "kɪo məræ məŋd̪ɑ kɪo d͡ʒiʋæ d͡ʒʊGət̪."
+      }
+    },
+    {
+      "id": 40696,
+      "gurmukhi": "ਕੰਨ ਪੜਾਇ ਕਿਆ ਖਾਜੈ ਭੁਗਤਿ ॥",
+      "larivaar": "ਕੰਨਪੜਾਇਕਿਆਖਾਜੈਭੁਗਤਿ॥",
+      "visraam": [
+        {
+          "word": 1,
+          "kind": "main"
+        }
+      ],
+      "translations": {
+        "en": {
+          "text": "What is the use of piercing the ears, or begging for food?",
+          "source": "bdb"
+        },
+        "pa": {
+          "text": "ਕੰਨ ਪੜਵਾ ਕੇ ਚੂਰਮਾ ਖਾਣ ਦਾ ਕੋਈ (ਆਤਮਕ) ਲਾਭ ਨਹੀਂ",
+          "source": "ss"
+        },
+        "hi": {
+          "text": "कान फड़वा के चूरमा खाने का कोई (आत्मिक) लाभ नहीं",
+          "source": "ss"
+        },
+        "es": {
+          "text": "¿Para qué mantenerse a costa de los sostenedores de hogar después de desgarrarse las orejas?",
+          "source": "sn"
+        }
+      },
+      "transliterations": {
+        "en": "ka(n)n paRai kiaa khaajai bhugat ||",
+        "hi": "कंन पड़ाइ किआ खाजै भुगति ॥",
+        "ur": "کنّ پڑاا کآ کھاجَے بھُگت ۔۔",
+        "ipa": "kəŋn pəɽɑeɪ kɪəɑ kʰɑd͡ʒæ ɓʊGət̪."
+      }
+    },
+    {
+      "id": 40697,
+      "gurmukhi": "ਆਸਤਿ ਨਾਸਤਿ ਏਕੋ ਨਾਉ ॥",
+      "larivaar": "ਆਸਤਿਨਾਸਤਿਏਕੋਨਾਉ॥",
+      "visraam": [
+        {
+          "word": 1,
+          "kind": "main"
+        }
+      ],
+      "translations": {
+        "en": {
+          "text": "Throughout existence and non-existence, there is only the Name of the One Lord.",
+          "source": "bdb"
+        },
+        "pa": {
+          "text": "ਤਾਂ ਇਸ ਦਾ ਉੱਤਰ ਇਹ ਹੈ ਕਿ ਉਹ) ਕੇਵਲ ਉਹੀ (ਪ੍ਰਭੂ ਦਾ) ਨਾਮ ਹੈ ਜੋ ਸੰਸਾਰ ਦੀ ਹੋਂਦ ਤੇ ਅਣਹੋਂਦ ਦੋਹਾਂ ਵੇਲੇ ਮੌਜੂਦ ਹੈ ।",
+          "source": "ss"
+        },
+        "hi": {
+          "text": "केवल वही (प्रभू का) नाम है जो संसार का अस्तित्व और अस्तित्व-हीन दोनों अवस्थाओं के वक्त मौजूद है।",
+          "source": "ss"
+        },
+        "es": {
+          "text": "El Nombre del Señor es y era, aun antes de que el mundo lo fuera.",
+          "source": "sn"
+        }
+      },
+      "transliterations": {
+        "en": "aasat naasat eko naau ||",
+        "hi": "आसति नासति एको नाउ ॥",
+        "ur": "آست ناست اےکو ناا ۔۔",
+        "ipa": "əɑsət̪ nɑsət̪ eekɔ nɑo."
+      }
+    },
+    {
+      "id": 40698,
+      "gurmukhi": "ਕਉਣੁ ਸੁ ਅਖਰੁ ਜਿਤੁ ਰਹੈ ਹਿਆਉ ॥",
+      "larivaar": "ਕਉਣੁਸੁਅਖਰੁਜਿਤੁਰਹੈਹਿਆਉ॥",
+      "visraam": [
+        {
+          "word": 2,
+          "kind": "main"
+        }
+      ],
+      "translations": {
+        "en": {
+          "text": "What is that Word, which holds the heart in its place?",
+          "source": "bdb"
+        },
+        "pa": {
+          "text": "ਉਹ ਕੇਹੜਾ ਅੱਖਰ ਹੈ ਜਿਸ ਵਿਚ ਹਿਰਦਾ ਜੁੜਿਆ ਰਹਿ ਸਕਦਾ ਹੈ (ਤੇ ਬੁਰਾਈ ਮਿਟ ਜਾਂਦੀ ਹੈ,",
+          "source": "ss"
+        },
+        "hi": {
+          "text": "(अगर कोई पूछे कि यदि कान छेद करवाने से मन नहीं टिकता तो) वह कौन सा अक्षर है जिसमें हृदय जुड़ा रह सकता है (और बुराई मिट जाती है। तो इसका उक्तर ये है कि वह प्र्भु का नाम है )",
+          "source": "ss"
+        },
+        "es": {
+          "text": "¿Cuál es la Palabra que conserva el corazón en su lugar?",
+          "source": "sn"
+        }
+      },
+      "transliterations": {
+        "en": "kaunu su akhar jit rahai hiaau ||",
+        "hi": "कउणु सु अखरु जितु रहै हिआउ ॥",
+        "ur": "کاݨ سُ اکھر جت رهَے هآا ۔۔",
+        "ipa": "koʊɳ s əkʰər d͡ʒɪt̪ rəhæ hɪəɑo."
+      }
+    },
+    {
+      "id": 40699,
+      "gurmukhi": "ਧੂਪ ਛਾਵ ਜੇ ਸਮ ਕਰਿ ਸਹੈ ॥",
+      "larivaar": "ਧੂਪਛਾਵਜੇਸਮਕਰਿਸਹੈ॥",
+      "visraam": [
+        {
+          "word": 1,
+          "kind": "main"
+        }
+      ],
+      "translations": {
+        "en": {
+          "text": "When you look alike upon sunshine and shade,",
+          "source": "bdb"
+        },
+        "pa": {
+          "text": "ਜੇ ਕੋਈ ਮਨੁੱਖ (ਇਸ ‘ਨਾਮ’ ਦੀ ਬਰਕਤਿ ਨਾਲ) ਦੁੱਖ ਤੇ ਸੁਖ ਨੂੰ ਇਕ-ਸਮਾਨ ਸਹਾਰਦਾ ਹੈ ਤਾਂ",
+          "source": "ss"
+        },
+        "hi": {
+          "text": "अगर कोई मनुष्य (इस 'नाम' की बरकति से) दुख और सुख को एक-समान सहता है।",
+          "source": "ss"
+        },
+        "es": {
+          "text": "Cuando te sientas igual bajo el sol o en la sombra,",
+          "source": "sn"
+        }
+      },
+      "transliterations": {
+        "en": "dhoop chhaav je sam kar sahai ||",
+        "hi": "धूप छाव जे सम करि सहै ॥",
+        "ur": "دھُوپ چھاو جے سم کر سهَے ۔۔",
+        "ipa": "t̪up ɕɑʋ d͡ʒe səm kər səhæ."
+      }
+    },
+    {
+      "id": 40700,
+      "gurmukhi": "ਤਾ ਨਾਨਕੁ ਆਖੈ ਗੁਰੁ ਕੋ ਕਹੈ ॥",
+      "larivaar": "ਤਾਨਾਨਕੁਆਖੈਗੁਰੁਕੋਕਹੈ॥",
+      "visraam": [
+        {
+          "word": 2,
+          "kind": "main"
+        }
+      ],
+      "translations": {
+        "en": {
+          "text": "says Nanak, then the Guru will speak to you.",
+          "source": "bdb"
+        },
+        "pa": {
+          "text": "ਤਾਂ, ਨਾਨਕ ਆਖਦਾ ਹੈ, ਉਹ ਮਨੁੱਖ ਹੀ (ਅਸਲ ਵਿਚ) ਗੁਰੂ ਨੂੰ ਚੇਤੇ ਰੱਖਦਾ ਹੈ (ਭਾਵ, ਗੁਰੂ ਦੇ ਬਚਨ-ਅਨੁਸਾਰ ਤੁਰਦਾ ਹੈ) ।",
+          "source": "ss"
+        },
+        "hi": {
+          "text": "तो। नानक कहता है। वह मनुष्य ही (असल में) गुरू को याद रखता है (भाव। गुरू के वचन के मुताबिक चलता है)।",
+          "source": "ss"
+        },
+        "es": {
+          "text": "dice Nanak, el Guru te hablará.",
+          "source": "sn"
+        }
+      },
+      "transliterations": {
+        "en": "taa naanak aakhai gur ko kahai ||",
+        "hi": "ता नानकु आखै गुरु को कहै ॥",
+        "ur": "تا نانک آکھَے گُر کو کهَے ۔۔",
+        "ipa": "t̪ɑ nɑnək əɑkʰæ Gʊr kɔ kəhæ."
+      }
+    },
+    {
+      "id": 40701,
+      "gurmukhi": "ਛਿਅ ਵਰਤਾਰੇ ਵਰਤਹਿ ਪੂਤ ॥",
+      "larivaar": "ਛਿਅਵਰਤਾਰੇਵਰਤਹਿਪੂਤ॥",
+      "visraam": [
+        {
+          "word": 1,
+          "kind": "main"
+        }
+      ],
+      "translations": {
+        "en": {
+          "text": "The students follow the six systems.",
+          "source": "bdb"
+        },
+        "pa": {
+          "text": "(ਨਾਥ ਦੇ) ਚੇਲੇ (ਭਾਵ, ਜੋਗੀ ਲੋਕ) (ਜੋ ਨਿਰੇ) ਛੇ ਭੇਖਾਂ ਵਿਚ ਹੀ ਰੁੱਝੇ ਹੋਏ ਹਨ,",
+          "source": "ss"
+        },
+        "hi": {
+          "text": "(नाथ ने) चेले (भाव। जोगी लोग) (जो निरे) छे भेषों में ही व्यस्त हैं।",
+          "source": "ss"
+        },
+        "es": {
+          "text": "Los alumnos siguen los seis sistemas,",
+          "source": "sn"
+        }
+      },
+      "transliterations": {
+        "en": "chhia varataare varateh poot ||",
+        "hi": "छिअ वरतारे वरतहि पूत ॥",
+        "ur": "چھِا ورتارے ورته پُوت ۔۔",
+        "ipa": "ɕɪə ʋərət̪ɑre ʋərət̪əh put̪."
+      }
+    },
+    {
+      "id": 40702,
+      "gurmukhi": "ਨਾ ਸੰਸਾਰੀ ਨਾ ਅਉਧੂਤ ॥",
+      "larivaar": "ਨਾਸੰਸਾਰੀਨਾਅਉਧੂਤ॥",
+      "visraam": [
+        {
+          "word": 1,
+          "kind": "main"
+        }
+      ],
+      "translations": {
+        "en": {
+          "text": "They are neither worldly people, nor detached renunciates.",
+          "source": "bdb"
+        },
+        "pa": {
+          "text": "(ਅਸਲ ਵਿਚ) ਨਾਹ ਉਹ ਗ੍ਰਿਹਸਤੀ ਹਨ ਤੇ ਨਾਹ ਵਿਰਕਤ ।",
+          "source": "ss"
+        },
+        "hi": {
+          "text": "(दरअसल) ना वे गृहस्ती हैं और ना ही विरक्त।",
+          "source": "ss"
+        },
+        "es": {
+          "text": "ellos no son gente mundana ni tampoco ascetas,",
+          "source": "sn"
+        }
+      },
+      "transliterations": {
+        "en": "naa sa(n)saaree naa aaudhoot ||",
+        "hi": "ना संसारी ना अउधूत ॥",
+        "ur": "نا سںساریِ نا اادھُوت ۔۔",
+        "ipa": "nɑ səŋsɑri nɑ əoʊt̪ut̪."
+      }
+    },
+    {
+      "id": 40703,
+      "gurmukhi": "ਨਿਰੰਕਾਰਿ ਜੋ ਰਹੈ ਸਮਾਇ ॥",
+      "larivaar": "ਨਿਰੰਕਾਰਿਜੋਰਹੈਸਮਾਇ॥",
+      "visraam": [
+        {
+          "word": 0,
+          "kind": "main"
+        }
+      ],
+      "translations": {
+        "en": {
+          "text": "One who remains absorbed in the Formless Lord",
+          "source": "bdb"
+        },
+        "pa": {
+          "text": "ਜੋ ਮਨੁੱਖ ਇਕ ਨਿਰੰਕਾਰ ਵਿਚ ਜੁੜਿਆ ਰਹਿੰਦਾ ਹੈ",
+          "source": "ss"
+        },
+        "hi": {
+          "text": "जो मनुष्य एक निरंकार में जुड़ा रहता है",
+          "source": "ss"
+        },
+        "es": {
+          "text": "quien permanece absorto en el Señor sin Forma,",
+          "source": "sn"
+        }
+      },
+      "transliterations": {
+        "en": "nira(n)kaar jo rahai samai ||",
+        "hi": "निरंकारि जो रहै समाइ ॥",
+        "ur": "نِرںکار جو رهَے سماا ۔۔",
+        "ipa": "nɪrəŋkɑr d͡ʒɔ rəhæ səmɑeɪ."
+      }
+    },
+    {
+      "id": 40704,
+      "gurmukhi": "ਕਾਹੇ ਭੀਖਿਆ ਮੰਗਣਿ ਜਾਇ ॥੭॥",
+      "larivaar": "ਕਾਹੇਭੀਖਿਆਮੰਗਣਿਜਾਇ॥੭॥",
+      "visraam": [
+        {
+          "word": 0,
+          "kind": "main"
+        }
+      ],
+      "translations": {
+        "en": {
+          "text": "- why should he go out begging? ||7||",
+          "source": "bdb"
+        },
+        "pa": {
+          "text": "ਉਹ ਕਿਉਂ ਕਿਤੇ ਖ਼ੈਰ ਮੰਗਣ ਜਾਏ? (ਭਾਵ, ਉਸ ਨੂੰ ਫ਼ਕੀਰ ਬਣਨ ਦੀ ਲੋੜ ਨਹੀਂ ਪੈਂਦੀ, ਹੱਥੀਂ ਕਿਰਤ-ਕਾਰ ਕਰਦਾ ਹੋਇਆ ਭੀ ਪ੍ਰਭੂ ਦੇ ਚਰਨਾਂ ਵਿਚ ਲੀਨ ਰਹਿੰਦਾ ਹੈ) ।੭।",
+          "source": "ss"
+        },
+        "hi": {
+          "text": "वह क्यों कहीं ख़ैर माँगने जाए। (भाव। उसको फकीर बनने की आवश्यक्ता नहीं पड़ती। हाथों से किरत-कमाई करता हुआ भी प्रभू के चरणों में लीन रहता है)। 7।",
+          "source": "ss"
+        },
+        "es": {
+          "text": "no tiene que andar pidiendo caridades.  (7)",
+          "source": "sn"
+        }
+      },
+      "transliterations": {
+        "en": "kaahe bheekhiaa ma(n)gan jai ||7||",
+        "hi": "काहे भीखिआ मंगणि जाइ ॥७॥",
+        "ur": "کاهے بھیِکھآ مںگݨ جاا ۔۔۷۔۔",
+        "ipa": "kɑhe ɓikʰɪəɑ məŋGəɳ d͡ʒɑeɪ.7."
+      }
+    },
+    {
+      "id": 40705,
+      "gurmukhi": "ਪਉੜੀ ॥",
+      "larivaar": "ਪਉੜੀ॥",
+      "visraam": [],
+      "translations": {
+        "en": {
+          "text": "Pauree:",
+          "source": "bdb"
+        },
+        "pa": {
+          "text": "ਪਉੜੀ।",
+          "source": "ms"
+        },
+        "es": {
+          "text": "Pauri",
+          "source": "sn"
+        }
+      },
+      "transliterations": {
+        "en": "pauRee ||",
+        "hi": "पउड़ी ॥",
+        "ur": "پاڑیِ ۔۔",
+        "ipa": "poʊɽi."
+      }
+    },
+    {
+      "id": 40706,
+      "gurmukhi": "ਹਰਿ ਮੰਦਰੁ ਸੋਈ ਆਖੀਐ ਜਿਥਹੁ ਹਰਿ ਜਾਤਾ ॥",
+      "larivaar": "ਹਰਿਮੰਦਰੁਸੋਈਆਖੀਐਜਿਥਹੁਹਰਿਜਾਤਾ॥",
+      "visraam": [
+        {
+          "word": 3,
+          "kind": "main"
+        }
+      ],
+      "translations": {
+        "en": {
+          "text": "That alone is said to be the Lord's temple, where the Lord is known.",
+          "source": "bdb"
+        },
+        "pa": {
+          "text": "(ਉਂਞ ਤਾਂ ਸਾਰੇ ਸਰੀਰ “ਹਰਿ ਮੰਦਰੁ” ਭਾਵ, ਰੱਬ ਦੇ ਰਹਿਣ ਦੇ ਥਾਂ ਹਨ, ਪਰ ਅਸਲ ਵਿਚ) ਉਹੀ ਸਰੀਰ “ਹਰਿ ਮੰਦਰੁ” ਕਿਹਾ ਜਾਣਾ ਚਾਹੀਦਾ ਹੈ ਜਿਸ ਵਿਚ ਰੱਬ ਪਛਾਣਿਆ ਜਾਏ;",
+          "source": "ss"
+        },
+        "hi": {
+          "text": "(वैसे तो सारे शरीर ही 'हरि मंदरु' अर्थात। ईश्वर के रहने की जगह हैं। पर असल में) वही शरीर 'हरि मंदरु' कहा जाना चाहिए जिसमें ईश्वर पहचाना जाए;",
+          "source": "ss"
+        },
+        "es": {
+          "text": "El Templo de Dios existe solamente ahí en donde Dios es revelado;",
+          "source": "sn"
+        }
+      },
+      "transliterations": {
+        "en": "har ma(n)dhar soiee aakheeaai jithahu har jaataa ||",
+        "hi": "हरि मंदरु सोई आखीऐ जिथहु हरि जाता ॥",
+        "ur": "هر مںدر سوای آکھیِاَے جتھهُ هرِ جاتا ۔۔",
+        "ipa": "hər məŋd̪ər sɔei əɑkʰiæ d͡ʒɪt̪ʰəh hər d͡ʒɑt̪ɑ."
+      }
+    },
+    {
+      "id": 40707,
+      "gurmukhi": "ਮਾਨਸ ਦੇਹ ਗੁਰ ਬਚਨੀ ਪਾਇਆ ਸਭੁ ਆਤਮ ਰਾਮੁ ਪਛਾਤਾ ॥",
+      "larivaar": "ਮਾਨਸਦੇਹਗੁਰਬਚਨੀਪਾਇਆਸਭੁਆਤਮਰਾਮੁਪਛਾਤਾ॥",
+      "visraam": [
+        {
+          "word": 4,
+          "kind": "main"
+        }
+      ],
+      "translations": {
+        "en": {
+          "text": "In the human body, the Guru's Word is found, when one understands that the Lord, the Supreme Soul, is in all.",
+          "source": "bdb"
+        },
+        "pa": {
+          "text": "(ਸੋ, ਮਨੁੱਖਾ ਸਰੀਰ ‘ਹਰਿ ਮੰਦਰੁ’ ਹੈ, ਕਿਉਂਕਿ) ਮਨੁੱਖਾ-ਸਰੀਰ ਵਿਚ ਗੁਰੂ ਦੇ ਹੁਕਮ ਤੇ ਤੁਰ ਕੇ ਰੱਬ ਲੱਭਦਾ ਹੈ, ਹਰ ਥਾਂ ਵਿਆਪਕ ਜੋਤਿ ਦਿੱਸਦੀ ਹੈ ।",
+          "source": "ss"
+        },
+        "hi": {
+          "text": "(सो। मनुष्य का शरीर 'हरि मंदरु' है। क्योंकि) मनुष्य-शरीर में गुरू के हुकम में चल के ईश्वर को पा सकता है। हर जगह व्यापक ज्योति दिखती है।",
+          "source": "ss"
+        },
+        "es": {
+          "text": "sí, en el cuerpo humano, y es a través de la Palabra del Guru, que uno encuentra al Señor Todo Prevaleciente.",
+          "source": "sn"
+        }
+      },
+      "transliterations": {
+        "en": "maanas dheh gur bachanee paiaa sabh aatam raam pachhaataa ||",
+        "hi": "मानस देह गुर बचनी पाइआ सभु आतम रामु पछाता ॥",
+        "ur": "مانس دےه گُر بچنیِ پااآ سبھ آتم رام پچھاتا ۔۔",
+        "ipa": "mɑnəs d̪eh Gʊr bət͡ʃəni pɑɪɑ səɓ əɑt̪əm rɑm pəɕɑt̪ɑ."
+      }
+    },
+    {
+      "id": 40708,
+      "gurmukhi": "ਬਾਹਰਿ ਮੂਲਿ ਨ ਖੋਜੀਐ ਘਰ ਮਾਹਿ ਬਿਧਾਤਾ ॥",
+      "larivaar": "ਬਾਹਰਿਮੂਲਿਨਖੋਜੀਐਘਰਮਾਹਿਬਿਧਾਤਾ॥",
+      "visraam": [
+        {
+          "word": 3,
+          "kind": "main"
+        }
+      ],
+      "translations": {
+        "en": {
+          "text": "Don't look for Him outside your self. The Creator, the Architect of Destiny, is within the home of your own heart.",
+          "source": "bdb"
+        },
+        "pa": {
+          "text": "(ਸਰੀਰ ਤੋਂ) ਬਾਹਰ ਭਾਲਣ ਦੀ ਉੱਕਾ ਲੋੜ ਨਹੀਂ, (ਇਸ ਸਰੀਰ-) ਘਰ ਵਿਚ ਹੀ ਸਿਰਜਣਹਾਰ ਵੱਸ ਰਿਹਾ ਹੈ ।",
+          "source": "ss"
+        },
+        "hi": {
+          "text": "(शरीर से) बाहर तलाशने की बिल्कुल ही आवश्यक्ता नहीं। (इस शरीर-) घर में ही सृजनहार बस रहा है।",
+          "source": "ss"
+        },
+        "es": {
+          "text": "No Lo busques fuera porque Él, tu Señor Creador, el Arquitecto de Tu Destino vive en el hogar de tu propio corazón.",
+          "source": "sn"
+        }
+      },
+      "transliterations": {
+        "en": "baahar mool na khojeeaai ghar maeh bidhaataa ||",
+        "hi": "बाहरि मूलि न खोजीऐ घर माहि बिधाता ॥",
+        "ur": "باهر مُول ن کھوجیِاَے گھر ماه بدھاتا ۔۔",
+        "ipa": "bɑhər mul nə kʰɔd͡ʒiæ Gʰər mɑh bɪt̪ɑt̪ɑ."
+      }
+    },
+    {
+      "id": 40709,
+      "gurmukhi": "ਮਨਮੁਖ ਹਰਿ ਮੰਦਰ ਕੀ ਸਾਰ ਨ ਜਾਣਨੀ ਤਿਨੀ ਜਨਮੁ ਗਵਾਤਾ ॥",
+      "larivaar": "ਮਨਮੁਖਹਰਿਮੰਦਰਕੀਸਾਰਨਜਾਣਨੀਤਿਨੀਜਨਮੁਗਵਾਤਾ॥",
+      "visraam": [
+        {
+          "word": 6,
+          "kind": "main"
+        },
+        {
+          "word": 0,
+          "kind": "secondary"
+        }
+      ],
+      "translations": {
+        "en": {
+          "text": "The self-willed manmukh does not appreciate the value of the Lord's temple; they waste away and lose their lives.",
+          "source": "bdb"
+        },
+        "pa": {
+          "text": "ਪਰ ਮਨ ਦੇ ਪਿੱਛੇ ਤੁਰਨ ਵਾਲੇ ਬੰਦੇ (ਇਸ ਮਨੁੱਖਾ ਸਰੀਰ) “ਹਰਿ ਮੰਦਰੁ” ਦੀ ਕਦਰ ਨਹੀਂ ਜਾਣਦੇ, ਉਹ ਮਨੁੱਖਾ ਜਨਮ (ਮਨ ਦੇ ਪਿੱਛੇ ਤੁਰ ਕੇ ਹੀ) ਗੰਵਾ ਜਾਂਦੇ ਹਨ ।",
+          "source": "ss"
+        },
+        "hi": {
+          "text": "पर मन के पीछे चलने वाले बंदे (इस मनुष्य-शरीर) 'हरि मंदरु' की कद्र नहीं जानते। वे मानस जन्म (मन के पीछे चल के ही) गवा जाते हैं।",
+          "source": "ss"
+        },
+        "es": {
+          "text": "Los arrogantes Manmukjs no conocen el Templo de Dios y desperdician su vida.",
+          "source": "sn"
+        }
+      },
+      "transliterations": {
+        "en": "manmukh har ma(n)dhar kee saar na jaananee tinee janam gavaataa ||",
+        "hi": "मनमुख हरि मंदर की सार न जाणनी तिनी जनमु गवाता ॥",
+        "ur": "منمکھ هر مںدر کیِ سار ن جاݨنیِ تنیِ جنم گواتا ۔۔",
+        "ipa": "mənəmʊkʰ hər məŋd̪ər ki sɑr nə d͡ʒɑɳəni t̪ɪni d͡ʒənəm Gəʋɑt̪ɑ."
+      }
+    },
+    {
+      "id": 40710,
+      "gurmukhi": "ਸਭ ਮਹਿ ਇਕੁ ਵਰਤਦਾ ਗੁਰ ਸਬਦੀ ਪਾਇਆ ਜਾਈ ॥੧੨॥",
+      "larivaar": "ਸਭਮਹਿਇਕੁਵਰਤਦਾਗੁਰਸਬਦੀਪਾਇਆਜਾਈ॥੧੨॥",
+      "visraam": [
+        {
+          "word": 3,
+          "kind": "main"
+        }
+      ],
+      "translations": {
+        "en": {
+          "text": "The One Lord is pervading in all; through the Word of the Guru's Shabad, He can be found. ||12||",
+          "source": "bdb"
+        },
+        "pa": {
+          "text": "(ਉਂਞ ਤਾਂ) ਸਾਰਿਆਂ ਵਿਚ ਇਕ ਪ੍ਰਭੂ ਹੀ ਵਿਆਪਕ ਹੈ, ਪਰ ਲੱਭਦਾ ਹੈ ਗੁਰੂ ਦੇ ਸ਼ਬਦ ਦੀ ਰਾਹੀਂ ।੧੨।",
+          "source": "ss"
+        },
+        "hi": {
+          "text": "(वैसे तो) सभी में एक ही प्रभू व्यापक है। पर मिलता है गुरू के शबद से ही। 12।",
+          "source": "ss"
+        },
+        "es": {
+          "text": "El Señor prevalece en todo, pero es revelado sólo a través de la Palabra del Shabd del Guru.(12)",
+          "source": "sn"
+        }
+      },
+      "transliterations": {
+        "en": "sabh meh ik varatadhaa gur sabadhee paiaa jaiee ||12||",
+        "hi": "सभ महि इकु वरतदा गुर सबदी पाइआ जाई ॥१२॥",
+        "ur": "سبھ مهِ اک ورتدا گُر سبدیِ پاایا جاای ۔۔۱۲۔۔",
+        "ipa": "səɓ məh eɪk ʋərət̪əd̪ɑ Gʊr səbəd̪i pɑɪɑ d͡ʒɑei.1ə2."
+      }
+    }
+  ],
+  "audio": {}
+}

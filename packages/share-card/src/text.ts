@@ -1,0 +1,88 @@
+/** The words on a card: what is drawn, cleaned so it shapes correctly. */
+import { type Day, type Verse, toGurmukhiDigits } from "@dh/core";
+
+const NASAL = "ੰਂ";
+const VOWEL_SIGNS = "ਾਿੀੁੂੇੈੋੌ";
+const misordered = new RegExp(`([${NASAL}])([${VOWEL_SIGNS}])`, "g");
+
+/**
+ * Fix sequences no shaper can draw. BaniDB's Sahib Singh teeka has tippi or
+ * bindi typed before the vowel sign (ਸਮੰੁਦਰ for ਸਮੁੰਦਰ on 1 Dec 2026), which
+ * Chromium and every other HarfBuzz renderer draw as a broken cluster with a
+ * dotted circle. Both marks have combining class 0, so Unicode normalisation
+ * won't reorder them. Also joins the doubled danda left where verses' teeka
+ * are run together, and collapses whitespace.
+ */
+export function normalizeText(text: string): string {
+  return text.replace(misordered, "$2$1").replace(/।\s*।/g, "।").replace(/\s+/g, " ").trim();
+}
+
+/** The whole shabad as one paragraph. */
+export function shabadText(verses: readonly Verse[]): string {
+  return normalizeText(verses.map((v) => v.gurmukhi).join(" "));
+}
+
+/** Who a translation is by, as the card credits it. Unknown keys show as-is. */
+const SOURCE_NAMES: Record<string, { pa: string; en: string }> = {
+  ss: { pa: "ਪ੍ਰੋ. ਸਾਹਿਬ ਸਿੰਘ", en: "Prof. Sahib Singh" },
+  ft: { pa: "ਫ਼ਰੀਦਕੋਟ ਟੀਕਾ", en: "Faridkot Teeka" },
+  ms: { pa: "ਡਾ. ਮਨਮੋਹਨ ਸਿੰਘ", en: "Dr. Manmohan Singh" },
+  ssk: { pa: "ਸੰਤ ਸਿੰਘ ਖ਼ਾਲਸਾ", en: "Sant Singh Khalsa" },
+  bdb: { pa: "ਬਾਣੀਡੀਬੀ", en: "BaniDB" },
+};
+
+export function sourceName(key: string, lang: "pa" | "en"): string {
+  return SOURCE_NAMES[key]?.[lang] ?? key;
+}
+
+/**
+ * The viakhya paragraph: the Punjabi teeka of every verse, run together.
+ * Prefers Prof. Sahib Singh (what shared Hukamnama images use); verses with
+ * only another teeka (the heading line, usually) are left out of it, so the
+ * paragraph has one author and the card can name them.
+ */
+export function viakhya(verses: readonly Verse[]): { text: string; source: string } | null {
+  const by = (source: string) =>
+    verses.flatMap((v) => (v.translations.pa?.source === source ? [v.translations.pa.text] : []));
+  for (const source of ["ss", "ft", "bdb", "ms"]) {
+    const parts = by(source);
+    if (parts.length) return { text: normalizeText(parts.join(" ")), source };
+  }
+  return null;
+}
+
+/** The English translation as one paragraph, with its source (BaniDB's, usually). */
+export function english(verses: readonly Verse[]): { text: string; source: string } | null {
+  const parts = verses.flatMap((v) => (v.translations.en ? [v.translations.en] : []));
+  if (!parts.length) return null;
+  return { text: normalizeText(parts.map((p) => p.text).join(" ")), source: parts[0]!.source };
+}
+
+const MONTHS = [
+  "ਜਨਵਰੀ",
+  "ਫ਼ਰਵਰੀ",
+  "ਮਾਰਚ",
+  "ਅਪ੍ਰੈਲ",
+  "ਮਈ",
+  "ਜੂਨ",
+  "ਜੁਲਾਈ",
+  "ਅਗਸਤ",
+  "ਸਤੰਬਰ",
+  "ਅਕਤੂਬਰ",
+  "ਨਵੰਬਰ",
+  "ਦਸੰਬਰ",
+];
+const WEEKDAYS = ["ਐਤਵਾਰ", "ਸੋਮਵਾਰ", "ਮੰਗਲਵਾਰ", "ਬੁੱਧਵਾਰ", "ਵੀਰਵਾਰ", "ਸ਼ੁੱਕਰਵਾਰ", "ਸ਼ਨਿੱਚਰਵਾਰ"];
+
+/** "2026-12-01" → "ਮੰਗਲਵਾਰ, ੧ ਦਸੰਬਰ ੨੦੨੬". The date is the Amritsar date, so no time zone. */
+export function punjabiDate(date: Day["date"]): string {
+  const [y, m, d] = date.split("-").map(Number) as [number, number, number];
+  const weekday = WEEKDAYS[new Date(Date.UTC(y, m - 1, d)).getUTCDay()]!;
+  return `${weekday}, ${toGurmukhiDigits(d)} ${MONTHS[m - 1]} ${toGurmukhiDigits(y)}`;
+}
+
+/** 83.4 → "1:23". */
+export function timestamp(seconds: number): string {
+  const s = Math.max(0, Math.floor(seconds));
+  return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`;
+}

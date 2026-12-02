@@ -12,7 +12,8 @@
 # pass (~5 min). The ASR model (184 MB) is cached between runs.
 #
 # Output is an artifact (the Day with both audio blocks, validated against
-# @dh/core's schema). Writing it to R2 waits for the web app's poll cron.
+# @dh/core's schema, and its share images). Writing it to R2 waits for the
+# web app's poll cron.
 name: align
 on:
   workflow_dispatch:
@@ -72,6 +73,16 @@ jobs:
       - run: uv run align --day day.json --kind katha --out katha.json
       - run: vpx scripts/validate.ts --day day.json --recitation recitation.json --katha katha.json --out "day-$DATE.json"
 
+      # The share images (Status, Post, Line), from the finished Day. Chromium
+      # draws them here because the Worker-capable Satori mis-shapes Gurmukhi
+      # (packages/share-card/README.md). Nothing is uploaded yet: once R2
+      # exists they go at share/$DATE/{status,post,line}.png beside
+      # days/$DATE.json. Until then they ride along in the run's artifact.
+      - run: vp exec playwright install --with-deps chromium-headless-shell
+        working-directory: tools/share-render
+      - run: vpx render.ts --day "../aligner/day-$DATE.json" --out "../aligner/share/$DATE"
+        working-directory: tools/share-render
+
       - uses: actions/upload-artifact@v4
         with:
           name: day-${{ inputs.date }}
@@ -79,3 +90,4 @@ jobs:
             tools/aligner/day-${{ inputs.date }}.json
             tools/aligner/recitation.json
             tools/aligner/katha.json
+            tools/aligner/share/

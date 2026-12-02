@@ -1,0 +1,20 @@
+{
+  "name": "@dh/share-render",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Renders a Day's share images (status, post, line) to PNG with Chromium. Run by the morning align workflow.",
+  "type": "module",
+  "scripts": {
+    "render": "vpx render.ts"
+  },
+  "dependencies": {
+    "@dh/core": "workspace:*",
+    "@dh/share-card": "workspace:*",
+    "playwright": "1.65.2"
+  },
+  "devDependencies": {
+    "@types/node": "catalog:",
+    "typescript": "catalog:",
+    "vite-plus": "catalog:"
+  }
+}

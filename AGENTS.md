@@ -8,6 +8,7 @@
 - **Keep it simple.** Four tabs (Today, Calendar, Vaak, Saved), one player above them. No sign-in in v1: everything a person saves stays on the phone.
 - **Light by default**, dark as one switch. Share images are always light. Now Playing always uses the dark palette.
 - **Ornament lives on share images only.** The "Darbar" frame (bel vine band, rosette corners, lotus divider; see `docs/frames.html`) is drawn on the WhatsApp Status and other share images, and in the Share sheet's preview of them. The app and the web keep the plain ruled margin so the Gurbani reads cleanly; at most the small lotus divider under the Ang/Raag heading ties the two together. All ornament is our own SVG, never stock art.
+- **Share images are drawn by Chromium, not Satori in the Worker.** Satori's Worker-capable build mis-shapes Gurmukhi (sihari, pairin), and the build that shapes it right can't load its HarfBuzz in a Worker. The test and samples are in `packages/share-card/README.md`. The PNGs are made in the morning GitHub Action (`tools/share-render`) and belong in R2 at `share/YYYY-MM-DD/{status,post,line}.png`.
 - **One file per day is the contract.** Every surface reads `Day` (`packages/core/src/day.ts`) and nothing else. Only the poll cron (`apps/web/crons/`) talks to BaniDB.
 
 ## Layout
@@ -38,8 +39,10 @@ apps/
 packages/
   core/             @dh/core: the Day contract (Zod), BaniDB → Day mapping, read-along, Gurmukhi helpers. No framework
   tokens/           @dh/tokens: kp-mono's palette, copied so Daily Hukamnama and Kirtan Player look like one family
+  share-card/       @dh/share-card: the share images' layout (HTML), Darbar frame (SVG builders) and auto-fit
 tools/
   aligner/          Python read-along job (uv), run by GitHub Actions; see its README
+  share-render/     renders a Day's share images to PNG with Chromium, in the morning align run
 ```
 
 Rules that come with it:

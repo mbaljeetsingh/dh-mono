@@ -1,0 +1,1940 @@
+{
+  "version": 1,
+  "date": "2026-04-26",
+  "place": {
+    "id": "darbar-sahib",
+    "name": "Sri Darbar Sahib, Amritsar"
+  },
+  "shabad": {
+    "id": 2888,
+    "ang": 766,
+    "raag": {
+      "gurmukhi": "ਰਾਗੁ ਸੂਹੀ",
+      "english": "Raag Soohee"
+    },
+    "writer": {
+      "english": "Guru Nanak Dev Ji"
+    },
+    "source": {
+      "gurmukhi": "ਸ੍ਰੀ ਗੁਰੂ ਗ੍ਰੰਥ ਸਾਹਿਬ ਜੀ",
+      "english": "Sri Guru Granth Sahib Ji"
+    }
+  },
+  "verses": [
+    {
+      "id": 32679,
+      "gurmukhi": "ਸੂਹੀ ਮਹਲਾ ੧ ॥",
+      "larivaar": "ਸੂਹੀਮਹਲਾ੧॥",
+      "visraam": [
+        {
+          "word": 0,
+          "kind": "secondary"
+        }
+      ],
+      "translations": {
+        "en": {
+          "text": "Soohee, First Mehla:",
+          "source": "bdb"
+        },
+        "pa": {
+          "text": "ਸੂਹੀ ਪਹਿਲੀ ਪਾਤਿਸ਼ਾਹੀ।",
+          "source": "ms"
+        },
+        "es": {
+          "text": "Suji, Mejl Guru Nanak, Primer Canal Divino.",
+          "source": "sn"
+        }
+      },
+      "transliterations": {
+        "en": "soohee mahalaa pehilaa ||",
+        "hi": "सूही महला १ ॥",
+        "ur": "سُوهیِ مهلا ۱ ۔۔",
+        "ipa": "suhi məhəlɑ pəhɪlɑ."
+      }
+    },
+    {
+      "id": 32680,
+      "gurmukhi": "ਮੇਰਾ ਮਨੁ ਰਾਤਾ ਗੁਣ ਰਵੈ ਮਨਿ ਭਾਵੈ ਸੋਈ ॥",
+      "larivaar": "ਮੇਰਾਮਨੁਰਾਤਾਗੁਣਰਵੈਮਨਿਭਾਵੈਸੋਈ॥",
+      "visraam": [
+        {
+          "word": 4,
+          "kind": "main"
+        },
+        {
+          "word": 2,
+          "kind": "secondary"
+        }
+      ],
+      "translations": {
+        "en": {
+          "text": "My mind is imbued with His Glorious Praises; I chant them, and He is pleasing to my mind.",
+          "source": "bdb"
+        },
+        "pa": {
+          "text": "(ਪਰਮਾਤਮਾ ਦੇ ਪਿਆਰ ਵਿਚ) ਰੰਗਿਆ ਹੋਇਆ ਮੇਰਾ ਮਨ (ਜਿਉਂ ਜਿਉਂ ਪਰਮਾਤਮਾ ਦੇ) ਗੁਣ ਚੇਤੇ ਕਰਦਾ ਹੈ (ਤਿਉਂ ਤਿਉਂ) ਮੇਰੇ ਮਨ ਵਿਚ ਉਹ ਪਰਮਾਤਮਾ ਹੀ ਪਿਆਰਾ ਲੱਗਦਾ ਜਾ ਰਿਹਾ ਹੈ ।",
+          "source": "ss"
+        },
+        "hi": {
+          "text": "(परमात्मा के प्यार में) रंगा हुआ मेरा मन (ज्यों-ज्यों परमात्मा के) गुण चेते करता है (त्यों-त्यों) मेरे मन में वह परमात्मा ही प्यारा लगता जाता है।",
+          "source": "ss"
+        },
+        "es": {
+          "text": "Imbuido en el Amor del Señor, mi mente recita la Alabanza de Dios y el Señor aparece complacido conmigo.",
+          "source": "sn"
+        }
+      },
+      "transliterations": {
+        "en": "meraa man raataa gun ravai man bhaavai soiee ||",
+        "hi": "मेरा मनु राता गुण रवै मनि भावै सोई ॥",
+        "ur": "مےرا من راتا گُݨ روَے من بھاوَے سوای ۔۔",
+        "ipa": "merɑ mən rɑt̪ɑ Gʊɳ rəʋæ mən ɓɑʋæ sɔei."
+      }
+    },
+    {
+      "id": 32681,
+      "gurmukhi": "ਗੁਰ ਕੀ ਪਉੜੀ ਸਾਚ ਕੀ ਸਾਚਾ ਸੁਖੁ ਹੋਈ ॥",
+      "larivaar": "ਗੁਰਕੀਪਉੜੀਸਾਚਕੀਸਾਚਾਸੁਖੁਹੋਈ॥",
+      "visraam": [
+        {
+          "word": 4,
+          "kind": "main"
+        }
+      ],
+      "translations": {
+        "en": {
+          "text": "Truth is the ladder to the Guru; climbing up to the True Lord, peace is obtained.",
+          "source": "bdb"
+        },
+        "pa": {
+          "text": "ਪਰਮਾਤਮਾ ਦੇ ਗੁਣ ਗਾਵਣੇ, ਮਾਨੋ, ਇਕ ਪੌੜੀ ਹੈ ਜੋ ਗੁਰੂ ਨੇ ਦਿੱਤੀ ਹੈ ਤੇ ਇਸ ਪੌੜੀ ਦੀ ਰਾਹੀਂ ਸਦਾ-ਥਿਰ ਰਹਿਣ ਵਾਲੇ ਪਰਮਾਤਮਾ ਤਕ ਪਹੁੰਚ ਸਕੀਦਾ ਹੈ, (ਇਸ ਪੌੜੀ ਤੇ ਚੜ੍ਹਨ ਦੀ ਬਰਕਤਿ ਨਾਲ ਮੇਰੇ ਅੰਦਰ) ਸਦਾ-ਥਿਰ ਰਹਿਣ ਵਾਲਾ ਆਨੰਦ ਬਣ ਰਿਹਾ ਹੈ ।",
+          "source": "ss"
+        },
+        "hi": {
+          "text": "परमात्मा के गुण गाने।मानो।एक सीढ़ी है जो गुरू ने दी है और इस सीढ़ी के माध्यम से सदा-स्थिर रहने वाले परमात्मा तक पहुँचा जा सकता है।(इस सीढ़ी पर चढ़ने की बरकति से मेरे अंदर) सदा-स्थिर रहने वाला आनंद बन रहा है।",
+          "source": "ss"
+        },
+        "es": {
+          "text": "La Verdad es la Escalera dada por el Guru, para subir hasta Dios, es así como uno disfruta del Verdadero Bienestar,",
+          "source": "sn"
+        }
+      },
+      "transliterations": {
+        "en": "gur kee pauRee saach kee saachaa sukh hoiee ||",
+        "hi": "गुर की पउड़ी साच की साचा सुखु होई ॥",
+        "ur": "گُر کیِ پاڑیِ ساچ کیِ ساچا سُکھ هوای ۔۔",
+        "ipa": "Gʊr ki poʊɽi sɑt͡ʃ ki sɑt͡ʃɑ sʊkʰ hɔei."
+      }
+    },
+    {
+      "id": 32682,
+      "gurmukhi": "ਸੁਖਿ ਸਹਜਿ ਆਵੈ ਸਾਚ ਭਾਵੈ ਸਾਚ ਕੀ ਮਤਿ ਕਿਉ ਟਲੈ ॥",
+      "larivaar": "ਸੁਖਿਸਹਜਿਆਵੈਸਾਚਭਾਵੈਸਾਚਕੀਮਤਿਕਿਉਟਲੈ॥",
+      "visraam": [
+        {
+          "word": 4,
+          "kind": "main"
+        },
+        {
+          "word": 7,
+          "kind": "secondary"
+        }
+      ],
+      "translations": {
+        "en": {
+          "text": "Celestial peace comes; the Truth pleases me. How could these True Teachings ever be erased?",
+          "source": "bdb"
+        },
+        "pa": {
+          "text": "ਜੇਹੜਾ ਮਨੁੱਖ (ਇਸ ਪੌੜੀ ਦੀ ਬਰਕਤਿ ਨਾਲ) ਆਤਮਕ ਆਨੰਦ ਵਿਚ ਆਤਮਕ ਅਡੋਲਤਾ ਵਿਚ ਪਹੰੁਚਦਾ ਹੈ ਉਹ ਸਦਾ-ਥਿਰ ਪ੍ਰਭੂ ਨੂੰ ਪਿਆਰਾ ਲੱਗਦਾ ਹੈ । ਸਦਾ-ਥਿਰ ਪ੍ਰਭੂ ਦੇ ਗੁਣ ਗਾਵਣ ਵਾਲੀ ਉਸ ਦੀ ਮਤਿ ਅਟੱਲ ਹੋ ਜਾਂਦੀ ਹੈ । ਪਰਮਾਤਮਾ ਅਟੱਲ ਹੈ ।",
+          "source": "ss"
+        },
+        "hi": {
+          "text": "जो मनुष्य (इस सीढ़ी की बरकति से) आत्मिक आनंद में आत्मिक अडोलता में पहुँचता है वह सदा-स्थिर प्रभू को प्यारा लगता है।सदा-स्थिर प्रभू के गुण गाने वाली उसकी मति अटल हो जाती है।परमात्मा अटल है।",
+          "source": "ss"
+        },
+        "es": {
+          "text": "logra la Paz del Equilibrio, y la Verdad le sabe a uno muy dulce. La instrucción de Verdad no le falla a uno. ¿Cómo el omnisapiente puede ser engañado?",
+          "source": "sn"
+        }
+      },
+      "transliterations": {
+        "en": "sukh sahaj aavai saach bhaavai saach kee mat kiau Talai ||",
+        "hi": "सुखि सहजि आवै साच भावै साच की मति किउ टलै ॥",
+        "ur": "سُکھ سهج آوَے ساچ بھاوَے ساچ کیِ متِ کا ٹلَے ۔۔",
+        "ipa": "sʊkʰ səhəd͡ʒ əɑʋæ sɑt͡ʃ ɓɑʋæ sɑt͡ʃ ki mət̪ kɪo ʈəlæ."
+      }
+    },
+    {
+      "id": 32683,
+      "gurmukhi": "ਇਸਨਾਨੁ ਦਾਨੁ ਸੁਗਿਆਨੁ ਮਜਨੁ ਆਪਿ ਅਛਲਿਓ ਕਿਉ ਛਲੈ ॥",
+      "larivaar": "ਇਸਨਾਨੁਦਾਨੁਸੁਗਿਆਨੁਮਜਨੁਆਪਿਅਛਲਿਓਕਿਉਛਲੈ॥",
+      "visraam": [
+        {
+          "word": 3,
+          "kind": "main"
+        }
+      ],
+      "translations": {
+        "en": {
+          "text": "He Himself is Undeceivable; how could He ever be deceived by cleansing baths, charity, spiritual wisdom or ritual bathings?",
+          "source": "bdb"
+        },
+        "pa": {
+          "text": "(ਜੇ ਗੁਣ ਗਾਵਣ ਵਾਲੀ ਮਤਿ ਨਹੀਂ ਬਣੀ, ਤਾਂ) ਕੋਈ ਇਸ਼ਨਾਨ, ਕੋਈ ਦਾਨ, ਕੋਈ ਚੰੁਚ-ਗਿਆਨਤਾ, ਤੇ ਕੋਈ ਤੀਰਥ-ਇਸ਼ਨਾਨ ਪਰਮਾਤਮਾ ਨੂੰ ਖ਼ੁਸ਼ ਨਹੀਂ ਕਰ ਸਕਦਾ ।",
+          "source": "ss"
+        },
+        "hi": {
+          "text": "(अगर गुण गाने वाली मति नहीं बनी तो) कोई स्नान।कोई दान।कोई ज्ञान की चोंच-चर्चा।और कोई तीर्थ स्नान परमात्मा को खूश नहीं कर सकते।",
+          "source": "ss"
+        },
+        "es": {
+          "text": "Creen que bañarse en aguas santas, dar caridades, discursos o abluciones va a servir de algo",
+          "source": "sn"
+        }
+      },
+      "transliterations": {
+        "en": "eisanaan dhaan sugiaan majan aap achhalio kiau chhalai ||",
+        "hi": "इसनानु दानु सुगिआनु मजनु आपि अछलिओ किउ छलै ॥",
+        "ur": "ِاسنان دان سُگآن مجن آپ اچھلاو کاُ چھلَے ۔۔",
+        "ipa": "eɪsənɑn d̪ɑn sʊGɪəɑn məd͡ʒən əɑp əɕəlɪo kɪo ɕəlæ."
+      }
+    },
+    {
+      "id": 32684,
+      "gurmukhi": "ਪਰਪੰਚ ਮੋਹ ਬਿਕਾਰ ਥਾਕੇ ਕੂੜੁ ਕਪਟੁ ਨ ਦੋਈ ॥",
+      "larivaar": "ਪਰਪੰਚਮੋਹਬਿਕਾਰਥਾਕੇਕੂੜੁਕਪਟੁਨਦੋਈ॥",
+      "visraam": [
+        {
+          "word": 3,
+          "kind": "main"
+        }
+      ],
+      "translations": {
+        "en": {
+          "text": "Fraud, attachment and corruption are taken away, as are falsehood, hypocrisy and duality.",
+          "source": "bdb"
+        },
+        "pa": {
+          "text": "(ਗੁਣ ਗਾਵਣ ਵਾਲੇ ਮਨੁੱਖ ਦੇ ਮਨ ਵਿਚੋਂ) ਧੋਖੇ-ਫ਼ਰੇਬ, ਮੋਹ ਦੇ ਚਮਤ-ਕਾਰੇ, ਵਿਕਾਰ ਆਦਿਕ ਸਭ ਮੁੱਕ ਜਾਂਦੇ ਹਨ । ਉਸ ਦੇ ਅੰਦਰ ਨਾਹ ਝੂਠ ਰਹਿ ਜਾਂਦਾ ਹੈ, ਨਾਹ ਠੱਗੀ ਰਹਿੰਦੀ ਹੈ, ਨਾਹ ਮੇਰ-ਤੇਰ ਰਹਿੰਦੀ ਹੈ ।",
+          "source": "ss"
+        },
+        "hi": {
+          "text": "(गुण गाने वाले मनुष्य के मन में से) धोखे-फरेब।मोह के चमत्कार।विकार आदि सब समाप्त हो जाते हैं।उसके अंदर ना झूठ रह जाता है।ना ठॅगी रहती है।ना ही मेर-तेर रहती है।",
+          "source": "ss"
+        },
+        "es": {
+          "text": "La locura de la vanidad, las maldades, la falsedad, el engaño y el sentido de la dualidad",
+          "source": "sn"
+        }
+      },
+      "transliterations": {
+        "en": "parapa(n)ch moh bikaar thaake kooR kapaT na dhoiee ||",
+        "hi": "परपंच मोह बिकार थाके कूड़ु कपटु न दोई ॥",
+        "ur": "پرپںچ موه بکار تھاکے کُوڑ کپٹ ن دوای ۔۔",
+        "ipa": "pərəpəŋt͡ʃ mɔh bɪkɑr t̪ʰɑke kuɽ kəpəʈ nə d̪ɔei."
+      }
+    },
+    {
+      "id": 32685,
+      "gurmukhi": "ਮੇਰਾ ਮਨੁ ਰਾਤਾ ਗੁਣ ਰਵੈ ਮਨਿ ਭਾਵੈ ਸੋਈ ॥੧॥",
+      "larivaar": "ਮੇਰਾਮਨੁਰਾਤਾਗੁਣਰਵੈਮਨਿਭਾਵੈਸੋਈ॥੧॥",
+      "visraam": [
+        {
+          "word": 2,
+          "kind": "main"
+        }
+      ],
+      "translations": {
+        "en": {
+          "text": "My mind is imbued with His Glorious Praises; I chant them, and He is pleasing to my mind. ||1||",
+          "source": "bdb"
+        },
+        "pa": {
+          "text": "(ਪ੍ਰਭੂ ਦੇ ਪਿਆਰ ਵਿਚ) ਰੰਗਿਆ ਹੋੋਇਆ ਮੇਰਾ ਮਨ (ਜਿਉਂ ਜਿਉਂ ਪ੍ਰਭੂ ਦੇ) ਗੁਣ ਗਾਂਵਦਾ ਹੈ (ਤਿਉਂ ਤਿਉਂ) ਮੇਰੇ ਮਨ ਵਿਚ ਉਹ ਪ੍ਰਭੂ ਹੀ ਪਿਆਰਾ ਲੱਗਦਾ ਜਾ ਰਿਹਾ ਹੈ ।੧।",
+          "source": "ss"
+        },
+        "hi": {
+          "text": "(प्रभू के प्यार में) रंगा हुआ मेरा मन (ज्यों-ज्यों प्रभू के) गुण गाता है (त्यों-त्यों) मेरे मन में वह प्रभू ही प्यारा लगता जा रहा है। 1।",
+          "source": "ss"
+        },
+        "es": {
+          "text": "deben ser tranquilizados. Cuando estoy imbuido en el Amor del Señor, mi mente recita Su Alabanza y el Señor está complacido conmigo.(1)",
+          "source": "sn"
+        }
+      },
+      "transliterations": {
+        "en": "meraa man raataa gun ravai man bhaavai soiee ||1||",
+        "hi": "मेरा मनु राता गुण रवै मनि भावै सोई ॥१॥",
+        "ur": "مےرا من راتا گُݨ روَے من بھاوَے سوای ۔۔۱۔۔",
+        "ipa": "merɑ mən rɑt̪ɑ Gʊɳ rəʋæ mən ɓɑʋæ sɔei.1."
+      }
+    },
+    {
+      "id": 32686,
+      "gurmukhi": "ਸਾਹਿਬੁ ਸੋ ਸਾਲਾਹੀਐ ਜਿਨਿ ਕਾਰਣੁ ਕੀਆ ॥",
+      "larivaar": "ਸਾਹਿਬੁਸੋਸਾਲਾਹੀਐਜਿਨਿਕਾਰਣੁਕੀਆ॥",
+      "visraam": [
+        {
+          "word": 2,
+          "kind": "main"
+        }
+      ],
+      "translations": {
+        "en": {
+          "text": "So praise your Lord and Master, who created the creation.",
+          "source": "bdb"
+        },
+        "pa": {
+          "text": "ਉਸ ਮਾਲਕ-ਪ੍ਰਭੂ ਦੀ ਸਿਫ਼ਤਿ-ਸਾਲਾਹ ਕਰਨੀ ਚਾਹੀਦੀ ਹੈ ਜਿਸ ਨੇ ਜਗਤ ਪੈਦਾ ਕੀਤਾ ਹੈ ।",
+          "source": "ss"
+        },
+        "hi": {
+          "text": "उस मालिक प्रभू की सिफत-सालाह करनी चाहिए जिसने जगत पैदा किया है।",
+          "source": "ss"
+        },
+        "es": {
+          "text": "Alaba al Señor que creó la Creación.",
+          "source": "sn"
+        }
+      },
+      "transliterations": {
+        "en": "saahib so saalaaheeaai jin kaaran keeaa ||",
+        "hi": "साहिबु सो सालाहीऐ जिनि कारणु कीआ ॥",
+        "ur": "ساهب سو سالاهیِاَے جن کارݨ کیِآ ۔۔",
+        "ipa": "sɑhɪb sɔ sɑlɑhiæ d͡ʒɪn kɑrəɳ kiəɑ."
+      }
+    },
+    {
+      "id": 32687,
+      "gurmukhi": "ਮੈਲੁ ਲਾਗੀ ਮਨਿ ਮੈਲਿਐ ਕਿਨੈ ਅੰਮ੍ਰਿਤੁ ਪੀਆ ॥",
+      "larivaar": "ਮੈਲੁਲਾਗੀਮਨਿਮੈਲਿਐਕਿਨੈਅੰਮ੍ਰਿਤੁਪੀਆ॥",
+      "visraam": [
+        {
+          "word": 3,
+          "kind": "main"
+        }
+      ],
+      "translations": {
+        "en": {
+          "text": "Filth sticks to the polluted mind; how rare are those who drink in the Ambrosial Nectar.",
+          "source": "bdb"
+        },
+        "pa": {
+          "text": "(ਸਿਫ਼ਤਿ-ਸਾਲਾਹ ਕਰਨ ਤੋਂ ਬਿਨਾ ਮਨੁੱਖ ਦੇ ਮਨ ਵਿਚ ਵਿਕਾਰਾਂ ਦੀ) ਮੈਲ ਲੱਗੀ ਰਹਿੰਦੀ ਹੈ, ਤੇ, ਜੇ ਮਨ (ਵਿਕਾਰਾਂ ਨਾਲ) ਮੈਲਾ ਟਿਕਿਆ ਰਹੇ ਤਾਂ ਕੋਈ ਭੀ ਨਾਮ-ਅੰਮ੍ਰਿਤ ਪੀ ਨਹੀਂ ਸਕਦਾ ।",
+          "source": "ss"
+        },
+        "hi": {
+          "text": "(सिफत-सालाह किए बिना मनुष्य के मन में विकारों की) मैल लगी रहती है।और अगर मन (विकारों से) मैला टिका रहे तो कोई भी नाम-अमृत पी नहीं सकता।",
+          "source": "ss"
+        },
+        "es": {
+          "text": "Si la mente está manchada, nadie puede chupar del Néctar del Señor,",
+          "source": "sn"
+        }
+      },
+      "transliterations": {
+        "en": "mail laagee man mailiaai kinai a(n)mrit peeaa ||",
+        "hi": "मैलु लागी मनि मैलिऐ किनै अंमृतु पीआ ॥",
+        "ur": "مَےل لاگیِ من مَےلاَے کنَے اںمرت پیِآ ۔۔",
+        "ipa": "mæl lɑGi mən mælɪæ kɪnæ əŋmɪɹət̪ piəɑ."
+      }
+    },
+    {
+      "id": 32688,
+      "gurmukhi": "ਮਥਿ ਅੰਮ੍ਰਿਤੁ ਪੀਆ ਇਹੁ ਮਨੁ ਦੀਆ ਗੁਰ ਪਹਿ ਮੋਲੁ ਕਰਾਇਆ ॥",
+      "larivaar": "ਮਥਿਅੰਮ੍ਰਿਤੁਪੀਆਇਹੁਮਨੁਦੀਆਗੁਰਪਹਿਮੋਲੁਕਰਾਇਆ॥",
+      "visraam": [
+        {
+          "word": 5,
+          "kind": "main"
+        },
+        {
+          "word": 2,
+          "kind": "secondary"
+        }
+      ],
+      "translations": {
+        "en": {
+          "text": "Churn this Ambrosial Nectar, and drink it in; dedicate this mind to the Guru, and He will value it highly.",
+          "source": "bdb"
+        },
+        "pa": {
+          "text": "(ਪਰ ਇਸ ਨਾਮ-ਅੰਮ੍ਰਿਤ ਦੀ ਪ੍ਰਾਪਤੀ ਵਾਸਤੇ ਭੀ ਮੁੱਲ ਦੇਣਾ ਪੈਂਦਾ ਹੈ) ਮੈਂ ਗੁਰੂ ਪਾਸੋਂ ਮੁੱਲ ਪੁਆਇਆ (ਤਾਂ ਉਸਨੇ ਦੱਸਿਆ ਕਿ) ਜਿਸ ਨੇ ਆਪਣਾ ਇਹ ਮਨ (ਗੁਰੂ ਦੇ) ਹਵਾਲੇ ਕੀਤਾ ਉਸ ਨੇ ਮੁੜ ਮੁੜ ਸਿਮਰ ਕੇ ਨਾਮ-ਅੰਮ੍ਰਿਤ ਪੀ ਲਿਆ ।",
+          "source": "ss"
+        },
+        "hi": {
+          "text": "(पर इस नाम-अमृत की प्राप्ति के लिए भी मूल्य चुकाना पड़ता है) मैंने गुरू से मूल्य डलवाया (तो उसने बताया कि) जिसने अपना ये मन (गुरू के) हवाले किया उसने बार-बार सिमर के नाम-अमृत पी लिया।",
+          "source": "ss"
+        },
+        "es": {
+          "text": "pero cuando la mente se ha entregado a Dios y así bate el Néctar de la Palabra, el Guru lo aprecia y sentado en Paz uno conoce al Señor, teniendo la mente entonada en el Uno Verdadero.",
+          "source": "sn"
+        }
+      },
+      "transliterations": {
+        "en": "math a(n)mrit peeaa ih man dheeaa gur peh mol karaiaa ||",
+        "hi": "मथि अंमृतु पीआ इहु मनु दीआ गुर पहि मोलु कराइआ ॥",
+        "ur": "متھ اںمرت پیِآ اهُ من دیِآ گُر پهِ مول کراایا ۔۔",
+        "ipa": "mət̪ʰ əŋmɪɹət̪ piəɑ eɪh mən d̪iəɑ Gʊr pəh mɔl kərɑɪɑ."
+      }
+    },
+    {
+      "id": 32689,
+      "gurmukhi": "ਆਪਨੜਾ ਪ੍ਰਭੁ ਸਹਜਿ ਪਛਾਤਾ ਜਾ ਮਨੁ ਸਾਚੈ ਲਾਇਆ ॥",
+      "larivaar": "ਆਪਨੜਾਪ੍ਰਭੁਸਹਜਿਪਛਾਤਾਜਾਮਨੁਸਾਚੈਲਾਇਆ॥",
+      "visraam": [
+        {
+          "word": 3,
+          "kind": "main"
+        }
+      ],
+      "translations": {
+        "en": {
+          "text": "I intuitively realized my God, when I linked my mind to the True Lord.",
+          "source": "bdb"
+        },
+        "pa": {
+          "text": "(ਗੁਰੂ ਦੇ ਦੱਸੇ ਰਾਹ ਤੇ ਤੁਰ ਕੇ) ਜਦੋਂ ਕਿਸੇ ਮਨੁੱਖ ਨੇ ਆਪਣਾ ਮਨ (ਮੈਲੇ ਪਾਸੇ ਵਲੋਂ ਹਟਾ ਕੇ) ਸਦਾ-ਥਿਰ ਪ੍ਰਭੂ ਵਿਚ ਜੋੜਿਆ ਤਾਂ ਉਸ ਨੇ ਆਤਮਕ ਅਡੋਲਤਾ ਵਿਚ ਟਿਕ ਕੇ ਆਪਣੇ ਪ੍ਰੀਤਮ ਪ੍ਰਭੂ ਨਾਲ ਡੰੂਘੀ ਸਾਂਝ ਪਾ ਲਈ ।",
+          "source": "ss"
+        },
+        "hi": {
+          "text": "(गुरू के बताए हुए राह पर चल कर) जब किसी मनुष्य ने अपना मन (मैल से हटा के) सदा-स्थिर प्रभू में जोड़ा तो उसने आत्मिक अडोलता में टिक के अपने प्रीतम प्रभू से गहरी सांझ डाल ली।",
+          "source": "ss"
+        },
+        "es": {
+          "text": "De esa forma uno vive siempre en Dios, cantando Sus Alabanzas si así es Su Voluntad,",
+          "source": "sn"
+        }
+      },
+      "transliterations": {
+        "en": "aapanaRaa prabh sahaj pachhaataa jaa man saachai laiaa ||",
+        "hi": "आपनड़ा प्रभु सहजि पछाता जा मनु साचै लाइआ ॥",
+        "ur": "آپنڑا پربھ سهج پچھاتا جا من ساچَے لاایا ۔۔",
+        "ipa": "əɑpənəɽɑ pɹəɓ səhəd͡ʒ pəɕɑt̪ɑ d͡ʒɑ mən sɑt͡ʃæ lɑɪɑ."
+      }
+    },
+    {
+      "id": 32690,
+      "gurmukhi": "ਤਿਸੁ ਨਾਲਿ ਗੁਣ ਗਾਵਾ ਜੇ ਤਿਸੁ ਭਾਵਾ ਕਿਉ ਮਿਲੈ ਹੋਇ ਪਰਾਇਆ ॥",
+      "larivaar": "ਤਿਸੁਨਾਲਿਗੁਣਗਾਵਾਜੇਤਿਸੁਭਾਵਾਕਿਉਮਿਲੈਹੋਇਪਰਾਇਆ॥",
+      "visraam": [
+        {
+          "word": 6,
+          "kind": "main"
+        },
+        {
+          "word": 3,
+          "kind": "secondary"
+        }
+      ],
+      "translations": {
+        "en": {
+          "text": "I will sing the Lord's Glorious Praises with Him, if it pleases Him; how could I meet Him by being a stranger to Him?",
+          "source": "bdb"
+        },
+        "pa": {
+          "text": "(ਪਰ) ਮੈਂ ਤਦੋਂ ਹੀ ਪ੍ਰਭੂ ਦੇ ਚਰਨਾਂ ਵਿਚ ਜੁੜ ਕੇ ਪ੍ਰਭੂ ਦੇ ਗੁਣ ਗਾ ਸਕਦਾ ਹਾਂ ਜੇ ਪ੍ਰਭੂ ਦੀ ਰਜ਼ਾ ਹੀ ਹੋਵੇ (ਜੇ ਉਸ ਨੂੰ ਮੈਂ ਚੰਗਾ ਲੱਗ ਪਵਾਂ) । ਪ੍ਰਭੂ ਤੋਂ ਓਪਰੇ ਓਪਰੇ ਰਿਹਾਂ ਪ੍ਰਭੂ ਨਾਲ ਮਿਲਾਪ ਨਹੀਂ ਹੋ ਸਕਦਾ ।",
+          "source": "ss"
+        },
+        "hi": {
+          "text": "(पर) मैं तब ही प्रभू-चरणों से जुड़ के प्रभू के गुण गा सकता हूँ अगर प्रभू की रजा ही हो (यदि मैं उसे अच्छा लगने लगूँ)।",
+          "source": "ss"
+        },
+        "es": {
+          "text": "pero ¿cómo puede uno encontrarlo siendo un extraño para Él?",
+          "source": "sn"
+        }
+      },
+      "transliterations": {
+        "en": "tis naal gun gaavaa je tis bhaavaa kiau milai hoi paraiaa ||",
+        "hi": "तिसु नालि गुण गावा जे तिसु भावा किउ मिलै होइ पराइआ ॥",
+        "ur": "تِس نال گُݨ گاوا جے تس بھاوا کا ملَے هوِا پراایا ۔۔",
+        "ipa": "t̪ɪs nɑl Gʊɳ Gɑʋɑ d͡ʒe t̪ɪs ɓɑʋɑ kɪo mɪlæ hɔeɪ pərɑɪɑ."
+      }
+    },
+    {
+      "id": 32691,
+      "gurmukhi": "ਸਾਹਿਬੁ ਸੋ ਸਾਲਾਹੀਐ ਜਿਨਿ ਜਗਤੁ ਉਪਾਇਆ ॥੨॥",
+      "larivaar": "ਸਾਹਿਬੁਸੋਸਾਲਾਹੀਐਜਿਨਿਜਗਤੁਉਪਾਇਆ॥੨॥",
+      "visraam": [
+        {
+          "word": 2,
+          "kind": "main"
+        }
+      ],
+      "translations": {
+        "en": {
+          "text": "So praise your Lord and Master, who created the creation. ||2||",
+          "source": "bdb"
+        },
+        "pa": {
+          "text": "(ਸੋ, ਹੇ ਭਾਈ!) ਉਸ ਮਾਲਕ-ਪ੍ਰਭੂ ਦੀ (ਸਦਾ) ਸਿਫ਼ਤਿ-ਸਾਲਾਹ ਕਰਨੀ ਚਾਹੀਦੀ ਹੈ ਜਿਸ ਨੇ (ਇਹ) ਜਗਤ ਪੈਦਾ ਕੀਤਾ ਹੈ ।੨।",
+          "source": "ss"
+        },
+        "hi": {
+          "text": "प्रभू के साथ ऊपर-ऊपर रहने पर प्रभू के साथ मिलाप नहीं हो सकता।(सो।हे भाई !) उस मालिक प्रभू की (सदा) सिफत सालाह करनी चाहिए जिसने (ये) जगत पैदा किया है। 2।",
+          "source": "ss"
+        },
+        "es": {
+          "text": "Alaba al Señor que creó la Creación. (2)",
+          "source": "sn"
+        }
+      },
+      "transliterations": {
+        "en": "saahib so saalaaheeaai jin jagat upaiaa ||2||",
+        "hi": "साहिबु सो सालाहीऐ जिनि जगतु उपाइआ ॥२॥",
+        "ur": "ساهب سو سالاهیِاَے جن جگت اُپاایا ۔۔۲۔۔",
+        "ipa": "sɑhɪb sɔ sɑlɑhiæ d͡ʒɪn d͡ʒəGət̪ oʊpɑɪɑ.2."
+      }
+    },
+    {
+      "id": 32692,
+      "gurmukhi": "ਆਇ ਗਇਆ ਕੀ ਨ ਆਇਓ ਕਿਉ ਆਵੈ ਜਾਤਾ ॥",
+      "larivaar": "ਆਇਗਇਆਕੀਨਆਇਓਕਿਉਆਵੈਜਾਤਾ॥",
+      "visraam": [
+        {
+          "word": 4,
+          "kind": "main"
+        },
+        {
+          "word": 1,
+          "kind": "secondary"
+        }
+      ],
+      "translations": {
+        "en": {
+          "text": "When He comes, what else remains behind? How can there be any coming or going then?",
+          "source": "bdb"
+        },
+        "pa": {
+          "text": "ਜਿਸ ਮਨੁੱਖ ਦੇ ਹਿਰਦੇ ਵਿਚ ਪਰਮਾਤਮਾ ਆ ਵੱਸੇ, ਉਸ ਨੂੰ ਹੋਰ ਕਿਸੇ ਪਦਾਰਥ ਦੀ ਲਾਲਸਾ ਨਹੀਂ ਰਹਿ ਜਾਂਦੀ, ਉਸ ਦਾ ਜਨਮ ਮਰਨ ਮੁੱਕ ਜਾਂਦਾ ਹੈ ।",
+          "source": "ss"
+        },
+        "hi": {
+          "text": "जिस मनुष्य के हृदय में परमात्मा आ बसे।उसे किसी और पदार्थ की लालसा नहीं रह जाती।उसका जनम-मरण समाप्त हो जाता है।",
+          "source": "ss"
+        },
+        "es": {
+          "text": "Cuando el Señor viene a la mente, ¿qué más queda?",
+          "source": "sn"
+        }
+      },
+      "transliterations": {
+        "en": "aai giaa kee na aaio kiau aavai jaataa ||",
+        "hi": "आइ गइआ की न आइओ किउ आवै जाता ॥",
+        "ur": "آا گایا کیِ ن آااو کا آوَے جاتا ۔۔",
+        "ipa": "əɑeɪ Gɪɑ ki nə əɑeɪo kɪo əɑʋæ d͡ʒɑt̪ɑ."
+      }
+    },
+    {
+      "id": 32693,
+      "gurmukhi": "ਪ੍ਰੀਤਮ ਸਿਉ ਮਨੁ ਮਾਨਿਆ ਹਰਿ ਸੇਤੀ ਰਾਤਾ ॥",
+      "larivaar": "ਪ੍ਰੀਤਮਸਿਉਮਨੁਮਾਨਿਆਹਰਿਸੇਤੀਰਾਤਾ॥",
+      "visraam": [
+        {
+          "word": 3,
+          "kind": "main"
+        }
+      ],
+      "translations": {
+        "en": {
+          "text": "When the mind is reconciled with its Beloved Lord, it is blended with Him.",
+          "source": "bdb"
+        },
+        "pa": {
+          "text": "ਉਸ ਦਾ ਮਨ ਪ੍ਰੀਤਮ ਪ੍ਰਭੂ ਨਾਲ ਗਿੱਝ ਜਾਂਦਾ ਹੈ, ਪ੍ਰਭੂ ਦੇ ਪ੍ਰੇਮ ਨਾਲ ਰੰਗਿਆ ਜਾਂਦਾ ਹੈ ।",
+          "source": "ss"
+        },
+        "hi": {
+          "text": "उसका मन प्रीतम-प्रभू में रीझ जाता है।प्रभू के प्रेम से रंगा जाता है।उसका मन उस मालिक के रंग में रंगा जाता है।",
+          "source": "ss"
+        },
+        "es": {
+          "text": "¿Cómo puede continuar la ronda de vidas y muertes después de eso?, si la mente está complacida con el Señor, imbuida en Su Amor.",
+          "source": "sn"
+        }
+      },
+      "transliterations": {
+        "en": "preetam siau man maaniaa har setee raataa ||",
+        "hi": "प्रीतम सिउ मनु मानिआ हरि सेती राता ॥",
+        "ur": "پریِتم سا من مانآ هر سےتیِ راتا ۔۔",
+        "ipa": "pɹit̪əm sɪo mən mɑnɪəɑ hər set̪i rɑt̪ɑ."
+      }
+    },
+    {
+      "id": 32694,
+      "gurmukhi": "ਸਾਹਿਬ ਰੰਗਿ ਰਾਤਾ ਸਚ ਕੀ ਬਾਤਾ ਜਿਨਿ ਬਿੰਬ ਕਾ ਕੋਟੁ ਉਸਾਰਿਆ ॥",
+      "larivaar": "ਸਾਹਿਬਰੰਗਿਰਾਤਾਸਚਕੀਬਾਤਾਜਿਨਿਬਿੰਬਕਾਕੋਟੁਉਸਾਰਿਆ॥",
+      "visraam": [
+        {
+          "word": 5,
+          "kind": "main"
+        },
+        {
+          "word": 2,
+          "kind": "secondary"
+        }
+      ],
+      "translations": {
+        "en": {
+          "text": "True is the speech of one who is imbued with the Love of his Lord and Master, who fashioned the body fortress from a mere bubble.",
+          "source": "bdb"
+        },
+        "pa": {
+          "text": "ਉਸ ਦਾ ਮਨ ਉਸ ਮਾਲਕ ਦੇ ਰੰਗ ਵਿਚ ਰੰਗਿਆ ਜਾਂਦਾ ਹੈ, ਉਹ ਉਸ ਸਦਾ-ਥਿਰ ਮਾਲਕ ਦੀਆਂ ਸਿਫ਼ਤਿ-ਸਾਲਾਹ ਦੀਆਂ ਗੱਲਾਂ ਕਰਦਾ ਰਹਿੰਦਾ ਹੈ ਜਿਸ ਨੇ ਪਾਣੀ ਦੀ ਬੰੂਦ ਤੋਂ ਸਰੀਰ-ਕਿਲ੍ਹਾ ਉਸਾਰ ਦਿੱਤਾ ਹੈ,",
+          "source": "ss"
+        },
+        "hi": {
+          "text": "वह उस सदा-स्थिर मालिक की सिफत सालाह की बातें करता रहता है जिसने पानी की बूँद से शरीर किले का निर्माण किया है।",
+          "source": "ss"
+        },
+        "es": {
+          "text": "Imbuido en el Amor del Señor, uno habla la Verdad del Señor, de Él, Quien construyó la fortaleza del cuerpo a partir de una burbuja de esperma.",
+          "source": "sn"
+        }
+      },
+      "transliterations": {
+        "en": "saahib ra(n)g raataa sach kee baataa jin bi(n)b kaa koT usaariaa ||",
+        "hi": "साहिब रंगि राता सच की बाता जिनि बिंब का कोटु उसारिआ ॥",
+        "ur": "ساهب رںگ راتا سچ کیِ باتا جن بںب کا کوٹ اُسارآ ۔۔",
+        "ipa": "sɑhɪb rəŋG rɑt̪ɑ sət͡ʃ ki bɑt̪ɑ d͡ʒɪn bɪŋb kɑ kɔʈ oʊsɑrɪəɑ."
+      }
+    },
+    {
+      "id": 32695,
+      "gurmukhi": "ਪੰਚ ਭੂ ਨਾਇਕੋ ਆਪਿ ਸਿਰੰਦਾ ਜਿਨਿ ਸਚ ਕਾ ਪਿੰਡੁ ਸਵਾਰਿਆ ॥",
+      "larivaar": "ਪੰਚਭੂਨਾਇਕੋਆਪਿਸਿਰੰਦਾਜਿਨਿਸਚਕਾਪਿੰਡੁਸਵਾਰਿਆ॥",
+      "visraam": [],
+      "translations": {
+        "en": {
+          "text": "He is the Master of the five elements; He Himself is the Creator Lord. He embellished the body with Truth.",
+          "source": "bdb"
+        },
+        "pa": {
+          "text": "ਜੋ ਪੰਜਾਂ ਤੱਤਾਂ ਦਾ ਮਾਲਕ ਹੈ, ਜੋ ਆਪ ਹੀ (ਸਰੀਰ ਜਗਤ ਦਾ) ਪੈਦਾ ਕਰਨ ਵਾਲਾ ਹੈ, ਜਿਸ ਨੇ ਆਪਣੇ ਰਹਿਣ ਲਈ ਮਨੁੱਖ ਦਾ ਸਰੀਰ ਸਜਾਇਆ ਹੈ ।",
+          "source": "ss"
+        },
+        "hi": {
+          "text": "जो पाँच तत्वों का मालिक है।जो स्वयं ही (शरीर जगत को) पैदा करने वाला है।जिसने अपने रहने के लिए मनुष्य का शरीर सजाया है।",
+          "source": "ss"
+        },
+        "es": {
+          "text": "Sí, el Señor es el Maestro Creador del cuerpo de cinco elementos y Él lo embellece con Su Verdad.",
+          "source": "sn"
+        }
+      },
+      "transliterations": {
+        "en": "pa(n)ch bhoo naiko aap sira(n)dhaa jin sach kaa pi(n)dd savaariaa ||",
+        "hi": "पंच भू नाइको आपि सिरंदा जिनि सच का पिंडु सवारिआ ॥",
+        "ur": "پںچ بھُو نااکو آپ سرںدا جن سچ کا پںڈ سوارآ ۔۔",
+        "ipa": "pəŋt͡ʃ ɓu nɑeɪkɔ əɑp sɪrəŋd̪ɑ d͡ʒɪn sət͡ʃ kɑ pɪŋɖ səʋɑrɪəɑ."
+      }
+    },
+    {
+      "id": 32696,
+      "gurmukhi": "ਹਮ ਅਵਗਣਿਆਰੇ ਤੂ ਸੁਣਿ ਪਿਆਰੇ ਤੁਧੁ ਭਾਵੈ ਸਚੁ ਸੋਈ ॥",
+      "larivaar": "ਹਮਅਵਗਣਿਆਰੇਤੂਸੁਣਿਪਿਆਰੇਤੁਧੁਭਾਵੈਸਚੁਸੋਈ॥",
+      "visraam": [
+        {
+          "word": 4,
+          "kind": "main"
+        }
+      ],
+      "translations": {
+        "en": {
+          "text": "I am worthless; please hear me, O my Beloved! Whatever pleases You is True.",
+          "source": "bdb"
+        },
+        "pa": {
+          "text": "ਹੇ ਪਿਆਰੇ ਪ੍ਰਭੂ! ਤੂੰ (ਮੇਰੀ ਬੇਨਤੀ) ਸੁਣ । ਅਸੀ ਜੀਵ ਔਗੁਣਾਂ ਨਾਲ ਭਰੇ ਹੋਏ ਹਾਂ (ਤੂੰ ਆਪ ਹੀ ਆਪਣੀ ਸਿਫ਼ਤਿ-ਸਾਲਾਹ ਦੀ ਦਾਤਿ ਦੇ ਕੇ ਸਾਨੂੰ ਪਵਿਤ੍ਰ ਕਰਨ ਵਾਲਾ ਹੈਂ) ਜੇਹੜਾ ਜੀਵ (ਤੇਰੀ ਮੇਹਰ ਨਾਲ) ਤੈਨੂੰ ਪਸੰਦ ਆ ਜਾਂਦਾ ਹੈ ਉਹ ਤੇਰਾ ਹੀ ਰੂਪ ਹੋ ਜਾਂਦਾ ਹੈ ।",
+          "source": "ss"
+        },
+        "hi": {
+          "text": "हे प्यारे प्रभू ! तू (मेरी विनती) सुन।हम जीव अवगुणों से भरे हुए हैं (तू स्वयं ही अपनी सिफत सालाह की दाति दे के हमें पवित्र करने वाला है) जो जीव (तेरी मेहर से) तुझे पसेंद आ जाता है वह तेरा ही रूप हो जाता है।",
+          "source": "ss"
+        },
+        "es": {
+          "text": "Somos unos malhechores; escúchanos por favor, oh Señor. Lo que sea que Te complace, sólo eso es Verdad.",
+          "source": "sn"
+        }
+      },
+      "transliterations": {
+        "en": "ham avaganiaare too sun piaare tudh bhaavai sach soiee ||",
+        "hi": "हम अवगणिआरे तू सुणि पिआरे तुधु भावै सचु सोई ॥",
+        "ur": "هم اوگݨآرے تُو سُݨ پآرے تُدھ بھاوَے سچ سوای ۔۔",
+        "ipa": "həm əʋəGəɳɪəɑre t̪u sʊɳ pɪəɑre t̪ʊt̪ ɓɑʋæ sət͡ʃ sɔei."
+      }
+    },
+    {
+      "id": 32697,
+      "gurmukhi": "ਆਵਣ ਜਾਣਾ ਨਾ ਥੀਐ ਸਾਚੀ ਮਤਿ ਹੋਈ ॥੩॥",
+      "larivaar": "ਆਵਣਜਾਣਾਨਾਥੀਐਸਾਚੀਮਤਿਹੋਈ॥੩॥",
+      "visraam": [
+        {
+          "word": 3,
+          "kind": "main"
+        }
+      ],
+      "translations": {
+        "en": {
+          "text": "One who is blessed with true understanding, does not come and go. ||3||",
+          "source": "bdb"
+        },
+        "pa": {
+          "text": "ਉਸ ਦਾ ਜਨਮ ਮਰਨ ਦਾ ਗੇੜ ਮੁੱਕ ਜਾਂਦਾ ਹੈ, ਉਸ ਦੀ ਮਤਿ ਅਭੁੱਲ ਹੋ ਜਾਂਦੀ ਹੈ ।੩।",
+          "source": "ss"
+        },
+        "hi": {
+          "text": "उसके जनम-मरन के चक्कर समाप्त हो जाते हैं।उसकी बुद्धि अभुल हो जाती है (वह सद्बुद्धि वाला हो जाता है)। 3।",
+          "source": "ss"
+        },
+        "es": {
+          "text": "Y cuando uno es instruido en Tu Verdad, entonces las idas y venidas propias cesan.  (3)",
+          "source": "sn"
+        }
+      },
+      "transliterations": {
+        "en": "aavan jaanaa naa theeaai saachee mat hoiee ||3||",
+        "hi": "आवण जाणा ना थीऐ साची मति होई ॥३॥",
+        "ur": "آوݨ جاݨا نا تھیِاَے ساچیِ مت هوای ۔۔۳۔۔",
+        "ipa": "əɑʋəɳ d͡ʒɑɳɑ nɑ t̪ʰiæ sɑt͡ʃi mət̪ hɔei.3."
+      }
+    },
+    {
+      "id": 32698,
+      "gurmukhi": "ਅੰਜਨੁ ਤੈਸਾ ਅੰਜੀਐ ਜੈਸਾ ਪਿਰ ਭਾਵੈ ॥",
+      "larivaar": "ਅੰਜਨੁਤੈਸਾਅੰਜੀਐਜੈਸਾਪਿਰਭਾਵੈ॥",
+      "visraam": [
+        {
+          "word": 2,
+          "kind": "main"
+        }
+      ],
+      "translations": {
+        "en": {
+          "text": "Apply such an ointment to your eyes, which is pleasing to your Beloved.",
+          "source": "bdb"
+        },
+        "pa": {
+          "text": "ਇਸਤ੍ਰੀ ਨੂੰ ਉਹੋ ਜਿਹਾ ਸੁਰਮਾ ਪਾਣਾ ਚਾਹੀਦਾ ਹੈ ਜਿਹੋ ਜਿਹਾ ਉਸ ਦੇ ਪਤੀ ਨੂੰ ਚੰਗਾ ਲੱਗੇ (ਜੀਵ-ਇਸਤ੍ਰੀ ਨੂੰ ਪ੍ਰਭੂ-ਪਤੀ ਦੇ ਮਿਲਾਪ ਵਾਸਤੇ ਉਹੋ ਜਿਹਾ ਉੱਦਮ ਕਰਨਾ ਚਾਹੀਦਾ ਹੈ ਜੇਹੜਾ ਪ੍ਰਭੂ-ਪਤੀ ਨੂੰ ਪਸੰਦ ਆਵੇ) ।",
+          "source": "ss"
+        },
+        "hi": {
+          "text": "स्त्री को ऐसा सुर्मा पहनना चाहिए जैसा उसके पति को अच्छा लगे (जीव-स्त्री को प्रभू-पति के मिलाप के लिए ऐसे उद्यम करने चाहिए जो प्रभू-पति को पसंद आए)।",
+          "source": "ss"
+        },
+        "es": {
+          "text": "Voy a aplicar ese Colirio a los ojos, ese que complace al Señor.",
+          "source": "sn"
+        }
+      },
+      "transliterations": {
+        "en": "a(n)jan taisaa a(n)jeeaai jaisaa pir bhaavai ||",
+        "hi": "अंजनु तैसा अंजीऐ जैसा पिर भावै ॥",
+        "ur": "اںجن تَےسا اںجیِاَے جَےسا پر بھاوَے ۔۔",
+        "ipa": "əŋd͡ʒən t̪æsɑ əŋd͡ʒiæ d͡ʒæsɑ pɪr ɓɑʋæ."
+      }
+    },
+    {
+      "id": 32699,
+      "gurmukhi": "ਸਮਝੈ ਸੂਝੈ ਜਾਣੀਐ ਜੇ ਆਪਿ ਜਾਣਾਵੈ ॥",
+      "larivaar": "ਸਮਝੈਸੂਝੈਜਾਣੀਐਜੇਆਪਿਜਾਣਾਵੈ॥",
+      "visraam": [
+        {
+          "word": 2,
+          "kind": "main"
+        }
+      ],
+      "translations": {
+        "en": {
+          "text": "I realize, understand and know Him, only if He Himself causes me to know Him.",
+          "source": "bdb"
+        },
+        "pa": {
+          "text": "(ਪਰ ਜੀਵ ਦੇ ਕੀਹ ਵੱਸ ਹੈ?) ਜਦੋਂ ਪਰਮਾਤਮਾ ਆਪ ਸਮਝ ਬਖ਼ਸ਼ੇ, ਤਦੋਂ ਹੀ ਜੀਵ (ਸਹੀ ਰਸਤਾ) ਸਮਝ ਸਕਦਾ ਹੈ, ਤਦੋਂ ਹੀ ਜੀਵ ਨੂੰ ਸੂਝ ਆ ਸਕਦੀ ਹੈ, ਤਦੋਂ ਹੀ ਕੁਝ ਜਾਣਿਆ ਜਾ ਸਕਦਾ ਹੈ ।",
+          "source": "ss"
+        },
+        "hi": {
+          "text": "(पर जीव के भी वश में क्या है। ) जब परमात्मा खुद समझ बख्शे।तब ही जीव (सही रास्ता) समझ सकता है।तब ही जीव को सूझ आ सकती है।तब ही कुछ जाना जा सकता है।",
+          "source": "ss"
+        },
+        "es": {
+          "text": "Voy a saber y a tomar conciencia, de forma intuitiva, cuando el Señor Mismo me revele la Verdad.",
+          "source": "sn"
+        }
+      },
+      "transliterations": {
+        "en": "samajhai soojhai jaaneeaai je aap jaanaavai ||",
+        "hi": "समझै सूझै जाणीऐ जे आपि जाणावै ॥",
+        "ur": "سمجھَے سُوجھَے جاݨیِاَے جے آپ جاݨاوَے ۔۔",
+        "ipa": "səməɖ͡ʐæ suɖ͡ʐæ d͡ʒɑɳiæ d͡ʒe əɑp d͡ʒɑɳɑʋæ."
+      }
+    },
+    {
+      "id": 32700,
+      "gurmukhi": "ਆਪਿ ਜਾਣਾਵੈ ਮਾਰਗਿ ਪਾਵੈ ਆਪੇ ਮਨੂਆ ਲੇਵਏ ॥",
+      "larivaar": "ਆਪਿਜਾਣਾਵੈਮਾਰਗਿਪਾਵੈਆਪੇਮਨੂਆਲੇਵਏ॥",
+      "visraam": [
+        {
+          "word": 3,
+          "kind": "main"
+        }
+      ],
+      "translations": {
+        "en": {
+          "text": "He Himself shows me the Way, and He Himself leads me to it, attracting my mind.",
+          "source": "bdb"
+        },
+        "pa": {
+          "text": "ਪਰਮਾਤਮਾ ਆਪ ਹੀ ਸਮਝ ਦੇਂਦਾ ਹੈ, ਆਪ ਹੀ ਸਹੀ ਰਸਤੇ ਉਤੇ ਪਾਂਦਾ ਹੈ ਆਪ ਹੀ ਜੀਵ ਦੇ ਮਨ ਨੂੰ ਆਪਣੇ ਵਲ ਪ੍ਰੇਰਦਾ ਹੈ ।",
+          "source": "ss"
+        },
+        "hi": {
+          "text": "परमात्मा खुद ही समझ देता है।खुद ही सही रास्ते पर डालता है खुद ही जीव के मन को अपनी ओर प्रेरित करता है।",
+          "source": "ss"
+        },
+        "es": {
+          "text": "Él Mismo revela Su Verdad y nos conduce en Su Camino y Él Mismo atrae nuestra mente hacia Él.",
+          "source": "sn"
+        }
+      },
+      "transliterations": {
+        "en": "aap jaanaavai maarag paavai aape manooaa leve ||",
+        "hi": "आपि जाणावै मारगि पावै आपे मनूआ लेवए ॥",
+        "ur": "آپ جاݨاوَے مارگ پاوَے آپے منُوآ لےواے ۔۔",
+        "ipa": "əɑp d͡ʒɑɳɑʋæ mɑrəG pɑʋæ əɑpe mənuəɑ leʋee."
+      }
+    },
+    {
+      "id": 32701,
+      "gurmukhi": "ਕਰਮ ਸੁਕਰਮ ਕਰਾਏ ਆਪੇ ਕੀਮਤਿ ਕਉਣ ਅਭੇਵਏ ॥",
+      "larivaar": "ਕਰਮਸੁਕਰਮਕਰਾਏਆਪੇਕੀਮਤਿਕਉਣਅਭੇਵਏ॥",
+      "visraam": [
+        {
+          "word": 3,
+          "kind": "main"
+        }
+      ],
+      "translations": {
+        "en": {
+          "text": "He Himself causes us to do good and bad deeds; who can know the value of the Mysterious Lord?",
+          "source": "bdb"
+        },
+        "pa": {
+          "text": "ਸਾਧਾਰਨ ਕੰਮ ਤੇ ਚੰਗੇ ਕੰਮ ਪਰਮਾਤਮਾ ਆਪ ਹੀ ਜੀਵ ਪਾਸੋਂ ਕਰਾਂਦਾ ਹੈ; ਪਰ ਉਸ ਪ੍ਰਭੂ ਦਾ ਭੇਤ ਨਹੀਂ ਪਾਇਆ ਜਾ ਸਕਦਾ, ਕੋਈ ਉਸ ਦੀ ਕੀਮਤ ਨਹੀਂ ਜਾਣ ਸਕਦਾ ।",
+          "source": "ss"
+        },
+        "hi": {
+          "text": "साधारण काम और अच्छे काम परमात्मा खुद ही जीव से करवाता है।पर उस प्रभू का भेद नहीं पाया जा सकता।कोई उसकी कीमत नहीं जान सकता।",
+          "source": "ss"
+        },
+        "es": {
+          "text": "Él nos hace actuar bien, oh, ¿quien podría evaluar a tan Misterioso Señor?",
+          "source": "sn"
+        }
+      },
+      "transliterations": {
+        "en": "karam sukaram karaae aape keemat kaun abheve ||",
+        "hi": "करम सुकरम कराए आपे कीमति कउण अभेवए ॥",
+        "ur": "کرم سُکرم کرااے آپے کیِمت کاݨ ابھےواے ۔۔",
+        "ipa": "kərəm sʊkərəm kərɑee əɑpe kimət̪ koʊɳ əɓeʋee."
+      }
+    },
+    {
+      "id": 32702,
+      "gurmukhi": "ਤੰਤੁ ਮੰਤੁ ਪਾਖੰਡੁ ਨ ਜਾਣਾ ਰਾਮੁ ਰਿਦੈ ਮਨੁ ਮਾਨਿਆ ॥",
+      "larivaar": "ਤੰਤੁਮੰਤੁਪਾਖੰਡੁਨਜਾਣਾਰਾਮੁਰਿਦੈਮਨੁਮਾਨਿਆ॥",
+      "visraam": [
+        {
+          "word": 4,
+          "kind": "main"
+        }
+      ],
+      "translations": {
+        "en": {
+          "text": "I know nothing of Tantric spells, magical mantras and hypocritical rituals; enshrining the Lord within my heart, my mind is satisfied.",
+          "source": "bdb"
+        },
+        "pa": {
+          "text": "(ਪਰਮਾਤਮਾ ਦਾ ਪਿਆਰ ਪ੍ਰਾਪਤ ਕਰਨ ਲਈ) ਮੈਂ ਕੋਈ ਜਾਦੂ-ਟੂਣਾ ਕੋਈ ਮੰਤ੍ਰ ਆਦਿਕ ਪਖੰਡ ਕਰਨਾ ਨਹੀਂ ਜਾਣਦੀ । ਮੈਂ ਤਾਂ ਕੇਵਲ ਉਸ ਪ੍ਰਭੂ ਨੂੰ ਆਪਣੇ ਹਿਰਦੇ ਵਿਚ ਵਸਾਇਆ ਹੈ, ਮੇਰਾ ਮਨ ਉਸ ਦੀ ਯਾਦ ਵਿਚ ਗਿੱਝ ਗਿਆ ਹੈ ।",
+          "source": "ss"
+        },
+        "hi": {
+          "text": "(परमात्मा का प्यार प्राप्त करने के लिए) मैं कोई जादू-टोना कोई मंत्र आदि पाखण्ड करना नहीं जानती।मैंने तो केवल उस प्रभू को अपने हृदय में बसाया है।मेरा मन उसकी याद में भीग गया है।",
+          "source": "ss"
+        },
+        "es": {
+          "text": "No conozco de los asuntos del Tantra ni del Mantra, yo sólo alabo a mi Dios, con Quien mi mente está complacida.",
+          "source": "sn"
+        }
+      },
+      "transliterations": {
+        "en": "ta(n)t ma(n)t paakha(n)dd na jaanaa raam ridhai man maaniaa ||",
+        "hi": "तंतु मंतु पाखंडु न जाणा रामु रिदै मनु मानिआ ॥",
+        "ur": "تںت مںت پاکھںڈ ن جاݨا رام ردَے من مانآ ۔۔",
+        "ipa": "t̪əŋt̪ məŋt̪ pɑkʰəŋɖ nə d͡ʒɑɳɑ rɑm rɪd̪æ mən mɑnɪəɑ."
+      }
+    },
+    {
+      "id": 32703,
+      "gurmukhi": "ਅੰਜਨੁ ਨਾਮੁ ਤਿਸੈ ਤੇ ਸੂਝੈ ਗੁਰ ਸਬਦੀ ਸਚੁ ਜਾਨਿਆ ॥੪॥",
+      "larivaar": "ਅੰਜਨੁਨਾਮੁਤਿਸੈਤੇਸੂਝੈਗੁਰਸਬਦੀਸਚੁਜਾਨਿਆ॥੪॥",
+      "visraam": [
+        {
+          "word": 4,
+          "kind": "main"
+        }
+      ],
+      "translations": {
+        "en": {
+          "text": "The ointment of the Naam, the Name of the Lord, is only understood by one who realizes the Lord, through the Word of the Guru's Shabad. ||4||",
+          "source": "bdb"
+        },
+        "pa": {
+          "text": "ਪ੍ਰਭੂ-ਪਤੀ ਨੂੰ ਪ੍ਰਸੰਨ ਕਰਨ ਵਾਸਤੇ ਉਸ ਦਾ ਨਾਮ ਹੀ ਸੁਰਮਾ ਹੈ, ਇਸ ਸੁਰਮੇ ਦੀ ਸੂਝ ਭੀ ਉਸੇ ਪਾਸੋਂ ਮਿਲਦੀ ਹੈ । (ਜਿਸ ਜੀਵ ਨੂੰ ਇਹ ਸੂਝ ਪੈ ਜਾਂਦੀ ਹੈ ਉਹ) ਗੁਰੂ ਦੇ ਸ਼ਬਦ ਵਿਚ ਜੁੜ ਕੇ ਉਸ ਸਦਾ-ਥਿਰ ਪ੍ਰਭੂ ਨਾਲ ਡੰੂਘੀ ਸਾਂਝ ਪਾ ਲੈਂਦੀ ਹੈ ।੪।",
+          "source": "ss"
+        },
+        "hi": {
+          "text": "प्रभू-पति को प्रसन्न करने के लिए उसका नाम ही सुर्मा है।इस सुर्मे की सूझ भी उसके पास से ही मिलती है।(जिस जीव को ये सूझ पड़ जाती है वह) गुरू के शबद में जुड़ के उस सदा-स्थिर प्रभू के साथ गहरी सांझ डाल लेता है। 4।",
+          "source": "ss"
+        },
+        "es": {
+          "text": "Del Guru, uno conoce el Verdadero Colirio del Nombre, a través de la Palabra del Guru, uno conoce la Verdad.  (4)",
+          "source": "sn"
+        }
+      },
+      "transliterations": {
+        "en": "a(n)jan naam tisai te soojhai gur sabadhee sach jaaniaa ||4||",
+        "hi": "अंजनु नामु तिसै ते सूझै गुर सबदी सचु जानिआ ॥४॥",
+        "ur": "اںجن نام تسَے تے سُوجھَے گُر سبدیِ سچ جانآ ۔۔۴۔۔",
+        "ipa": "əŋd͡ʒən nɑm t̪ɪsæ t̪e suɖ͡ʐæ Gʊr səbəd̪i sət͡ʃ d͡ʒɑnɪəɑ.4."
+      }
+    },
+    {
+      "id": 32704,
+      "gurmukhi": "ਸਾਜਨ ਹੋਵਨਿ ਆਪਣੇ ਕਿਉ ਪਰ ਘਰ ਜਾਹੀ ॥",
+      "larivaar": "ਸਾਜਨਹੋਵਨਿਆਪਣੇਕਿਉਪਰਘਰਜਾਹੀ॥",
+      "visraam": [
+        {
+          "word": 2,
+          "kind": "main"
+        }
+      ],
+      "translations": {
+        "en": {
+          "text": "I have my own friends; why should I go to the home of a stranger?",
+          "source": "bdb"
+        },
+        "pa": {
+          "text": "ਸੱਜਣ-ਪ੍ਰਭੂ ਜੀ (ਜਿਨ੍ਹਾਂ ਸੁਭਾਗ ਬੰਦਿਆਂ ਦੇ) ਆਪਣੇ ਬਣ ਜਾਂਦੇ ਹਨ, ਉਹ ਬੰਦੇ ਪਰਾਏ ਘਰਾਂ ਵਿਚ ਨਹੀਂ ਜਾਂਦੇ (ਭਾਵ, ਪ੍ਰਭੂ ਦਾ ਸਿਮਰਨ ਛੱਡ ਕੇ ਹੋਰ ਹੋਰ ਅਖਾਉਤੀ ਧਰਮ-ਕਰਮ ਨਹੀਂ ਕਰਦੇ ਫਿਰਦੇ) ।",
+          "source": "ss"
+        },
+        "hi": {
+          "text": "सज्जन प्रभू जी (जिन सौभाग्यशाली बँदों के) अपने बन जाते हैं।वह लोग फिर पराए घरों में नहीं जाते (भाव।प्रभू का सिमरन छोड़ के और तथाकथित धर्म-कर्म नहीं करते फिरते)।",
+          "source": "ss"
+        },
+        "es": {
+          "text": "Tengo mis propios amigos, ¿por qué ir y tocar la puerta del extraño?",
+          "source": "sn"
+        }
+      },
+      "transliterations": {
+        "en": "saajan hovan aapane kiau par ghar jaahee ||",
+        "hi": "साजन होवनि आपणे किउ पर घर जाही ॥",
+        "ur": "ساجن هوون آپݨے کا پر گھر جاهیِ ۔۔",
+        "ipa": "sɑd͡ʒən hɔʋən əɑpəɳe kɪo pər Gʰər d͡ʒɑhi."
+      }
+    },
+    {
+      "id": 32705,
+      "gurmukhi": "ਸਾਜਨ ਰਾਤੇ ਸਚ ਕੇ ਸੰਗੇ ਮਨ ਮਾਹੀ ॥",
+      "larivaar": "ਸਾਜਨਰਾਤੇਸਚਕੇਸੰਗੇਮਨਮਾਹੀ॥",
+      "visraam": [
+        {
+          "word": 3,
+          "kind": "main"
+        }
+      ],
+      "translations": {
+        "en": {
+          "text": "My friends are imbued with the True Lord; He is with them, in their minds.",
+          "source": "bdb"
+        },
+        "pa": {
+          "text": "ਉਹ ਆਦਮੀ ਅੰਤਰ ਆਤਮੇ ਸਦਾ-ਥਿਰ ਸੱਜਣ-ਪ੍ਰਭੂ ਦੇ ਨਾਲ ਰੱਤੇ ਰਹਿੰਦੇ ਹਨ । ਉਹ ਆਪਣੇ ਮਨ ਵਿਚ ਸੱਜਣ-ਪ੍ਰਭੂ ਜੀ ਦੇ ਮਿਲਾਪ ਦਾ ਆਨੰਦ ਹੀ ਮਾਣਦੇ ਹਨ, ਇਹੀ ਉਹਨਾਂ ਵਾਸਤੇ ਸਾਰੇ ਧਾਰਮਿਕ ਕੰਮ ਹਨ ।",
+          "source": "ss"
+        },
+        "hi": {
+          "text": "वे आदमी अंतरात्मे सदा-स्थिर सज्जन-प्रभू के साथ रंगे रहते हैं।वे अपने मन में सज्जन-प्रभू जी के मिलाप का आनंद ही लेते हैं।",
+          "source": "ss"
+        },
+        "es": {
+          "text": "Estos amigos están imbuidos en la Verdad y el Señor habita siempre en ellos.",
+          "source": "sn"
+        }
+      },
+      "transliterations": {
+        "en": "saajan raate sach ke sa(n)ge man maahee ||",
+        "hi": "साजन राते सच के संगे मन माही ॥",
+        "ur": "ساجن راتے سچ کے سںگے من ماهیِ ۔۔",
+        "ipa": "sɑd͡ʒən rɑt̪e sət͡ʃ ke səŋGe mən mɑhi."
+      }
+    },
+    {
+      "id": 32706,
+      "gurmukhi": "ਮਨ ਮਾਹਿ ਸਾਜਨ ਕਰਹਿ ਰਲੀਆ ਕਰਮ ਧਰਮ ਸਬਾਇਆ ॥ ਅਠਸਠਿ ਤੀਰਥ ਪੁੰਨ ਪੂਜਾ ਨਾਮੁ ਸਾਚਾ ਭਾਇਆ ॥",
+      "larivaar": "ਮਨਮਾਹਿਸਾਜਨਕਰਹਿਰਲੀਆਕਰਮਧਰਮਸਬਾਇਆ॥ਅਠਸਠਿਤੀਰਥਪੁੰਨਪੂਜਾਨਾਮੁਸਾਚਾਭਾਇਆ॥",
+      "visraam": [],
+      "translations": {
+        "en": {
+          "text": "In their minds, these friends celebrate in happiness; all good karma, righteousness and Dharma, the sixty-eight holy places of pilgrimage, charity and worship, are found in the love of the True Name.",
+          "source": "bdb"
+        },
+        "pa": {
+          "text": "ਉਹ ਆਪਣੇ ਮਨ ਵਿਚ ਸੱਜਣ-ਪ੍ਰਭੂ ਜੀ ਦੇ ਮਿਲਾਪ ਦਾ ਆਨੰਦ ਹੀ ਮਾਣਦੇ ਹਨ, ਇਹੀ ਉਹਨਾਂ ਵਾਸਤੇ ਸਾਰੇ ਧਾਰਮਿਕ ਕੰਮ ਹਨ । ਉਹਨਾਂ ਨੂੰ ਸਦਾ-ਥਿਰ ਪ੍ਰਭੂ ਦਾ ਨਾਮ ਪਿਆਰਾ ਲੱਗਦਾ ਹੈ—ਇਹੀ ਉਹਨਾਂ ਵਾਸਤੇ ਅਠਾਹਠ ਤੀਰਥਾਂ ਦਾ ਇਸ਼ਨਾਨ ਹੈ, ਇਹੀ ਉਹਨਾਂ ਵਾਸਤੇ ਪੰੁਨ-ਦਾਨ ਹੈ ਤੇ ਇਹੀ ਉਹਨਾਂ ਦੀ ਦੇਵ-ਪੂਜਾ ਹੈ ।",
+          "source": "ss"
+        },
+        "hi": {
+          "text": "यही उनके वास्ते सारे धार्मिक कर्म हैं। उनको सदा-स्थिर प्रभू का नाम प्यारा लगता है– यही उनके वास्ते अढ़सठ तीर्थों का स्नान है।यही उनके वास्ते पुंन-दान है और यही उनकी देव-पूजा है।",
+          "source": "ss"
+        },
+        "es": {
+          "text": "Mis amigos se regocijan con el Señor Verdadero, Él vive en sus mentes, ahí ellos celebran con Felicidad, pues todo el buen Karma, la Rectitud, el Dharma, los sesenta y ocho santuarios, la caridad y la Alabanzas, son encontrados en el Amor al Verdadero Nombre.",
+          "source": "sn"
+        }
+      },
+      "transliterations": {
+        "en": "man maeh saajan kareh raleeaa karam dharam sabaiaa || aThasaTh teerath pu(n)n poojaa naam saachaa bhaiaa ||",
+        "hi": "मन माहि साजन करहि रलीआ करम धरम सबाइआ ॥ अठसठि तीरथ पुँन पूजा नामु साचा भाइआ ॥",
+        "ur": "من ماه ساجن کره رلیِآ کرم دھرم سباایا ۔۔ اٹھسٹھ تیِرتھ پُنّ پُوجا نام ساچا بھاایا ۔۔",
+        "ipa": "mən mɑh sɑd͡ʒən kərəh rəliəɑ kərəm t̪ərəm səbɑɪɑ. əʈʰəsəʈʰ t̪irət̪ʰ pʊŋn pud͡ʒɑ nɑm sɑt͡ʃɑ ɓɑɪɑ."
+      }
+    },
+    {
+      "id": 32707,
+      "gurmukhi": "ਆਪਿ ਸਾਜੇ ਥਾਪਿ ਵੇਖੈ ਤਿਸੈ ਭਾਣਾ ਭਾਇਆ ॥",
+      "larivaar": "ਆਪਿਸਾਜੇਥਾਪਿਵੇਖੈਤਿਸੈਭਾਣਾਭਾਇਆ॥",
+      "visraam": [
+        {
+          "word": 3,
+          "kind": "main"
+        }
+      ],
+      "translations": {
+        "en": {
+          "text": "He Himself creates, establishes and beholds all, by the Pleasure of His Will.",
+          "source": "bdb"
+        },
+        "pa": {
+          "text": "ਉਹਨਾਂ ਬੰਦਿਆਂ ਨੂੰ ਉਸੇ ਪ੍ਰਭੂ ਦੀ ਰਜ਼ਾ ਮਿੱਠੀ ਲੱਗਦੀ ਹੈ ਜੋ ਆਪ (ਜਗਤ ਨੂੰ) ਪੈਦਾ ਕਰਦਾ ਹੈ ਤੇ ਪੈਦਾ ਕਰ ਕੇ ਸੰਭਾਲ ਕਰਦਾ ਹੈ ।",
+          "source": "ss"
+        },
+        "hi": {
+          "text": "उन लोगों को उसी प्रभू की रजा मीठी लगती है जो खुद (जगत को) पैदा करता है और पैदा करके संभाल करता है।",
+          "source": "ss"
+        },
+        "es": {
+          "text": "El Señor Mismo crea, establece y sostiene todo, por el Placer de Su Voluntad.",
+          "source": "sn"
+        }
+      },
+      "transliterations": {
+        "en": "aap saaje thaap vekhai tisai bhaanaa bhaiaa ||",
+        "hi": "आपि साजे थापि वेखै तिसै भाणा भाइआ ॥",
+        "ur": "آپ ساجے تھاپ وےکھَے تسَے بھاݨا بھاایا ۔۔",
+        "ipa": "əɑp sɑd͡ʒe t̪ʰɑp ʋekʰæ t̪ɪsæ ɓɑɳɑ ɓɑɪɑ."
+      }
+    },
+    {
+      "id": 32708,
+      "gurmukhi": "ਸਾਜਨ ਰਾਂਗਿ ਰੰਗੀਲੜੇ ਰੰਗੁ ਲਾਲੁ ਬਣਾਇਆ ॥੫॥",
+      "larivaar": "ਸਾਜਨਰਾਂਗਿਰੰਗੀਲੜੇਰੰਗੁਲਾਲੁਬਣਾਇਆ॥੫॥",
+      "visraam": [
+        {
+          "word": 2,
+          "kind": "main"
+        }
+      ],
+      "translations": {
+        "en": {
+          "text": "My friends are happy in the Love of the Lord; they nurture love for their Beloved. ||5||",
+          "source": "bdb"
+        },
+        "pa": {
+          "text": "ਸੱਜਣ-ਪ੍ਰਭੂ ਦੇ ਰੰਗ ਵਿਚ ਰੰਗੇ ਹੋਏ ਉਹਨਾਂ ਬੰਦਿਆਂ ਨੇ ਆਪਣੇ ਅੰਦਰ ਪ੍ਰਭੂ-ਪ੍ਰੇਮ ਦਾ ਲਾਲ ਰੰਗ ਬਣਾ ਰੱਖਿਆ ਹੈ ।੫।",
+          "source": "ss"
+        },
+        "hi": {
+          "text": "सज्जन-प्रभू के रंग में रंगे हुए उन लोगों ने अपने अंदर प्रभू-प्रेम का लाल रंग बना रखा है। 5।",
+          "source": "ss"
+        },
+        "es": {
+          "text": "Mis amigos están felices. En el Amor del Señor, ellos nutren su Amor por el Bienamado.(5)",
+          "source": "sn"
+        }
+      },
+      "transliterations": {
+        "en": "saajan raa(n)g ra(n)geelaRe ra(n)g laal banaiaa ||5||",
+        "hi": "साजन राँगि रंगीलड़े रंगु लालु बणाइआ ॥५॥",
+        "ur": "ساجن راںگ رںگیِلڑے رںگ لال بݨاایا ۔۔۵۔۔",
+        "ipa": "sɑd͡ʒən rɑⁿəG rəŋGiləɽe rəŋG lɑl bəɳɑɪɑ.5."
+      }
+    },
+    {
+      "id": 32709,
+      "gurmukhi": "ਅੰਧਾ ਆਗੂ ਜੇ ਥੀਐ ਕਿਉ ਪਾਧਰੁ ਜਾਣੈ ॥",
+      "larivaar": "ਅੰਧਾਆਗੂਜੇਥੀਐਕਿਉਪਾਧਰੁਜਾਣੈ॥",
+      "visraam": [
+        {
+          "word": 3,
+          "kind": "main"
+        }
+      ],
+      "translations": {
+        "en": {
+          "text": "If a blind man is made the leader, how will he know the way?",
+          "source": "bdb"
+        },
+        "pa": {
+          "text": "ਜੇ ਕਿਸੇ ਮਨੁੱਖ ਦਾ ਆਗੂ ਉਹ ਮਨੁੱਖ ਬਣ ਜਾਏ ਜੋ ਆਪ ਹੀ ਮਾਇਆ ਦੇ ਮੋਹ ਵਿਚ ਅੰਨ੍ਹਾ ਹੋਇਆ ਪਿਆ ਹੈ, ਤਾਂ ਉਹ ਜੀਵਨ-ਸਫ਼ਰ ਦਾ ਸਿੱਧਾ ਰਸਤਾ ਨਹੀਂ ਸਮਝ ਸਕਦਾ,",
+          "source": "ss"
+        },
+        "hi": {
+          "text": "अगर किसी मनुष्य का नायक (आगू) वह मनुष्य बन जाए जो खुद ही माया के मोह में अंधा हुआ पड़ा हो।तो वह जीवन-सफर का सीधा रास्ता नहीं समझ सकता।",
+          "source": "ss"
+        },
+        "es": {
+          "text": "Si el líder está ciego, ¿cómo entonces podrá conocer el Verdadero Camino?",
+          "source": "sn"
+        }
+      },
+      "transliterations": {
+        "en": "a(n)dhaa aagoo je theeaai kiau paadhar jaanai ||",
+        "hi": "अंधा आगू जे थीऐ किउ पाधरु जाणै ॥",
+        "ur": "اںدھا آگُو جے تھیِاَے کا پادھر جاݨَے ۔۔",
+        "ipa": "əŋt̪ɑ əɑGu d͡ʒe t̪ʰiæ kɪo pɑt̪ər d͡ʒɑɳæ."
+      }
+    },
+    {
+      "id": 32710,
+      "gurmukhi": "ਆਪਿ ਮੁਸੈ ਮਤਿ ਹੋਛੀਐ ਕਿਉ ਰਾਹੁ ਪਛਾਣੈ ॥",
+      "larivaar": "ਆਪਿਮੁਸੈਮਤਿਹੋਛੀਐਕਿਉਰਾਹੁਪਛਾਣੈ॥",
+      "visraam": [
+        {
+          "word": 3,
+          "kind": "main"
+        },
+        {
+          "word": 1,
+          "kind": "secondary"
+        }
+      ],
+      "translations": {
+        "en": {
+          "text": "He is impaired, and his understanding is inadequate; how will he know the way?",
+          "source": "bdb"
+        },
+        "pa": {
+          "text": "ਕਿਉਂਕਿ ਉਹ ਆਗੂ ਅਪ ਹੀ ਹੋਛੀ ਅਕਲ ਦੇ ਕਾਰਨ (ਕਾਮਾਦਿਕ ਵਿਕਾਰਾਂ ਦੇ ਹੱਥੋਂ) ਲੁਟਿਆ ਜਾ ਰਿਹਾ ਹੈ (ਉਸ ਦੀ ਅਗਵਾਈ ਵਿਚ ਤੁਰਨ ਵਾਲਾ ਵੀ) ਕਿਵੇਂ ਰਾਹ ਲੱਭ ਸਕਦਾ ਹੈ?",
+          "source": "ss"
+        },
+        "hi": {
+          "text": "क्योंकि वह नायक स्वयं ही होछी अक्ल के कारण (कामादिक विकारों के हाथों) लुटा जा रहा है (उसकी रहनुमाई में चलने वाला भी) कैसे सही रास्ता पा सकता है।",
+          "source": "ss"
+        },
+        "es": {
+          "text": "Su mente no es profunda, y siendo engañado, no guiará bien a los demás.",
+          "source": "sn"
+        }
+      },
+      "transliterations": {
+        "en": "aap musai mat hochheeaai kiau raahu pachhaanai ||",
+        "hi": "आपि मुसै मति होछीऐ किउ राहु पछाणै ॥",
+        "ur": "آپ مُسَے مت هوچھیِاَے کا راهُ پچھاݨَے ۔۔",
+        "ipa": "əɑp mʊsæ mət̪ hɔɕiæ kɪo rɑh pəɕɑɳæ."
+      }
+    },
+    {
+      "id": 32711,
+      "gurmukhi": "ਕਿਉ ਰਾਹਿ ਜਾਵੈ ਮਹਲੁ ਪਾਵੈ ਅੰਧ ਕੀ ਮਤਿ ਅੰਧਲੀ ॥",
+      "larivaar": "ਕਿਉਰਾਹਿਜਾਵੈਮਹਲੁਪਾਵੈਅੰਧਕੀਮਤਿਅੰਧਲੀ॥",
+      "visraam": [
+        {
+          "word": 4,
+          "kind": "main"
+        },
+        {
+          "word": 2,
+          "kind": "secondary"
+        },
+        {
+          "word": 7,
+          "kind": "secondary"
+        }
+      ],
+      "translations": {
+        "en": {
+          "text": "How can he follow the path and reach the Mansion of the Lord's Presence? Blind is the understanding of the blind.",
+          "source": "bdb"
+        },
+        "pa": {
+          "text": "ਮਾਇਆ-ਮੋਹ ਵਿਚ ਅੰਨ੍ਹੇ ਹੋਏ ਮਨੁੱਖ ਦੀ ਆਪਣੀ ਹੀ ਅਕਲ ਡੌਰੀ-ਭੌਰੀ ਹੋਈ ਹੁੰਦੀ ਹੈ, ਉਹ ਆਪ ਹੀ ਸਹੀ ਰਸਤੇ ਉਤੇ ਤੁਰ ਨਹੀਂ ਸਕਦਾ, ਤੇ ਪਰਮਾਤਮਾ ਦਾ ਦਰ ਲੱਭ ਨਹੀਂ ਸਕਦਾ;",
+          "source": "ss"
+        },
+        "hi": {
+          "text": "माया के मोह में अंधे हुए मनुष्य की अपनी ही बुद्धि भ्रष्ट (अंधी-बहरी) हुई होती है।वह खुद ही सही रास्ते पर नहीं चल सकता।और परमात्मा के दर को नहीं पा सकता;",
+          "source": "ss"
+        },
+        "es": {
+          "text": "Si no camina en el Verdadero Sendero, no llegará hasta la Mansión del Señor, pues está ciego de mente.",
+          "source": "sn"
+        }
+      },
+      "transliterations": {
+        "en": "kiau raeh jaavai mahal paavai a(n)dh kee mat a(n)dhalee ||",
+        "hi": "किउ राहि जावै महलु पावै अंध की मति अंधली ॥",
+        "ur": "کِا راه جاوَے مهل پاوَے اںدھ کیِ مت اںدھلیِ ۔۔",
+        "ipa": "kɪo rɑh d͡ʒɑʋæ məhəl pɑʋæ əŋt̪ə̀ ki mət̪ əŋt̪əli."
+      }
+    },
+    {
+      "id": 32712,
+      "gurmukhi": "ਵਿਣੁ ਨਾਮ ਹਰਿ ਕੇ ਕਛੁ ਨ ਸੂਝੈ ਅੰਧੁ ਬੂਡੌ ਧੰਧਲੀ ॥",
+      "larivaar": "ਵਿਣੁਨਾਮਹਰਿਕੇਕਛੁਨਸੂਝੈਅੰਧੁਬੂਡੌਧੰਧਲੀ॥",
+      "visraam": [
+        {
+          "word": 6,
+          "kind": "main"
+        }
+      ],
+      "translations": {
+        "en": {
+          "text": "Without the Lord's Name, they cannot see anything; the blind are drowned in worldly entanglements.",
+          "source": "bdb"
+        },
+        "pa": {
+          "text": "ਪਰਮਾਤਮਾ ਦੇ ਨਾਮ ਤੋਂ ਵਾਂਜੇ ਹੋਣ ਕਰਕੇ ਉਸ ਨੂੰ (ਸਹੀ ਜੀਵਨ ਬਾਰੇ) ਕੁਝ ਨਹੀਂ ਸੁੱਝਦਾ, ਮਾਇਆ ਦੇ ਮੋਹ ਵਿਚ ਅੰਨ੍ਹਾ ਹੋਇਆ ਮਨੁੱਖ ਮਾਇਆ ਦੀ ਦੌੜ-ਭੱਜ ਵਿਚ ਡੁੱਬਾ ਰਹਿੰਦਾ ਹੈ ।",
+          "source": "ss"
+        },
+        "hi": {
+          "text": "परमात्मा के नाम से वंचित होने के कारण उसको (सही जीवन के बारे में) कुछ नहीं सूझता।माया के मोह में अँधा हुआ मनुष्य माया की दौड़-भाग में डूबा रहता है।",
+          "source": "ss"
+        },
+        "es": {
+          "text": "Uno no ve nada, cuando el Nombre del Señor no lo ayuda, y de esa forma el ciego se involucra en un esfuerzo infructuoso.",
+          "source": "sn"
+        }
+      },
+      "transliterations": {
+        "en": "vin naam har ke kachh na soojhai a(n)dh booddau dha(n)dhalee ||",
+        "hi": "विणु नाम हरि के कछु न सूझै अंधु बूडौ धंधली ॥",
+        "ur": "وِݨ نام هر کے کچھ ن سُوجھَے اںدھ بُوڈَو دھںدھلیِ ۔۔",
+        "ipa": "ʋɪɳ nɑm hər ke kəɕ nə suɖ͡ʐæ əŋt̪ buɖɒ t̪əŋt̪əli."
+      }
+    },
+    {
+      "id": 32713,
+      "gurmukhi": "ਦਿਨੁ ਰਾਤਿ ਚਾਨਣੁ ਚਾਉ ਉਪਜੈ ਸਬਦੁ ਗੁਰ ਕਾ ਮਨਿ ਵਸੈ ॥",
+      "larivaar": "ਦਿਨੁਰਾਤਿਚਾਨਣੁਚਾਉਉਪਜੈਸਬਦੁਗੁਰਕਾਮਨਿਵਸੈ॥",
+      "visraam": [
+        {
+          "word": 4,
+          "kind": "main"
+        }
+      ],
+      "translations": {
+        "en": {
+          "text": "Day and night, the Divine Light shines forth and joy wells up, when the Word of the Guru's Shabad abides in the mind.",
+          "source": "bdb"
+        },
+        "pa": {
+          "text": "ਪਰ ਜਿਸ ਮਨੁੱਖ ਦੇ ਮਨ ਵਿਚ ਗੁਰੂ ਦਾ ਸ਼ਬਦ ਵੱਸਦਾ ਹੈ, ਉਸ ਦੇ ਹਿਰਦੇ ਵਿਚ ਦਿਨ ਰਾਤ ਨਾਮ ਦਾ ਚਾਨਣ ਹੋਇਆ ਰਹਿੰਦਾ ਹੈ, ਉਸ ਦੇ ਅੰਦਰ (ਸੇਵਾ-ਸਿਮਰਨ ਦਾ) ਉਤਸ਼ਾਹ ਪੈਦਾ ਹੋਇਆ ਰਹਿੰਦਾ ਹੈ ।",
+          "source": "ss"
+        },
+        "hi": {
+          "text": "पर जिस मनुष्य के मन में गुरू का शबद बसता है।उसके हृदय में दिन-रात नाम का प्रकाश हुआ रहता है।उसके अंदर (सेवा-सिमरन का) उत्साह पैदा हुआ रहता है।",
+          "source": "ss"
+        },
+        "es": {
+          "text": "Cuando la Palabra del Guru es enaltecida en la mente",
+          "source": "sn"
+        }
+      },
+      "transliterations": {
+        "en": "dhin raat chaanan chaau upajai sabadh gur kaa man vasai ||",
+        "hi": "दिनु राति चानणु चाउ उपजै सबदु गुर का मनि वसै ॥",
+        "ur": "دٍن رات چانݨ چاا اُپجَے سبد گُر کا من وسَے ۔۔",
+        "ipa": "d̪ɪn rɑt̪ t͡ʃɑnəɳ t͡ʃɑo oʊpəd͡ʒæ səbəd̪ Gʊr kɑ mən ʋəsæ."
+      }
+    },
+    {
+      "id": 32714,
+      "gurmukhi": "ਕਰ ਜੋੜਿ ਗੁਰ ਪਹਿ ਕਰਿ ਬਿਨੰਤੀ ਰਾਹੁ ਪਾਧਰੁ ਗੁਰੁ ਦਸੈ ॥੬॥",
+      "larivaar": "ਕਰਜੋੜਿਗੁਰਪਹਿਕਰਿਬਿਨੰਤੀਰਾਹੁਪਾਧਰੁਗੁਰੁਦਸੈ॥੬॥",
+      "visraam": [],
+      "translations": {
+        "en": {
+          "text": "With your palms pressed together, pray to the Guru to show you the way. ||6||",
+          "source": "bdb"
+        },
+        "pa": {
+          "text": "ਉਹ ਆਪਣੇ ਦੋਵੇਂ ਹੱਥ ਜੋੜ ਕੇ ਗੁਰੂ ਦੇ ਪਾਸ ਬੇਨਤੀ ਕਰਦਾ ਰਹਿੰਦਾ ਹੈ ਕਿਉਂਕਿ ਗੁਰੂ ਉਸ ਨੂੰ ਜੀਵਨ ਦਾ ਸਿੱਧਾ ਰਸਤਾ ਦੱਸਦਾ ਹੈ ।੬।",
+          "source": "ss"
+        },
+        "hi": {
+          "text": "वह अपने दोनों हाथ जोड़ के गुरू के पास विनती करता रहता है क्योंकि गुरू उसको जीवन का सही रास्ता बताता है। 6।",
+          "source": "ss"
+        },
+        "es": {
+          "text": "la Luz y la Dicha florecen ahí. Le rezo a mi Guru con las palmas juntas y le pido que, por favor, me muestre el Camino hacia el Señor.  (6)",
+          "source": "sn"
+        }
+      },
+      "transliterations": {
+        "en": "kar joR gur peh kar bina(n)tee raahu paadhar gur dhasai ||6||",
+        "hi": "कर जोड़ि गुर पहि करि बिनंती राहु पाधरु गुरु दसै ॥६॥",
+        "ur": "کر جوڑ گُر پهِ کر بنµتیِ راهُ پادھر گُر دسَے ۔۔۶۔۔",
+        "ipa": "kər d͡ʒɔɽ Gʊr pəh kər bɪnəⁿt̪i rɑh pɑt̪ər Gʊr d̪əsæ.6."
+      }
+    },
+    {
+      "id": 32715,
+      "gurmukhi": "ਮਨੁ ਪਰਦੇਸੀ ਜੇ ਥੀਐ ਸਭੁ ਦੇਸੁ ਪਰਾਇਆ ॥",
+      "larivaar": "ਮਨੁਪਰਦੇਸੀਜੇਥੀਐਸਭੁਦੇਸੁਪਰਾਇਆ॥",
+      "visraam": [
+        {
+          "word": 3,
+          "kind": "main"
+        }
+      ],
+      "translations": {
+        "en": {
+          "text": "If the man becomes a stranger to God, then all the world becomes a stranger to him.",
+          "source": "bdb"
+        },
+        "pa": {
+          "text": "ਜੇ ਮਨੁੱਖ ਦਾ ਮਨ ਪ੍ਰਭੂ-ਚਰਨਾਂ ਤੋਂ ਵਿਛੁੜਿਆ ਰਹੇ ਤਾਂ ਉਸ ਨੂੰ ਸਾਰਾ ਜਗਤ ਬਿਗਾਨਾ ਜਾਪਦਾ ਹੈ (ਭਾਵ, ਉਸ ਦੇ ਅੰਦਰ ਵਿਤਕਰਾ ਬਣਿਆ ਰਹਿੰਦਾ ਹੈ) ।",
+          "source": "ss"
+        },
+        "hi": {
+          "text": "अगर मनुष्य का मन प्रभू-चरणों से विछुड़ा रहे तो उसको सारा जगत बेगाना लगता है (भाव।उसके अंदर भेद भाव बना रहता है)।",
+          "source": "ss"
+        },
+        "es": {
+          "text": "Si la mente se vuelve extraña para sí misma, extraño para sí mismo está todo el mundo.",
+          "source": "sn"
+        }
+      },
+      "transliterations": {
+        "en": "man paradhesee je theeaai sabh dhes paraiaa ||",
+        "hi": "मनु परदेसी जे थीऐ सभु देसु पराइआ ॥",
+        "ur": "من پردےسیِ جے تھیِاَے سبھ دےس پراایا ۔۔",
+        "ipa": "mən pərəd̪esi d͡ʒe t̪ʰiæ səɓ d̪es pərɑɪɑ."
+      }
+    },
+    {
+      "id": 32716,
+      "gurmukhi": "ਕਿਸੁ ਪਹਿ ਖੋਲੑਉ ਗੰਠੜੀ ਦੂਖੀ ਭਰਿ ਆਇਆ ॥",
+      "larivaar": "ਕਿਸੁਪਹਿਖੋਲੑਉਗੰਠੜੀਦੂਖੀਭਰਿਆਇਆ॥",
+      "visraam": [
+        {
+          "word": 3,
+          "kind": "main"
+        }
+      ],
+      "translations": {
+        "en": {
+          "text": "Unto whom should I tie up and give the bundle of my pains?",
+          "source": "bdb"
+        },
+        "pa": {
+          "text": "(ਪ੍ਰਭੂ-ਚਰਨਾਂ ਤੋਂ ਵਿਛੁੜ ਕੇ) ਸਾਰਾ ਜਗਤ ਹੀ (ਭਾਵ, ਹਰੇਕ ਜੀਵ) ਦੁੱਖਾਂ ਨਾਲ (ਨਕਾ-ਨਕ) ਭਰਿਆ ਰਹਿੰਦਾ ਹੈ (ਉਹਨਾਂ ਵਿਚ ਮੈਨੂੰ ਕੋਈ ਐਸਾ ਨਹੀਂ ਦਿੱਸਦਾ ਜੋ ਨਾਮ ਤੋਂ ਵਾਂਜਿਆ ਰਹਿ ਕੇ ਸੁਖੀ ਦਿੱਸਦਾ ਹੋਵੇ, ਤੇ) ਜਿਸ ਅੱਗੇ ਮੈਂ ਆਪਣੇ ਦੁੱਖਾਂ ਦੀ ਗੰਢ ਖੋਹਲ ਸਕਾਂ (ਹਰੇਕ ਨੂੰ ਆਪੋ-ਧਾਪ ਪਈ ਰਹਿੰਦੀ ਹੈ) ।",
+          "source": "ss"
+        },
+        "hi": {
+          "text": "(प्रभू-चरणों से विछुड़ के) सारा जगत ही (भाव।हरेक जीव) दुखों से (नाको-नाक) भरा रहता है (उनमें मुझे कोई ऐसा नहीं दिखाई देता जो नाम से वंचित रह के सुखी दिखता हो।और) जिसके आगे मैं अपने दुखों की गठड़ी खोल सकूँ (हरेक को आपो धापी पड़ी रहती है)।",
+          "source": "ss"
+        },
+        "es": {
+          "text": "¿A quién podría yo mostrar mi increíble dolor, cuando el mundo entero vive en el sufrimiento?",
+          "source": "sn"
+        }
+      },
+      "transliterations": {
+        "en": "kis peh khol(h)au ga(n)ThaRee dhookhee bhar aaiaa ||",
+        "hi": "किसु पहि खोल्लउ गंठड़ी दूखी भरि आइआ ॥",
+        "ur": "کِس پهِ کھولھا گںٹھڑیِ دُوکھیِ بھر آایا ۔۔",
+        "ipa": "kɪs pəh kʰɔl@o Gəŋʈʰəɽi d̪ukʰi ɓər əɑɪɑ."
+      }
+    },
+    {
+      "id": 32717,
+      "gurmukhi": "ਦੂਖੀ ਭਰਿ ਆਇਆ ਜਗਤੁ ਸਬਾਇਆ ਕਉਣੁ ਜਾਣੈ ਬਿਧਿ ਮੇਰੀਆ ॥",
+      "larivaar": "ਦੂਖੀਭਰਿਆਇਆਜਗਤੁਸਬਾਇਆਕਉਣੁਜਾਣੈਬਿਧਿਮੇਰੀਆ॥",
+      "visraam": [
+        {
+          "word": 4,
+          "kind": "main"
+        }
+      ],
+      "translations": {
+        "en": {
+          "text": "The whole world is overflowing with pain and suffering; who can know the state of my inner self?",
+          "source": "bdb"
+        },
+        "pa": {
+          "text": "(ਪ੍ਰਭੂ-ਚਰਨਾਂ ਤੋਂ ਵਿਛੁੜਿਆ ਹੋਇਆ) ਸਾਰਾ ਹੀ ਜਗਤ (ਹਰੇਕ ਜੀਵ) ਦੁੱਖਾਂ ਨਾਲ ਭਰਿਆ ਰਹਿੰਦਾ ਹੈ (ਹਰੇਕ ਦੇ ਅੰਦਰ ਇਤਨਾ ਸੁਆਰਥ ਹੁੰਦਾ ਹੈ ਕਿ ਕੋਈ ਕਿਸੇ ਦਾ ਦਰਦੀ ਨਹੀਂ ਬਣਦਾ), ਮੇਰੀ ਦੁੱਖੀ ਦਸ਼ਾ ਨੂੰ ਜਾਣਨ ਦੀ ਕੋਈ ਵੀ ਪਰਵਾਹ ਨਹੀਂ ਕਰਦਾ ।",
+          "source": "ss"
+        },
+        "hi": {
+          "text": "(प्रभू-चरणों से विछुड़ा हुआ) सारा ही जगत (हरेक जीव) दुखों से भरा रहता है (हरेक के अंदर इतना स्वार्थ होता है कि कोई किसी का दर्दी नहीं बनता)।मेरी दुखद दशा को जानने (समझने) की भी कोई परवाह नहीं करता।",
+          "source": "ss"
+        },
+        "es": {
+          "text": "Revolcándose en el dolor, ¿cómo podría el mundo entero conocer de mi estado íntimo?",
+          "source": "sn"
+        }
+      },
+      "transliterations": {
+        "en": "dhookhee bhar aaiaa jagat sabaiaa kaun jaanai bidh mereeaa ||",
+        "hi": "दूखी भरि आइआ जगतु सबाइआ कउणु जाणै बिधि मेरीआ ॥",
+        "ur": "دُوکھیِ بھر آاآ جگت سباایا کاݨ جاݨَے بدھِ مےریِآ ۔۔",
+        "ipa": "d̪ukʰi ɓər əɑɪɑ d͡ʒəGət̪ səbɑɪɑ koʊɳ d͡ʒɑɳæ bɪt̪ə̀ meriəɑ."
+      }
+    },
+    {
+      "id": 32718,
+      "gurmukhi": "ਆਵਣੇ ਜਾਵਣੇ ਖਰੇ ਡਰਾਵਣੇ ਤੋਟਿ ਨ ਆਵੈ ਫੇਰੀਆ ॥",
+      "larivaar": "ਆਵਣੇਜਾਵਣੇਖਰੇਡਰਾਵਣੇਤੋਟਿਨਆਵੈਫੇਰੀਆ॥",
+      "visraam": [
+        {
+          "word": 3,
+          "kind": "main"
+        }
+      ],
+      "translations": {
+        "en": {
+          "text": "Comings and goings are terrible and dreadful; there is no end to the rounds of reincarnation.",
+          "source": "bdb"
+        },
+        "pa": {
+          "text": "(ਨਾਮ ਤੋਂ ਖੁੰਝੇ ਹੋਏ ਜੀਵਾਂ ਦੇ ਸਿਰ ਉਤੇ) ਬਹੁਤ ਭਿਆਨਕ ਜਨਮ ਮਰਨ (ਦੇ ਗੇੜ) ਬਣੇ ਰਹਿੰਦੇ ਹਨ, ਉਹਨਾਂ ਦੀਆਂ ਜਨਮ ਮਰਨ ਦੀਆਂ ਜਗਤ-ਫੇਰੀਆਂ ਮੁੱਕਦੀਆਂ ਨਹੀਂ ।",
+          "source": "ss"
+        },
+        "hi": {
+          "text": "(नाम से टूटे हुए जीवों के सिर पर) बहुत भयानक जनम-मरन (के चक्कर) बने रहते हैं।उनके जनम-मरण की जगत-फेरियाँ खत्म होने को नहीं आती।",
+          "source": "ss"
+        },
+        "es": {
+          "text": "Terrible para mí es el ciclo sin fin de nacimientos y muertes,",
+          "source": "sn"
+        }
+      },
+      "transliterations": {
+        "en": "aavane jaavane khare ddaraavane toT na aavai fereeaa ||",
+        "hi": "आवणे जावणे खरे डरावणे तोटि न आवै फेरीआ ॥",
+        "ur": "آوݨے جاوݨے کھرے ڈراوݨے توٹ ن آوَے پھےریِآ ۔۔",
+        "ipa": "əɑʋəɳe d͡ʒɑʋəɳe kʰəre ɖərɑʋəɳe t̪ɔʈ nə əɑʋæ feriəɑ."
+      }
+    },
+    {
+      "id": 32719,
+      "gurmukhi": "ਨਾਮ ਵਿਹੂਣੇ ਊਣੇ ਝੂਣੇ ਨਾ ਗੁਰਿ ਸਬਦੁ ਸੁਣਾਇਆ ॥",
+      "larivaar": "ਨਾਮਵਿਹੂਣੇਊਣੇਝੂਣੇਨਾਗੁਰਿਸਬਦੁਸੁਣਾਇਆ॥",
+      "visraam": [
+        {
+          "word": 3,
+          "kind": "main"
+        }
+      ],
+      "translations": {
+        "en": {
+          "text": "Without the Naam, he is vacant and sad; he does not listen to the Word of the Guru's Shabad.",
+          "source": "bdb"
+        },
+        "pa": {
+          "text": "ਜਿਨ੍ਹਾਂ (ਭਾਗ-ਹੀਣ ਬੰਦਿਆਂ) ਨੂੰ ਗੁਰੂ ਨੇ ਪਰਮਾਤਮਾ ਦੀ ਸਿਫ਼ਤਿ-ਸਾਲਾਹ ਦਾ ਸ਼ਬਦ ਨਹੀਂ ਸੁਣਾਇਆ, ਜੋ ਨਾਮ ਤੋਂ ਸੱਖਣੇ ਰਹੇ ਹਨ ਉਹ ਦੁੱਖੀ ਜੀਵਨ ਹੀ ਬਿਤਾਂਦੇ ਗਏ",
+          "source": "ss"
+        },
+        "hi": {
+          "text": "जिन (भाग्यहीन लोगों) को गुरू ने परमात्मा की सिफत सालाह का शबद नहीं सुनाया।जो नाम से वंचित रहे हैं वे दुखी जीवन ही बिताते गए (क्योंकि)",
+          "source": "ss"
+        },
+        "es": {
+          "text": "y privado del Nombre del Señor estoy vacío y triste, pues no me he puesto a escuchar la Palabra del Guru.",
+          "source": "sn"
+        }
+      },
+      "transliterations": {
+        "en": "naam vihoone uoone jhoone naa gur sabadh sunaiaa ||",
+        "hi": "नाम विहूणे ऊणे झूणे ना गुरि सबदु सुणाइआ ॥",
+        "ur": "نام وهُوݨے اُوݨے جھُوݨے نا گُر سبد سُݨاایا ۔۔",
+        "ipa": "nɑm ʋɪhuɳe ouɳe ɖ͡ʐuɳe nɑ Gʊr səbəd̪ sʊɳɑɪɑ."
+      }
+    },
+    {
+      "id": 32720,
+      "gurmukhi": "ਮਨੁ ਪਰਦੇਸੀ ਜੇ ਥੀਐ ਸਭੁ ਦੇਸੁ ਪਰਾਇਆ ॥੭॥",
+      "larivaar": "ਮਨੁਪਰਦੇਸੀਜੇਥੀਐਸਭੁਦੇਸੁਪਰਾਇਆ॥੭॥",
+      "visraam": [
+        {
+          "word": 3,
+          "kind": "main"
+        }
+      ],
+      "translations": {
+        "en": {
+          "text": "If the mind becomes a stranger to God, then all the world becomes a stranger to him. ||7||",
+          "source": "bdb"
+        },
+        "pa": {
+          "text": "(ਕਿਉਂਕਿ) ਜੇ ਮਨੁੱਖ ਦਾ ਮਨ ਪ੍ਰਭੂ-ਚਰਨਾਂ ਤੋਂ ਵਿਛੁੜਿਆ ਰਹੇ ਤਾਂ ਉਸ ਨੂੰ ਸਾਰਾ ਜਗਤ ਬਿਗਾਨਾ ਜਾਪਦਾ ਹੈ (ਉਸ ਦੇ ਅੰਦਰ ਮੇਰ-ਤੇਰ ਬਣੀ ਰਹਿੰਦੀ ਹੈ) ।੭।",
+          "source": "ss"
+        },
+        "hi": {
+          "text": "यदि मनुष्य का मन प्रभू-चरणों से विछुड़ा रहे तो उसे सारा जगत बेगाना प्रतीत होता है (असके अंदर भेद भाव मेर तेर बनी रहती है)। 7।",
+          "source": "ss"
+        },
+        "es": {
+          "text": "Si la mente se vuelve extraña para sí misma, extraño para sí mismo está todo el mundo. (7)",
+          "source": "sn"
+        }
+      },
+      "transliterations": {
+        "en": "man paradhesee je theeaai sabh dhes paraiaa ||7||",
+        "hi": "मनु परदेसी जे थीऐ सभु देसु पराइआ ॥७॥",
+        "ur": "من پردےسیِ جے تھیِاَے سبھ دےس پراایا ۔۔۷۔۔",
+        "ipa": "mən pərəd̪esi d͡ʒe t̪ʰiæ səɓ d̪es pərɑɪɑ.7."
+      }
+    },
+    {
+      "id": 32721,
+      "gurmukhi": "ਗੁਰ ਮਹਲੀ ਘਰਿ ਆਪਣੈ ਸੋ ਭਰਪੁਰਿ ਲੀਣਾ ॥",
+      "larivaar": "ਗੁਰਮਹਲੀਘਰਿਆਪਣੈਸੋਭਰਪੁਰਿਲੀਣਾ॥",
+      "visraam": [
+        {
+          "word": 3,
+          "kind": "main"
+        }
+      ],
+      "translations": {
+        "en": {
+          "text": "One who finds the Guru's Mansion within the home of his own being, merges in the All-pervading Lord.",
+          "source": "bdb"
+        },
+        "pa": {
+          "text": "ਉੱਚੇ ਟਿਕਾਣੇ ਦਾ ਮਾਲਕ ਪ੍ਰਭੂ ਜਿਸ ਮਨੁੱਖ ਦੇ ਆਪਣੇ ਹਿਰਦੇ-ਘਰ ਵਿਚ ਆ ਵੱਸਦਾ ਹੈ ਉਹ ਮਨੁੱਖ ਉਸ ਸਰਬ-ਵਿਆਪਕ ਪ੍ਰਭੂ (ਦੀ ਯਾਦ) ਵਿਚ ਮਸਤ ਰਹਿੰਦਾ ਹੈ,",
+          "source": "ss"
+        },
+        "hi": {
+          "text": "ऊँचे ठिकाने के मालिक प्रभू जिस मनुष्य के अपने हृदय-घर में आ बसता है वह मनुष्य उस सर्व-व्यापक प्रभू (की याद) में मस्त रहता है।",
+          "source": "ss"
+        },
+        "es": {
+          "text": "Aquél que, a través de la Puerta del Guru, entra en su propio ser, ese ser se inmerge en el Todo Prevaleciente Señor.",
+          "source": "sn"
+        }
+      },
+      "transliterations": {
+        "en": "gur mahalee ghar aapanai so bharapur leenaa ||",
+        "hi": "गुर महली घरि आपणै सो भरपुरि लीणा ॥",
+        "ur": "گُر مهلیِ گھر آپݨَے سو بھرپر لیِݨا ۔۔",
+        "ipa": "Gʊr məhəli Gʰər əɑpəɳæ sɔ ɓərəpʊr liɳɑ."
+      }
+    },
+    {
+      "id": 32722,
+      "gurmukhi": "ਸੇਵਕੁ ਸੇਵਾ ਤਾਂ ਕਰੇ ਸਚ ਸਬਦਿ ਪਤੀਣਾ ॥",
+      "larivaar": "ਸੇਵਕੁਸੇਵਾਤਾਂਕਰੇਸਚਸਬਦਿਪਤੀਣਾ॥",
+      "visraam": [
+        {
+          "word": 3,
+          "kind": "main"
+        }
+      ],
+      "translations": {
+        "en": {
+          "text": "The sevadar performs selfless service when he is pleased, and confirmed in the True Word of the Shabad.",
+          "source": "bdb"
+        },
+        "pa": {
+          "text": "ਉਹ ਮਨੁੱਖ ਪ੍ਰਭੂ ਦਾ ਸੇਵਕ ਬਣ ਜਾਂਦਾ ਹੈ ਪ੍ਰਭੂ ਦੀ ਸੇਵਾ-ਭਗਤੀ ਕਰਦਾ ਹੈ ਸਦਾ-ਥਿਰ ਪ੍ਰਭੂ ਦੀ ਸਿਫ਼ਤਿ-ਸਾਲਾਹ ਦੇ ਸ਼ਬਦ ਵਿਚ (ਉਸ ਦਾ ਮਨ) ਮਗਨ ਰਹਿੰਦਾ ਹੈ ।",
+          "source": "ss"
+        },
+        "hi": {
+          "text": "वह मनुष्य प्रभू का सेवक बन जाता है।",
+          "source": "ss"
+        },
+        "es": {
+          "text": "Sólo va a servir al Guru aquél que tenga a su mente complacida con la Palabra del Shabd. Complacido con la Palabra del Shabd,",
+          "source": "sn"
+        }
+      },
+      "transliterations": {
+        "en": "sevak sevaa taa(n) kare sach sabadh pateenaa ||",
+        "hi": "सेवकु सेवा ताँ करे सच सबदि पतीणा ॥",
+        "ur": "سےوک سےوا تاں کرے سچ سبد پتیِݨا ۔۔",
+        "ipa": "seʋək seʋɑ t̪ɑⁿ kəre sət͡ʃ səbəd̪ pət̪iɳɑ."
+      }
+    },
+    {
+      "id": 32723,
+      "gurmukhi": "ਸਬਦੇ ਪਤੀਜੈ ਅੰਕੁ ਭੀਜੈ ਸੁ ਮਹਲੁ ਮਹਲਾ ਅੰਤਰੇ ॥",
+      "larivaar": "ਸਬਦੇਪਤੀਜੈਅੰਕੁਭੀਜੈਸੁਮਹਲੁਮਹਲਾਅੰਤਰੇ॥",
+      "visraam": [
+        {
+          "word": 3,
+          "kind": "main"
+        },
+        {
+          "word": 5,
+          "kind": "secondary"
+        }
+      ],
+      "translations": {
+        "en": {
+          "text": "Confirmed in the Shabad, with her being softened by devotion, the bride dwells in the Mansion of the Lord's Presence, deep within her being.",
+          "source": "bdb"
+        },
+        "pa": {
+          "text": "ਉਹ ਮਨੁੱਖ ਸਤਿਗੁਰੂ ਦੇ ਸ਼ਬਦ ਵਿਚ ਗਿੱਝ ਜਾਂਦਾ ਹੈ, ਉਸ ਦਾ ਹਿਰਦਾ ਨਾਮ-ਰਸ ਨਾਲ ਭਿੱਜਿਆ ਰਹਿੰਦਾ ਹੈ, ਉਸ ਨੂੰ ਹਰੇਕ ਸਰੀਰ ਦੇ ਅੰਦਰ ਪ੍ਰਭੂ ਦਾ ਨਿਵਾਸ ਦਿੱਸਦਾ ਹੈ,",
+          "source": "ss"
+        },
+        "hi": {
+          "text": "प्रभू की सेवा-भक्ति करता है सदा-स्थिर प्रभू की सिफत सालाह के शबद में (उसका मन) मगन रहता है। वह मनुष्य सतिगुरू के शबद में पतीज जाता है।उसका हृदय नाम-रस से भीगा रहता है।उसको हरेक शरीर के अंदर प्रभू का निवास दिखता है।",
+          "source": "ss"
+        },
+        "es": {
+          "text": "su ser estará imbuido en el Amor del Señor y lo encontrará a Él en su ser más íntimo.",
+          "source": "sn"
+        }
+      },
+      "transliterations": {
+        "en": "sabadhe pateejai a(n)k bheejai su mahal mahalaa a(n)tare ||",
+        "hi": "सबदे पतीजै अंकु भीजै सु महलु महला अंतरे ॥",
+        "ur": "سبدے پتیِجَے اںک بھیِجَے سُ مهل مهلا اںترے ۔۔",
+        "ipa": "səbəd̪e pət̪id͡ʒæ əŋk ɓid͡ʒæ s məhəl məhəlɑ əŋt̪əre."
+      }
+    },
+    {
+      "id": 32724,
+      "gurmukhi": "ਆਪਿ ਕਰਤਾ ਕਰੇ ਸੋਈ ਪ੍ਰਭੁ ਆਪਿ ਅੰਤਿ ਨਿਰੰਤਰੇ ॥",
+      "larivaar": "ਆਪਿਕਰਤਾਕਰੇਸੋਈਪ੍ਰਭੁਆਪਿਅੰਤਿਨਿਰੰਤਰੇ॥",
+      "visraam": [
+        {
+          "word": 3,
+          "kind": "main"
+        }
+      ],
+      "translations": {
+        "en": {
+          "text": "The Creator Himself creates; God Himself, in the end, is endless.",
+          "source": "bdb"
+        },
+        "pa": {
+          "text": "(ਉਸ ਨੂੰ ਯਕੀਨ ਬਣਿਆ ਰਹਿੰਦਾ ਹੈ ਕਿ) ਪ੍ਰਭੂ ਆਪ ਹੀ ਸਭ ਕੁਝ ਕਰ ਰਿਹਾ ਹੈ, ਆਪ ਹੀ ਹਰੇਕ ਦੇ ਅੰਦਰ ਇਕ-ਰਸ ਵਿਆਪਕ ਹੈ ।",
+          "source": "ss"
+        },
+        "hi": {
+          "text": "(उसे विश्वास बना रहता है कि) प्रभू स्वयं ही सब कुछ कर रहा है।खुद ही हरेक के अंदर एक-रस व्यापक है।",
+          "source": "ss"
+        },
+        "es": {
+          "text": "El Mismo Señor Creador hace todo, y Él Mismo, en el final y por siempre, sigue siendo el Mismo.",
+          "source": "sn"
+        }
+      },
+      "transliterations": {
+        "en": "aap karataa kare soiee prabh aap a(n)t nira(n)tare ||",
+        "hi": "आपि करता करे सोई प्रभु आपि अंति निरंतरे ॥",
+        "ur": "آپ کرتا کرے سوای پربھ آپ اںت نرںترے ۔۔",
+        "ipa": "əɑp kərət̪ɑ kəre sɔei pɹəɓ əɑp əŋt̪ nɪrəŋt̪əre."
+      }
+    },
+    {
+      "id": 32725,
+      "gurmukhi": "ਗੁਰ ਸਬਦਿ ਮੇਲਾ ਤਾਂ ਸੁਹੇਲਾ ਬਾਜੰਤ ਅਨਹਦ ਬੀਣਾ ॥",
+      "larivaar": "ਗੁਰਸਬਦਿਮੇਲਾਤਾਂਸੁਹੇਲਾਬਾਜੰਤਅਨਹਦਬੀਣਾ॥",
+      "visraam": [
+        {
+          "word": 4,
+          "kind": "main"
+        }
+      ],
+      "translations": {
+        "en": {
+          "text": "Through the Word of the Guru's Shabad, the mortal is united, and then embellished; the unstruck melody of the sound current resounds.",
+          "source": "bdb"
+        },
+        "pa": {
+          "text": "ਗੁਰੂ ਦੇ ਸ਼ਬਦ ਦੀ ਬਰਕਤਿ ਨਾਲ ਜਦੋਂ ਉਸ ਮਨੁੱਖ ਦਾ ਪਰਮਾਤਮਾ ਨਾਲ ਮਿਲਾਪ ਹੋ ਜਾਂਦਾ ਹੈ ਤਦੋਂ ਉਸ ਦਾ ਜੀਵਨ ਸੌਖਾ ਹੋ ਜਾਂਦਾ ਹੈ (ਉਸ ਦੇ ਅੰਦਰ, ਮਾਨੋ,) ਇਕ-ਰਸ ਬੰਸਰੀ ਵੱਜਦੀ ਰਹਿੰਦੀ ਹੈ ।",
+          "source": "ss"
+        },
+        "hi": {
+          "text": "गुरू के शबद की बरकति से जब उस मनुष्य का परमात्मा से मिलाप हो जाता है तो उसका जीवन आसान हो जाता है (उसके अंदर मानो) एक-रस बाँसुरी सी बजती रहती है।",
+          "source": "ss"
+        },
+        "es": {
+          "text": "Si uno está entonado en la Palabra del Guru, uno se encuentra en Paz, y en su interior resuena la Melodía Celestial del Nombre del Señor.",
+          "source": "sn"
+        }
+      },
+      "transliterations": {
+        "en": "gur sabadh melaa taa(n) suhelaa baaja(n)t anahadh beenaa ||",
+        "hi": "गुर सबदि मेला ताँ सुहेला बाजंत अनहद बीणा ॥",
+        "ur": "گُر سبد مےلا تاں سُهےلا باجںت انهد بیِݨا ۔۔",
+        "ipa": "Gʊr səbəd̪ melɑ t̪ɑⁿ sʊhelɑ bɑd͡ʒəŋt̪ ənəhəd̪ biɳɑ."
+      }
+    },
+    {
+      "id": 32726,
+      "gurmukhi": "ਗੁਰ ਮਹਲੀ ਘਰਿ ਆਪਣੈ ਸੋ ਭਰਿਪੁਰਿ ਲੀਣਾ ॥੮॥",
+      "larivaar": "ਗੁਰਮਹਲੀਘਰਿਆਪਣੈਸੋਭਰਿਪੁਰਿਲੀਣਾ॥੮॥",
+      "visraam": [
+        {
+          "word": 3,
+          "kind": "main"
+        }
+      ],
+      "translations": {
+        "en": {
+          "text": "One who finds the Guru's Mansion within the home of his own being, merges in the All-pervading Lord. ||8||",
+          "source": "bdb"
+        },
+        "pa": {
+          "text": "ਉੱਚੇ ਟਿਕਾਣੇ ਦਾ ਮਾਲਕ-ਪ੍ਰਭੂ ਜਿਸ ਮਨੁੱਖ ਦੇ ਆਪਣੇ ਹਿਰਦੇ-ਘਰ ਵਿਚ ਪਰਗਟ ਹੋ ਜਾਂਦਾ ਹੈ ਉਹ ਮਨੁੱਖ ਉਸ ਸਰਬ-ਵਿਆਪਕ ਪ੍ਰਭੂ (ਦੀ ਯਾਦ) ਵਿਚ ਜੁੜਿਆ ਰਹਿੰਦਾ ਹੈ ।੮।",
+          "source": "ss"
+        },
+        "hi": {
+          "text": "ऊँचे ठिकाने का मालिक प्रभू जिस मनुष्य के अपने हृदय-घर में प्रकट हो जाता है वह मनुष्य उस सर्व-व्यापक प्रभू (की याद) में जुड़ा रहता है। 8।",
+          "source": "ss"
+        },
+        "es": {
+          "text": "Sí, aquél que a través de la Puerta del Guru, entra en su propio ser, ese ser se inmerge en el Todo Prevaleciente Señor.(8)",
+          "source": "sn"
+        }
+      },
+      "transliterations": {
+        "en": "gur mahalee ghar aapanai so bharipur leenaa ||8||",
+        "hi": "गुर महली घरि आपणै सो भरिपुरि लीणा ॥८॥",
+        "ur": "گُر مهلیِ گھر آپݨَے سو بھرِپر لیِݨا ۔۔۸۔۔",
+        "ipa": "Gʊr məhəli Gʰər əɑpəɳæ sɔ ɓərɪpʊr liɳɑ.8."
+      }
+    },
+    {
+      "id": 32727,
+      "gurmukhi": "ਕੀਤਾ ਕਿਆ ਸਾਲਾਹੀਐ ਕਰਿ ਵੇਖੈ ਸੋਈ ॥",
+      "larivaar": "ਕੀਤਾਕਿਆਸਾਲਾਹੀਐਕਰਿਵੇਖੈਸੋਈ॥",
+      "visraam": [
+        {
+          "word": 2,
+          "kind": "main"
+        }
+      ],
+      "translations": {
+        "en": {
+          "text": "Why praise that which is created? Praise instead the One who created it and watches over it.",
+          "source": "bdb"
+        },
+        "pa": {
+          "text": "ਪਰਮਾਤਮਾ ਦੇ ਪੈਦਾ ਕੀਤੇ ਹੋਏ ਜੀਵ ਦੀਆਂ ਸਿਫ਼ਤਾਂ ਕਰਨ ਦਾ ਕੀਹ ਲਾਭ? (ਸਿਫ਼ਤਿ-ਸਾਲਾਹ ਉਸ ਪਰਮਾਤਮਾ ਦੀ ਕਰਨੀ ਚਾਹੀਦੀ ਹੈ) ਜੋ ਜਗਤ ਪੈਦਾ ਕਰ ਕੇ ਆਪ ਹੀ ਸੰਭਾਲ ਭੀ ਕਰਦਾ ਹੈ ।",
+          "source": "ss"
+        },
+        "hi": {
+          "text": "परमात्मा के पैदा किए हुए जीवों की प्रशंसा (सिफतें) करने का क्या लाभ।(सिफत सालाह तो उस परमात्मा की करनी चाहिए) जो जगत पैदा करके खुद ही संभाल भी करता है।",
+          "source": "ss"
+        },
+        "es": {
+          "text": "¿Para qué alabar la Creación, cuando Él, el Señor, lo crea y lo supervisa todo?",
+          "source": "sn"
+        }
+      },
+      "transliterations": {
+        "en": "keetaa kiaa saalaaheeaai kar vekhai soiee ||",
+        "hi": "कीता किआ सालाहीऐ करि वेखै सोई ॥",
+        "ur": "کیِتا کآ سالاهیِاَے کر وےکھَے سوای ۔۔",
+        "ipa": "kit̪ɑ kɪəɑ sɑlɑhiæ kər ʋekʰæ sɔei."
+      }
+    },
+    {
+      "id": 32728,
+      "gurmukhi": "ਤਾ ਕੀ ਕੀਮਤਿ ਨ ਪਵੈ ਜੇ ਲੋਚੈ ਕੋਈ ॥",
+      "larivaar": "ਤਾਕੀਕੀਮਤਿਨਪਵੈਜੇਲੋਚੈਕੋਈ॥",
+      "visraam": [
+        {
+          "word": 4,
+          "kind": "main"
+        }
+      ],
+      "translations": {
+        "en": {
+          "text": "His value cannot be estimated, no matter how much one may wish.",
+          "source": "bdb"
+        },
+        "pa": {
+          "text": "(ਪਰ ਉਸ ਪ੍ਰਭੂ ਦਾ ਮੁੱਲ ਨਹੀਂ ਪੈ ਸਕਦਾ, ਉਸ ਵਰਗਾ ਹੋਰ ਕੋਈ ਦੱਸਿਆ ਨਹੀਂ ਜਾ ਸਕਦਾ) । ਜੇ ਕੋਈ ਮਨੁੱਖ ਇਹ ਚਾਹੇ (ਕਿ ਪਰਮਾਤਮਾ ਦੇ ਗੁਣ ਬਿਆਨ ਕਰ ਕੇ ਮੈਂ ਉਸ ਦਾ ਮੁੱਲ ਪਾ ਸਕਾਂ ਤਾਂ ਇਹ ਨਹੀਂ ਹੋ ਸਕਦਾ) ਉਸ ਪ੍ਰਭੂ ਦਾ ਮੁੱਲ ਨਹੀਂ ਪੈ ਸਕਦਾ ।",
+          "source": "ss"
+        },
+        "hi": {
+          "text": "(पर उस प्रभू का मूल्य नहीं आँका जा सकता।उस जैसा कोई और कहा भी नहीं जा सकता)।अगर कोई मनुष्य ये चाहे (कि परमात्मा के गुण बयान करके उसका मूल्य पा सकेगा तो ये नहीं हो सकता) उस प्रभू का मूल्य नहीं पड़ सकता।",
+          "source": "ss"
+        },
+        "es": {
+          "text": "Uno no tiene capacidad para Evaluarlo, aunque trate y trate.",
+          "source": "sn"
+        }
+      },
+      "transliterations": {
+        "en": "taa kee keemat na pavai je lochai koiee ||",
+        "hi": "ता की कीमति न पवै जे लोचै कोई ॥",
+        "ur": "تا کیِ کیِمت ن پوَے جے لوچَے کوای ۔۔",
+        "ipa": "t̪ɑ ki kimət̪ nə pəʋæ d͡ʒe lɔt͡ʃæ kɔei."
+      }
+    },
+    {
+      "id": 32729,
+      "gurmukhi": "ਕੀਮਤਿ ਸੋ ਪਾਵੈ ਆਪਿ ਜਾਣਾਵੈ ਆਪਿ ਅਭੁਲੁ ਨ ਭੁਲਏ ॥",
+      "larivaar": "ਕੀਮਤਿਸੋਪਾਵੈਆਪਿਜਾਣਾਵੈਆਪਿਅਭੁਲੁਨਭੁਲਏ॥",
+      "visraam": [
+        {
+          "word": 4,
+          "kind": "main"
+        },
+        {
+          "word": 2,
+          "kind": "secondary"
+        }
+      ],
+      "translations": {
+        "en": {
+          "text": "He alone can estimate the Lord's value, whom the Lord Himself causes to know. He is not mistaken; He does not make mistakes.",
+          "source": "bdb"
+        },
+        "pa": {
+          "text": "ਜਿਸ ਮਨੁੱਖ ਨੂੰ ਪ੍ਰਭੂ ਆਪ ਸੂਝ ਬਖ਼ਸ਼ਦਾ ਹੈ, ਉਹ ਪ੍ਰਭੂ ਦੀ ਕਦਰ ਸਮਝ ਲੈਂਦਾ ਹੈ (ਤੇ ਦੱਸਦਾ ਹੈ ਕਿ) ਪ੍ਰਭੂ ਅਭੁੱਲ ਹੈ ਕਦੇ ਭੁੱਲ ਨਹੀਂ ਕਰਦਾ ।",
+          "source": "ss"
+        },
+        "hi": {
+          "text": "जिस मनुष्य को प्रभू स्वयं सूझ बख्शता है।वह प्रभू की कद्र समझ लेता है (और बताता है कि) प्रभू अभुल है कभी भूल नहीं करता।",
+          "source": "ss"
+        },
+        "es": {
+          "text": "Sólo Lo podrá evaluar aquél a quien el Mismo Señor se le revela, pues ese Señor Infalible no se puede equivocar,",
+          "source": "sn"
+        }
+      },
+      "transliterations": {
+        "en": "keemat so paavai aap jaanaavai aap abhul na bhule ||",
+        "hi": "कीमति सो पावै आपि जाणावै आपि अभुलु न भुलए ॥",
+        "ur": "کیِمت سو پاوَے آپ جاݨاوَے آپ ابھل ن بھُلاے ۔۔",
+        "ipa": "kimət̪ sɔ pɑʋæ əɑp d͡ʒɑɳɑʋæ əɑp əɓʊl nə ɓʊlee."
+      }
+    },
+    {
+      "id": 32730,
+      "gurmukhi": "ਜੈ ਜੈ ਕਾਰੁ ਕਰਹਿ ਤੁਧੁ ਭਾਵਹਿ ਗੁਰ ਕੈ ਸਬਦਿ ਅਮੁਲਏ ॥",
+      "larivaar": "ਜੈਜੈਕਾਰੁਕਰਹਿਤੁਧੁਭਾਵਹਿਗੁਰਕੈਸਬਦਿਅਮੁਲਏ॥",
+      "visraam": [
+        {
+          "word": 5,
+          "kind": "main"
+        }
+      ],
+      "translations": {
+        "en": {
+          "text": "He alone celebrates victory, who is pleasing to You, through the Invaluable Word of the Guru's Shabad.",
+          "source": "bdb"
+        },
+        "pa": {
+          "text": "(ਉਹ ਬੰਦਾ ਇਉਂ ਬੇਨਤੀ ਕਰਦਾ ਹੈ—) ਹੇ ਪ੍ਰਭੂ! ਜੇਹੜੇ ਬੰਦੇ ਤੈਨੂੰ ਪਿਆਰੇ ਲੱਗਦੇ ਹਨ ਉਹ ਗੁਰੂ ਦੇ ਅਮੋਲਕ ਸ਼ਬਦ ਵਿਚ ਜੁੜ ਕੇ ਤੇਰੀ ਸਿਫ਼ਤਿ-ਸਾਲਾਹ ਕਰਦੇ ਹਨ ।",
+          "source": "ss"
+        },
+        "hi": {
+          "text": "(वह सख्श इस प्रकार विनती करता है–) हे प्रभू ! जो लोग तुझे प्यारे लगते हैं वे गुरू के अमोलक शबद में जुड़ के तेरी सिफत सालाह करते हैं।",
+          "source": "ss"
+        },
+        "es": {
+          "text": "pues proclama Su Victoria a través de la Invaluable Palabra del Guru. Es así como se complace a Sí Mismo.",
+          "source": "sn"
+        }
+      },
+      "transliterations": {
+        "en": "jai jai kaar kareh tudh bhaaveh gur kai sabadh amule ||",
+        "hi": "जै जै कारु करहि तुधु भावहि गुर कै सबदि अमुलए ॥",
+        "ur": "جَے جَے کار کره تُدھ بھاوه گُر کَے سبد املاے ۔۔",
+        "ipa": "d͡ʒæ d͡ʒæ kɑr kərəh t̪ʊt̪ ɓɑʋəh Gʊr kæ səbəd̪ əmʊlee."
+      }
+    },
+    {
+      "id": 32731,
+      "gurmukhi": "ਹੀਣਉ ਨੀਚੁ ਕਰਉ ਬੇਨੰਤੀ ਸਾਚੁ ਨ ਛੋਡਉ ਭਾਈ ॥",
+      "larivaar": "ਹੀਣਉਨੀਚੁਕਰਉਬੇਨੰਤੀਸਾਚੁਨਛੋਡਉਭਾਈ॥",
+      "visraam": [],
+      "translations": {
+        "en": {
+          "text": "I am lowly and abject - I offer my prayer; may I never forsake the True Name, O Sibling of Destiny.",
+          "source": "bdb"
+        },
+        "pa": {
+          "text": "ਹੇ ਨਾਨਕ! (ਆਖ—) ਹੇ ਭਾਈ! ਮੈਂ ਤੁੱਛ ਹਾਂ, ਮੈਂ ਨੀਵਾਂ ਹਾਂ, ਪਰ ਮੈਂ (ਪ੍ਰਭੂ-ਦਰ ਤੇ ਹੀ) ਬੇਨਤੀ ਕਰਦਾ ਹਾਂ, ਮੈਂ ਉਸ ਸਦਾ-ਥਿਰ ਪ੍ਰਭੂ (ਦੇ ਪੱਲੇ) ਨੂੰ ਨਹੀਂ ਛੱਡਦਾ ।",
+          "source": "ss"
+        },
+        "hi": {
+          "text": "हे नानक ! (कह–) हे भाई ! मैं तुच्छ हूँ।मैं नीच हूँ।पर मैं (प्रभू के दर पर ही) विनती करता हूँ।मैं उस सदा-स्थिर प्रभू (के पल्ले) को नहीं छोड़ता।",
+          "source": "ss"
+        },
+        "es": {
+          "text": "un miserable y no valgo nada, oh Señor, por favor, no dejes que abandone Tu Verdad.",
+          "source": "sn"
+        }
+      },
+      "transliterations": {
+        "en": "heenau neech karau bena(n)tee saach na chhoddau bhaiee ||",
+        "hi": "हीणउ नीचु करउ बेनंती साचु न छोडउ भाई ॥",
+        "ur": "هیِݨا نیِچ کرا بےنµتیِ ساچ ن چھوڈا بھاای ۔۔",
+        "ipa": "hiɳo nit͡ʃ kəro benəⁿt̪i sɑt͡ʃ nə ɕɔɖo ɓɑei."
+      }
+    },
+    {
+      "id": 32732,
+      "gurmukhi": "ਨਾਨਕ ਜਿਨਿ ਕਰਿ ਦੇਖਿਆ ਦੇਵੈ ਮਤਿ ਸਾਈ ॥੯॥੨॥੫॥",
+      "larivaar": "ਨਾਨਕਜਿਨਿਕਰਿਦੇਖਿਆਦੇਵੈਮਤਿਸਾਈ॥੯॥੨॥੫॥",
+      "visraam": [
+        {
+          "word": 3,
+          "kind": "main"
+        },
+        {
+          "word": 0,
+          "kind": "secondary"
+        }
+      ],
+      "translations": {
+        "en": {
+          "text": "O Nanak, the One who created the creation, watches over it; He alone bestows understanding. ||9||2||5||",
+          "source": "bdb"
+        },
+        "pa": {
+          "text": "(ਮੇਰੀ ਕੋਈ ਪਾਂਇਆਂ ਨਹੀਂ ਕਿ ਮੈਂ ਸਿਫ਼ਤਿ-ਸਾਲਾਹ ਕਰਨ ਦਾ ਦਮ ਭਰ ਸਕਾਂ), ਜੇਹੜਾ ਪ੍ਰਭੂ ਪੈਦਾ ਕਰ ਕੇ ਸੰਭਾਲ ਕਰਦਾ ਹੈ ਉਹੀ (ਸਿਫ਼ਤਿ-ਸਾਲਾਹ ਕਰਨ ਦੀ) ਅਕਲ ਬਖ਼ਸ਼ਦਾ ਹੈ ।੯।੨।੫।",
+          "source": "ss"
+        },
+        "hi": {
+          "text": "(मेरी कोई बिसात नहीं कि मैं सिफत सालाह करने का दम भर सकूँ)।जो प्रभू पैदा करके प्रतिपालना करता है वही (सिफत सालाह करने की) बुद्धि भी बख्शता है। 9। 2। 5।",
+          "source": "ss"
+        },
+        "es": {
+          "text": "Dice Nanak: Él, Quien crea todo y lo supervisa, también nos bendice con Su Sabiduría. (9-2-5)",
+          "source": "sn"
+        }
+      },
+      "transliterations": {
+        "en": "naanak jin kar dhekhiaa dhevai mat saiee ||9||2||5||",
+        "hi": "नानक जिनि करि देखिआ देवै मति साई ॥९॥२॥५॥",
+        "ur": "نانک جن کرِ دےکھآ دےوَے متِ ساای ۔۔۹۔۔۲۔۔۵۔۔",
+        "ipa": "nɑnək d͡ʒɪn kər d̪ekʰɪəɑ d̪eʋæ mət̪ sɑei.9.2.5."
+      }
+    }
+  ],
+  "audio": {}
+}
