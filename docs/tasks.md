@@ -55,6 +55,7 @@ As of 3 Dec 2026. `[x]` done, `[ ]` next; in-progress items are marked **In prog
 - [x] Fixed "Illegal invocation": call `fetch` bare in the GitHub dispatch and Expo send (`deps.fetch()` throws on Workers).
 - [ ] Upload share PNGs to R2 at `share/<date>/{status,post,line}.png` _(found in code)_. Why: `AGENTS.md` says they belong there; align.yml keeps them only as a run artifact. Done when: today's three PNGs are in R2 each morning.
 - [ ] Sangrand and Gurpurab alerts. Why: `calendar_days` and the device flag exist; nothing fills or sends them.
+- [ ] Post the Hukamnama to Instagram and Facebook each morning through Buffer (#31). Waiting on the owner: accounts, Buffer, and the `BUFFER_API_KEY` secret; full steps in the issue. WhatsApp Channel by hand (no official API).
 
 ## Store and brand
 
