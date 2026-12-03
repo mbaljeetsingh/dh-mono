@@ -56,7 +56,11 @@ export function DayView({ page, search }: { page: DayPage; search: DaySearch }) 
       <header className="sticky top-0 z-20 border-b bg-background/95 backdrop-blur">
         {/* A fixed 52px (plus the 1px border): the pinned columns sit just below it. */}
         <div className="mx-auto flex h-13 max-w-[1240px] items-center gap-1 px-2 sm:gap-2 sm:px-4">
-          <Link to="/" className="shrink-0 px-1 text-base font-semibold tracking-tight">
+          <Link
+            to="/"
+            className="flex shrink-0 items-center gap-2 px-1 text-base font-semibold tracking-tight"
+          >
+            <img src="/brand/logo-badge.svg" alt="" className="size-7 rounded-md" />
             Hukamnama
           </Link>
           <nav
