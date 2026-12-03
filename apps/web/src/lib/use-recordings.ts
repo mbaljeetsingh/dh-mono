@@ -148,6 +148,7 @@ export function trackFor(day: Day, rec: Recording): Track {
   const timed = rec.state === "timed";
   return {
     date: day.date,
+    day,
     kind: rec.kind,
     url: rec.url,
     title: rec.kind === "recitation" ? "Hukamnama" : "Katha",

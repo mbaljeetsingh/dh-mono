@@ -33,6 +33,7 @@ export function DayView({ page, search }: { page: DayPage; search: DaySearch }) 
   const recordings = useRecordings(day);
   const [sheetVerse, setSheetVerse] = useState<number | null>(null);
   const [nowPlaying, setNowPlaying] = useState(false);
+  const playingDay = usePlayer((s) => s.track?.day);
   const cue = cueFor(day, search);
   // Every date of the archive opens (a past day is built on its first view), so the
   // neighbours are just the calendar's.
@@ -144,8 +145,9 @@ export function DayView({ page, search }: { page: DayPage; search: DaySearch }) 
         recordings={recordings}
         onClose={() => setSheetVerse(null)}
       />
-      <NowPlaying day={day} open={nowPlaying} onOpenChange={setNowPlaying} />
-      <MiniPlayer day={day} onOpenNowPlaying={() => setNowPlaying(true)} />
+      {/* Now Playing shows the playing day, which may not be this page's. */}
+      <NowPlaying day={playingDay ?? day} open={nowPlaying} onOpenChange={setNowPlaying} />
+      <MiniPlayer onOpenNowPlaying={() => setNowPlaying(true)} />
     </div>
   );
 }

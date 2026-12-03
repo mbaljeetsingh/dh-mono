@@ -82,6 +82,8 @@ export function MonthObservances({
 }) {
   const [all, setAll] = useState(false);
   useEffect(() => setAll(false), [monthLabel]);
+  // Only the Jantris SGPC still hosts are held (from March 2025): no section before that.
+  if (list.length === 0) return null;
   const historical = list.filter((o) => o.kind === "historical").length;
   const shown = all ? list : list.filter((o) => o.kind !== "historical");
   return (
@@ -96,50 +98,42 @@ export function MonthObservances({
       >
         Important days
       </h2>
-      {list.length === 0 ? (
-        <p className="text-xs text-muted-foreground">
-          SGPC's Jantri for this month isn't in the app yet.
-        </p>
-      ) : (
-        <ul className="flex flex-col gap-1">
-          {shown.map((o) => (
-            <li key={`${o.date}-${o.en}`}>
-              <DayRow date={o.date} last={last}>
-                <span className="w-8 shrink-0 text-xs font-semibold text-subtle-foreground tabular-nums">
-                  {Number(o.date.slice(8))}
-                  {o.until && o.until.slice(0, 7) === o.date.slice(0, 7)
-                    ? `–${Number(o.until.slice(8))}`
-                    : ""}
-                </span>
-                <span
-                  aria-hidden
-                  className={cn(
-                    "size-1.5 shrink-0 translate-y-[-1px] rounded-full",
-                    DOT_CLASS[o.kind] ?? "bg-border",
-                  )}
-                />
-                <span
-                  className={cn(
-                    "min-w-0",
-                    o.kind === "historical" ? "text-muted-foreground" : "font-medium",
-                  )}
-                  title={`${o.pa} · ${o.nanakshahi} · ${LABEL[o.kind]}`}
-                >
-                  {o.en}
-                </span>
-              </DayRow>
-            </li>
-          ))}
-        </ul>
-      )}
+      <ul className="flex flex-col gap-1">
+        {shown.map((o) => (
+          <li key={`${o.date}-${o.en}`}>
+            <DayRow date={o.date} last={last}>
+              <span className="w-8 shrink-0 text-xs font-semibold text-subtle-foreground tabular-nums">
+                {Number(o.date.slice(8))}
+                {o.until && o.until.slice(0, 7) === o.date.slice(0, 7)
+                  ? `–${Number(o.until.slice(8))}`
+                  : ""}
+              </span>
+              <span
+                aria-hidden
+                className={cn(
+                  "size-1.5 shrink-0 translate-y-[-1px] rounded-full",
+                  DOT_CLASS[o.kind] ?? "bg-border",
+                )}
+              />
+              <span
+                className={cn(
+                  "min-w-0",
+                  o.kind === "historical" ? "text-muted-foreground" : "font-medium",
+                )}
+                title={`${o.pa} · ${o.nanakshahi} · ${LABEL[o.kind]}`}
+              >
+                {o.en}
+              </span>
+            </DayRow>
+          </li>
+        ))}
+      </ul>
       {!all && historical > 0 && (
         <Button variant="ghost" size="xs" className="self-start" onClick={() => setAll(true)}>
           Show {historical} historical {historical === 1 ? "day" : "days"}
         </Button>
       )}
-      {list.length > 0 && (
-        <p className="text-[0.7rem] text-subtle-foreground">From SGPC's Nanakshahi Jantri.</p>
-      )}
+      <p className="text-[0.7rem] text-subtle-foreground">From SGPC's Nanakshahi Jantri.</p>
     </section>
   );
 }

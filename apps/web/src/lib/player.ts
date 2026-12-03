@@ -9,7 +9,7 @@
  * The `<audio>` element is created on first use in the browser, never on the server
  * (Workers have no Audio), and nothing can unmount it.
  */
-import type { Chapter, LineTiming } from "@dh/core";
+import type { Chapter, Day, LineTiming } from "@dh/core";
 import { useSyncExternalStore } from "react";
 
 import { heldVerseAt, chapterAt, skipTarget, stops } from "@/lib/timeline";
@@ -25,6 +25,11 @@ export type TrackKind = "recitation" | "katha";
 export type Track = {
   /** The day this recording belongs to. */
   date: string;
+  /**
+   * That day in full: it keeps playing while other days are opened, and the side stage
+   * and Now Playing show its shabad, not the page's.
+   */
+  day: Day;
   kind: TrackKind;
   url: string;
   title: string;
