@@ -31,11 +31,10 @@ export const SIZES: Record<Format, { width: number; height: number }> = {
 };
 
 /**
- * The handle printed at the foot of every share image, where people can find us.
- * A social handle rather than the website: the app may launch before the site.
- * Change it here when the accounts are set up.
+ * Printed at the foot of every share image, where people can find us: the website, which
+ * is live and ours (no social accounts were set up for a handle).
  */
-export const HANDLE = "@dailyhukamnama";
+export const HANDLE = "hukamnama.app";
 
 /** Font files for Mukta Mahee, by weight, as URLs the page can load (data: URLs work). */
 export type FontUrls = Record<500 | 600 | 700 | 800, string>;

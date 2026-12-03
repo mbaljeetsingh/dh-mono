@@ -142,7 +142,6 @@ Targets are not set. See open questions.
 - **Evening (Sandhia) Hukamnama.** HukamnamaSahib.com publishes one; BaniDB gives one a day. Is it wanted, and is there a source?
 - **Asking SGPC.** We stream and keep nothing. Should we ask SGPC for permission anyway, or to keep audio for offline and a podcast?
 - **Katha transcript.** Out of v1 (as the code stands), or offered as an opt-in "automatic transcript"?
-- **Share-image handle.** `packages/share-card/src/layout.ts` prints `@dailyhukamnama`. Does the owner hold those social accounts, or should the images print `hukamnama.app`?
 - **Measuring use.** Is any analytics wanted, given no sign-in and a privacy-first product? If not, which of the measures above are enough?
 - **First run.** Build the three-step flow from the blueprint before launch, or launch with Settings only?
 - **Offline.** Is "days already opened are kept" enough for v1, or is the 30-day text and Wi-Fi audio download needed?

@@ -7,12 +7,13 @@ As of 3 Dec 2026. `[x]` done, `[ ]` next; in-progress items are marked **In prog
 - [x] Web deployed to Cloudflare with Void 1.13.0 at https://hukamnama.app and www (custom domains).
 - [x] D1, R2, the push queue and 3 crons (poll, archive, alerts-at-time) created by Void.
 - [x] Secrets `ALIGNER_TOKEN`, `GITHUB_DISPATCH_TOKEN`, `GITHUB_REPOSITORY` set in Void.
-- [x] GitHub repo `mbaljeetsingh/dh-mono` (private) with secret `DH_ALIGNER_TOKEN` and variable `DH_WEB_ORIGIN`.
+- [x] GitHub repo `mbaljeetsingh/dh-mono` (public) with secret `DH_ALIGNER_TOKEN` and variable `DH_WEB_ORIGIN`.
 - [ ] Watch the first real morning poll (22:00 UTC). Done when: today's day is written with `publishedAt`, align.yml runs for both kinds, and both timings are merged.
 - [ ] Turn `PUSH_DRY_RUN` to `false`. Why: until then every alert is only logged. Do it after one morning's dry-run alert looks right in the logs.
 - [ ] Report the Void bug: deploy works only with `--skip-migrations`, because the D1 migration step removes `.wrangler/deploy/config.json`. Done when: an issue is filed and D1 migrations have a known way to run.
 - [ ] Decide the Workers plan: Free or Paid ($5/month). Why: check whether SSR fits the free plan's CPU limit.
-- [ ] Decide GitHub Actions cost _(found in code)_. Why: the repo is private, and each align run (one per recording, up to 16 a night from the sweep, plus readers opening past days) also installs ffmpeg and Chromium. Options: public repo, smaller sweep, or skip share rendering for past days.
+- [x] GitHub Actions cost: settled, the repo is public, so Actions minutes are free.
+- [ ] Deploy on every push to main (#27). Parked: deploying by hand for now.
 
 ## Web
 
@@ -36,13 +37,13 @@ As of 3 Dec 2026. `[x]` done, `[ ]` next; in-progress items are marked **In prog
 - [ ] **Built (7729646), testing:** push alert sign-up: expo-notifications, Settings → Alerts (when published, or at my time in 15-minute steps; Katha is ready), registers with `PUT /api/devices`, tapping an alert opens Today or that day. Done when: a real phone receives a push.
 - [ ] Wire the Status image _(found in code)_: `statusImage` returns null and `STATUS_IMAGE_READY = false` in `src/utils/share-image.ts`. Done when: the share menu offers the day's PNG from R2.
 - [x] Ask the server to align a past day when opened (`POST /api/days/<date>/prepare`) and re-check for timings. Why: parity with web; today past days only light if someone else opened them.
-- [ ] On this day. Why: parity with web.
-- [ ] Reset in Settings. Why: parity with web.
-- [ ] Open deep links (`?t=`, `?line=`, `audio=katha`). Why: the app shares these links but does not open them.
+- [x] On this day (#9) and Reset in Settings (#10), as on the web.
+- [x] Open hukamnama.app links at the same place (#11). Left: the Android signing fingerprint in `apps/web/public/.well-known/assetlinks.json`, from Play after the first upload.
+- [x] Read-along in Page view: the lit verse keeps full ink, the rest step back (web too).
+- [x] A day loading shows a skeleton (web too).
 - [ ] First-run flow from the blueprint: welcome, reading preferences, alert time, then the system prompt.
 - [ ] Offline: last 30 days of text, today's audio on Wi-Fi. Why: in the blueprint's MVP; today only days already opened are kept.
-- [ ] Update Expo 58.1.0 → 58.1.1.
-- [ ] Check Oxlint covers React hooks rules. Why: no react-hooks rules are configured in the root `vite.config.ts`.
+- [x] Expo 58.1.1 (#18); Oxlint's React hooks rules on (#16).
 
 ## Pipeline
 
@@ -59,23 +60,20 @@ As of 3 Dec 2026. `[x]` done, `[ ]` next; in-progress items are marked **In prog
 
 - [x] The mark: ਹ across an open book; site icon and app icons.
 - [ ] APNs and FCM credentials through EAS. Done when: a production-signed build receives a push.
-- [ ] EAS preview build on a phone.
-- [ ] App Store Connect and Play Console records.
+- [ ] EAS preview build on a phone (APK built; install it).
+- [x] App Store Connect and Play Console records (Play: "Hukamnama App"; iOS build 3 sent to TestFlight).
+- [x] Privacy policy at https://hukamnama.app/privacy/; store form answers in `apps/mobile/store/privacy-answers.md`.
 - [ ] Store listings (text, screenshots), then submit.
-- [ ] Decide the share-image handle: `packages/share-card/src/layout.ts` prints `@dailyhukamnama`. Confirm those social accounts are held, or switch to `hukamnama.app`.
-- [ ] Decide whether to create a GitHub organisation (`dailyhukamnama` was free).
+- [x] Share images print `hukamnama.app` (#15).
 
 ## Second wave
 
-- [ ] Widgets (iOS and Android): the Rahao line, refreshed when the Hukamnama arrives.
 - [ ] Katha chapters and "now explaining": the basics are built in both apps (current line, chapter list). Decide what, if anything, is left for the second wave. (Seek-bar tick marks were dropped on purpose: "they meant little to listeners".)
 - [ ] Sangrand and Gurpurab calendar alerts (see Pipeline).
-- [ ] My days: a reader's own dates, with that day's Hukamnama each year.
-- [ ] Gurdwara TV screen (the blueprint marked it "skip"; decide first).
-- [ ] Embed script for Gurdwara websites.
+
+Dropped on 3 Dec 2026 as nice-to-haves: widgets, My days, the Gurdwara screen and embed, a Katha transcript in v1.
 
 ## Open questions
 
 - [ ] Evening (Sandhia) Hukamnama: wanted, and from what source?
 - [ ] Ask SGPC for permission to keep audio (for offline and a podcast)?
-- [ ] Katha transcript in v1 or not?

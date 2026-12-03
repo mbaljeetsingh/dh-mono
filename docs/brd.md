@@ -88,7 +88,7 @@ The blueprint (v4, 1 Dec 2026) is the original plan. The code and `AGENTS.md` ha
 | Packages `api`, `playback`, `ui`, `cli`, `mcp`                                   | Only `core`, `tokens`, `share-card`; the aligner is in `tools/`                             | A package only when a second app needs it          |
 | A prerendered page per date                                                      | Server-rendered on Workers, cached by Void                                                  | Any date since 2002 opens on first view            |
 | Poll every 2 min, 3:30–8:00 AM IST                                               | Every 2 min 22:00–01:58 UTC, then every 5 min to 07:55 UTC                                  | The Katha lands hours after the recitation         |
-| Footer `hukam.app/1-12` and a QR code                                            | The handle `@dailyhukamnama`                                                                | Open question: switch to `hukamnama.app`           |
+| Footer `hukam.app/1-12` and a QR code                                            | `hukamnama.app`                                                                             | Decided 3 Dec 2026                                 |
 | Page view, Katha chapters, On this day in v1.1                                   | Built now                                                                                   |                                                    |
 
 ## Privacy and data
@@ -147,6 +147,4 @@ The recurring human work:
 - Katha transcript: out of v1?
 - Workers Free or Paid? Does server rendering fit the free CPU limit?
 - GitHub Actions: stay private and pay for minutes, make the repo public, or slow the sweep?
-- Share-image handle: `@dailyhukamnama` or `hukamnama.app`? Are those social accounts held?
-- Create a GitHub organisation (`dailyhukamnama` was free)?
 - BaniDB: ask Khalis Foundation about rate limits and credit wording.
