@@ -4,9 +4,8 @@
  *   vpx render.ts --day day.json --out share/2026-12-01 [--verse N] [--at SEC] [--english] [--translation en|pa]
  *
  * Writes status.png (1080×1920), post.png (1080×1350) and line.png
- * (1080×1080). In production they belong in R2 at share/YYYY-MM-DD/<format>.png
- * next to days/YYYY-MM-DD.json; until something uploads them (#26) the align
- * workflow keeps them as a run artifact.
+ * (1080×1080). align.yml uploads them to the site's /api/share/<date>/<format>,
+ * which keeps them in R2 at share/YYYY-MM-DD/<format>.png.
  *
  * Chromium, not Satori in the Worker: Satori's Worker-capable build mis-shapes
  * Gurmukhi (see packages/share-card/README.md).

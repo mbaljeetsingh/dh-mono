@@ -3,7 +3,7 @@
  * from, and a link to the day on the web.
  *
  * Text first, because it is what WhatsApp shows in a chat and what survives
- * being forwarded; the Status image is a separate option (share-image.ts).
+ * being forwarded; the Status image is a separate option (hooks/use-share.ts).
  */
 import type { Day } from "@dh/core";
 

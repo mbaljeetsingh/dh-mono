@@ -1,8 +1,8 @@
 /**
- * The one seam for share images. `packages/share-card` (built in parallel) will draw the
- * WhatsApp Status and line images with the Darbar frame; when it lands, implement
- * `makeShareImage` with it and flip `shareImagesReady`. The Share menu already offers
- * "Status image" and "Download image" and shows them as coming soon until then.
+ * Share images. align.yml draws the day's images each morning with Chromium
+ * (packages/share-card) and uploads them to /api/share/<date>/<format>. A chosen line or
+ * a moment in the audio would need drawing on demand, which nothing does, so only the
+ * day's Status image is offered.
  */
 import type { Day } from "@dh/core";
 
@@ -12,13 +12,17 @@ export type ShareImageRequest = {
   verse?: number;
   /** WhatsApp Status is 9:16; a line card is square. */
   format: "status" | "line";
-  /** A moment in the recitation, printed on the card as ▶ m:ss. */
+  /** A moment in the recitation. */
   at?: number;
 };
 
-export const shareImagesReady = false;
+export function imageOffered(request: ShareImageRequest): boolean {
+  return request.format === "status";
+}
 
-/** A PNG for the request, or null while share images are not built yet. */
-export async function makeShareImage(_request: ShareImageRequest): Promise<Blob | null> {
-  return null;
+/** The day's Status image, or null when it isn't drawn (a day the aligner hasn't run on). */
+export async function makeShareImage(request: ShareImageRequest): Promise<Blob | null> {
+  if (!imageOffered(request)) return null;
+  const res = await fetch(`/api/share/${request.day.date}/status`).catch(() => null);
+  return res?.ok ? res.blob() : null;
 }

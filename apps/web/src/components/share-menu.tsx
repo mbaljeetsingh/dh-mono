@@ -2,7 +2,7 @@ import { Copy, Download, Image, Link2, MessageCircle, Share2 } from "lucide-reac
 import { cloneElement, type ReactElement, useEffect, useState } from "react";
 
 import { Popover, PopoverContent, PopoverTitle, PopoverTrigger } from "@/components/ui/popover";
-import { makeShareImage, type ShareImageRequest, shareImagesReady } from "@/lib/share-image";
+import { imageOffered, makeShareImage, type ShareImageRequest } from "@/lib/share-image";
 import { type ShareContent, whatsappUrl, withLink } from "@/lib/share";
 import { cn } from "@/lib/utils";
 
@@ -52,8 +52,7 @@ export function useFlash(): [string | null, (key: string) => void] {
 /**
  * Share. On phones, the button opens the system share sheet directly (the Web Share API).
  * Elsewhere it opens our menu: the share sheet if the browser has one, WhatsApp, Copy text
- * and Copy link. Share images come from packages/share-card and show as coming soon until
- * they're wired in (src/lib/share-image.ts).
+ * and Copy link, and the day's Status image where there is one (src/lib/share-image.ts).
  */
 export function ShareMenu({
   content,
@@ -88,9 +87,26 @@ export function ShareMenu({
     setFlash((await copy(text)) ? key : `${key}-failed`);
   }
 
-  async function downloadImage() {
+  async function imageFile(): Promise<File | null> {
     const blob = await makeShareImage(image);
-    if (!blob) return;
+    if (!blob) setFlash("image-missing");
+    return blob && new File([blob], `hukamnama-${image.day.date}.png`, { type: "image/png" });
+  }
+
+  async function shareImage() {
+    const file = await imageFile();
+    if (!file) return;
+    if (navigator.canShare?.({ files: [file] })) {
+      await navigator.share({ files: [file] }).catch(() => {});
+    } else download(file);
+  }
+
+  async function downloadImage() {
+    const file = await imageFile();
+    if (file) download(file);
+  }
+
+  function download(blob: File) {
     const a = document.createElement("a");
     a.href = URL.createObjectURL(blob);
     a.download = `hukamnama-${image.day.date}.png`;
@@ -143,18 +159,25 @@ export function ShareMenu({
               {moment.label}
             </Item>
           )}
-          <li role="separator" className="my-1 h-px bg-border" />
-          <Item icon={<Image />} disabled={!shareImagesReady} soon={!shareImagesReady}>
-            Status image
-          </Item>
-          <Item
-            icon={<Download />}
-            disabled={!shareImagesReady}
-            soon={!shareImagesReady}
-            onClick={() => void downloadImage()}
-          >
-            Download image
-          </Item>
+          {imageOffered(image) && (
+            <>
+              <li role="separator" className="my-1 h-px bg-border" />
+              {flash === "image-missing" ? (
+                <li className="px-2 py-1.5 text-sm text-muted-foreground">
+                  No image for this day yet
+                </li>
+              ) : (
+                <>
+                  <Item icon={<Image />} onClick={() => void shareImage()}>
+                    Status image
+                  </Item>
+                  <Item icon={<Download />} onClick={() => void downloadImage()}>
+                    Download image
+                  </Item>
+                </>
+              )}
+            </>
+          )}
         </ul>
         <p role="status" className="sr-only">
           {flash?.endsWith("-failed") ? "Couldn't copy" : flash ? "Copied" : ""}
@@ -169,31 +192,21 @@ function Item({
   children,
   onClick,
   href,
-  disabled,
-  soon,
   done,
 }: {
   icon: ReactElement;
   children: React.ReactNode;
   onClick?: () => void;
   href?: string;
-  disabled?: boolean;
-  soon?: boolean;
   done?: boolean;
 }) {
   const cls = cn(
     "flex w-full items-center gap-2.5 rounded-md px-2 py-1.5 text-left text-sm outline-none hover:bg-accent focus-visible:bg-accent focus-visible:ring-2 focus-visible:ring-ring/50 [&_svg]:size-4 [&_svg]:text-muted-foreground",
-    disabled && "pointer-events-none opacity-60",
   );
   const inner = (
     <>
       {icon}
       <span className="flex-1">{children}</span>
-      {soon && (
-        <span className="rounded-full bg-muted px-1.5 py-0.5 text-[0.65rem] font-medium text-muted-foreground">
-          Coming soon
-        </span>
-      )}
       {done && <span className="text-xs font-medium text-success">Copied</span>}
     </>
   );
@@ -204,7 +217,7 @@ function Item({
           {inner}
         </a>
       ) : (
-        <button type="button" className={cls} onClick={onClick} disabled={disabled}>
+        <button type="button" className={cls} onClick={onClick}>
           {inner}
         </button>
       )}

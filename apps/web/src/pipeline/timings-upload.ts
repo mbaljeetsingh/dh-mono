@@ -53,7 +53,7 @@ export async function handleTimingsUpload(
 }
 
 /** Compares digests, so the time taken says nothing about how much of the token matched. */
-async function bearerMatches(header: string | null, token: string): Promise<boolean> {
+export async function bearerMatches(header: string | null, token: string): Promise<boolean> {
   const given = header?.startsWith("Bearer ") ? header.slice(7) : "";
   const digest = async (s: string) =>
     new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(s)));

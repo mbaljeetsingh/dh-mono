@@ -128,13 +128,25 @@ jobs:
 
       # The share images (Status, Post, Line), from the finished Day. Chromium
       # draws them here because the Worker-capable Satori mis-shapes Gurmukhi
-      # (packages/share-card/README.md). Nothing uploads them yet (#26):
-      # they belong at share/$DATE/{status,post,line}.png beside
-      # days/$DATE.json. Until then they ride along in the run's artifact.
+      # (packages/share-card/README.md). Uploaded to /api/share/$DATE/<format>,
+      # which keeps them in R2 at share/$DATE/{status,post,line}.png.
       - run: vp exec playwright install --with-deps chromium-headless-shell
         working-directory: tools/share-render
       - run: vpx render.ts --day "../aligner/day-$DATE.json" --out "../aligner/share/$DATE"
         working-directory: tools/share-render
+      - name: Upload share images to the web app
+        working-directory: tools/aligner
+        env:
+          TOKEN: ${{ secrets.DH_ALIGNER_TOKEN }}
+          ORIGIN: ${{ vars.DH_WEB_ORIGIN }}
+        run: |
+          if [ -z "$TOKEN" ] || [ -z "$ORIGIN" ]; then exit 0; fi
+          for format in status post line; do
+            curl -sS --fail-with-body -X PUT "$ORIGIN/api/share/$DATE/$format" \
+              -H "authorization: Bearer $TOKEN" -H "content-type: image/png" \
+              --data-binary "@share/$DATE/$format.png"
+            echo
+          done
 
       - uses: actions/upload-artifact@v4
         if: always()
