@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <rect width="64" height="64" rx="14" fill="#113979"/>
+  <!-- A leaf of the Ang, with the Gurmukhi letter ha (for Hukam) on it: Mukta Mahee Bold's
+       outline, the app's own Gurbani face, unaltered; only its top line is split off, in
+       the gold the app uses for the lit line. -->
+  <rect x="14" y="10" width="36" height="44" rx="5" fill="#ffffff"/>
+  <g transform="translate(20.338 44.577) scale(0.04150 -0.04150)">
+      <clipPath id="ha-line"><rect x="-100" y="499" width="800" height="200"/></clipPath>
+      <clipPath id="ha-body"><rect x="-100" y="-100" width="800" height="599"/></clipPath>
+      <path fill="#d28423" clip-path="url(#ha-line)" d="M-20 593H582V499H499V166Q499 74 442.5 31.5Q386 -11 291 -11Q239 -11 192.0 6.5Q145 24 109.5 55.5Q74 87 53.0 129.0Q32 171 32 221Q32 259 44.0 287.5Q56 316 77.0 334.5Q98 353 126.5 362.0Q155 371 188 371H282V276H215Q181 276 166.0 260.0Q151 244 151 218Q151 189 163.5 164.5Q176 140 196.5 122.0Q217 104 242.0 94.0Q267 84 293 84Q336 84 357.5 103.5Q379 123 379 170V499H-20Z"/>
+      <path fill="#113979" clip-path="url(#ha-body)" d="M-20 593H582V499H499V166Q499 74 442.5 31.5Q386 -11 291 -11Q239 -11 192.0 6.5Q145 24 109.5 55.5Q74 87 53.0 129.0Q32 171 32 221Q32 259 44.0 287.5Q56 316 77.0 334.5Q98 353 126.5 362.0Q155 371 188 371H282V276H215Q181 276 166.0 260.0Q151 244 151 218Q151 189 163.5 164.5Q176 140 196.5 122.0Q217 104 242.0 94.0Q267 84 293 84Q336 84 357.5 103.5Q379 123 379 170V499H-20Z"/>
+    </g>
+</svg>

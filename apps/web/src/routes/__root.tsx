@@ -11,7 +11,12 @@ export const Route = createRootRoute({
       { name: "theme-color", content: "#ffffff" },
       { title: "Hukamnama" },
     ],
-    links: [{ rel: "stylesheet", href: appCss }],
+    links: [
+      { rel: "stylesheet", href: appCss },
+      // The brand mark (packages/tokens/brand/logo-badge.svg): ਹ on a leaf of the Ang.
+      { rel: "icon", type: "image/svg+xml", href: "/brand/logo-badge.svg" },
+      { rel: "apple-touch-icon", href: "/brand/apple-touch-icon.png" },
+    ],
   }),
   component: RootDocument,
   notFoundComponent: NotFound,
