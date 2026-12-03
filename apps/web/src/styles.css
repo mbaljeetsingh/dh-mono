@@ -217,3 +217,9 @@ html[data-larivaar="on"] .gurbani {
   scrollbar-width: thin;
   scrollbar-color: color-mix(in srgb, var(--muted-foreground) 35%, transparent) transparent;
 }
+
+/* The window's own scroll bar (it scrolls the shabad) looks like the side columns'. */
+html {
+  scrollbar-width: thin;
+  scrollbar-color: color-mix(in srgb, var(--muted-foreground) 35%, transparent) transparent;
+}

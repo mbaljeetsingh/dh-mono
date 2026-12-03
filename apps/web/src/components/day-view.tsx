@@ -13,22 +13,19 @@ import { SettingsSheet } from "@/components/settings-sheet";
 import { ShareMenu } from "@/components/share-menu";
 import { ThemeToggle } from "@/components/theme-toggle";
 import { Button } from "@/components/ui/button";
-import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
 
 import type { DayPage } from "@/days";
 import { cueFor, dayUrl, type DaySearch } from "@/lib/deep-link";
 import { getPlayerState, litVerse, player, usePlayer } from "@/lib/player";
-import type { View } from "@/lib/settings";
 import { longDate, shortDate } from "@/lib/shabad";
 import { dayShare, shabadText } from "@/lib/share";
 import { formatTime } from "@/lib/timeline";
 import { playable, trackFor, useRecordings } from "@/lib/use-recordings";
-import { updateSettings, useSettings, useSettingsSync } from "@/lib/use-settings";
+import { useSettings, useSettingsSync } from "@/lib/use-settings";
 
 /** Desktop: calendar on the left, the Ang page in the centre, listening on the right. */
 export function DayView({ page, search }: { page: DayPage; search: DaySearch }) {
   const { day, range } = page;
-  const settings = useSettings();
   useSettingsSync();
   const recordings = useRecordings(day);
   const [sheetVerse, setSheetVerse] = useState<number | null>(null);
@@ -87,24 +84,10 @@ export function DayView({ page, search }: { page: DayPage; search: DaySearch }) 
       </header>
 
       <div className="mx-auto grid w-full max-w-[1240px] flex-1 grid-cols-1 lg:grid-cols-[230px_minmax(0,1fr)_280px]">
-        <main className="min-w-0 bg-background px-2 py-4 sm:px-6 sm:py-6 lg:order-2 lg:border-x">
-          {/* The shabad's own controls, level with the side columns' labels: how it's set
-              (lines or as on the Ang) and sharing it. */}
-          <div className="mb-3 flex items-center justify-between gap-2 sm:mb-4">
-            <ToggleGroup
-              aria-label="Layout"
-              variant="outline"
-              size="sm"
-              spacing={0}
-              value={[settings.view]}
-              onValueChange={(v) => {
-                const view = v[0] as View | undefined;
-                if (view) updateSettings({ view });
-              }}
-            >
-              <ToggleGroupItem value="lines">Lines</ToggleGroupItem>
-              <ToggleGroupItem value="page">Page</ToggleGroupItem>
-            </ToggleGroup>
+        <main className="relative min-w-0 bg-background px-2 py-4 sm:px-6 sm:py-6 lg:order-2 lg:border-x">
+          {/* Floats over the page's top corner, so the shabad still starts level with the
+              side columns' labels. */}
+          <div className="absolute top-3 right-2 sm:top-5 sm:right-5">
             <PageShare page={page} />
           </div>
           <AngPage day={day} onOpenLine={setSheetVerse} pointedLine={cue?.verse ?? null} />
@@ -114,14 +97,20 @@ export function DayView({ page, search }: { page: DayPage; search: DaySearch }) 
           <MonthCalendar date={day.date} range={range} />
         </aside>
 
-        <aside className="order-first flex flex-col gap-4 border-b px-4 py-5 lg:sticky lg:top-[53px] lg:order-3 lg:max-h-[calc(100dvh-53px)] lg:self-start lg:overflow-y-auto lg:scroll-quiet lg:border-b-0 lg:py-6">
-          <ListenPanel
-            day={day}
-            recordings={recordings}
-            onOpenNowPlaying={() => setNowPlaying(true)}
-          />
-          <OnThisDay days={page.onThisDay} />
-          <GetTheApp />
+        {/* Desktop: one pinned column. Phones: `contents` lets its parts take their own
+            places in the stack, Listen above the shabad and the rest below it. */}
+        <aside className="contents lg:sticky lg:top-[53px] lg:order-3 lg:flex lg:max-h-[calc(100dvh-53px)] lg:flex-col lg:gap-4 lg:self-start lg:overflow-y-auto lg:scroll-quiet lg:px-4 lg:py-6">
+          <div className="order-first border-b px-4 py-5 lg:order-none lg:border-0 lg:p-0">
+            <ListenPanel
+              day={day}
+              recordings={recordings}
+              onOpenNowPlaying={() => setNowPlaying(true)}
+            />
+          </div>
+          <div className="order-last flex flex-col gap-4 border-t px-4 py-6 lg:order-none lg:border-0 lg:p-0 empty:hidden">
+            <OnThisDay days={page.onThisDay} />
+            <GetTheApp />
+          </div>
         </aside>
       </div>
 
@@ -196,8 +185,8 @@ function PageShare({ page }: { page: DayPage }) {
       moment={moment}
       image={{ day, format: "status", verse: verse ?? undefined }}
       trigger={
-        <Button variant="outline" size="sm" aria-label="Share this Hukamnama">
-          <Share2 /> Share
+        <Button variant="ghost" size="icon" aria-label="Share this Hukamnama">
+          <Share2 />
         </Button>
       }
     />

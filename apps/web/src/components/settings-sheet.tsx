@@ -11,7 +11,7 @@ import {
 } from "@/components/ui/sheet";
 import { Switch } from "@/components/ui/switch";
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
-import { DEFAULT_SETTINGS, type Settings, TEXT_SIZES } from "@/lib/settings";
+import { DEFAULT_SETTINGS, type Settings, TEXT_SIZES, type View } from "@/lib/settings";
 import { updateSettings, useSettings } from "@/lib/use-settings";
 
 /** The old app's six toggles, with its names and in its order. */
@@ -26,7 +26,7 @@ const READING: { key: keyof Settings; label: string; hint?: string }[] = [
 
 /**
  * What "Reset" puts back: everything in this sheet. The theme (its own switch in the
- * header) and Lines/Page (above the shabad) are left as they are.
+ * header) and the layout, a choice of its own, are left as they are.
  */
 const RESET_KEYS = [...READING.map((r) => r.key), "visraam", "textSize"] as const;
 
@@ -59,6 +59,31 @@ export function SettingsSheet() {
           </Button>
         </SheetHeader>
         <SheetBody className="flex flex-col gap-6">
+          <Group title="Layout">
+            <ToggleGroup
+              aria-label="Layout"
+              variant="outline"
+              size="sm"
+              spacing={0}
+              value={[s.view]}
+              onValueChange={(v) => {
+                const view = v[0] as View | undefined;
+                if (view) updateSettings({ view });
+              }}
+              className="w-full"
+            >
+              <ToggleGroupItem value="lines" className="flex-1">
+                Lines
+              </ToggleGroupItem>
+              <ToggleGroupItem value="page" className="flex-1">
+                Page
+              </ToggleGroupItem>
+            </ToggleGroup>
+            <p className="text-xs text-muted-foreground">
+              Lines: each line with its translation. Page: the shabad as it sits on the Ang.
+            </p>
+          </Group>
+
           <Group title="Reading">
             {READING.map((r) => (
               <Toggle
