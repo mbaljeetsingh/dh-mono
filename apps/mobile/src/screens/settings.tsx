@@ -1,6 +1,7 @@
 /**
- * Settings (blueprint screen 16). The old app's six toggles come first, with
- * the same names, then visraam, text size and appearance. Everything is kept
+ * Settings (blueprint screen 16). Layout (Lines or Page) comes first, as on the web, where
+ * it moved out of the page's header; then the old app's six toggles, with the same names,
+ * visraam, text size and appearance. Everything is kept
  * on this phone; there is no account in v1.
  */
 import { useRef } from "react";
@@ -14,6 +15,7 @@ import { Segmented } from "@/components/segmented";
 import { Switch } from "@/components/ui/switch";
 import { DEV_API_ORIGIN_KEY, useToday } from "@/hooks/use-day";
 import { useReadingSettings } from "@/hooks/use-reading-settings";
+import { PAGE_MODES, usePageMode } from "@/hooks/use-page-mode";
 import { useColors, useThemeChoice, type ThemeChoice } from "@/hooks/use-theme";
 import { clampTextSize, TEXT_SIZE, type ReadingSettings } from "@/utils/reading-settings";
 import { mmkv } from "@/utils/storage";
@@ -40,6 +42,7 @@ const APPEARANCE = [
 export function Settings() {
   const [settings, update] = useReadingSettings();
   const [theme, setTheme] = useThemeChoice();
+  const [mode, setMode] = usePageMode();
   const day = useToday();
   // The preview is today's Rahao line, so the choices show on what will be read.
   const previewIndex = [...rahaoVerses(day.verses)].sort((a, b) => a - b)[0] ?? 0;
@@ -51,6 +54,15 @@ export function Settings() {
       contentInsetAdjustmentBehavior="automatic"
       contentContainerClassName="gap-6 px-4 pb-12 pt-2"
     >
+      <Section title="Layout">
+        <View className="gap-2 px-3 py-3">
+          <Segmented options={PAGE_MODES} value={mode} onChange={setMode} />
+          <Text className="px-1 text-xs text-subtle-foreground">
+            Lines: each line with its translation. Page: the shabad as it sits on the Ang.
+          </Text>
+        </View>
+      </Section>
+
       <Section title="Reading">
         {TOGGLES.map((toggle) => (
           <Pressable

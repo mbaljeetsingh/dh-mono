@@ -2,16 +2,15 @@
 import { Stack, useLocalSearchParams } from "expo-router";
 import { ActivityIndicator, Text, View } from "react-native";
 
-import { Segmented } from "@/components/segmented";
 import { useDayLookup } from "@/hooks/use-day";
-import { PAGE_MODES, usePageMode } from "@/hooks/use-page-mode";
+import { usePageMode } from "@/hooks/use-page-mode";
 import { DayView } from "@/screens/day/day-view";
 import { shortDate } from "@/utils/format-date";
 
 export default function DayRoute() {
   const { date } = useLocalSearchParams<{ date: string }>();
   const { day, status } = useDayLookup(date);
-  const [mode, setMode] = usePageMode();
+  const [mode] = usePageMode();
 
   if (!day) {
     return (
@@ -32,14 +31,7 @@ export default function DayRoute() {
 
   return (
     <View className="flex-1 bg-background">
-      <Stack.Screen
-        options={{
-          title: shortDate(day.date),
-          headerRight: () => (
-            <Segmented options={PAGE_MODES} value={mode} onChange={setMode} className="w-32" />
-          ),
-        }}
-      />
+      <Stack.Screen options={{ title: shortDate(day.date) }} />
       <DayView day={day} dayRef={day.date} mode={mode} />
     </View>
   );

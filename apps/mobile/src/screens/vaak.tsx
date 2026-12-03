@@ -10,9 +10,8 @@ import { ActivityIndicator, Pressable, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { Icon } from "@/components/icon";
-import { Segmented } from "@/components/segmented";
 import { VAAK } from "@/hooks/use-day";
-import { PAGE_MODES, usePageMode } from "@/hooks/use-page-mode";
+import { usePageMode } from "@/hooks/use-page-mode";
 import { useColors } from "@/hooks/use-theme";
 import { takeVaak, useVaak } from "@/hooks/use-vaak";
 
@@ -22,7 +21,7 @@ export function Vaak() {
   const day = useVaak((s) => s.day);
   const loading = useVaak((s) => s.loading);
   const error = useVaak((s) => s.error);
-  const [mode, setMode] = usePageMode();
+  const [mode] = usePageMode();
   const colors = useColors();
   const insets = useSafeAreaInsets();
 
@@ -59,7 +58,6 @@ export function Vaak() {
             From all of Sri Guru Granth Sahib Ji
           </Text>
         </View>
-        <Segmented options={PAGE_MODES} value={mode} onChange={setMode} className="w-36" />
       </View>
       {day ? (
         <DayView day={day} dayRef={VAAK} mode={mode} vaak above={another} />
