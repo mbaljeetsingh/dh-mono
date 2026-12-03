@@ -1,6 +1,11 @@
 import { describe, expect, it } from "vite-plus/test";
 
-import { DEFAULT_READING, parseReadingSettings, TEXT_SIZE } from "./reading-settings.ts";
+import {
+  DEFAULT_READING,
+  isDefaultReading,
+  parseReadingSettings,
+  TEXT_SIZE,
+} from "./reading-settings.ts";
 
 describe("parseReadingSettings", () => {
   it("starts from the defaults", () => {
@@ -16,5 +21,13 @@ describe("parseReadingSettings", () => {
     expect(saved.englishTranslation).toBe(DEFAULT_READING.englishTranslation);
     expect(saved.textSize).toBe(TEXT_SIZE.max);
     expect(saved).not.toHaveProperty("extra");
+  });
+});
+
+describe("isDefaultReading", () => {
+  it("is true only when every choice is as it starts", () => {
+    expect(isDefaultReading({ ...DEFAULT_READING })).toBe(true);
+    expect(isDefaultReading({ ...DEFAULT_READING, larivaar: true })).toBe(false);
+    expect(isDefaultReading({ ...DEFAULT_READING, textSize: 24 })).toBe(false);
   });
 });

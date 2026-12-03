@@ -56,6 +56,13 @@ export function parseReadingSettings(raw: string | undefined | null): ReadingSet
   return out;
 }
 
+/** Every reading choice as it starts: Settings' Reset has nothing to put back. */
+export function isDefaultReading(settings: ReadingSettings): boolean {
+  return (Object.keys(DEFAULT_READING) as (keyof ReadingSettings)[]).every(
+    (key) => settings[key] === DEFAULT_READING[key],
+  );
+}
+
 export function clampTextSize(size: number): number {
   return Math.min(TEXT_SIZE.max, Math.max(TEXT_SIZE.min, Math.round(size)));
 }

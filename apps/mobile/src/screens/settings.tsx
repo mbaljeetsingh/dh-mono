@@ -1,9 +1,10 @@
 /**
  * Settings (blueprint screen 16). Layout (Lines or Page) comes first, as on the web, where
  * it moved out of the page's header; then the reading toggles,
- * visraam, text size and appearance. Everything is kept
- * on this phone; there is no account in v1.
+ * visraam, text size and appearance. Reset, in the header as on the web, puts the
+ * reading choices back. Everything is kept on this phone; there is no account in v1.
  */
+import { Stack } from "expo-router";
 import { useRef, useState } from "react";
 import { Linking, Pressable, ScrollView, Text, TextInput, View } from "react-native";
 import { useMMKVString } from "react-native-mmkv";
@@ -11,6 +12,7 @@ import { useMMKVString } from "react-native-mmkv";
 import { DEV_AUDIO_BASE_KEY } from "@/audio/player";
 
 import { VerseWords } from "@/components/gurbani";
+import { Icon } from "@/components/icon";
 import { Segmented } from "@/components/segmented";
 import { Switch } from "@/components/ui/switch";
 import { enableAlerts, syncNow, useAlertPrefs, type EnableResult } from "@/hooks/use-alerts";
@@ -19,7 +21,13 @@ import { useReadingSettings } from "@/hooks/use-reading-settings";
 import { PAGE_MODES, usePageMode } from "@/hooks/use-page-mode";
 import { useColors, useThemeChoice, type ThemeChoice } from "@/hooks/use-theme";
 import { formatTime, shiftTime, TIME_STEP_MIN, type AlertMode } from "@/utils/alerts";
-import { clampTextSize, TEXT_SIZE, type ReadingSettings } from "@/utils/reading-settings";
+import {
+  clampTextSize,
+  DEFAULT_READING,
+  isDefaultReading,
+  TEXT_SIZE,
+  type ReadingSettings,
+} from "@/utils/reading-settings";
 import { mmkv } from "@/utils/storage";
 import { rahaoVerses } from "@/utils/verse-roles";
 
@@ -45,7 +53,15 @@ export function Settings() {
   const [settings, update] = useReadingSettings();
   const [theme, setTheme] = useThemeChoice();
   const [mode, setMode] = usePageMode();
+  const colors = useColors();
   const day = useToday();
+  // What Reset puts back: layout, the reading toggles, visraam and text size, as on the
+  // web. The theme (its own choice under Appearance) and Alerts are left as they are.
+  const isDefault = isDefaultReading(settings) && mode === "lines";
+  const reset = () => {
+    update(DEFAULT_READING);
+    setMode("lines");
+  };
   // The preview is today's Rahao line, so the choices show on what will be read.
   const previewIndex = [...rahaoVerses(day.verses)].sort((a, b) => a - b)[0] ?? 0;
   const preview = day.verses[previewIndex]!;
@@ -56,6 +72,28 @@ export function Settings() {
       contentInsetAdjustmentBehavior="automatic"
       contentContainerClassName="gap-6 px-4 pb-12 pt-2"
     >
+      <Stack.Screen
+        options={{
+          headerRight: () => (
+            <Pressable
+              accessibilityRole="button"
+              accessibilityState={{ disabled: isDefault }}
+              disabled={isDefault}
+              onPress={reset}
+              hitSlop={8}
+              className={`flex-row items-center gap-1 px-1 ${isDefault ? "opacity-40" : ""}`}
+            >
+              <Icon
+                sf="arrow.counterclockwise"
+                md="restart_alt"
+                size={16}
+                color={colors.mutedForeground}
+              />
+              <Text className="text-base text-muted-foreground">Reset</Text>
+            </Pressable>
+          ),
+        }}
+      />
       <Section title="Layout">
         <View className="gap-2 px-3 py-3">
           <Segmented options={PAGE_MODES} value={mode} onChange={setMode} />
