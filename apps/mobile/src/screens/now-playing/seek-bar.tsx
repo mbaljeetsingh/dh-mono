@@ -1,7 +1,6 @@
 /**
- * The seek bar, with a tick at each line start (recitation) or chapter
- * (Katha), so the shape of the reading is visible at a glance and a drag can
- * land on a line.
+ * The seek bar: a plain track, no tick marks (they meant little to listeners;
+ * the line or chapter list is the way to jump).
  *
  * While dragging, the thumb follows the finger and playback is left alone;
  * the seek happens once, on release.
@@ -15,7 +14,7 @@ import { clock } from "@/utils/timeline";
 
 const THUMB = 14;
 
-export function SeekBar({ ticks, colors }: { ticks: number[]; colors: Palette }) {
+export function SeekBar({ colors }: { colors: Palette }) {
   const position = usePlayer((s) => s.position);
   const duration = usePlayer((s) => s.duration);
   const [width, setWidth] = useState(0);
@@ -58,22 +57,6 @@ export function SeekBar({ ticks, colors }: { ticks: number[]; colors: Palette })
             }}
           />
         </View>
-        {ticks.map((t, i) => (
-          <View
-            key={i}
-            pointerEvents="none"
-            style={{
-              position: "absolute",
-              left: `${t * 100}%`,
-              top: 9,
-              width: 1.5,
-              height: 10,
-              marginLeft: -0.75,
-              backgroundColor: colors.highlight,
-              opacity: 0.8,
-            }}
-          />
-        ))}
         <View
           pointerEvents="none"
           style={{

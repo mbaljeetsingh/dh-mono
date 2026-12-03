@@ -2,8 +2,9 @@
  * Now Playing (blueprint screens 6 and 7): full screen, always dark.
  *
  * Recitation: one big line at a time, the previous and next dimmed, or the
- * whole shabad with the lit line ("Line" / "Shabad"). Katha: the line being
- * explained ("Now explaining") and the chapter list.
+ * whole shabad with the lit line ("Line" / "Shabad"). Katha: the same stage,
+ * with the line being explained. The line or chapter list is a sheet opened
+ * from the button beside the transport; the seek bar has no tick marks.
  *
  * Always the dark palette, whatever the phone or the app is set to (AGENTS.md).
  * NativeWind classes follow Appearance, so colours here come from
@@ -21,13 +22,14 @@ import { player, playerStore, usePlayer } from "@/audio/player";
 import { Icon } from "@/components/icon";
 import { openShareMenu } from "@/hooks/use-share";
 import { longDate } from "@/utils/format-date";
-import { nextLineStart, previousLineStart, tickFractions } from "@/utils/timeline";
+import { nextLineStart, previousLineStart } from "@/utils/timeline";
 import { mmkv } from "@/utils/storage";
 
-import { KathaPanel } from "./katha-panel";
+import { KathaStage } from "./katha-stage";
 import { LineStage } from "./line-stage";
 import { SeekBar } from "./seek-bar";
 import { ShabadStage } from "./shabad-stage";
+import { StopListButton } from "./stop-list";
 
 const c = palettes.dark;
 
@@ -57,16 +59,8 @@ export function NowPlaying() {
     );
   }
 
-  const { day, kind, audio } = track;
+  const { day, kind } = track;
   const katha = kind === "katha";
-  const ticks = trusted
-    ? tickFractions(
-        katha
-          ? (audio.chapters ?? []).map((ch) => ch.start)
-          : (audio.lines ?? []).map((l) => l.start),
-        audio.durationSec ?? 0,
-      )
-    : [];
 
   return (
     <View
@@ -107,10 +101,10 @@ export function NowPlaying() {
       </View>
 
       <View className="flex-1">
-        {katha ? (
-          <KathaPanel day={day} />
-        ) : !trusted ? (
-          <Untimed day={day} />
+        {!trusted ? (
+          <Untimed day={day} katha={katha} />
+        ) : katha ? (
+          <KathaStage day={day} />
         ) : mode === "line" ? (
           <LineStage day={day} />
         ) : (
@@ -120,8 +114,12 @@ export function NowPlaying() {
 
       <View className="gap-3 px-6">
         <Caption day={day} katha={katha} />
-        <SeekBar ticks={ticks} colors={c} />
-        <Transport katha={katha} trusted={trusted} />
+        <SeekBar colors={c} />
+        <View className="flex-row items-center justify-between">
+          <StopListButton day={day} katha={katha} />
+          <Transport katha={katha} trusted={trusted} />
+          <View className="size-11" />
+        </View>
       </View>
     </View>
   );
@@ -199,7 +197,7 @@ function Transport({ katha, trusted }: { katha: boolean; trusted: boolean }) {
   };
 
   return (
-    <View className="flex-row items-center justify-center gap-10 pt-1">
+    <View className="flex-row items-center justify-center gap-8 pt-1">
       <Pressable
         accessibilityLabel={byLine ? "Previous line" : "Back 15 seconds"}
         onPress={back}
@@ -241,8 +239,10 @@ function Transport({ katha, trusted }: { katha: boolean; trusted: boolean }) {
   );
 }
 
-/** Timings that don't fit the file: say so, rather than light the wrong line. */
-function Untimed({ day }: { day: Day }) {
+/** No timings for this file (yet), or they don't fit it: say so, rather than light the wrong line. */
+function Untimed({ day, katha }: { day: Day; katha: boolean }) {
+  const audio = usePlayer((s) => s.track?.audio);
+  const hasTimings = !!(audio?.lines?.length || audio?.chapters?.length);
   const lastModified = usePlayer((s) => s.lastModified);
   return (
     <View className="flex-1 justify-center gap-4 px-8">
@@ -253,11 +253,13 @@ function Untimed({ day }: { day: Day }) {
         {day.verses[1]?.gurmukhi ?? day.verses[0]!.gurmukhi}
       </Text>
       <Text style={{ color: c.mutedForeground }} className="text-center text-sm">
-        {lastModified === null
-          ? "Couldn't check which recording is at the link, so lines won't light. The audio plays as it is."
-          : lastModified
-            ? "SGPC's file has changed since this day's line timings were made, so lines won't light. The audio plays as it is."
-            : "Checking the recording…"}
+        {lastModified === undefined
+          ? "Checking the recording…"
+          : !hasTimings
+            ? `${katha ? "Following the Katha line by line" : "Read-along"} isn't ready for this recording yet. The audio plays as usual.`
+            : lastModified === null
+              ? "Couldn't check which recording is at the link, so lines won't light. The audio plays as usual."
+              : "SGPC has put this recording up again since its timings were made, so lines won't light. The audio plays as usual."}
       </Text>
     </View>
   );

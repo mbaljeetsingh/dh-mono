@@ -11,6 +11,7 @@ import { player, trackFor, usePlayer } from "@/audio/player";
 import { Icon } from "@/components/icon";
 import { useSaved } from "@/hooks/use-saved";
 import { openShareMenu } from "@/hooks/use-share";
+import { useRecordingAvailable } from "@/hooks/use-recording-available";
 import { useColors } from "@/hooks/use-theme";
 import { cn } from "@/utils/cn";
 import type { TrackKind } from "@/utils/player-store";
@@ -67,6 +68,9 @@ function ListenButton({ day, kind }: { day: Day; kind: TrackKind }) {
   const starting = usePlayer((s) => s.playing && s.position === 0);
   const audio = recordingFor(day, kind);
   const label = kind === "recitation" ? "Hukamnama" : "Katha";
+  // Disabled, saying so, when SGPC doesn't have this day's file (yet).
+  const available = useRecordingAvailable(audio.url);
+  const missing = available === false && !active;
 
   const onPress = () => {
     if (active) return player.toggle();
@@ -79,10 +83,16 @@ function ListenButton({ day, kind }: { day: Day; kind: TrackKind }) {
     <Pressable
       accessibilityRole="button"
       accessibilityLabel={`${on ? "Pause" : "Play"} ${label}`}
+      accessibilityHint={
+        missing ? `Darbar Sahib hasn't put up the ${label} recording yet` : undefined
+      }
+      accessibilityState={{ disabled: missing }}
+      disabled={missing}
       onPress={onPress}
       className={cn(
         "h-10 flex-row items-center gap-2 rounded-full px-4",
         active ? "bg-primary" : "bg-muted active:bg-secondary",
+        missing && "opacity-50",
       )}
     >
       {on && starting ? (
@@ -103,7 +113,9 @@ function ListenButton({ day, kind }: { day: Day; kind: TrackKind }) {
       >
         {label}
       </Text>
-      {audio.durationSec ? (
+      {missing ? (
+        <Text className="text-xs text-muted-foreground">Not available yet</Text>
+      ) : audio.durationSec ? (
         <Text
           className={cn(
             "text-xs tabular-nums",

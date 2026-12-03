@@ -55,14 +55,6 @@ export function chapterAt(chapters: readonly Chapter[], t: number): Chapter | nu
   return i < 0 ? null : chapters[i]!;
 }
 
-/** Each start as a fraction of the duration, for the seek bar's ticks. Drops any past the end. */
-export function tickFractions(starts: readonly number[], duration: number): number[] {
-  if (!(duration > 0)) return [];
-  const seen = new Set<number>();
-  for (const s of starts) if (s >= 0 && s <= duration) seen.add(s / duration);
-  return [...seen];
-}
-
 /** Whether an Audio's timings (lines or Katha chapters) belong to the file at the URL now. */
 export function audioTimingsMatch(audio: Audio, currentLastModified: string | null | undefined) {
   return timingsMatch(audio, currentLastModified);

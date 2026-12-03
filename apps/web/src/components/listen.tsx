@@ -149,15 +149,22 @@ function Stage({ day, onOpenNowPlaying }: { day: Day; onOpenNowPlaying: () => vo
           <Maximize2 />
         </Button>
       </div>
-      {line ? (
-        <p lang="pa" className="font-gurmukhi text-[0.95rem] leading-snug font-semibold text-verse">
-          {line.gurmukhi}
-        </p>
-      ) : (
-        <p className="text-sm text-muted-foreground">
-          {failed ? "The recording couldn't be loaded." : `Sri Darbar Sahib, ${day.date}`}
-        </p>
-      )}
+      {/* Always two lines tall, whatever is in it, so the card never grows and shrinks
+          from line to line. */}
+      <div className="flex h-[2.6rem] items-center">
+        {line ? (
+          <p
+            lang="pa"
+            className="line-clamp-2 font-gurmukhi text-[0.95rem] leading-[1.3rem] font-semibold text-verse"
+          >
+            {line.gurmukhi}
+          </p>
+        ) : (
+          <p className="line-clamp-2 text-sm text-muted-foreground">
+            {failed ? "The recording couldn't be loaded." : `Sri Darbar Sahib, ${day.date}`}
+          </p>
+        )}
+      </div>
       <SeekBar label={`${LABELS[kind]} position`} />
       <Transport kind={kind} size="sm" />
     </div>

@@ -9,7 +9,6 @@ import {
   entryIndexAt,
   nextLineStart,
   previousLineStart,
-  tickFractions,
 } from "./timeline.ts";
 
 const day = parseDay(fixture);
@@ -54,13 +53,6 @@ describe("Katha chapters", () => {
   it("is the last chapter to start", () => {
     expect(chapterAt(katha.chapters!, 4)).toBeNull();
     expect(chapterAt(katha.chapters!, 20)?.verse).toBe(1);
-  });
-});
-
-describe("ticks", () => {
-  it("places each start once, as a fraction", () => {
-    expect(tickFractions([0, 50, 50, 100, 150], 100)).toEqual([0, 0.5, 1]);
-    expect(tickFractions([10], 0)).toEqual([]);
   });
 });
 

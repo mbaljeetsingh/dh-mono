@@ -1,7 +1,8 @@
 /**
  * The line sheet (blueprint screen 5): every translation and transliteration
  * of one line, each with its source named, and what can be done with the
- * line: play it from where it is first read, save it with a note, share it.
+ * line: play it where it is first read or where the Katha explains it, save it
+ * with a note, share it.
  */
 import { firstStartOf, type Day } from "@dh/core";
 import { useRef } from "react";
@@ -16,6 +17,7 @@ import { openShareMenu } from "@/hooks/use-share";
 import { useColors } from "@/hooks/use-theme";
 import { lineKey, NOTE_MAX } from "@/utils/saved";
 import { sourceName } from "@/utils/sources";
+import { clock } from "@/utils/timeline";
 
 /** Transliterations carry no source key in the Day: BaniDB makes them all. */
 const TRANSLITERATION_SOURCE = "BaniDB";
@@ -35,11 +37,18 @@ export function LineSheet({ day, index, vaak }: { day: Day; index: number; vaak:
   // else in a different recording. Before this day's recitation is loaded the
   // check hasn't run, so the button is on, and the check that runs as it
   // starts decides whether lines light.
+  // The same for the Katha's first chapter on this line ("Katha · 23:08").
   const recitation = day.audio.recitation;
   const start = recitation?.lines ? firstStartOf(recitation.lines, index) : null;
+  const kathaStart = day.audio.katha?.chapters?.find((ch) => ch.verse === index)?.start ?? null;
   const playable = usePlayer((s) => {
     if (start === null) return false;
     if (s.track?.day.date !== day.date || s.track.kind !== "recitation") return true;
+    return s.lastModified === undefined || s.trusted;
+  });
+  const kathaPlayable = usePlayer((s) => {
+    if (kathaStart === null) return false;
+    if (s.track?.day.date !== day.date || s.track.kind !== "katha") return true;
     return s.lastModified === undefined || s.trusted;
   });
 
@@ -74,15 +83,28 @@ export function LineSheet({ day, index, vaak }: { day: Day; index: number; vaak:
       </View>
 
       <View className="flex-row justify-center gap-2">
+        {/* Where this line is read, and where the Katha takes it up. */}
         {start !== null && !vaak ? (
           <Action
-            label="Play from here"
+            label={`Hukamnama ${clock(start)}`}
             sf="play.fill"
             md="play_arrow"
             disabled={!playable}
             onPress={() => {
               const track = trackFor(day, "recitation");
               if (track) player.open(track, { startAt: start });
+            }}
+          />
+        ) : null}
+        {kathaStart !== null && !vaak ? (
+          <Action
+            label={`Katha ${clock(kathaStart)}`}
+            sf="play.fill"
+            md="play_arrow"
+            disabled={!kathaPlayable}
+            onPress={() => {
+              const track = trackFor(day, "katha");
+              if (track) player.open(track, { startAt: kathaStart });
             }}
           />
         ) : null}

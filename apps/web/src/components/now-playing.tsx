@@ -116,21 +116,34 @@ function Stage({ day, kind }: { day: Day; kind: "recitation" | "katha" }) {
   }
 
   const current = index >= 0 ? stops[index]! : null;
-  const verse = current?.verse !== undefined ? day.verses[current.verse] : undefined;
+  // The Katha opens with the Giani reading the whole shabad (a labelled chapter with no one
+  // verse). Show the Rahao line for it, the shabad's centre, under a small caption, rather
+  // than an English label where the Gurbani goes.
+  const fullReading =
+    !!current?.label && current.verse === undefined && /in full/i.test(current.label);
+  const shownIndex =
+    current?.verse !== undefined ? current.verse : fullReading ? ([...rahao][0] ?? null) : null;
+  const verse = shownIndex !== null ? day.verses[shownIndex] : undefined;
+  const caption =
+    kind !== "katha" || !current
+      ? null
+      : current.verse !== undefined
+        ? "Now explaining"
+        : fullReading
+          ? "Reading the full shabad"
+          : current.label;
 
   return (
     <div className="mx-auto flex w-full max-w-3xl flex-1 flex-col justify-center gap-6 overflow-hidden px-6 text-center">
       <Dim day={day} stop={index >= 1 ? stops[index - 1]! : null} />
       <div aria-live="polite" className="flex min-h-[8rem] flex-col justify-center gap-3">
-        {kind === "katha" && verse && (
-          <p className="text-xs text-subtle-foreground">Now explaining</p>
-        )}
+        {caption && <p className="text-xs text-subtle-foreground">{caption}</p>}
         {verse ? (
           <>
             <Gurbani
               key={`${index}`}
               verse={verse}
-              rahao={rahao.has(current!.verse!)}
+              rahao={rahao.has(shownIndex!)}
               className="animate-in text-[calc(2rem*var(--gurbani-scale,1))] leading-snug duration-200 fade-in sm:text-[calc(2.5rem*var(--gurbani-scale,1))]"
             />
             {settings.english && verse.translations.en && (
@@ -139,9 +152,7 @@ function Stage({ day, kind }: { day: Day; kind: "recitation" | "katha" }) {
               </p>
             )}
           </>
-        ) : current?.label ? (
-          <p className="text-2xl font-semibold">{current.label}</p>
-        ) : (
+        ) : current?.label ? null : (
           <p className="text-muted-foreground">
             {kind === "recitation" ? "The reading begins shortly…" : "The Katha begins shortly…"}
           </p>
@@ -149,8 +160,8 @@ function Stage({ day, kind }: { day: Day; kind: "recitation" | "katha" }) {
       </div>
       <Dim day={day} stop={stops[index + 1] ?? null} />
       <p className="text-xs text-subtle-foreground">
-        {verse ? `Line ${current!.verse! + 1} of ${day.verses.length} · ` : ""}Ang {day.shabad.ang}{" "}
-        · {longDate(day.date)}
+        {current?.verse !== undefined ? `Line ${current.verse + 1} of ${day.verses.length} · ` : ""}
+        Ang {day.shabad.ang} · {longDate(day.date)}
       </p>
     </div>
   );
