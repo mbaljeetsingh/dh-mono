@@ -2,7 +2,56 @@
   "version": 1,
   "source": {},
   "resolved": {
-    "compatibility_date": "2026-02-24"
+    "compatibility_date": "2026-02-24",
+    "account_id": "0872c6363c3236de1d1024c5eddf96e0",
+    "d1_databases": [
+      {
+        "binding": "DB",
+        "database_name": "dh-web-db",
+        "database_id": "371c908a-bca3-4cbb-8e76-611def2a099d",
+        "migrations_dir": "./db/migrations"
+      }
+    ],
+    "kv_namespaces": [
+      {
+        "binding": "ISR_CACHE",
+        "id": "c23a65c77b224508966339baf816a074"
+      }
+    ],
+    "r2_buckets": [
+      {
+        "binding": "STORAGE",
+        "bucket_name": "dh-web-storage"
+      }
+    ],
+    "name": "dh-web",
+    "queues": {
+      "producers": [
+        {
+          "queue": "dh-web-push",
+          "binding": "QUEUE_PUSH"
+        }
+      ],
+      "consumers": [
+        {
+          "queue": "dh-web-push",
+          "max_batch_size": 10,
+          "max_retries": 5,
+          "max_concurrency": 2,
+          "retry_delay": 60
+        }
+      ]
+    },
+    "routes": [
+      {
+        "pattern": "hukamnama.app",
+        "custom_domain": true
+      },
+      {
+        "pattern": "www.hukamnama.app",
+        "custom_domain": true
+      }
+    ]
   },
-  "text": "{\n  \"compatibility_date\": \"2026-02-24\"\n}\n"
+  "text": "// void:published-traffic:v1:eyJ3b3JrZXJzX2RldiI6ZmFsc2UsInByZXZpZXdfdXJscyI6ZmFsc2UsInJvdXRlcyI6W3sicGF0dGVybiI6Imh1a2FtbmFtYS5hcHAiLCJjdXN0b21fZG9tYWluIjp0cnVlfSx7InBhdHRlcm4iOiJ3d3cuaHVrYW1uYW1hLmFwcCIsImN1c3RvbV9kb21haW4iOnRydWV9XX0\n// void:managed-queues:v1:eyJwcm9kdWNlckJpbmRpbmdzIjpbIlFVRVVFX1BVU0giXSwiY29uc3VtZXJRdWV1ZXMiOlsiZGgtd2ViLXB1c2giXSwiY29uc3VtZXJDb25jdXJyZW5jeVF1ZXVlcyI6WyJkaC13ZWItcHVzaCJdLCJwZW5kaW5nQ29uc3VtZXJSZW1vdmFscyI6W119\n{\n  \"compatibility_date\": \"2026-02-24\",\n  \"account_id\": \"0872c6363c3236de1d1024c5eddf96e0\",\n  \"d1_databases\": [\n    {\n      \"binding\": \"DB\",\n      \"database_name\": \"dh-web-db\",\n      \"database_id\": \"371c908a-bca3-4cbb-8e76-611def2a099d\",\n      \"migrations_dir\": \"./db/migrations\"\n    }\n  ],\n  \"kv_namespaces\": [\n    {\n      \"binding\": \"ISR_CACHE\",\n      \"id\": \"c23a65c77b224508966339baf816a074\"\n    }\n  ],\n  \"r2_buckets\": [\n    {\n      \"binding\": \"STORAGE\",\n      \"bucket_name\": \"dh-web-storage\"\n    }\n  ],\n  \"name\": \"dh-web\",\n  \"queues\": {\n    \"producers\": [\n      {\n        \"queue\": \"dh-web-push\",\n        \"binding\": \"QUEUE_PUSH\"\n      }\n    ],\n    \"consumers\": [\n      {\n        \"queue\": \"dh-web-push\",\n        \"max_batch_size\": 10,\n        \"max_retries\": 5,\n        \"max_concurrency\": 2,\n        \"retry_delay\": 60\n      }\n    ]\n  },\n  \"routes\": [\n    {\n      \"pattern\": \"hukamnama.app\",\n      \"custom_domain\": true\n    },\n    {\n      \"pattern\": \"www.hukamnama.app\",\n      \"custom_domain\": true\n    }\n  ]\n}\n"
 }
