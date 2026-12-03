@@ -82,7 +82,7 @@ export function LineSheet({ day, index, vaak }: { day: Day; index: number; vaak:
         ) : null}
       </View>
 
-      <View className="flex-row justify-center gap-2">
+      <View className="flex-row flex-wrap justify-center gap-2">
         {/* Where this line is read, and where the Katha takes it up. */}
         {start !== null && !vaak ? (
           <Action

@@ -1,5 +1,6 @@
 import { Dialog } from "@base-ui/react/dialog";
 import { XIcon } from "lucide-react";
+import { useRef } from "react";
 import type * as React from "react";
 
 import { Button } from "@/components/ui/button";
@@ -21,10 +22,15 @@ function SheetContent({
   closeLabel = "Close",
   ...props
 }: Dialog.Popup.Props & { side?: "bottom" | "right"; closeLabel?: string }) {
+  // Focus the panel itself on open: focusing its first button drew a focus ring that read
+  // as that button being picked.
+  const panel = useRef<HTMLDivElement>(null);
   return (
     <Dialog.Portal>
       <Dialog.Backdrop className="fixed inset-0 z-40 bg-black/40 transition-opacity duration-200 data-ending-style:opacity-0 data-starting-style:opacity-0" />
       <Dialog.Popup
+        ref={panel}
+        initialFocus={panel}
         className={cn(
           "fixed z-50 flex max-h-[88dvh] flex-col overflow-hidden bg-popover text-popover-foreground shadow-xl outline-none",
           "transition-[transform,opacity] duration-200 ease-out data-ending-style:opacity-0 data-starting-style:opacity-0",
