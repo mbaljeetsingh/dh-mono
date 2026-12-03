@@ -118,7 +118,7 @@ The poll and the archive merge an upload only when its `url` and `lastModified` 
 **Past days** (`src/pipeline/archive.ts`, `crons/archive.ts` every 10 minutes): works through `pending/` markers, `align` first, then `merge`, then `text`, newest dates first, 20 days a run.
 
 - Any date from 2002-01-01 to the newest day held opens: the page or `/api/days/<date>` builds a past day nobody has opened (BaniDB, then R2), and its audio plays straight from SGPC at once. "On this day" fetches each earlier year the same way, so it fills in as it's read.
-- `align`: a reader opened a past day whose recordings have no timings (the web calls `POST /api/days/<date>/prepare`), or the sweep reached it. The archive writes the day and starts `align.yml` for each recording without timings (at most 4 days a run). The marker stays until the timings are merged, or a day passes.
+- `align`: a reader opened a past day whose recordings have no timings (the web calls `POST /api/days/<date>/prepare`, which also starts `align.yml` at once while the site-wide budget of 12 an hour in D1 allows), or the sweep reached it. The archive writes the day and starts `align.yml` for each recording without timings (at most 4 days a run). The marker stays until the timings are merged, or a day passes. An upload for a past day is merged as it arrives; the open page checks every 30 s and lights the lines without a reload.
 - `merge`: the upload endpoint leaves one with each upload; the archive folds it into the past day.
 - `text`: backfill; writes the day's text and recordings.
 - The nightly sweep (19:00 UTC, 00:30 in Amritsar) queues the next 8 days for aligning and 200 for text, walking back from yesterday to 2002-01-01, and remembers where it stopped.
