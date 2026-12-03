@@ -6,7 +6,7 @@
 import { defineScheduled } from "void";
 
 import env from "../env.ts";
-import { githubDispatch } from "../src/pipeline/align-trigger.ts";
+import { githubDispatchFrom } from "../src/pipeline/align-trigger.ts";
 import { processPending, sweep } from "../src/pipeline/archive.ts";
 import { r2 } from "../src/pipeline/r2.ts";
 
@@ -21,14 +21,11 @@ export default defineScheduled(async (controller) => {
     console.log(`archive: sweep queued ${await sweep(r2, now)} past day(s)`);
   }
 
-  const dispatch =
-    env.GITHUB_DISPATCH_TOKEN && env.GITHUB_REPOSITORY
-      ? githubDispatch({
-          fetch,
-          token: env.GITHUB_DISPATCH_TOKEN,
-          repository: env.GITHUB_REPOSITORY,
-        })
-      : undefined;
+  const dispatch = githubDispatchFrom({
+    fetch,
+    token: env.GITHUB_DISPATCH_TOKEN,
+    repository: env.GITHUB_REPOSITORY,
+  });
   if (!dispatch)
     console.log("archive: aligner not started (GITHUB_DISPATCH_TOKEN or GITHUB_REPOSITORY unset)");
 

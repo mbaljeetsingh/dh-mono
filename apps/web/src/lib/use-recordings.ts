@@ -4,10 +4,11 @@
  * prerendered from another day.
  */
 import { type Audio, type Day, recordingFor } from "@dh/core";
+import { useRouter } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 
 import { checkRecordings } from "@/days";
-import type { TrackKind, Track } from "@/lib/player";
+import { getPlayerState, player, type TrackKind, type Track } from "@/lib/player";
 import { recordingState, type RecordingState } from "@/lib/recording";
 
 export type Recording = {
@@ -42,10 +43,38 @@ async function devCopy(date: string, kind: TrackKind, audio: Audio): Promise<str
 
 /**
  * A reader opened a past day whose recordings have no timings yet: ask for them. The
- * archive aligns it within minutes, for every later reader too. Fire and forget.
+ * aligner usually starts at once (the archive's next run otherwise), for every later
+ * reader too.
  */
-function askForTimings(date: string): void {
-  void fetch(`/api/days/${date}/prepare`, { method: "POST" }).catch(() => {});
+async function askForTimings(date: string): Promise<void> {
+  await fetch(`/api/days/${date}/prepare`, { method: "POST" }).catch(() => {});
+}
+
+/** How often, and for how long, an open page checks whether its read-along has arrived. */
+const WATCH_EVERY_MS = 30_000;
+const WATCH_FOR_MS = 25 * 60_000;
+
+/**
+ * Resolves once the day on the server carries timings for a recording that had none, so
+ * the page can reload its day and light the lines without the reader reloading. Gives up
+ * after WATCH_FOR_MS. `no-store`: the JSON is cached for other readers.
+ */
+async function timingsArrived(
+  date: string,
+  kinds: TrackKind[],
+  signal: AbortSignal,
+): Promise<boolean> {
+  const until = Date.now() + WATCH_FOR_MS;
+  while (Date.now() < until && !signal.aborted) {
+    await new Promise((r) => setTimeout(r, WATCH_EVERY_MS));
+    if (signal.aborted) return false;
+    const day = await fetch(`/api/days/${date}`, { cache: "no-store", signal })
+      .then((r) => (r.ok ? (r.json() as Promise<Day>) : null))
+      .catch(() => null);
+    if (day && kinds.some((k) => day.audio[k]?.lines?.length || day.audio[k]?.chapters?.length))
+      return true;
+  }
+  return false;
 }
 
 export function useRecordings(day: Day): Recordings {
@@ -58,9 +87,11 @@ export function useRecordings(day: Day): Recordings {
     return out;
   };
   const [recordings, setRecordings] = useState(initial);
+  const router = useRouter();
 
   useEffect(() => {
     let live = true;
+    const watch = new AbortController();
     setRecordings(initial());
     void (async () => {
       const check = await checkRecordings({ data: day.date }).catch(() => null);
@@ -75,18 +106,41 @@ export function useRecordings(day: Day): Recordings {
         }
         out[kind] = { kind, audio, state, url };
       }
-      if (check && day.date < check.today && Object.values(out).some((r) => r?.state === "untimed"))
-        askForTimings(day.date);
       if (live) setRecordings(out);
+      // Already playing this day: hand the player the timings it may have just gained.
+      const playing = getPlayerState().track;
+      const rec = playing?.date === day.date ? out[playing.kind] : undefined;
+      if (live && rec?.state === "timed" && !playing?.lines && !playing?.chapters)
+        player.open(trackFor(day, rec), { play: false });
+      // Untimed because nothing has been made for this file yet (not because SGPC put
+      // a file up again, which a new alignment also fixes): ask, then watch for it.
+      const waiting = KINDS.filter(
+        (k) => out[k]?.state === "untimed" && !out[k]?.audio.lines && !out[k]?.audio.chapters,
+      );
+      const untimed = KINDS.some((k) => out[k]?.state === "untimed");
+      if (check && day.date < check.today && untimed) {
+        await askForTimings(day.date);
+        if (waiting.length && (await timingsArrived(day.date, waiting, watch.signal)))
+          await router.invalidate();
+      }
     })();
     return () => {
       live = false;
+      watch.abort();
     };
-    // `initial` only matters for a new day.
+    // `initial` only matters for a new day, or the same day once its timings arrive.
     // oxlint-disable-next-line react-hooks/exhaustive-deps
-  }, [day.date]);
+  }, [day.date, timingsSignature(day)]);
 
   return recordings;
+}
+
+/** Changes when a recording of the day gains (or changes) timings. */
+function timingsSignature(day: Day): string {
+  return KINDS.map((k) => {
+    const a = day.audio[k];
+    return `${a?.lastModified ?? ""}:${a?.lines?.length ?? 0}:${a?.chapters?.length ?? 0}`;
+  }).join("|");
 }
 
 /** The player's track for a recording. Timings ride along only when they're trusted. */

@@ -10,7 +10,7 @@ import { Fragment, useEffect, useRef } from "react";
 
 import { litVerse, usePlayer } from "@/lib/player";
 import { isHeading, rahaoVerses } from "@/lib/shabad";
-import { sourceName } from "@/lib/sources";
+import { sourceName, translatorName } from "@/lib/sources";
 import { cn } from "@/lib/utils";
 
 /**
@@ -57,7 +57,7 @@ export function AngPage({
   return (
     <article
       ref={leaf}
-      className="ang-leaf mx-auto flex w-full max-w-[640px] flex-col gap-3 px-4 pt-7 pb-6 sm:px-10 sm:pt-8"
+      className="ang-leaf mx-auto flex w-full max-w-[640px] flex-col gap-3 px-4 pt-0 pb-6 sm:px-10"
     >
       <header className="flex flex-col items-center gap-2">
         <p className="shabad-info flex flex-wrap justify-center gap-x-2.5 font-gurmukhi text-sm font-medium text-muted-foreground">
@@ -153,8 +153,8 @@ export function AngPage({
       </div>
 
       <footer className="mt-2 flex flex-col items-center gap-0.5 text-center text-xs text-subtle-foreground">
-        {sources.en && (
-          <p className="t-en only-lines">English translation: {sourceName(sources.en)}</p>
+        {sources.en && translatorName(sources.en) && (
+          <p className="t-en only-lines">English translation: {translatorName(sources.en)}</p>
         )}
         {sources.pa && (
           <p className="t-pa only-lines">
@@ -258,9 +258,9 @@ function TranslationLine({
     >
       {t.text}
       {/* The footer names the page's main source; a verse from another source says so here. */}
-      {t.source !== main && (
+      {t.source !== main && translatorName(t.source) && (
         <span className="ml-1.5 font-sans text-[0.7rem] whitespace-nowrap text-subtle-foreground">
-          ({sourceName(t.source)})
+          ({translatorName(t.source)})
         </span>
       )}
     </p>

@@ -108,8 +108,9 @@ function Stage({ day, kind }: { day: Day; kind: "recitation" | "katha" }) {
     return (
       <div className="flex flex-1 flex-col items-center justify-center gap-2 px-6 text-center">
         <p className="max-w-md text-muted-foreground">
-          {kind === "recitation" ? "Read-along" : "Following the Katha line by line"} isn't ready
-          for this recording yet. The audio plays as usual.
+          {kind === "recitation" ? "Read-along" : "Following the Katha line by line"} is being
+          prepared for this recording. The lines light here once it's ready, usually within minutes;
+          the audio plays as usual.
         </p>
       </div>
     );

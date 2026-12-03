@@ -191,4 +191,37 @@ describe("handlePrepare", () => {
     for (const date of ["2026-12-03", "2027-01-01", "2001-12-31", "yesterday"])
       expect((await post(date)).status).toBe(404);
   });
+
+  it("starts the aligner straight away while the budget allows, once per file", async () => {
+    const { store } = memory();
+    const dispatch = vi.fn(async () => {});
+    const prepare = (allowed: boolean) =>
+      handlePrepare(new Request("https://x/api/days/x/prepare", { method: "POST" }), DATE, {
+        store,
+        now: NOW,
+        fetch: fakeFetch() as unknown as typeof fetch,
+        dispatch,
+        startNow: async () => allowed,
+      });
+    expect(await (await prepare(true)).json()).toEqual({ queued: DATE, started: ["recitation"] });
+    expect(dispatch).toHaveBeenCalledWith(DATE, "recitation");
+    // Asked again: already requested for this file, so nothing new starts.
+    expect(await (await prepare(true)).json()).toEqual({ queued: DATE, started: [] });
+    expect(dispatch).toHaveBeenCalledTimes(1);
+    // Over budget: queued for the archive only.
+    const over = memory();
+    const res = await handlePrepare(
+      new Request("https://x/api/days/x/prepare", { method: "POST" }),
+      DATE,
+      {
+        store: over.store,
+        now: NOW,
+        fetch: fakeFetch() as unknown as typeof fetch,
+        dispatch,
+        startNow: async () => false,
+      },
+    );
+    expect(await res.json()).toEqual({ queued: DATE, started: [] });
+    expect(over.files.has(pendingKey("align", DATE))).toBe(true);
+  });
 });

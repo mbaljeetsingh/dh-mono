@@ -16,7 +16,7 @@ import { updateSettings, useSettings } from "@/lib/use-settings";
 
 /** The old app's six toggles, with its names and in its order. */
 const READING: { key: keyof Settings; label: string; hint?: string }[] = [
-  { key: "english", label: "English translation", hint: "BaniDB" },
+  { key: "english", label: "English translation" },
   { key: "punjabi", label: "Punjabi translation", hint: "Prof. Sahib Singh" },
   { key: "hindiTranslit", label: "Hindi transliteration" },
   { key: "englishTranslit", label: "English transliteration" },

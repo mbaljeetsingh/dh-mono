@@ -2,7 +2,8 @@
  * PUT /api/timings/<date>/<kind>: where align.yml leaves its output. Stores it as
  * `timings/<date>/<kind>.json`, plus a `pending/merge/<date>` marker so the archive folds
  * it into a past day (today's day is the poll's, which merges it on its next run). Never
- * writes a day itself (see timings.ts). Authenticated with ALIGNER_TOKEN; with no token configured it refuses.
+ * writes a day itself (see timings.ts): `merge`, when given, is the archive's
+ * `mergePastDay`, run now so a reader waiting on a past day sees its lines light sooner. Authenticated with ALIGNER_TOKEN; with no token configured it refuses.
  */
 import { markPending } from "./archive.ts";
 import { isKind, timingsKey, timingsProblems } from "./timings.ts";
@@ -17,7 +18,12 @@ export interface TimingsBucket {
 export async function handleTimingsUpload(
   request: Request,
   params: { date: string; kind: string },
-  deps: { token: string | undefined; bucket: TimingsBucket; now?: Date },
+  deps: {
+    token: string | undefined;
+    bucket: TimingsBucket;
+    now?: Date;
+    merge?: (date: string) => Promise<unknown>;
+  },
 ): Promise<Response> {
   if (request.method !== "PUT") return new Response(null, { status: 405 });
   if (!deps.token) return Response.json({ error: "uploads are not configured" }, { status: 503 });
@@ -41,6 +47,8 @@ export async function handleTimingsUpload(
 
   await deps.bucket.put(timingsKey(date, kind), JSON.stringify(raw));
   await markPending(deps.bucket, "merge", date, deps.now ?? new Date());
+  // Best effort: the marker above makes the archive merge it anyway.
+  await deps.merge?.(date).catch((error) => console.log(`upload: merge ${date} later: ${error}`));
   return Response.json({ stored: timingsKey(date, kind) }, { status: 201 });
 }
 

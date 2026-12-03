@@ -16,7 +16,7 @@ import {
 import { dayUrl } from "@/lib/deep-link";
 import { rahaoVerses } from "@/lib/shabad";
 import { lineShare, withLink } from "@/lib/share";
-import { sourceName } from "@/lib/sources";
+import { translatorName } from "@/lib/sources";
 import { explanationsOf, formatTime, readingsOf } from "@/lib/timeline";
 import type { Recording, Recordings } from "@/lib/use-recordings";
 import { useSettings } from "@/lib/use-settings";
@@ -28,7 +28,8 @@ const TRANSLATIONS = [
   { key: "es", label: "Español", lang: "es" },
 ] as const;
 
-// Transliterations carry no source key in the Day file; they all come from BaniDB.
+// Transliterations carry no source key in the Day file; they all come from BaniDB, which
+// the page footer names once.
 const TRANSLITERATIONS = [
   { key: "en", label: "English transliteration", lang: "en" },
   { key: "hi", label: "Hindi transliteration", lang: "hi" },
@@ -137,8 +138,8 @@ function LineBody({
                     className={key === "pa" ? "font-gurmukhi" : undefined}
                   >
                     {label}
-                  </span>{" "}
-                  · {sourceName(t.source)}
+                  </span>
+                  {translatorName(t.source) && ` · ${translatorName(t.source)}`}
                 </dt>
                 <dd lang={lang} className={key === "pa" ? "font-gurmukhi text-teeka" : undefined}>
                   {t.text}
@@ -151,7 +152,7 @@ function LineBody({
             if (!text) return null;
             return (
               <div key={`tr-${key}`} className="flex flex-col gap-0.5">
-                <dt className="text-xs text-subtle-foreground">{label} · BaniDB</dt>
+                <dt className="text-xs text-subtle-foreground">{label}</dt>
                 <dd
                   lang={lang}
                   dir={key === "ur" ? "rtl" : undefined}

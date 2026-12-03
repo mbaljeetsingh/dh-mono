@@ -153,18 +153,55 @@ export function previousDate(date: string): string {
 }
 
 /**
- * POST /api/days/<date>/prepare: a reader opened a past day. Queues it for aligning (and,
- * if we don't hold it yet, for writing). Asking twice is harmless, and the archive starts at
- * most a few alignments per run, so this can't flood the aligner. No accounts, no body.
+ * POST /api/days/<date>/prepare: a reader opened a past day whose recordings have no
+ * timings. Queues it for aligning (the archive's 10-minute run is the fallback) and, while
+ * the site-wide budget allows (`startNow`, a few an hour), starts align.yml straight away,
+ * so read-along is ready minutes after the reader presses play rather than after the next
+ * archive run. Each file is still aligned only once (`requestAlignments`). No accounts, no
+ * body; asking twice is harmless.
  */
 export async function handlePrepare(
   request: Request,
   date: string,
-  deps: { store: Pick<DayStore, "put">; now: Date },
+  deps: {
+    store: Required<DayStore>;
+    now: Date;
+    fetch?: typeof globalThis.fetch;
+    dispatch?: Dispatch;
+    startNow?: () => Promise<boolean>;
+  },
 ): Promise<Response> {
   if (request.method !== "POST") return new Response(null, { status: 405 });
   if (!isPastDate(date, deps.now))
     return Response.json({ error: "not a past date" }, { status: 404 });
   await markPending(deps.store, "align", date, deps.now);
-  return Response.json({ queued: date }, { status: 202 });
+  let started: string[] = [];
+  if (deps.dispatch && deps.fetch && deps.startNow && (await deps.startNow())) {
+    try {
+      const today = (await readDay(deps.store, TODAY_KEY))?.date;
+      const result =
+        today && date >= today ? null : await refreshDay(date, { ...deps, fetch: deps.fetch });
+      if (result && !result.missing)
+        started = await requestAlignments(result.day, deps.store, deps.dispatch);
+    } catch (error) {
+      // GitHub or BaniDB unreachable: the marker stays, and the archive tries again.
+      console.log(`prepare: ${date} not started now: ${String(error)}`);
+    }
+  }
+  return Response.json({ queued: date, started }, { status: 202 });
+}
+
+/**
+ * Fold uploaded timings into a past day as they arrive (the upload endpoint calls this),
+ * rather than at the archive's next run. Today's day is the poll's alone, so it's left to
+ * the poll. The `pending/merge` marker stays as the fallback.
+ */
+export async function mergePastDay(
+  date: string,
+  deps: { store: Required<DayStore>; fetch: typeof globalThis.fetch; now: Date },
+): Promise<boolean> {
+  const today = (await readDay(deps.store, TODAY_KEY))?.date ?? amritsarDate(deps.now);
+  if (date >= today) return false;
+  const result = await refreshDay(date, deps);
+  return !result.missing && result.wrote;
 }

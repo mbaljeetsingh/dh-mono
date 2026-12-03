@@ -226,17 +226,26 @@ function PageShare({ page }: { page: DayPage }) {
   );
 }
 
+/** Years shown before "Show all": each one not held yet costs a BaniDB call (once, ever). */
+const RECENT_YEARS = 5;
+
 /**
- * The same date in every earlier year, newest first, each with its shabad. Years not held
- * yet are fetched here, two at a time (each request builds that day on the server), so the
- * list fills in as it's read; a year BaniDB has nothing for drops out.
+ * The same date in earlier years, newest first, each with its shabad. Years not held yet
+ * are fetched here, two at a time (each request builds that day on the server and keeps it
+ * in R2), so the list fills in as it's read; a year BaniDB has nothing for drops out.
+ * BaniDB has no batch call, so only the recent years load until the reader asks for all.
  */
 function OnThisDay({ days }: { days: DaySummary[] }) {
   const [loaded, setLoaded] = useState<Record<string, DaySummary | null>>({});
+  const [all, setAll] = useState(false);
   const date = days[0]?.date.slice(4);
+  useEffect(() => setAll(false), [date]);
   useEffect(() => {
-    setLoaded({});
-    const queue = days.filter((d) => d.ang === undefined).map((d) => d.date);
+    if (!all) setLoaded({});
+    const queue = days
+      .slice(0, all ? undefined : RECENT_YEARS)
+      .filter((d) => d.ang === undefined && !(d.date in loaded))
+      .map((d) => d.date);
     let live = true;
     const worker = async () => {
       for (let next = queue.shift(); next && live; next = queue.shift()) {
@@ -254,9 +263,10 @@ function OnThisDay({ days }: { days: DaySummary[] }) {
       live = false;
     };
     // oxlint-disable-next-line react-hooks/exhaustive-deps
-  }, [date]);
+  }, [date, all]);
 
   const rows = days
+    .slice(0, all ? undefined : RECENT_YEARS)
     .map((d) => (d.ang === undefined && d.date in loaded ? loaded[d.date] : d))
     .filter((d): d is DaySummary => d !== null);
   if (rows.length === 0) return null;
@@ -274,9 +284,10 @@ function OnThisDay({ days }: { days: DaySummary[] }) {
             <Link
               to="/$date"
               params={{ date: d.date }}
-              className="flex gap-3 rounded-md px-1.5 py-1.5 hover:bg-accent focus-visible:ring-2 focus-visible:ring-ring/50 focus-visible:outline-none"
+              className="flex items-baseline gap-3 rounded-md px-1.5 py-1.5 hover:bg-accent focus-visible:ring-2 focus-visible:ring-ring/50 focus-visible:outline-none"
             >
-              <span className="text-xs font-semibold text-subtle-foreground tabular-nums">
+              {/* items-baseline: the year sits on the "Ang …" line, not above it. */}
+              <span className="w-8 shrink-0 text-xs font-semibold text-subtle-foreground tabular-nums">
                 {d.date.slice(0, 4)}
               </span>
               {d.ang === undefined ? (
@@ -299,6 +310,11 @@ function OnThisDay({ days }: { days: DaySummary[] }) {
           </li>
         ))}
       </ul>
+      {!all && days.length > RECENT_YEARS && (
+        <Button variant="ghost" size="sm" className="self-start" onClick={() => setAll(true)}>
+          Show all {days.length} years
+        </Button>
+      )}
     </section>
   );
 }

@@ -73,3 +73,14 @@ export function githubDispatch(opts: {
       );
   };
 }
+
+/** The dispatcher when both GitHub values are set, else undefined (the aligner is off). */
+export function githubDispatchFrom(opts: {
+  fetch: typeof globalThis.fetch;
+  token: string | undefined;
+  repository: string | undefined;
+}): Dispatch | undefined {
+  return opts.token && opts.repository
+    ? githubDispatch({ fetch: opts.fetch, token: opts.token, repository: opts.repository })
+    : undefined;
+}

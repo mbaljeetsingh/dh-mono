@@ -218,8 +218,10 @@ export const player = {
         };
         a.addEventListener("loadedmetadata", seek, { once: true });
       }
-    } else if (at !== undefined) {
-      this.seek(at);
+    } else {
+      // The same file with timings that arrived since it started: keep playing, light lines.
+      set({ track });
+      if (at !== undefined) this.seek(at);
     }
     if (play) this.play();
   },

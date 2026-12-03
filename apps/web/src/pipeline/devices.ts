@@ -11,6 +11,7 @@ import { z } from "zod";
 
 import { devices, rateLimits } from "../../db/schema.ts";
 import { isTimeZone, parseAlertTime } from "./alerts.ts";
+import { takeSlot } from "./rate-limit.ts";
 
 const MAX_BODY = 2048;
 const LIMIT = 30;
@@ -104,20 +105,7 @@ export async function handleDevices(request: Request): Promise<Response> {
 /** One more request from this client this hour, if it is under the limit. */
 async function allow(request: Request, now = Date.now()): Promise<boolean> {
   const ip = request.headers.get("cf-connecting-ip") ?? "local";
-  const key = `devices:${await hash(ip)}`;
-  const windowStart = Math.floor(now / 1000 / WINDOW_SEC) * WINDOW_SEC;
-  const [row] = await db
-    .insert(rateLimits)
-    .values({ key, windowStart, count: 1 })
-    .onConflictDoUpdate({
-      target: rateLimits.key,
-      set: {
-        count: sql`CASE WHEN ${rateLimits.windowStart} = ${windowStart} THEN ${rateLimits.count} + 1 ELSE 1 END`,
-        windowStart,
-      },
-    })
-    .returning({ count: rateLimits.count });
-  return (row?.count ?? 1) <= LIMIT;
+  return takeSlot(`devices:${await hash(ip)}`, LIMIT, WINDOW_SEC, now);
 }
 
 /** Counters from finished windows; the 15-minute alerts cron clears them. */
