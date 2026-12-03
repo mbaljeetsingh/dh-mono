@@ -1,4 +1,7 @@
-/** Any day, opened from the Calendar or Saved: fetched on first open, then kept on the phone. */
+/**
+ * Any day, opened from the Calendar, Saved or a hukamnama.app/YYYY-MM-DD link (with its
+ * `?line=` and `?t=`): fetched on first open, then kept on the phone.
+ */
 import { Stack, useLocalSearchParams } from "expo-router";
 import { ScrollView, Text, View } from "react-native";
 
@@ -7,10 +10,12 @@ import { AngSkeleton } from "@/components/ang-skeleton";
 import { useDayLookup } from "@/hooks/use-day";
 import { usePageMode } from "@/hooks/use-page-mode";
 import { DayView } from "@/screens/day/day-view";
+import { searchFromParams } from "@/utils/deep-link";
 import { shortDate } from "@/utils/format-date";
 
 export default function DayRoute() {
-  const { date } = useLocalSearchParams<{ date: string }>();
+  const params = useLocalSearchParams<{ date: string }>();
+  const { date } = params;
   const { day, status } = useDayLookup(date);
   const [mode] = usePageMode();
 
@@ -44,7 +49,7 @@ export default function DayRoute() {
   return (
     <View className="flex-1 bg-background">
       <Stack.Screen options={{ title: shortDate(day.date) }} />
-      <DayView day={day} dayRef={day.date} mode={mode} />
+      <DayView day={day} dayRef={day.date} mode={mode} link={searchFromParams(params)} />
     </View>
   );
 }

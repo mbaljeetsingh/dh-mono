@@ -1,0 +1,6 @@
+# Cloudflare's static-asset headers (Void's framework deploy reads this file; void.config.ts
+# routing.headers don't reach a TanStack Start app's static files).
+# The app-links file has no extension, so it would go out as octet-stream; Apple's CDN
+# fetches it and expects JSON.
+/.well-known/apple-app-site-association
+  Content-Type: application/json

@@ -6,17 +6,21 @@
  * While its audio plays, the verse being read lights and is kept in view,
  * unless the reader has just scrolled themselves. Below a dated day, "On this day" lists
  * the same date in earlier years.
+ *
+ * Opened from a hukamnama.app link, it does what the web page does with the link's
+ * `?line=` and `?t=`: scrolls to and marks the line, and cues the recording there.
  */
-import type { Day } from "@dh/core";
-import { useEffect, useRef, type ComponentRef, type ReactNode } from "react";
+import { cueFor, type Day, type DaySearch } from "@dh/core";
+import { useEffect, useRef, useState, type ComponentRef, type ReactNode } from "react";
 import { ScrollView, Text, View, useWindowDimensions } from "react-native";
 
-import { useLitVerse, usePlayer } from "@/audio/player";
+import { cueLink, useLitVerse, usePlayer } from "@/audio/player";
 import { AngMeta, AngPage } from "@/components/ang-page";
 import { VerseWords } from "@/components/gurbani";
 import type { DayRef } from "@/hooks/use-day";
 import type { PageMode } from "@/hooks/use-page-mode";
 import { useReadingSettings } from "@/hooks/use-reading-settings";
+import { linkKey } from "@/utils/deep-link";
 import { istTime } from "@/utils/format-date";
 import { isHeading, rahaoVerses } from "@/utils/verse-roles";
 
@@ -28,12 +32,16 @@ import { VerseLine } from "./verse-line";
 /** After the reader scrolls, leave the page where they put it for this long. */
 const HANDS_OFF_MS = 4000;
 
+/** Time for a freshly opened page to lay out before a link's line is measured. */
+const LAYOUT_MS = 300;
+
 export function DayView({
   day,
   dayRef,
   mode,
   vaak = false,
   above,
+  link = {},
 }: {
   day: Day;
   dayRef: DayRef;
@@ -41,6 +49,8 @@ export function DayView({
   vaak?: boolean;
   /** Anything to set above the page (the Vaak's "Take another"). */
   above?: ReactNode;
+  /** A link's `?line=`, `?t=` and `audio=`, acted on once per link. */
+  link?: DaySearch;
 }) {
   const [settings] = useReadingSettings();
   const lit = useLitVerse(day);
@@ -51,6 +61,9 @@ export function DayView({
   const content = useRef<ComponentRef<typeof View>>(null);
   const lines = useRef(new Map<number, ComponentRef<typeof View>>());
   const touchedAt = useRef(0);
+  const linkDone = useRef<string | null>(null);
+  const cueDone = useRef<string | null>(null);
+  const [pointed, setPointed] = useState<{ verse: number; at: number } | null>(null);
 
   const rahao = rahaoVerses(day.verses);
   const hasHeading = isHeading(day.verses, 0);
@@ -65,6 +78,44 @@ export function DayView({
       scroll.current?.scrollTo({ y: Math.max(0, y - height * 0.3), animated: true });
     });
   }, [lit, playing, mode, height]);
+
+  // A link: Today and a day's screen stay mounted, so each link is acted on once, and
+  // again for the next one. Keyed by the day too: Today can move on from the phone's copy
+  // to a newer day just after a link lands, and the link means the newer one.
+  const key = linkKey(day.date, link);
+  const cue = key ? cueFor(day, link) : null;
+
+  // A line becomes a time only through the timings, which may reach a held day after it
+  // opens (the day is fetched again for them): the audio is cued once they are here, as
+  // the web cues once the recording is known.
+  const cueKey = key && cue?.at != null ? `${key}@${cue.at}` : null;
+  useEffect(() => {
+    if (!cue || !cueKey || cueDone.current === cueKey) return;
+    cueDone.current = cueKey;
+    void cueLink(day, cue, link.t !== undefined);
+    // oxlint-disable-next-line react-hooks/exhaustive-deps
+  }, [cueKey]);
+
+  useEffect(() => {
+    if (!key || linkDone.current === key) return;
+    linkDone.current = key;
+    if (cue?.verse == null) return;
+    const verse = cue.verse;
+    setPointed({ verse, at: Date.now() });
+    // As on the web, only the Lines view scrolls to it: Page is one block of text, with
+    // no line of its own to measure.
+    if (mode !== "lines") return;
+    const timer = setTimeout(() => {
+      const line = lines.current.get(verse);
+      if (!line || !content.current) return;
+      line.measureLayout(content.current, (_x, y) => {
+        // Centred, as the web's scrollIntoView({ block: "center" }).
+        scroll.current?.scrollTo({ y: Math.max(0, y - height * 0.4), animated: true });
+      });
+    }, LAYOUT_MS);
+    return () => clearTimeout(timer);
+    // oxlint-disable-next-line react-hooks/exhaustive-deps
+  }, [key]);
 
   return (
     <ScrollView
@@ -106,6 +157,7 @@ export function DayView({
                   rahao={rahao.has(i)}
                   heading={hasHeading && i === 0}
                   lit={lit === i}
+                  pointedAt={pointed?.verse === i ? pointed.at : undefined}
                 />
               ))}
             </View>

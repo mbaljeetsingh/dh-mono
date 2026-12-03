@@ -6,7 +6,7 @@
  * anything plays. Read `verse`, `chapter` or `playing`; read `position` only
  * where a clock or seek bar is drawn.
  */
-import { recordingFor, type Day } from "@dh/core";
+import { recordingFor, type Cue, type Day } from "@dh/core";
 import { useStore } from "zustand";
 
 import { longDate } from "@/utils/format-date";
@@ -17,6 +17,7 @@ import {
   type TrackKind,
 } from "@/utils/player-store";
 import { mmkv } from "@/utils/storage";
+import { audioTimingsMatch } from "@/utils/timeline";
 
 import { createNativeAudioDriver } from "./driver";
 
@@ -65,6 +66,23 @@ export const playerStore = createPlayerStore({
 
 export function usePlayer<T>(selector: (state: PlayerState) => T): T {
   return useStore(playerStore, selector);
+}
+
+/**
+ * A link's `?t=` or `?line=` (Cue): the recording loaded at that moment, paused, as the
+ * web cues it rather than plays it. Only when SGPC has the file, and for a line only when
+ * the timings belong to it, since the line's time comes from them. Never over something
+ * playing: the link points somewhere, it doesn't interrupt.
+ */
+export async function cueLink(day: Day, cue: Cue, exact: boolean): Promise<void> {
+  if (cue.at === null) return;
+  const track = trackFor(day, cue.kind);
+  if (!track) return;
+  const res = await fetch(track.url, { method: "HEAD" }).catch(() => null);
+  if (!res?.ok) return;
+  if (!exact && !audioTimingsMatch(track.audio, res.headers.get("last-modified"))) return;
+  if (playerStore.getState().playing) return;
+  playerStore.getState().open(track, { startAt: cue.at, play: false });
 }
 
 /** Actions never change identity, so reading them causes no re-renders. */

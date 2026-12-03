@@ -1,0 +1,22 @@
+{
+  "applinks": {
+    "details": [
+      {
+        "appIDs": [
+          "QWB397TGN2.com.beejaysoft.hukamnama"
+        ],
+        "components": [
+          {
+            "/": "/"
+          },
+          {
+            "/": "/????-??-??"
+          },
+          {
+            "/": "/????-??-??/"
+          }
+        ]
+      }
+    ]
+  }
+}

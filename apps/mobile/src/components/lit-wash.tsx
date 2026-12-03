@@ -10,7 +10,14 @@
  * reads as a glitch on sparse timings).
  */
 import { LinearGradient } from "expo-linear-gradient";
-import Animated, { useAnimatedStyle, useDerivedValue, withTiming } from "react-native-reanimated";
+import { useEffect } from "react";
+import Animated, {
+  useAnimatedStyle,
+  useDerivedValue,
+  useSharedValue,
+  withDelay,
+  withTiming,
+} from "react-native-reanimated";
 
 import type { Palette } from "@dh/tokens/colors";
 
@@ -47,5 +54,43 @@ export function LitWash({ lit, colors }: { lit: boolean; colors: Palette }) {
         style={{ flex: 1 }}
       />
     </Animated.View>
+  );
+}
+
+/** The web's mark for a line a link points at: a ring held, then faded over 2.4 s. */
+const POINTED_HOLD_MS = 960;
+const POINTED_FADE_MS = 1440;
+
+/**
+ * A line a link (`?line=`) pointed at, marked as the web marks it, so the eye finds it after
+ * the scroll. `at` changes with each link. Reanimated follows Reduce Motion (the ring then
+ * goes at once), as the web drops the animation.
+ */
+export function PointedRing({ at, colors }: { at: number | undefined; colors: Palette }) {
+  const opacity = useSharedValue(0);
+  useEffect(() => {
+    if (at === undefined) return;
+    opacity.value = 1;
+    opacity.value = withDelay(POINTED_HOLD_MS, withTiming(0, { duration: POINTED_FADE_MS }));
+  }, [at, opacity]);
+  const style = useAnimatedStyle(() => ({ opacity: opacity.value }));
+
+  return (
+    <Animated.View
+      pointerEvents="none"
+      style={[
+        {
+          position: "absolute",
+          top: 0,
+          bottom: 0,
+          left: 0,
+          right: 0,
+          borderRadius: 6,
+          borderWidth: 2,
+          borderColor: colors.highlight,
+        },
+        style,
+      ]}
+    />
   );
 }

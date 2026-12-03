@@ -1,4 +1,5 @@
 /** Today (blueprint screens 4 and 4b): the newest Hukamnama, with the date as its title. */
+import type { DaySearch } from "@dh/core";
 import { Link } from "expo-router";
 import { Pressable, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
@@ -11,7 +12,7 @@ import { longDate, shortDate } from "@/utils/format-date";
 
 import { DayView } from "./day/day-view";
 
-export function Today() {
+export function Today({ link }: { link?: DaySearch }) {
   const day = useToday();
   const [mode] = usePageMode();
   const colors = useColors();
@@ -32,7 +33,7 @@ export function Today() {
           </Pressable>
         </Link>
       </View>
-      <DayView day={day} dayRef={day.date} mode={mode} />
+      <DayView day={day} dayRef={day.date} mode={mode} link={link} />
     </View>
   );
 }

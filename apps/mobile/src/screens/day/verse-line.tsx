@@ -8,7 +8,7 @@ import type { ComponentRef, Ref } from "react";
 import { Pressable, Text, View } from "react-native";
 
 import { VerseWords } from "@/components/gurbani";
-import { LitWash } from "@/components/lit-wash";
+import { LitWash, PointedRing } from "@/components/lit-wash";
 import type { DayRef } from "@/hooks/use-day";
 import { useColors } from "@/hooks/use-theme";
 import type { ReadingSettings } from "@/utils/reading-settings";
@@ -22,6 +22,7 @@ export function VerseLine({
   rahao,
   heading,
   lit,
+  pointedAt,
 }: {
   ref?: Ref<ComponentRef<typeof View>>;
   dayRef: DayRef;
@@ -31,6 +32,8 @@ export function VerseLine({
   rahao: boolean;
   heading: boolean;
   lit: boolean;
+  /** When a link (`?line=`) pointed at this line, so it is marked once more for each link. */
+  pointedAt?: number;
 }) {
   const colors = useColors();
   const size = heading ? Math.round(settings.textSize * 0.8) : settings.textSize;
@@ -41,6 +44,7 @@ export function VerseLine({
   return (
     <View ref={ref}>
       <LitWash lit={lit} colors={colors} />
+      <PointedRing at={pointedAt} colors={colors} />
       <Link
         href={{ pathname: "/line/[verse]", params: { verse: String(index), day: dayRef } }}
         asChild
