@@ -72,9 +72,9 @@ describe("audioTimingsMatch", () => {
   });
 
   it("applies the same rule to Katha chapters, which have no lines", () => {
-    expect(audioTimingsMatch(katha, "Tue, 01 Dec 2026 03:57:05 GMT")).toBe(true);
+    expect(audioTimingsMatch(katha, "Tue, 01 Dec 2026 03:56:59 GMT")).toBe(true);
     expect(audioTimingsMatch(katha, "Wed, 02 Dec 2026 03:47:00 GMT")).toBe(false);
-    expect(audioTimingsMatch({ url: katha.url }, "Tue, 01 Dec 2026 03:57:05 GMT")).toBe(false);
+    expect(audioTimingsMatch({ url: katha.url }, "Tue, 01 Dec 2026 03:56:59 GMT")).toBe(false);
   });
 });
 

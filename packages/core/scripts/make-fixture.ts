@@ -47,14 +47,14 @@ const day = dayFromBaniDb(banidb, {
   publishedAt: "2026-12-01T00:01:00+00:00",
   audio: {
     recitation: {
-      url: "https://hs.sgpc.net/uploadhukamnama/hukamnama.mp3",
+      url: "https://hs.sgpc.net/hukamnamaaudio/SGPCNET011226.mp3",
       lastModified: "2026-12-01T00:33:57+00:00",
       durationSec: probe.hdur,
       lines,
     },
     katha: {
-      url: "https://hs.sgpc.net/uploadkatha/katha.mp3",
-      lastModified: "2026-12-01T03:57:05+00:00",
+      url: "https://hs.sgpc.net/kathaaudio/katha011226.mp3",
+      lastModified: "2026-12-01T03:56:59+00:00",
       durationSec: probe.kdur,
       chapters,
     },

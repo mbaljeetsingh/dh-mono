@@ -24,9 +24,9 @@ def iso(http_date):
 
 def fetch(src, workdir):
     """(local mp3 path, lastModified or None). Last-Modified is read off the
-    same GET that brings the bytes, never a separate HEAD: SGPC overwrites the
-    file at the same URL every day, and a HEAD could describe a different file
-    from the one downloaded a moment later."""
+    same GET that brings the bytes, never a separate HEAD: SGPC sometimes
+    uploads a day's file again, and a HEAD could describe a different file from
+    the one downloaded a moment later."""
     if not src.startswith(("http://", "https://")):
         return src, None
     path = os.path.join(workdir, os.path.basename(src.split("?")[0]) or "audio.mp3")

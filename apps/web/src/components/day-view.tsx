@@ -28,7 +28,7 @@ export function DayView({ page, search }: { page: DayPage; search: DaySearch }) 
   const { day, dates } = page;
   const settings = useSettings();
   useSettingsSync();
-  const recordings = useRecordings(day, page.recordingsAreToday);
+  const recordings = useRecordings(day);
   const [sheetVerse, setSheetVerse] = useState<number | null>(null);
   const [nowPlaying, setNowPlaying] = useState(false);
   const cue = cueFor(day, search);

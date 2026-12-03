@@ -65,8 +65,8 @@ export function ListenPanel({
         </p>
       ) : !any ? (
         <p className="text-sm text-muted-foreground">
-          Darbar Sahib replaces the recitation and Katha every morning, so they can be played on the
-          day only.
+          Darbar Sahib's recordings for this day aren't available. Today's are usually up by about 6
+          AM in Amritsar, and the Katha a few hours later.
         </p>
       ) : (
         <ul className="flex flex-col gap-2">

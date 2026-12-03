@@ -1,10 +1,10 @@
+import { sgpcAudioUrl } from "@dh/core";
 import { describe, expect, it } from "vite-plus/test";
 
-import { AUDIO_URLS } from "./timings.ts";
 import { handleTimingsUpload } from "./timings-upload.ts";
 
 const body = {
-  url: AUDIO_URLS.katha,
+  url: sgpcAudioUrl("2026-12-02", "katha"),
   lastModified: "2026-12-02T03:47:00+00:00",
   durationSec: 3600,
   chapters: [{ start: 9.9, label: "Shabad read in full" }],
@@ -26,10 +26,13 @@ function call(init: { auth?: string; body?: unknown; token?: string; params?: ty
 }
 
 describe("handleTimingsUpload", () => {
-  it("stores a valid upload beside the day, never in it", async () => {
+  it("stores a valid upload beside the day, never in it, and asks the archive to merge it", async () => {
     const { res, stored } = await call({ auth: "Bearer s3cret" });
     expect(res.status).toBe(201);
-    expect([...stored.keys()]).toEqual(["timings/2026-12-02/katha.json"]);
+    expect([...stored.keys()]).toEqual([
+      "timings/2026-12-02/katha.json",
+      "pending/merge/2026-12-02",
+    ]);
   });
 
   it("refuses a wrong or missing token, and everything when none is configured", async () => {

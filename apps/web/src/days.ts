@@ -3,7 +3,7 @@
  * only on the server, so moving from the fixtures to R2 (`days/YYYY-MM-DD.json`,
  * `today.json`, written by crons/poll-hukamnama.ts) changes this file and nothing else.
  */
-import { type Day, parseDay } from "@dh/core";
+import { type Day, parseDay, recordingFor } from "@dh/core";
 import fixture20261201 from "@dh/core/fixtures/day-2026-12-01.json";
 import { createServerFn } from "@tanstack/react-start";
 
@@ -66,12 +66,6 @@ export type DayPage = {
   day: Day;
   dates: string[];
   onThisDay: DaySummary[];
-  /**
-   * Whether the day was today in Amritsar when the page was rendered. Pages are cached
-   * (and some prerendered), so the page re-checks the recordings in the browser with
-   * `checkRecordings`; this is only the first guess.
-   */
-  recordingsAreToday: boolean;
 };
 
 async function page(day: Day): Promise<DayPage> {
@@ -80,7 +74,6 @@ async function page(day: Day): Promise<DayPage> {
     day,
     dates,
     onThisDay: await onThisDay(day.date, dates),
-    recordingsAreToday: amritsarDate(new Date()) === day.date,
   };
 }
 
@@ -129,8 +122,9 @@ export const checkRecordings = createServerFn({ method: "GET" })
     const day = isDate(date) ? await dayFor(date) : null;
     if (!day) return null;
     const [recitation, katha] = await Promise.all([
-      lastModified(day.audio.recitation?.url),
-      lastModified(day.audio.katha?.url),
+      // Every day has its dated files at SGPC, held in the day or not.
+      lastModified(recordingFor(day, "recitation").url),
+      lastModified(recordingFor(day, "katha").url),
     ]);
     return { recitation, katha, today: amritsarDate(new Date()) };
   });

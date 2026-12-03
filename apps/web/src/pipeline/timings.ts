@@ -6,20 +6,12 @@
  * The poll (src/poll-hukamnama.ts), the only writer of day files, folds it in with
  * `mergeTimings` on its next run. Two writers of one file would lose each other's changes,
  * and timings written straight into a day could land on a day whose recording SGPC has
- * since replaced.
+ * since uploaded again.
  */
-import { Audio, type Day } from "@dh/core";
+import { Audio, AUDIO_KINDS, type AudioKind, type Day, sgpcAudioUrl } from "@dh/core";
 
-import { amritsarDate } from "../lib/amritsar-date.ts";
-
-export const KINDS = ["recitation", "katha"] as const;
-export type Kind = (typeof KINDS)[number];
-
-/** SGPC overwrites these same two URLs every morning, so their Last-Modified tells the days apart. */
-export const AUDIO_URLS: Record<Kind, string> = {
-  recitation: "https://hs.sgpc.net/uploadhukamnama/hukamnama.mp3",
-  katha: "https://hs.sgpc.net/uploadkatha/katha.mp3",
-};
+export const KINDS = AUDIO_KINDS;
+export type Kind = AudioKind;
 
 export const timingsKey = (date: string, kind: Kind) => `timings/${date}/${kind}.json`;
 /** Holds the `lastModified` align.yml was last started for, so each file is aligned once. */
@@ -32,9 +24,8 @@ const sameInstant = (a: string | undefined, b: string | undefined) =>
   !!a && !!b && Date.parse(a) === Date.parse(b);
 
 /**
- * Problems with an upload, or none. What the schema cannot say: the file is the one SGPC
- * serves for this kind, it is from this date in Amritsar, and the lines are sorted and do
- * not overlap (read-along's `verseAt` is a binary search and silently depends on it).
+ * Problems with an upload, or none. What the schema cannot say: the file is SGPC's dated
+ * file for this date and kind, and the lines are sorted and do not overlap (read-along's `verseAt` is a binary search and silently depends on it).
  * Verse indexes are checked at merge time, against the day itself.
  */
 export function timingsProblems(date: string, kind: Kind, raw: unknown): string[] {
@@ -42,10 +33,12 @@ export function timingsProblems(date: string, kind: Kind, raw: unknown): string[
   if (!parsed.success) return parsed.error.issues.map((i) => `${i.path.join(".")}: ${i.message}`);
   const audio = parsed.data;
   const problems: string[] = [];
-  if (audio.url !== AUDIO_URLS[kind]) problems.push(`url is not SGPC's ${kind} file`);
+  if (audio.url !== sgpcAudioUrl(date, kind))
+    problems.push(`url is not SGPC's ${kind} file for ${date}`);
+  // No check that lastModified falls on `date`: SGPC sometimes uploads a day's file again
+  // later (15 Jun 2025's carries 19 Jun). Matching the day's own lastModified at merge
+  // time is what ties timings to the file.
   if (!audio.lastModified) problems.push("lastModified is required");
-  else if (amritsarDate(new Date(audio.lastModified)) !== date)
-    problems.push(`audio is from ${amritsarDate(new Date(audio.lastModified))}, not ${date}`);
   if (kind === "recitation") {
     const lines = audio.lines ?? [];
     if (!lines.length) problems.push("recitation needs lines");
@@ -76,7 +69,7 @@ export type MergeOutcome =
   | "current"
   /** The day has no recording of this kind yet: keep the upload and try on a later poll. */
   | "waiting"
-  /** Made from another file than the day's (SGPC replaced it): never merged. */
+  /** Made from another file than the day's (SGPC uploaded the day again): never merged. */
   | "stale"
   /** Names verses the day does not have. */
   | "invalid";

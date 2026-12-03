@@ -12,10 +12,14 @@ import time
 
 from . import audio, katha, recitation
 
-SGPC = {
-    "recitation": "https://hs.sgpc.net/uploadhukamnama/hukamnama.mp3",
-    "katha": "https://hs.sgpc.net/uploadkatha/katha.mp3",
-}
+# SGPC's dated file for each day, never overwritten; same rule as @dh/core's
+# sgpcAudioUrl (hukamnamaaudio/SGPCNETddmmyy.mp3, kathaaudio/kathaddmmyy.mp3).
+SGPC_PATH = {"recitation": "hukamnamaaudio/SGPCNET", "katha": "kathaaudio/katha"}
+
+
+def sgpc_url(date, kind):
+    y, m, d = date.split("-")
+    return f"https://hs.sgpc.net/{SGPC_PATH[kind]}{d}{m}{y[2:]}.mp3"
 
 
 def log(msg):
@@ -26,8 +30,8 @@ def main(argv=None):
     p = argparse.ArgumentParser(prog="align", description=__doc__.splitlines()[0])
     p.add_argument("--day", required=True, help="a Day JSON file (its verses are what is matched)")
     p.add_argument("--kind", required=True, choices=["recitation", "katha"])
-    p.add_argument("--audio", help="MP3 file or URL (default: SGPC's URL for --kind)")
-    p.add_argument("--url", help="the URL to record for a local --audio file (default: SGPC's)")
+    p.add_argument("--audio", help="MP3 file or URL (default: SGPC's dated file for the Day and --kind)")
+    p.add_argument("--url", help="the URL to record for a local --audio file (default: SGPC's dated file)")
     p.add_argument(
         "--last-modified",
         help="Last-Modified to record for a local --audio file, as ISO 8601; for a URL it is read from the download",
@@ -36,8 +40,10 @@ def main(argv=None):
     a = p.parse_args(argv)
 
     with open(a.day) as f:
-        verses = json.load(f)["verses"]
-    src = a.audio or SGPC[a.kind]
+        day = json.load(f)
+    verses = day["verses"]
+    dated = sgpc_url(day["date"], a.kind)
+    src = a.audio or dated
     with tempfile.TemporaryDirectory() as work:
         log(f"fetching {src}")
         path, last_modified = audio.fetch(src, work)
@@ -57,7 +63,7 @@ def main(argv=None):
         log("nothing matched: is this the right day's audio?")
         return 1
 
-    out = {"url": src if src.startswith("http") else (a.url or SGPC[a.kind])}
+    out = {"url": src if src.startswith("http") else (a.url or dated)}
     lm = last_modified or a.last_modified
     if lm:
         out["lastModified"] = lm

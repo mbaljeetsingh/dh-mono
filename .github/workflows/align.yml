@@ -1,13 +1,12 @@
 # Read-along timings for one day: SGPC's recitation and Katha audio, aligned
 # to that day's Hukamnama (tools/aligner). Modelled on kp-mono's align.yml.
 #
-# Started by the web app's poll cron (apps/web/crons/poll-hukamnama.ts) through
-# workflow_dispatch the first time it sees a new recording, one run per kind:
-# the recitation arrives around 6 AM IST, the Katha hours later. By hand, run it
-# from Actions -> align with kind "both". SGPC overwrites the same two MP3 URLs
-# every day, so only today's audio can be aligned: a kind fails unless its
-# file's Last-Modified falls on the date asked for (IST), rather than writing
-# one day's timings against another day's verses.
+# Started through workflow_dispatch, one run per kind: by the web app's poll
+# cron (apps/web/crons/poll-hukamnama.ts) the first time it sees today's
+# recording (the recitation around 6 AM IST, the Katha hours later), and by the
+# archive cron (apps/web/crons/archive.ts) for past days a reader opened or the
+# nightly sweep reached. By hand, run it from Actions -> align with kind "both".
+# Each day has its own dated file at SGPC, so any date can be aligned.
 #
 # Cost, from kp-mono's measurements of this model on this runner (4 vCPU):
 # one forward pass is RTF ~0.075, the per-window short pass RTF ~0.16. The
@@ -71,22 +70,33 @@ jobs:
       - run: sudo apt-get update && sudo apt-get install -y ffmpeg
       - run: uv venv && uv pip install -e .
 
-      - name: Check SGPC's files are this date's
+      # SGPC keeps a dated file per day (hukamnamaaudio/SGPCNETddmmyy.mp3,
+      # kathaaudio/kathaddmmyy.mp3), never overwritten, so any date can be aligned.
+      # Older dates may lack one kind (the recitation archive starts around 2018):
+      # align the kinds whose file exists, and stop cleanly if neither does.
+      - name: Find SGPC's files for this date
         run: |
+          ddmmyy=$(date -d "$DATE" +%d%m%y)
+          found=""
           for kind in $KINDS; do
             case $kind in
-              recitation) url=https://hs.sgpc.net/uploadhukamnama/hukamnama.mp3 ;;
-              katha) url=https://hs.sgpc.net/uploadkatha/katha.mp3 ;;
+              recitation) url="https://hs.sgpc.net/hukamnamaaudio/SGPCNET$ddmmyy.mp3" ;;
+              katha) url="https://hs.sgpc.net/kathaaudio/katha$ddmmyy.mp3" ;;
               *) echo "::error::unknown kind $kind"; exit 1 ;;
             esac
-            lm=$(curl -sfI "$url" | tr -d '\r' | sed -n 's/^last-modified: //Ip')
-            ist=$(TZ=Asia/Kolkata date -d "$lm" +%F)
-            echo "$url: $lm ($ist IST)"
-            if [ "$ist" != "$DATE" ]; then
-              echo "::error::$url is from $ist, not $DATE; SGPC keeps only the latest file"
-              exit 1
+            if curl -sfI "$url" > /dev/null; then
+              echo "$url: found"
+              found="$found $kind"
+            else
+              echo "::notice::$url: not found, $kind skipped"
             fi
           done
+          if [ -z "$found" ]; then
+            echo "::notice::SGPC has no recording for $DATE"
+            echo "KINDS=" >> "$GITHUB_ENV"
+          else
+            echo "KINDS=${found# }" >> "$GITHUB_ENV"
+          fi
 
       - run: vpx scripts/day.ts --date "$DATE" --out day.json
       - name: Align

@@ -6,7 +6,7 @@
  * anything plays. Read `verse`, `chapter` or `playing`; read `position` only
  * where a clock or seek bar is drawn.
  */
-import type { Day } from "@dh/core";
+import { recordingFor, type Day } from "@dh/core";
 import { useStore } from "zustand";
 
 import { longDate } from "@/utils/format-date";
@@ -31,10 +31,13 @@ export const DEV_AUDIO_BASE_KEY = "dh:dev-audio-base";
 
 const FILE_PREFIX: Record<TrackKind, string> = { recitation: "hukamnama", katha: "katha" };
 
-/** What to load for a day's recitation or Katha, or null if that day has none. */
+/**
+ * What to load for a day's recitation or Katha: the stored recording with its timings, or
+ * just the day's dated SGPC file. Every day has one (a missing file fails to load and the
+ * player says so).
+ */
 export function trackFor(day: Day, kind: TrackKind): Track | null {
-  const audio = day.audio[kind];
-  if (!audio) return null;
+  const audio = recordingFor(day, kind);
   const devBase = __DEV__ ? mmkv.getString(DEV_AUDIO_BASE_KEY)?.trim() : undefined;
   const url = devBase
     ? `${devBase.replace(/\/$/, "")}/${FILE_PREFIX[kind]}-${day.date}.mp3`

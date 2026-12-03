@@ -5,6 +5,8 @@ import {
   firstStartOf,
   larivaarClusters,
   parseDay,
+  recordingFor,
+  sgpcAudioUrl,
   timingsMatch,
   toGurmukhiDigits,
   verseAt,
@@ -95,5 +97,30 @@ describe("gurmukhi", () => {
     expect(larivaarClusters("ਪ੍ਰਭੂ")).toEqual(["ਪ੍ਰ", "ਭੂ"]);
     expect(larivaarClusters("ਸੰਤਹੁ")).toEqual(["ਸੰ", "ਤ", "ਹੁ"]);
     expect(wrappableLarivaar("ਸੰਤਹੁ").split("​").join("")).toBe("ਸੰਤਹੁ");
+  });
+});
+
+describe("sgpc", () => {
+  it("builds the dated archive URLs", () => {
+    expect(sgpcAudioUrl("2026-12-01", "recitation")).toBe(
+      "https://hs.sgpc.net/hukamnamaaudio/SGPCNET011226.mp3",
+    );
+    expect(sgpcAudioUrl("2015-06-15", "katha")).toBe(
+      "https://hs.sgpc.net/kathaaudio/katha150615.mp3",
+    );
+    expect(() => sgpcAudioUrl("1/12/26", "katha")).toThrow();
+  });
+
+  it("gives every day a recording, keeping stored timings", () => {
+    expect(recordingFor({ date: "2024-01-01", audio: {} }, "katha")).toEqual({
+      url: "https://hs.sgpc.net/kathaaudio/katha010124.mp3",
+    });
+    expect(recordingFor(fixture, "recitation")).toBe(fixture.audio.recitation);
+  });
+
+  it("matches Katha chapters as well as recitation lines", () => {
+    const katha = fixture.audio.katha!;
+    expect(timingsMatch(katha, katha.lastModified)).toBe(true);
+    expect(timingsMatch({ ...katha, chapters: [] }, katha.lastModified)).toBe(false);
   });
 });

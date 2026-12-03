@@ -21,7 +21,7 @@ const katha: Track = { day, kind: "katha", audio: day.audio.katha!, url: day.aud
 
 const SAME_FILE: Record<string, string> = {
   [recitation.url]: "Tue, 01 Dec 2026 00:33:57 GMT",
-  [katha.url]: "Tue, 01 Dec 2026 03:57:05 GMT",
+  [katha.url]: "Tue, 01 Dec 2026 03:56:59 GMT",
 };
 
 function fakeDriver() {

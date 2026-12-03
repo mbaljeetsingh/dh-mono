@@ -31,14 +31,17 @@ export function firstStartOf(lines: readonly LineTiming[], verse: number): numbe
 }
 
 /**
- * Whether these timings belong to the file at the URL right now. SGPC
- * overwrites the same URL daily, so compare the file's current Last-Modified
- * (from a HEAD request or the player) with the one the timings were made from.
+ * Whether these timings (recitation lines or Katha chapters) belong to the
+ * file at the URL right now. Each day has its own dated file at SGPC, but SGPC
+ * sometimes uploads a day's file again later (15 Jun 2025's was re-uploaded on
+ * 19 Jun), so compare the file's current Last-Modified (from a HEAD request or
+ * the player) with the one the timings were made from.
  */
 export function timingsMatch(
   audio: Audio,
   currentLastModified: string | null | undefined,
 ): boolean {
-  if (!audio.lines?.length || !audio.lastModified || !currentLastModified) return false;
+  const timed = !!(audio.lines?.length || audio.chapters?.length);
+  if (!timed || !audio.lastModified || !currentLastModified) return false;
   return Date.parse(audio.lastModified) === Date.parse(currentLastModified);
 }

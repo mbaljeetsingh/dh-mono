@@ -1,0 +1,170 @@
+/**
+ * Past days: their text, their dated recordings and their read-along timings.
+ *
+ * Every past day has its own recordings at SGPC (`@dh/core`'s `sgpcAudioUrl`), so past days
+ * play like today and can be aligned at any time. Work arrives as markers in R2, one key per
+ * date under a prefix that says why:
+ *
+ *   pending/align/<date>  someone opened the day, or the nightly sweep reached it: build
+ *                         the day and start the aligner for recordings without timings
+ *   pending/merge/<date>  the aligner uploaded timings: fold them into the day
+ *   pending/text/<date>   backfill: write the day's text (and recordings), nothing more
+ *
+ * `processPending` (crons/archive.ts, every 10 minutes) works through them in that order,
+ * newest dates first. It writes days only through `refreshDay`, and never the day
+ * `today.json` is on: that day belongs to the morning poll.
+ */
+import type { Day } from "@dh/core";
+
+import { amritsarDate } from "../lib/amritsar-date.ts";
+import { type DayStore, type PollDeps, readDay, refreshDay, TODAY_KEY } from "../poll-hukamnama.ts";
+import { type Dispatch, requestAlignments } from "./align-trigger.ts";
+import { hasTimings, KINDS } from "./timings.ts";
+
+/** BaniDB's archive of Hukamnamas begins here. */
+export const ARCHIVE_START = "2002-01-01";
+
+export const REASONS = ["align", "merge", "text"] as const;
+export type Reason = (typeof REASONS)[number];
+
+export const pendingKey = (reason: Reason, date: string) => `pending/${reason}/${date}`;
+
+/** Days to fill in each run; each is one BaniDB call and two HEADs to SGPC. */
+const PER_RUN = 20;
+/** Days to start the aligner for each run, so a burst of requests can't flood GitHub. */
+const ALIGN_PER_RUN = 4;
+/** An "align" marker waits this long for its timings, then is dropped (the sweep comes back). */
+const ALIGN_PATIENCE_MS = 24 * 60 * 60 * 1000;
+
+export interface ArchiveDeps extends PollDeps {
+  store: Required<DayStore>;
+  dispatch?: Dispatch;
+}
+
+/** Ask for a date to be worked on. Writing the same marker twice is harmless. */
+export async function markPending(
+  store: Pick<DayStore, "put">,
+  reason: Reason,
+  date: string,
+  now: Date,
+): Promise<void> {
+  await store.put(pendingKey(reason, date), now.toISOString());
+}
+
+/** Whether a date can be asked for: inside BaniDB's archive and before today in Amritsar. */
+export function isPastDate(date: string, now: Date): boolean {
+  return /^\d{4}-\d{2}-\d{2}$/.test(date) && date >= ARCHIVE_START && date < amritsarDate(now);
+}
+
+export type Processed = { date: string; reason: Reason; outcome: string };
+
+export async function processPending(deps: ArchiveDeps): Promise<Processed[]> {
+  const { store, now } = deps;
+  const today = (await readDay(store, TODAY_KEY))?.date ?? amritsarDate(now);
+  const done: Processed[] = [];
+  let aligned = 0;
+
+  for (const reason of REASONS) {
+    const keys = await store.list(`pending/${reason}/`, 1000);
+    const dates = keys
+      .map((k) => k.slice(`pending/${reason}/`.length))
+      .filter((d) => d < today)
+      .toSorted()
+      .toReversed();
+    for (const date of dates) {
+      if (done.length >= PER_RUN) return done;
+      const key = pendingKey(reason, date);
+      const result = await refreshDay(date, deps);
+      if (result.missing) {
+        await store.delete(key);
+        done.push({ date, reason, outcome: "BaniDB has no Hukamnama" });
+        continue;
+      }
+      if (reason !== "align") {
+        await store.delete(key);
+        done.push({ date, reason, outcome: result.wrote ? "written" : "unchanged" });
+        continue;
+      }
+      // "align": finished once every recording the day has is timed.
+      if (allTimed(result.day)) {
+        await store.delete(key);
+        done.push({ date, reason, outcome: "timed" });
+        continue;
+      }
+      const since = Date.parse((await store.get(key)) ?? "");
+      if (!Number.isNaN(since) && now.getTime() - since > ALIGN_PATIENCE_MS) {
+        await store.delete(key);
+        done.push({ date, reason, outcome: "gave up waiting for timings" });
+        continue;
+      }
+      if (deps.dispatch && aligned < ALIGN_PER_RUN) {
+        const started = await requestAlignments(result.day, store, deps.dispatch);
+        if (started.length) aligned++;
+        done.push({
+          date,
+          reason,
+          outcome: started.length ? `aligning ${started.join(", ")}` : "waiting",
+        });
+      } else {
+        done.push({ date, reason, outcome: "waiting" });
+      }
+    }
+  }
+  return done;
+}
+
+/** Every recording the day has carries its timings (a day with none counts as timed). */
+function allTimed(day: Day): boolean {
+  return KINDS.every((kind) => !day.audio[kind] || hasTimings(day.audio[kind]));
+}
+
+const ALIGN_CURSOR = "sweep/align-next";
+const TEXT_CURSOR = "sweep/text-next";
+/** Past days to align each night, newest first, as kp-mono's nightly scan does. */
+const ALIGN_PER_NIGHT = 8;
+/** Past days to backfill as text each night. */
+const TEXT_PER_NIGHT = 200;
+
+/**
+ * The nightly sweep: queue the next past days for aligning and for text, walking back from
+ * yesterday to the start of the archive, and remember where it stopped.
+ */
+export async function sweep(store: Pick<DayStore, "get" | "put">, now: Date): Promise<number> {
+  let queued = 0;
+  for (const [cursor, reason, count] of [
+    [ALIGN_CURSOR, "align", ALIGN_PER_NIGHT],
+    [TEXT_CURSOR, "text", TEXT_PER_NIGHT],
+  ] as const) {
+    let date = (await store.get(cursor)) ?? previousDate(amritsarDate(now));
+    for (let i = 0; i < count && date >= ARCHIVE_START; i++) {
+      await markPending(store, reason, date, now);
+      queued++;
+      date = previousDate(date);
+    }
+    await store.put(cursor, date);
+  }
+  return queued;
+}
+
+export function previousDate(date: string): string {
+  const t = new Date(`${date}T00:00:00Z`);
+  t.setUTCDate(t.getUTCDate() - 1);
+  return t.toISOString().slice(0, 10);
+}
+
+/**
+ * POST /api/days/<date>/prepare: a reader opened a past day. Queues it for aligning (and,
+ * if we don't hold it yet, for writing). Asking twice is harmless, and the archive starts at
+ * most a few alignments per run, so this can't flood the aligner. No accounts, no body.
+ */
+export async function handlePrepare(
+  request: Request,
+  date: string,
+  deps: { store: Pick<DayStore, "put">; now: Date },
+): Promise<Response> {
+  if (request.method !== "POST") return new Response(null, { status: 405 });
+  if (!isPastDate(date, deps.now))
+    return Response.json({ error: "not a past date" }, { status: 404 });
+  await markPending(deps.store, "align", date, deps.now);
+  return Response.json({ queued: date }, { status: 202 });
+}

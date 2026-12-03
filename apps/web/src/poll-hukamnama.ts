@@ -1,18 +1,19 @@
 /**
- * The morning poll: BaniDB's Hukamnama, SGPC's two recordings and the aligner's timings
- * for them, as one Day.
+ * Building and writing day files: BaniDB's Hukamnama, SGPC's two dated recordings and the
+ * aligner's timings for them, as one Day.
  *
- * The cron in crons/poll-hukamnama.ts calls this through the morning. It is the only code
- * that talks to BaniDB and the only code that writes `days/<date>.json` and `today.json`;
- * everything else that has something for a day (the aligner's timings) leaves it beside
- * the day in R2 for this to fold in. Most runs find nothing new, so it writes only when the
- * Day it builds differs from what is stored.
+ * `pollHukamnama` (crons/poll-hukamnama.ts, through the morning) writes today's day and
+ * `today.json`. `refreshDay` (crons/archive.ts, for past days) writes any earlier day.
+ * Between them they are the only code that talks to BaniDB and the only code that writes
+ * `days/<date>.json`; the archive never touches the day `today.json` is on, so each file has
+ * one writer at a time. Everything else that has something for a day (the aligner's
+ * timings) leaves it beside the day in R2 for these to fold in. Most runs find nothing new,
+ * so they write only when the Day they build differs from what is stored.
  */
-import { Audio, Day, dayFromBaniDb, parseDay, type BaniDbHukamnama } from "@dh/core";
+import { Audio, Day, dayFromBaniDb, parseDay, sgpcAudioUrl, type BaniDbHukamnama } from "@dh/core";
 
 import { amritsarDate } from "./lib/amritsar-date.ts";
 import {
-  AUDIO_URLS,
   hasTimings,
   KINDS,
   type Kind,
@@ -23,12 +24,19 @@ import {
 } from "./pipeline/timings.ts";
 
 export const BANIDB_TODAY = "https://api.banidb.com/v2/hukamnamas/today";
-export const RECITATION_URL = AUDIO_URLS.recitation;
-export const KATHA_URL = AUDIO_URLS.katha;
+
+/** BaniDB's Hukamnama for a past date, e.g. /v2/hukamnamas/2025/6/15. */
+export function banidbUrlFor(date: string): string {
+  const [y, m, d] = date.split("-").map(Number);
+  return `https://api.banidb.com/v2/hukamnamas/${y}/${m}/${d}`;
+}
 
 export interface DayStore {
   get(key: string): Promise<string | null>;
   put(key: string, json: string): Promise<void>;
+  /** Keys under a prefix. Only the archive needs it. */
+  list?(prefix: string, limit?: number): Promise<string[]>;
+  delete?(key: string): Promise<void>;
 }
 
 export interface PollDeps {
@@ -59,29 +67,8 @@ export async function pollHukamnama({ fetch, store, now }: PollDeps): Promise<Po
   if (!res.ok) throw new Error(`BaniDB answered ${res.status} for today's Hukamnama`);
   const fresh = dayFromBaniDb((await res.json()) as BaniDbHukamnama);
 
-  const [stored, recitation, katha] = await Promise.all([
-    readDay(store, dayKey(fresh.date)),
-    lastModified(fetch, RECITATION_URL),
-    lastModified(fetch, KATHA_URL),
-  ]);
-
-  const built = Day.parse({
-    ...fresh,
-    // When we first saw it. Kept from the stored day so a re-poll is not a change; only
-    // set on the Amritsar day itself, so an early poll that still gets yesterday's
-    // Hukamnama does not stamp it with this morning's time.
-    publishedAt: stored
-      ? stored.publishedAt
-      : amritsarDate(now) === fresh.date
-        ? now.toISOString()
-        : undefined,
-    audio: {
-      recitation: audioFor(fresh.date, RECITATION_URL, recitation, stored?.audio.recitation),
-      katha: audioFor(fresh.date, KATHA_URL, katha, stored?.audio.katha),
-    },
-  });
-
-  const { day, outcomes } = mergeTimings(built, await readTimings(store, built.date));
+  const stored = await readDay(store, dayKey(fresh.date));
+  const { day, outcomes } = await build(fresh, stored, { fetch, store, now });
 
   const json = JSON.stringify(day);
   const wrote: string[] = [];
@@ -108,6 +95,61 @@ export async function pollHukamnama({ fetch, store, now }: PollDeps): Promise<Po
   };
 }
 
+export type RefreshResult =
+  | { date: string; missing: true }
+  | { date: string; missing: false; day: Day; wrote: boolean; timings: PollResult["timings"] };
+
+/**
+ * A past day, built and written the same way as today's: BaniDB's text for that date, its
+ * dated recordings, and any timings uploaded for them. Never writes `today.json`. BaniDB has
+ * no Hukamnama for a few dates; those come back as `missing`.
+ */
+export async function refreshDay(date: string, deps: PollDeps): Promise<RefreshResult> {
+  const { fetch, store } = deps;
+  const stored = await readDay(store, dayKey(date));
+  const res = await fetch(banidbUrlFor(date), { headers: { accept: "application/json" } });
+  if (res.status === 404) return { date, missing: true };
+  if (!res.ok) throw new Error(`BaniDB answered ${res.status} for ${date}`);
+  const body = (await res.json()) as BaniDbHukamnama & { error?: boolean };
+  if (body.error || !body.shabads?.length) return { date, missing: true };
+
+  const { day, outcomes } = await build(dayFromBaniDb(body), stored, deps);
+  const changed = !stored || JSON.stringify(stored) !== JSON.stringify(day);
+  if (changed) await store.put(dayKey(day.date), JSON.stringify(day));
+  return { date, missing: false, day, wrote: changed, timings: outcomes };
+}
+
+/** The day from BaniDB's text plus what we know of its recordings and timings. */
+async function build(
+  fresh: Day,
+  stored: Day | null,
+  { fetch, store, now }: PollDeps,
+): Promise<{ day: Day; outcomes: Partial<Record<Kind, MergeOutcome>> }> {
+  const [recitation, katha] = await Promise.all(
+    KINDS.map((kind) => lastModified(fetch, sgpcAudioUrl(fresh.date, kind))),
+  );
+  const built = Day.parse({
+    ...fresh,
+    // When we first saw it. Kept from the stored day so a re-poll is not a change; only
+    // set on the Amritsar day itself, so an early poll that still gets yesterday's
+    // Hukamnama, or a past day filled in later, is not stamped with this moment.
+    publishedAt: stored
+      ? stored.publishedAt
+      : amritsarDate(now) === fresh.date
+        ? now.toISOString()
+        : undefined,
+    audio: {
+      recitation: audioFor(
+        sgpcAudioUrl(fresh.date, "recitation"),
+        recitation ?? null,
+        stored?.audio.recitation,
+      ),
+      katha: audioFor(sgpcAudioUrl(fresh.date, "katha"), katha ?? null, stored?.audio.katha),
+    },
+  });
+  return mergeTimings(built, await readTimings(store, built.date));
+}
+
 /** The aligner's uploads for a date, each parsed; a missing or unreadable one is left out. */
 async function readTimings(store: DayStore, date: string): Promise<Timings> {
   const timings: Timings = {};
@@ -126,20 +168,18 @@ async function readTimings(store: DayStore, date: string): Promise<Timings> {
 }
 
 /**
- * The recording for this day, if the file at the URL is this day's.
- *
- * SGPC replaces the file in the morning, sometimes well after BaniDB has the text, so a
- * Last-Modified outside the Hukamnama's own Amritsar day means the URL still holds another
- * day's recording. When the file is the one already stored, the stored entry is kept whole:
- * the aligner's line timings and chapters belong to exactly that file.
+ * The day's recording of one kind. Its dated file at SGPC is the day's for good, but SGPC
+ * uploads it some time in the morning and now and then uploads it again, so Last-Modified
+ * says which file we have. When it is the file already stored, the stored entry is kept
+ * whole: the aligner's line timings and chapters belong to exactly that file. When SGPC has
+ * nothing yet (or can't be reached), whatever was stored stays.
  */
 function audioFor(
-  date: string,
   url: string,
   modified: string | null,
   stored: Audio | undefined,
 ): Audio | undefined {
-  if (!modified || amritsarDate(new Date(modified)) !== date) return stored;
+  if (!modified) return stored;
   if (stored?.lastModified && Date.parse(stored.lastModified) === Date.parse(modified))
     return stored;
   return { url, lastModified: modified };
@@ -158,7 +198,7 @@ async function lastModified(fetch: typeof globalThis.fetch, url: string): Promis
   }
 }
 
-async function readDay(store: DayStore, key: string): Promise<Day | null> {
+export async function readDay(store: DayStore, key: string): Promise<Day | null> {
   const raw = await store.get(key);
   if (raw === null) return null;
   try {

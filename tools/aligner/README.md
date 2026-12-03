@@ -39,21 +39,23 @@ vpx scripts/validate.ts                                # checks the fixtures in 
 `align` downloads SGPC's file for `--kind` (or `--audio <file-or-url>`) and
 writes one `Audio` object, the value for `day.audio.recitation` or
 `day.audio.katha`: `url`, `lastModified` (from the download's own response,
-not a separate HEAD, since SGPC overwrites the URL daily), `durationSec`, and
+not a separate HEAD, since SGPC can upload a day's file again), `durationSec`, and
 `lines` or `chapters`. For a local file pass `--last-modified`; without one
 the output has none, and `timingsMatch()` will never light it. Progress and a
 line-by-line table go to stderr. It exits 1 if nothing matched.
 
 `validate.ts` merges the output into the Day, parses it with `parseDay`, and
 checks what the schema cannot: verse indices exist, lines are sorted and do
-not overlap (`verseAt` is a binary search), and the audio's Last-Modified
-falls on the Day's date in IST.
+not overlap (`verseAt` is a binary search), and the audio is SGPC's dated
+file for the Day's date.
 
 `.github/workflows/align.yml` runs all of this for one date and kind
-(`workflow_dispatch`; the web app's poll starts it when a new recording
-appears), refuses a kind whose audio SGPC has already replaced, and PUTs the
-output to the web app's `/api/timings/<date>/<kind>`. The poll merges it into
-the day; the aligner never writes day files (AGENTS.md, "The pipeline").
+(`workflow_dispatch`; the web app's poll starts it for today's recordings, the
+archive for past days), skips a kind SGPC has no dated file for, and PUTs the
+output to the web app's `/api/timings/<date>/<kind>`. The poll (today) or the
+archive (past days) merges it into the day; the aligner never writes day files
+(AGENTS.md, "The pipeline"). Any date can be aligned: SGPC keeps a dated file
+per day (`hukamnamaaudio/SGPCNETddmmyy.mp3`, `kathaaudio/kathaddmmyy.mp3`).
 
 ## How it works
 

@@ -59,7 +59,7 @@ export default defineScheduled(async () => {
   }
 });
 
-/** SGPC keeps only today's files, so only today's day is ever sent to the aligner. */
+/** Today's recordings go to the aligner from here; past days' from crons/archive.ts. */
 async function startAligner(day: Parameters<typeof requestAlignments>[0]) {
   if (!env.GITHUB_DISPATCH_TOKEN || !env.GITHUB_REPOSITORY) {
     console.log(

@@ -4,7 +4,7 @@
  * Playing stays on this page, so the lines light where they are read; the
  * mini player above the tabs opens Now Playing.
  */
-import type { Day } from "@dh/core";
+import { recordingFor, type Day } from "@dh/core";
 import { ActivityIndicator, Pressable, Text, View } from "react-native";
 
 import { player, trackFor, usePlayer } from "@/audio/player";
@@ -24,8 +24,10 @@ export function ListenRow({ day, vaak = false }: { day: Day; vaak?: boolean }) {
   return (
     <View className="gap-2">
       <View className="flex-row items-center gap-2">
-        {day.audio.recitation ? <ListenButton day={day} kind="recitation" /> : null}
-        {day.audio.katha ? <ListenButton day={day} kind="katha" /> : null}
+        {/* Every Hukamnama day has its dated recordings at SGPC; a Vaak is not a day's
+            Hukamnama, so it has none. */}
+        {vaak ? null : <ListenButton day={day} kind="recitation" />}
+        {vaak ? null : <ListenButton day={day} kind="katha" />}
         <View className="flex-1" />
         <Pressable
           accessibilityLabel={daySaved ? "Remove from Saved" : "Save this Hukamnama"}
@@ -63,7 +65,7 @@ function ListenButton({ day, kind }: { day: Day; kind: TrackKind }) {
   );
   const playing = usePlayer((s) => s.playing);
   const starting = usePlayer((s) => s.playing && s.position === 0);
-  const audio = day.audio[kind]!;
+  const audio = recordingFor(day, kind);
   const label = kind === "recitation" ? "Hukamnama" : "Katha";
 
   const onPress = () => {
@@ -117,7 +119,7 @@ function ListenButton({ day, kind }: { day: Day; kind: TrackKind }) {
 
 /**
  * Said plainly when this day's audio is playing but its timings were made
- * from a different file: SGPC overwrites the same URL every morning.
+ * from a different file: SGPC sometimes uploads a day's file again.
  */
 function TimingsNote({ day }: { day: Day }) {
   const note = usePlayer((s) => {

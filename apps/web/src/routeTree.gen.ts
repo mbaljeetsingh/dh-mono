@@ -12,6 +12,7 @@ import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as DateRouteImport } from './routes/$date'
 import { Route as ApiDevicesRouteImport } from './routes/api/devices'
+import { Route as ApiDaysDatePrepareRouteImport } from './routes/api/days.$date.prepare'
 import { Route as ApiTimingsDateKindRouteImport } from './routes/api/timings.$date.$kind'
 
 const IndexRoute = IndexRouteImport.update({
@@ -29,6 +30,11 @@ const ApiDevicesRoute = ApiDevicesRouteImport.update({
   path: '/api/devices',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiDaysDatePrepareRoute = ApiDaysDatePrepareRouteImport.update({
+  id: '/api/days/$date/prepare',
+  path: '/api/days/$date/prepare',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiTimingsDateKindRoute = ApiTimingsDateKindRouteImport.update({
   id: '/api/timings/$date/$kind',
   path: '/api/timings/$date/$kind',
@@ -39,12 +45,14 @@ export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/$date': typeof DateRoute
   '/api/devices': typeof ApiDevicesRoute
+  '/api/days/$date/prepare': typeof ApiDaysDatePrepareRoute
   '/api/timings/$date/$kind': typeof ApiTimingsDateKindRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/$date': typeof DateRoute
   '/api/devices': typeof ApiDevicesRoute
+  '/api/days/$date/prepare': typeof ApiDaysDatePrepareRoute
   '/api/timings/$date/$kind': typeof ApiTimingsDateKindRoute
 }
 export interface FileRoutesById {
@@ -52,20 +60,38 @@ export interface FileRoutesById {
   '/': typeof IndexRoute
   '/$date': typeof DateRoute
   '/api/devices': typeof ApiDevicesRoute
+  '/api/days/$date/prepare': typeof ApiDaysDatePrepareRoute
   '/api/timings/$date/$kind': typeof ApiTimingsDateKindRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/$date' | '/api/devices' | '/api/timings/$date/$kind'
+  fullPaths:
+    | '/'
+    | '/$date'
+    | '/api/devices'
+    | '/api/days/$date/prepare'
+    | '/api/timings/$date/$kind'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/$date' | '/api/devices' | '/api/timings/$date/$kind'
-  id: '__root__' | '/' | '/$date' | '/api/devices' | '/api/timings/$date/$kind'
+  to:
+    | '/'
+    | '/$date'
+    | '/api/devices'
+    | '/api/days/$date/prepare'
+    | '/api/timings/$date/$kind'
+  id:
+    | '__root__'
+    | '/'
+    | '/$date'
+    | '/api/devices'
+    | '/api/days/$date/prepare'
+    | '/api/timings/$date/$kind'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   DateRoute: typeof DateRoute
   ApiDevicesRoute: typeof ApiDevicesRoute
+  ApiDaysDatePrepareRoute: typeof ApiDaysDatePrepareRoute
   ApiTimingsDateKindRoute: typeof ApiTimingsDateKindRoute
 }
 
@@ -92,6 +118,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiDevicesRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/days/$date/prepare': {
+      id: '/api/days/$date/prepare'
+      path: '/api/days/$date/prepare'
+      fullPath: '/api/days/$date/prepare'
+      preLoaderRoute: typeof ApiDaysDatePrepareRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/timings/$date/$kind': {
       id: '/api/timings/$date/$kind'
       path: '/api/timings/$date/$kind'
@@ -106,6 +139,7 @@ const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   DateRoute: DateRoute,
   ApiDevicesRoute: ApiDevicesRoute,
+  ApiDaysDatePrepareRoute: ApiDaysDatePrepareRoute,
   ApiTimingsDateKindRoute: ApiTimingsDateKindRoute,
 }
 export const routeTree = rootRouteImport

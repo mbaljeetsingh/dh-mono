@@ -62,9 +62,10 @@ export const Chapter = z.object({
 export const Audio = z.object({
   url: z.url(),
   /**
-   * The source file's Last-Modified when timings were made. SGPC overwrites
-   * the same URL every day, so a player must check this before lighting lines:
-   * timings for yesterday's file are wrong for today's.
+   * The source file's Last-Modified when timings were made. Each day has its
+   * own dated file at SGPC, but SGPC sometimes uploads a day's file again, so a
+   * player must check this before lighting lines: timings for one upload are
+   * wrong for the next.
    */
   lastModified: z.iso.datetime({ offset: true }).optional(),
   durationSec: z.number().positive().optional(),

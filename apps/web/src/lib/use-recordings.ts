@@ -3,7 +3,7 @@
  * the URL to play. Checked after hydration, since the page itself may be cached or
  * prerendered from another day.
  */
-import type { Audio, Day } from "@dh/core";
+import { type Audio, type Day, recordingFor } from "@dh/core";
 import { useEffect, useState } from "react";
 
 import { checkRecordings } from "@/days";
@@ -34,18 +34,26 @@ async function devCopy(date: string, kind: TrackKind, audio: Audio): Promise<str
   try {
     const res = await fetch(url, { method: "HEAD" });
     const lm = res.ok ? res.headers.get("last-modified") : null;
-    return lm && recordingState(audio, lm, true) === "timed" ? url : null;
+    return lm && recordingState(audio, lm) === "timed" ? url : null;
   } catch {
     return null;
   }
 }
 
-export function useRecordings(day: Day, isTodayGuess: boolean): Recordings {
+/**
+ * A reader opened a past day whose recordings have no timings yet: ask for them. The
+ * archive aligns it within minutes, for every later reader too. Fire and forget.
+ */
+function askForTimings(date: string): void {
+  void fetch(`/api/days/${date}/prepare`, { method: "POST" }).catch(() => {});
+}
+
+export function useRecordings(day: Day): Recordings {
   const initial = (): Recordings => {
     const out: Recordings = {};
     for (const kind of KINDS) {
-      const audio = day.audio[kind];
-      if (audio) out[kind] = { kind, audio, state: null, url: audio.url };
+      const audio = recordingFor(day, kind);
+      out[kind] = { kind, audio, state: null, url: audio.url };
     }
     return out;
   };
@@ -56,12 +64,10 @@ export function useRecordings(day: Day, isTodayGuess: boolean): Recordings {
     setRecordings(initial());
     void (async () => {
       const check = await checkRecordings({ data: day.date }).catch(() => null);
-      const isToday = check ? check.today === day.date : isTodayGuess;
       const out: Recordings = {};
       for (const kind of KINDS) {
-        const audio = day.audio[kind];
-        if (!audio) continue;
-        let state = recordingState(audio, check?.[kind] ?? null, isToday);
+        const audio = recordingFor(day, kind);
+        let state = recordingState(audio, check?.[kind] ?? null);
         let url = audio.url;
         if (state !== "timed") {
           const copy = await devCopy(day.date, kind, audio);
@@ -69,12 +75,14 @@ export function useRecordings(day: Day, isTodayGuess: boolean): Recordings {
         }
         out[kind] = { kind, audio, state, url };
       }
+      if (check && day.date < check.today && Object.values(out).some((r) => r?.state === "untimed"))
+        askForTimings(day.date);
       if (live) setRecordings(out);
     })();
     return () => {
       live = false;
     };
-    // `initial` and the guess only matter for a new day.
+    // `initial` only matters for a new day.
     // oxlint-disable-next-line react-hooks/exhaustive-deps
   }, [day.date]);
 

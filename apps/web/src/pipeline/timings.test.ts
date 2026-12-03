@@ -1,11 +1,15 @@
-import { type Day, parseDay } from "@dh/core";
+import { type Day, parseDay, sgpcAudioUrl } from "@dh/core";
 import fixture from "@dh/core/fixtures/day-2026-12-01.json";
 import { describe, expect, it } from "vite-plus/test";
 
-import { AUDIO_URLS, mergeTimings, timingsProblems } from "./timings.ts";
+import { mergeTimings, timingsProblems } from "./timings.ts";
 
 const base: Day = { ...parseDay(fixture), audio: {} };
 const DATE = base.date;
+const AUDIO_URLS = {
+  recitation: sgpcAudioUrl(DATE, "recitation"),
+  katha: sgpcAudioUrl(DATE, "katha"),
+};
 const MODIFIED = "2026-12-01T00:33:57.000Z";
 const withRecitation: Day = {
   ...base,
@@ -63,11 +67,16 @@ describe("timingsProblems", () => {
     expect(timingsProblems(DATE, "recitation", upload)).toEqual([]);
   });
 
-  it("rejects audio from another Amritsar date", () => {
-    // 19:00 UTC on 1 Dec is 00:30 on 2 Dec in Amritsar.
-    const late = { ...upload, lastModified: "2026-12-01T19:00:00Z" };
-    expect(timingsProblems(DATE, "recitation", late)).toEqual([
-      "audio is from 2026-12-02, not 2026-12-01",
+  it("accepts a day's file that SGPC uploaded again on a later date", () => {
+    // 15 Jun 2025's recitation carries a Last-Modified of 19 Jun.
+    const reuploaded = { ...upload, lastModified: "2026-12-05T09:52:10Z" };
+    expect(timingsProblems(DATE, "recitation", reuploaded)).toEqual([]);
+  });
+
+  it("rejects another date's file", () => {
+    const other = { ...upload, url: sgpcAudioUrl("2026-11-30", "recitation") };
+    expect(timingsProblems(DATE, "recitation", other)).toEqual([
+      "url is not SGPC's recitation file for 2026-12-01",
     ]);
   });
 
@@ -84,7 +93,7 @@ describe("timingsProblems", () => {
   it("rejects the wrong file, missing lastModified, and katha without chapters", () => {
     const { lastModified: _, ...noDate } = upload;
     expect(timingsProblems(DATE, "katha", noDate)).toEqual([
-      "url is not SGPC's katha file",
+      "url is not SGPC's katha file for 2026-12-01",
       "lastModified is required",
       "katha needs chapters",
     ]);

@@ -1,14 +1,14 @@
-import { type Day, parseDay } from "@dh/core";
+import { type Day, parseDay, sgpcAudioUrl } from "@dh/core";
 import fixture from "@dh/core/fixtures/day-2026-12-01.json";
 import { describe, expect, it, vi } from "vite-plus/test";
 
 import { githubDispatch, requestAlignments } from "./align-trigger.ts";
-import { AUDIO_URLS, requestedKey, timingsKey } from "./timings.ts";
+import { requestedKey, timingsKey } from "./timings.ts";
 
 const MODIFIED = "2026-12-01T00:33:57.000Z";
 const day: Day = {
   ...parseDay(fixture),
-  audio: { recitation: { url: AUDIO_URLS.recitation, lastModified: MODIFIED } },
+  audio: { recitation: { url: sgpcAudioUrl("2026-12-01", "recitation"), lastModified: MODIFIED } },
 };
 
 function memory(initial: Record<string, string> = {}) {

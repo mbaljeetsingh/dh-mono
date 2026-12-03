@@ -1,26 +1,18 @@
-import { type Day, parseDay } from "@dh/core";
+import { type Day, parseDay, sgpcAudioUrl } from "@dh/core";
 import banidb from "@dh/core/fixtures/banidb-2026-12-01.json";
 import { describe, expect, it, vi } from "vite-plus/test";
 
-import {
-  BANIDB_TODAY,
-  type DayStore,
-  dayKey,
-  KATHA_URL,
-  pollHukamnama,
-  RECITATION_URL,
-  TODAY_KEY,
-} from "./poll-hukamnama.ts";
+import { BANIDB_TODAY, type DayStore, dayKey, pollHukamnama, TODAY_KEY } from "./poll-hukamnama.ts";
 import { timingsKey } from "./pipeline/timings.ts";
 
 const DATE = "2026-12-01";
+const RECITATION_URL = sgpcAudioUrl(DATE, "recitation");
+const KATHA_URL = sgpcAudioUrl(DATE, "katha");
 // 6:01 AM in Amritsar on the day.
 const NOW = new Date("2026-12-01T00:31:00Z");
 // HTTP dates, as SGPC sends them. Both fall on 1 Dec in Amritsar.
 const RECITATION_MODIFIED = "Tue, 01 Dec 2026 00:33:57 GMT";
 const KATHA_MODIFIED = "Tue, 01 Dec 2026 03:57:05 GMT";
-// Yesterday's file, still at the URL before SGPC uploads today's.
-const YESTERDAY_MODIFIED = "Mon, 30 Nov 2026 00:40:00 GMT";
 
 type Heads = { recitation?: string | null | Error; katha?: string | null | Error };
 
@@ -81,10 +73,10 @@ describe("pollHukamnama", () => {
     expect(put).not.toHaveBeenCalled();
   });
 
-  it("leaves out a recording whose file is still another day's", async () => {
+  it("leaves out a recording SGPC has not uploaded yet", async () => {
     const { store, read } = memoryStore();
     await pollHukamnama({
-      fetch: fakeFetch({ recitation: YESTERDAY_MODIFIED, katha: YESTERDAY_MODIFIED }),
+      fetch: fakeFetch({ recitation: null, katha: null }),
       store,
       now: NOW,
     });
@@ -93,7 +85,7 @@ describe("pollHukamnama", () => {
 
   it("adds a recording when SGPC uploads it later in the morning", async () => {
     const { store, read } = memoryStore();
-    await pollHukamnama({ fetch: fakeFetch({ katha: YESTERDAY_MODIFIED }), store, now: NOW });
+    await pollHukamnama({ fetch: fakeFetch({ katha: null }), store, now: NOW });
     expect(read(dayKey(DATE)).audio.katha).toBeUndefined();
 
     const result = await pollHukamnama({ fetch: fakeFetch(), store, now: NOW });
@@ -101,7 +93,7 @@ describe("pollHukamnama", () => {
     expect(read(dayKey(DATE)).audio.katha?.url).toBe(KATHA_URL);
   });
 
-  it("keeps the aligner's timings while the file is unchanged, and drops them when it is replaced", async () => {
+  it("keeps the aligner's timings while the file is unchanged, and drops them when it is uploaded again", async () => {
     const { store, files, read } = memoryStore();
     await pollHukamnama({ fetch: fakeFetch(), store, now: NOW });
     const aligned = read(dayKey(DATE));
@@ -117,7 +109,7 @@ describe("pollHukamnama", () => {
     );
     expect(read(dayKey(DATE)).audio.recitation?.lines).toHaveLength(1);
 
-    // SGPC re-uploads the recitation the same morning: the old timings no longer fit it.
+    // SGPC uploads the day's recitation again: the old timings no longer fit it.
     await pollHukamnama({
       fetch: fakeFetch({ recitation: "Tue, 01 Dec 2026 01:10:00 GMT" }),
       store,
@@ -217,7 +209,7 @@ describe("pollHukamnama", () => {
       expect(again.kathaReady).toBe(false);
     });
 
-    it("ignores timings made from a file SGPC has since replaced", async () => {
+    it("ignores timings made from a file SGPC has since uploaded again", async () => {
       const { store, files, read } = memoryStore();
       const replaced = "Tue, 01 Dec 2026 01:10:00 GMT";
       await pollHukamnama({ fetch: fakeFetch({ recitation: replaced }), store, now: NOW });
@@ -236,10 +228,10 @@ describe("pollHukamnama", () => {
 
     it("waits while the day has no recording for them, then merges on a later poll", async () => {
       const { store, files, read } = memoryStore();
-      // Uploaded before the poll has seen SGPC's new katha.mp3 (still yesterday's file).
+      // Uploaded before the poll has seen the day's Katha file at SGPC.
       files.set(timingsKey(DATE, "katha"), JSON.stringify(katha));
       const early = await pollHukamnama({
-        fetch: fakeFetch({ katha: YESTERDAY_MODIFIED }),
+        fetch: fakeFetch({ katha: null }),
         store,
         now: NOW,
       });

@@ -11,7 +11,14 @@
  */
 import { readFileSync, writeFileSync } from "node:fs";
 import { parseArgs } from "node:util";
-import { parseDay, verseAt, timingsMatch, type Audio } from "@dh/core";
+import {
+  parseDay,
+  sgpcAudioUrl,
+  verseAt,
+  timingsMatch,
+  type Audio,
+  type AudioKind,
+} from "@dh/core";
 
 const { values } = parseArgs({
   options: {
@@ -50,14 +57,11 @@ function checkAudio(kind: string, audio: Audio | undefined) {
   else {
     if (!timingsMatch({ ...audio, lines: [{ verse: 0, start: 0, end: 1 }] }, audio.lastModified))
       problems.push(`${kind}: lastModified does not round-trip through timingsMatch()`);
-    // SGPC overwrites the file daily: audio from another day means these
-    // timings were made against the wrong recording.
-    const ist = new Date(Date.parse(audio.lastModified) + 5.5 * 3600_000)
-      .toISOString()
-      .slice(0, 10);
-    if (ist !== day.date)
-      problems.push(`${kind}: audio is from ${ist} (IST), the Day is ${day.date}`);
   }
+  // Each day has its own dated file at SGPC. Its Last-Modified can fall on a later date
+  // (SGPC sometimes uploads a day again), so the URL is what ties the audio to the day.
+  if (audio.url !== sgpcAudioUrl(day.date, kind as AudioKind))
+    problems.push(`${kind}: ${audio.url} is not SGPC's ${kind} file for ${day.date}`);
   const lines = audio.lines ?? [];
   lines.forEach((l, i) => {
     if (l.verse >= n) problems.push(`${kind} line ${i}: verse ${l.verse} of ${n}`);

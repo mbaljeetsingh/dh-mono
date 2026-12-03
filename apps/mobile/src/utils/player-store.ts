@@ -52,8 +52,8 @@ export interface PlayerDeps {
   driver: AudioDriver;
   /**
    * The Last-Modified of the file at `url` right now (a HEAD request on the
-   * phone). The player can't report response headers, and SGPC overwrites
-   * the same URL daily, so this is the only way to know the timings fit.
+   * phone). The player can't report response headers, and SGPC sometimes
+   * uploads a day's file again, so this is the only way to know the timings fit.
    */
   lastModifiedOf(url: string): Promise<string | null>;
   /** The lock-screen text for a track, with the line being read if one is lit. */

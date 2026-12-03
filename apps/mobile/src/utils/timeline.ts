@@ -63,16 +63,9 @@ export function tickFractions(starts: readonly number[], duration: number): numb
   return [...seen];
 }
 
-/**
- * Whether an Audio's timings (lines or Katha chapters) belong to the file at
- * the URL now. `timingsMatch` only looks at `lines`, and the Katha carries
- * chapters alone, so this applies the same Last-Modified rule to both.
- * Wanted in @dh/core as part of `timingsMatch`.
- */
+/** Whether an Audio's timings (lines or Katha chapters) belong to the file at the URL now. */
 export function audioTimingsMatch(audio: Audio, currentLastModified: string | null | undefined) {
-  if (audio.lines?.length) return timingsMatch(audio, currentLastModified);
-  if (!audio.chapters?.length || !audio.lastModified || !currentLastModified) return false;
-  return Date.parse(audio.lastModified) === Date.parse(currentLastModified);
+  return timingsMatch(audio, currentLastModified);
 }
 
 /** 0:42, 6:44, 1:02:03. */

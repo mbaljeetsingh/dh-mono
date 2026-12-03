@@ -84,19 +84,24 @@ pnpm exec expo run:ios     # prebuild, pods, build and install on the simulator,
 
 Use `pnpm exec`, not `npx`: the root `devEngines` rejects npm.
 
-Lines light only when the file at the audio URL is the one the timings were made from (`timingsMatch`), and SGPC overwrites it every morning. To test read-along on a past day, serve saved copies (`vpx scripts/serve-audio.ts <dir>` from `apps/mobile`, files named `hukamnama-YYYY-MM-DD.mp3` and `katha-YYYY-MM-DD.mp3`, mtime set to the fixture's `lastModified`) and set Settings → Developer → Audio server to `http://localhost:8790`.
+Lines light only when the file at the audio URL is the one the timings were made from (`timingsMatch`); SGPC sometimes uploads a day's file again. To test read-along on a past day, serve saved copies (`vpx scripts/serve-audio.ts <dir>` from `apps/mobile`, files named `hukamnama-YYYY-MM-DD.mp3` and `katha-YYYY-MM-DD.mp3`, mtime set to the fixture's `lastModified`) and set Settings → Developer → Audio server to `http://localhost:8790`.
 
 ## The pipeline
 
-**One writer per file.** Only the poll (`src/poll-hukamnama.ts`, run by `crons/poll-hukamnama.ts`) writes `days/<date>.json` and `today.json`. Anything else with something for a day leaves it beside the day and the poll folds it in on its next run:
+**Recordings.** Every day has its own dated files at SGPC, never overwritten: `hukamnamaaudio/SGPCNETddmmyy.mp3` (recitation, back to at least 2018) and `kathaaudio/kathaddmmyy.mp3` (Katha, back to at least 2015). `@dh/core`'s `sgpcAudioUrl` builds them and `recordingFor(day, kind)` gives any day its recording, stored or not. We stream from SGPC and keep no audio. SGPC now and then uploads a day's file again (15 Jun 2025's carries 19 Jun), so timings are tied to the file by `lastModified`, never by the date it falls on.
 
-| R2 key                                                          | Written by                                        | Read by       |
-| --------------------------------------------------------------- | ------------------------------------------------- | ------------- |
-| `days/<date>.json`, `today.json`                                | the poll only                                     | every surface |
-| `timings/<date>/<kind>.json` (`kind` = `recitation` \| `katha`) | `PUT /api/timings/<date>/<kind>` (from align.yml) | the poll      |
-| `timings/<date>/<kind>.requested`                               | the poll, once GitHub accepts a dispatch          | the poll      |
+**One writer per file.** Day files are written only by `src/poll-hukamnama.ts`: `pollHukamnama` (run by `crons/poll-hukamnama.ts`) writes today's day and `today.json`; `refreshDay` (run by `crons/archive.ts`) writes past days, and never the day `today.json` is on. Anything else with something for a day leaves it beside the day for them to fold in:
 
-The poll merges an upload only when its `url` and `lastModified` are exactly the day's audio's (`mergeTimings` in `src/pipeline/timings.ts`): stale uploads, for a file SGPC has since replaced, are never merged; an upload for a day or recording the poll has not seen yet waits for a later poll. The poll runs every 2 minutes 22:00–01:58 UTC and every 5 minutes to 07:55 UTC, because the Katha recording lands hours after the Hukamnama (03:47 UTC on 2 Dec 2026) and timings follow it by minutes.
+| R2 key                                                          | Written by                                                      | Read by       |
+| --------------------------------------------------------------- | --------------------------------------------------------------- | ------------- |
+| `days/<date>.json`                                              | the poll (today), the archive (past days)                       | every surface |
+| `today.json`                                                    | the poll only                                                   | every surface |
+| `timings/<date>/<kind>.json` (`kind` = `recitation` \| `katha`) | `PUT /api/timings/<date>/<kind>` (from align.yml)               | poll, archive |
+| `timings/<date>/<kind>.requested`                               | poll or archive, once GitHub accepts a dispatch                 | poll, archive |
+| `pending/{align,merge,text}/<date>`                             | `POST /api/days/<date>/prepare`, the upload endpoint, the sweep | the archive   |
+| `sweep/align-next`, `sweep/text-next`                           | the nightly sweep (its cursors)                                 | the sweep     |
+
+The poll and the archive merge an upload only when its `url` and `lastModified` are exactly the day's audio's (`mergeTimings` in `src/pipeline/timings.ts`): an upload for an earlier upload of the file is never merged; one for a recording not seen yet waits for a later run. The poll runs every 2 minutes 22:00–01:58 UTC and every 5 minutes to 07:55 UTC, because the Katha recording lands hours after the Hukamnama (03:47 UTC on 2 Dec 2026) and timings follow it by minutes.
 
 **The morning, in order:**
 
@@ -106,6 +111,14 @@ The poll merges an upload only when its `url` and `lastModified` are exactly the
 4. The next poll merges it. When Katha chapters first reach today's day, it queues "Katha is ready" for devices that asked for it.
 5. `crons/alerts-at-time.ts`, every 15 minutes, queues `at my time` devices whose local time (by their IANA zone, DST included) falls in that window after publication (`dueInWindow`).
 6. `queues/push.ts` sends each message (≤100 devices) as one Expo request, skips devices already told about that day, deletes tokens Expo calls `DeviceNotRegistered` in a ticket or, 15 minutes later, a receipt.
+
+**Past days** (`src/pipeline/archive.ts`, `crons/archive.ts` every 10 minutes): works through `pending/` markers, `align` first, then `merge`, then `text`, newest dates first, 20 days a run.
+
+- `align`: a reader opened a past day whose recordings have no timings (the web calls `POST /api/days/<date>/prepare`), or the sweep reached it. The archive writes the day and starts `align.yml` for each recording without timings (at most 4 days a run). The marker stays until the timings are merged, or a day passes.
+- `merge`: the upload endpoint leaves one with each upload; the archive folds it into the past day.
+- `text`: backfill; writes the day's text and recordings.
+- The nightly sweep (19:00 UTC, 00:30 in Amritsar) queues the next 8 days for aligning and 200 for text, walking back from yesterday to 2002-01-01, and remembers where it stopped.
+- A date BaniDB has no Hukamnama for is dropped.
 
 **Devices** (`/api/devices`, no accounts): `PUT` registers or updates by Expo push token (`token`, `platform`, `timeZone`, `alertMode` `published`|`at_time`, `alertTime` `HH:MM`, `kathaReady`, `calendarDays`); `DELETE` with `{ token }` unregisters. Zod validation, 2 KB bodies, 30 writes an hour per IP (hashed) in D1. `calendar_days` (date, kind, name) exists for Sangrand/Gurpurab; nothing fills or sends it yet.
 

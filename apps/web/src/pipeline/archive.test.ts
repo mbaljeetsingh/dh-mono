@@ -1,0 +1,194 @@
+import { type Day, parseDay, sgpcAudioUrl } from "@dh/core";
+import banidb from "@dh/core/fixtures/banidb-2026-12-01.json";
+import { describe, expect, it, vi } from "vite-plus/test";
+
+import { banidbUrlFor, dayKey, TODAY_KEY } from "../poll-hukamnama.ts";
+import {
+  ARCHIVE_START,
+  handlePrepare,
+  markPending,
+  pendingKey,
+  previousDate,
+  processPending,
+  sweep,
+} from "./archive.ts";
+import { requestedKey, timingsKey } from "./timings.ts";
+
+const DATE = "2026-12-01";
+// 3 Dec, mid-morning in Amritsar: 1 Dec is a past day.
+const NOW = new Date("2026-12-03T05:00:00Z");
+const RECITATION_MODIFIED = "Tue, 01 Dec 2026 00:33:57 GMT";
+
+function memory(initial: Record<string, string> = {}) {
+  const files = new Map(Object.entries(initial));
+  const store = {
+    get: async (k: string) => files.get(k) ?? null,
+    put: vi.fn(async (k: string, v: string) => void files.set(k, v)),
+    list: async (prefix: string) => [...files.keys()].filter((k) => k.startsWith(prefix)),
+    delete: async (k: string) => void files.delete(k),
+  };
+  const read = (k: string): Day => parseDay(JSON.parse(files.get(k)!));
+  return { files, store, read };
+}
+
+/** BaniDB for 1 Dec only; SGPC has the recitation but no Katha file. */
+function fakeFetch(missing = false) {
+  return vi.fn(async (input: string | URL | Request) => {
+    const url = input instanceof Request ? input.url : input.toString();
+    if (url === banidbUrlFor(DATE))
+      return missing
+        ? Response.json({ error: true, data: { error: "Hukamnama is missing for that date" } })
+        : Response.json(banidb);
+    if (url.startsWith("https://api.banidb.com/")) return new Response(null, { status: 404 });
+    if (url === sgpcAudioUrl(DATE, "recitation"))
+      return new Response(null, { headers: { "last-modified": RECITATION_MODIFIED } });
+    return new Response(null, { status: 404 });
+  }) as unknown as typeof fetch;
+}
+
+const today = (date: string) =>
+  JSON.stringify({ ...parseDay(JSON.parse(JSON.stringify(banidbDay()))), date });
+function banidbDay() {
+  return {
+    version: 1,
+    date: "2026-12-03",
+    place: { id: "darbar-sahib", name: "Sri Darbar Sahib, Amritsar" },
+    shabad: {
+      id: 1,
+      ang: 1,
+      raag: { gurmukhi: "x", english: "x" },
+      writer: { english: "x" },
+      source: { gurmukhi: "x", english: "x" },
+    },
+    verses: [
+      { id: 1, gurmukhi: "x", larivaar: "x", visraam: [], translations: {}, transliterations: {} },
+    ],
+    audio: {},
+  };
+}
+
+describe("processPending", () => {
+  it("writes a past day's text and dated recordings, never today.json", async () => {
+    const { store, files, read } = memory({ [TODAY_KEY]: today("2026-12-03") });
+    await markPending(store, "text", DATE, NOW);
+    const done = await processPending({ fetch: fakeFetch(), store, now: NOW });
+
+    expect(done).toEqual([{ date: DATE, reason: "text", outcome: "written" }]);
+    const day = read(dayKey(DATE));
+    expect(day.shabad.ang).toBe(623);
+    expect(day.publishedAt).toBeUndefined();
+    expect(day.audio).toEqual({
+      recitation: {
+        url: sgpcAudioUrl(DATE, "recitation"),
+        lastModified: "2026-12-01T00:33:57.000Z",
+      },
+    });
+    expect(files.has(pendingKey("text", DATE))).toBe(false);
+    expect(read(TODAY_KEY).date).toBe("2026-12-03");
+  });
+
+  it("leaves the day today.json is on to the morning poll", async () => {
+    const { store, files } = memory({ [TODAY_KEY]: today(DATE) });
+    await markPending(store, "merge", DATE, NOW);
+    expect(await processPending({ fetch: fakeFetch(), store, now: NOW })).toEqual([]);
+    expect(files.has(pendingKey("merge", DATE))).toBe(true);
+    expect(files.has(dayKey(DATE))).toBe(false);
+  });
+
+  it("drops a date BaniDB has no Hukamnama for", async () => {
+    const { store, files } = memory({ [TODAY_KEY]: today("2026-12-03") });
+    await markPending(store, "align", DATE, NOW);
+    const done = await processPending({ fetch: fakeFetch(true), store, now: NOW });
+    expect(done[0]?.outcome).toBe("BaniDB has no Hukamnama");
+    expect(files.has(pendingKey("align", DATE))).toBe(false);
+  });
+
+  it("starts the aligner for an opened day, then finishes once its timings are merged", async () => {
+    const { store, files, read } = memory({ [TODAY_KEY]: today("2026-12-03") });
+    const dispatch = vi.fn(async () => {});
+    await markPending(store, "align", DATE, NOW);
+
+    const first = await processPending({ fetch: fakeFetch(), store, now: NOW, dispatch });
+    expect(first).toEqual([{ date: DATE, reason: "align", outcome: "aligning recitation" }]);
+    expect(dispatch).toHaveBeenCalledWith(DATE, "recitation");
+    expect(files.has(requestedKey(DATE, "recitation"))).toBe(true);
+    expect(files.has(pendingKey("align", DATE))).toBe(true);
+
+    // Not dispatched again while it waits.
+    await processPending({ fetch: fakeFetch(), store, now: NOW, dispatch });
+    expect(dispatch).toHaveBeenCalledTimes(1);
+
+    // The aligner uploads; the upload endpoint leaves a merge marker.
+    files.set(
+      timingsKey(DATE, "recitation"),
+      JSON.stringify({
+        url: sgpcAudioUrl(DATE, "recitation"),
+        lastModified: "2026-12-01T00:33:57+00:00",
+        lines: [{ verse: 0, start: 2, end: 6 }],
+      }),
+    );
+    await markPending(store, "merge", DATE, NOW);
+    const done = await processPending({ fetch: fakeFetch(), store, now: NOW, dispatch });
+    // The align pass already folds the timings in, so the merge marker finds nothing new.
+    expect(done.map((d) => d.outcome)).toEqual(["timed", "unchanged"]);
+    expect(read(dayKey(DATE)).audio.recitation?.lines).toHaveLength(1);
+    expect([...files.keys()].filter((k) => k.startsWith("pending/"))).toEqual([]);
+  });
+
+  it("gives up on an opened day whose timings never came, after a day", async () => {
+    const { store, files } = memory({ [TODAY_KEY]: today("2026-12-03") });
+    await markPending(store, "align", DATE, new Date(NOW.getTime() - 25 * 3600 * 1000));
+    const done = await processPending({ fetch: fakeFetch(), store, now: NOW });
+    expect(done[0]?.outcome).toBe("gave up waiting for timings");
+    expect(files.has(pendingKey("align", DATE))).toBe(false);
+  });
+});
+
+describe("sweep", () => {
+  it("queues the next past days newest first and remembers where it stopped", async () => {
+    const { store, files } = memory();
+    expect(await sweep(store, NOW)).toBe(208);
+    expect(files.has(pendingKey("align", "2026-12-02"))).toBe(true);
+    expect(files.has(pendingKey("align", "2026-11-25"))).toBe(true);
+    expect(files.has(pendingKey("align", "2026-11-24"))).toBe(false);
+    expect(files.get("sweep/align-next")).toBe("2026-11-24");
+    expect(files.has(pendingKey("text", "2026-12-02"))).toBe(true);
+
+    await sweep(store, NOW);
+    expect(files.has(pendingKey("align", "2026-11-24"))).toBe(true);
+  });
+
+  it("stops at the start of the archive", async () => {
+    const { store, files } = memory({
+      "sweep/align-next": "2002-01-03",
+      "sweep/text-next": "2002-01-01",
+    });
+    expect(await sweep(store, NOW)).toBe(4);
+    expect(files.has(pendingKey("align", ARCHIVE_START))).toBe(true);
+    expect(files.get("sweep/align-next")).toBe("2001-12-31");
+    expect(await sweep(store, NOW)).toBe(0);
+  });
+
+  it("steps back across months and years", () => {
+    expect(previousDate("2026-03-01")).toBe("2026-02-28");
+    expect(previousDate("2024-01-01")).toBe("2023-12-31");
+  });
+});
+
+describe("handlePrepare", () => {
+  const post = (date: string) =>
+    handlePrepare(new Request("https://x/api/days/x/prepare", { method: "POST" }), date, {
+      store: memory().store,
+      now: NOW,
+    });
+
+  it("queues a past day", async () => {
+    const res = await post(DATE);
+    expect(res.status).toBe(202);
+  });
+
+  it("refuses today, the future, before the archive, and nonsense", async () => {
+    for (const date of ["2026-12-03", "2027-01-01", "2001-12-31", "yesterday"])
+      expect((await post(date)).status).toBe(404);
+  });
+});
