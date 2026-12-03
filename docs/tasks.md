@@ -33,9 +33,9 @@ As of 3 Dec 2026. `[x]` done, `[ ]` next; in-progress items are marked **In prog
 - [x] App icons (iPhone, Android adaptive and themed), splash, favicon.
 - [x] Lines/Page moved into Settings (Layout), as on the web.
 - [x] Hermes `toSorted` crash fixed (`sort()` instead).
-- [ ] **In progress:** push alert sign-up: expo-notifications, Settings → Alerts (when published, or at my time in 15-minute steps; Katha is ready), registers with `PUT /api/devices`, tapping an alert opens Today or that day. Uncommitted. Done when: a native rebuild runs and a real phone receives a push.
+- [ ] **Built (7729646), testing:** push alert sign-up: expo-notifications, Settings → Alerts (when published, or at my time in 15-minute steps; Katha is ready), registers with `PUT /api/devices`, tapping an alert opens Today or that day. Done when: a real phone receives a push.
 - [ ] Wire the Status image _(found in code)_: `statusImage` returns null and `STATUS_IMAGE_READY = false` in `src/utils/share-image.ts`. Done when: the share menu offers the day's PNG from R2.
-- [ ] Ask the server to align a past day when opened (`POST /api/days/<date>/prepare`) and re-check for timings. Why: parity with web; today past days only light if someone else opened them.
+- [x] Ask the server to align a past day when opened (`POST /api/days/<date>/prepare`) and re-check for timings. Why: parity with web; today past days only light if someone else opened them.
 - [ ] On this day. Why: parity with web.
 - [ ] Reset in Settings. Why: parity with web.
 - [ ] Open deep links (`?t=`, `?line=`, `audio=katha`). Why: the app shares these links but does not open them.
