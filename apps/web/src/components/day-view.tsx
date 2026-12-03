@@ -81,22 +81,6 @@ export function DayView({ page, search }: { page: DayPage; search: DaySearch }) 
               <ChevronRight />
             </DayLink>
           </nav>
-          <ToggleGroup
-            aria-label="Layout"
-            variant="outline"
-            size="sm"
-            spacing={0}
-            value={[settings.view]}
-            onValueChange={(v) => {
-              const view = v[0] as View | undefined;
-              if (view) updateSettings({ view });
-            }}
-            className="hidden sm:flex"
-          >
-            <ToggleGroupItem value="lines">Lines</ToggleGroupItem>
-            <ToggleGroupItem value="page">Page</ToggleGroupItem>
-          </ToggleGroup>
-          <PageShare page={page} />
           <SettingsSheet />
           <ThemeToggle />
         </div>
@@ -104,8 +88,9 @@ export function DayView({ page, search }: { page: DayPage; search: DaySearch }) 
 
       <div className="mx-auto grid w-full max-w-[1240px] flex-1 grid-cols-1 lg:grid-cols-[230px_minmax(0,1fr)_280px]">
         <main className="min-w-0 bg-background px-2 py-4 sm:px-6 sm:py-6 lg:order-2 lg:border-x">
-          {/* On phones the layout switch sits above the page, where the thumb is. */}
-          <div className="mb-3 flex justify-center sm:hidden">
+          {/* The shabad's own controls, level with the side columns' labels: how it's set
+              (lines or as on the Ang) and sharing it. */}
+          <div className="mb-3 flex items-center justify-between gap-2 sm:mb-4">
             <ToggleGroup
               aria-label="Layout"
               variant="outline"
@@ -120,6 +105,7 @@ export function DayView({ page, search }: { page: DayPage; search: DaySearch }) 
               <ToggleGroupItem value="lines">Lines</ToggleGroupItem>
               <ToggleGroupItem value="page">Page</ToggleGroupItem>
             </ToggleGroup>
+            <PageShare page={page} />
           </div>
           <AngPage day={day} onOpenLine={setSheetVerse} pointedLine={cue?.verse ?? null} />
         </main>
@@ -210,8 +196,8 @@ function PageShare({ page }: { page: DayPage }) {
       moment={moment}
       image={{ day, format: "status", verse: verse ?? undefined }}
       trigger={
-        <Button variant="ghost" size="icon" aria-label="Share this Hukamnama">
-          <Share2 />
+        <Button variant="outline" size="sm" aria-label="Share this Hukamnama">
+          <Share2 /> Share
         </Button>
       }
     />

@@ -7,7 +7,7 @@ import { type DaySummary, summary } from "@/lib/day-summary";
 import { longDate } from "@/lib/shabad";
 
 /** Years shown before "Show all": each one not held yet costs a BaniDB call (once, ever). */
-const RECENT_YEARS = 5;
+const RECENT_YEARS = 8;
 
 /**
  * The same date in earlier years, newest first, one line each: the year and its Rahao

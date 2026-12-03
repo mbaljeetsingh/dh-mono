@@ -1,4 +1,4 @@
-import { Settings2 } from "lucide-react";
+import { Settings2, RotateCcw } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
 import {
@@ -11,7 +11,7 @@ import {
 } from "@/components/ui/sheet";
 import { Switch } from "@/components/ui/switch";
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
-import { type Settings, TEXT_SIZES } from "@/lib/settings";
+import { DEFAULT_SETTINGS, type Settings, TEXT_SIZES } from "@/lib/settings";
 import { updateSettings, useSettings } from "@/lib/use-settings";
 
 /** The old app's six toggles, with its names and in its order. */
@@ -24,6 +24,20 @@ const READING: { key: keyof Settings; label: string; hint?: string }[] = [
   { key: "larivaar", label: "Larivaar" },
 ];
 
+/**
+ * What "Reset" puts back: everything in this sheet. The theme (its own switch in the
+ * header) and Lines/Page (above the shabad) are left as they are.
+ */
+const RESET_KEYS = [...READING.map((r) => r.key), "visraam", "textSize"] as const;
+
+function readingIsDefault(s: Settings): boolean {
+  return RESET_KEYS.every((k) => s[k] === DEFAULT_SETTINGS[k]);
+}
+
+function resetReading() {
+  updateSettings(Object.fromEntries(RESET_KEYS.map((k) => [k, DEFAULT_SETTINGS[k]])));
+}
+
 export function SettingsSheet() {
   const s = useSettings();
   return (
@@ -32,8 +46,17 @@ export function SettingsSheet() {
         <Settings2 />
       </SheetTrigger>
       <SheetContent side="right" closeLabel="Close settings">
-        <SheetHeader>
+        <SheetHeader className="flex-row items-center justify-between">
           <SheetTitle>Settings</SheetTitle>
+          <Button
+            variant="ghost"
+            size="sm"
+            onClick={resetReading}
+            disabled={readingIsDefault(s)}
+            className="-my-1 text-muted-foreground"
+          >
+            <RotateCcw /> Reset
+          </Button>
         </SheetHeader>
         <SheetBody className="flex flex-col gap-6">
           <Group title="Reading">
