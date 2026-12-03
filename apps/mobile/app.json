@@ -10,7 +10,10 @@
     "ios": {
       "icon": "./assets/images/icon.png",
       "bundleIdentifier": "com.beejaysoft.hukamnama",
-      "supportsTablet": true
+      "supportsTablet": true,
+      "infoPlist": {
+        "ITSAppUsesNonExemptEncryption": false
+      }
     },
     "android": {
       "package": "com.beejaysoft.hukamnama",
@@ -57,6 +60,12 @@
       "eas": {
         "projectId": "c98dfa20-8000-446b-b6a0-0bb7aade24c2"
       }
+    },
+    "runtimeVersion": {
+      "policy": "appVersion"
+    },
+    "updates": {
+      "url": "https://u.expo.dev/c98dfa20-8000-446b-b6a0-0bb7aade24c2"
     }
   }
 }
