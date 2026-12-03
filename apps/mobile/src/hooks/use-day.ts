@@ -19,10 +19,16 @@ import { useVaak } from "./use-vaak";
 /** Settings → Developer → Day server; read on every request, so a change applies at once. */
 export const DEV_API_ORIGIN_KEY = "dh:dev-api-origin";
 
-/** Where days come from: the developer setting in a dev build, otherwise the build's origin. */
-function origin(): string | undefined {
+/** The website, which serves every day as JSON. */
+const SITE = "https://hukamnama.app";
+
+/**
+ * Where days come from: the developer setting in a dev build, else EXPO_PUBLIC_API_ORIGIN
+ * (a staging build), else the website.
+ */
+function origin(): string {
   const dev = __DEV__ ? mmkv.getString(DEV_API_ORIGIN_KEY) : undefined;
-  return (dev || process.env.EXPO_PUBLIC_API_ORIGIN || undefined)?.replace(/\/$/, "");
+  return (dev || process.env.EXPO_PUBLIC_API_ORIGIN || SITE).replace(/\/$/, "");
 }
 
 const daysStore = createDays({

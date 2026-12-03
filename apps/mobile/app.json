@@ -1,19 +1,19 @@
 {
   "expo": {
     "name": "Hukamnama",
-    "slug": "dailyhukamnama",
+    "slug": "hukamnama",
     "version": "1.0.0",
     "orientation": "portrait",
     "icon": "./assets/images/icon.png",
-    "scheme": "dailyhukamnama",
+    "scheme": "hukamnama",
     "userInterfaceStyle": "automatic",
     "ios": {
       "icon": "./assets/expo.icon",
-      "bundleIdentifier": "com.beejaysoft.dailyhukamnama",
+      "bundleIdentifier": "com.beejaysoft.hukamnama",
       "supportsTablet": true
     },
     "android": {
-      "package": "com.beejaysoft.dailyhukamnama",
+      "package": "com.beejaysoft.hukamnama",
       "adaptiveIcon": {
         "backgroundColor": "#113979",
         "foregroundImage": "./assets/images/android-icon-foreground.png",

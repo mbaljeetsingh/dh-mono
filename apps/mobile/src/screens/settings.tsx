@@ -130,7 +130,7 @@ function DeveloperSection() {
       <DevField
         storageKey={DEV_API_ORIGIN_KEY}
         label="Day server"
-        placeholder="https://dailyhukamnama.localhost (empty: built-in)"
+        placeholder="https://dailyhukamnama.localhost (empty: hukamnama.app)"
         note="Used for the next day opened."
       />
       <DevField

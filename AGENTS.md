@@ -1,6 +1,6 @@
 # AGENTS.md
 
-**Daily Hukamnama**: the daily Hukamnama from Sri Darbar Sahib, read the way it sits on the Ang and heard with its own recitation and Katha, every line lit as it is read. iOS, Android and web. The blueprint (research, screens, decisions) is https://claude.ai/artifact/DdhghX8vtDNYzfqLPHZvgD.
+**Daily Hukamnama** (hukamnama.app; the app is "Hukamnama" on the home screen, `com.beejaysoft.hukamnama` in the stores): the daily Hukamnama from Sri Darbar Sahib, read the way it sits on the Ang and heard with its own recitation and Katha, every line lit as it is read. iOS, Android and web. The blueprint (research, screens, decisions) is https://claude.ai/artifact/DdhghX8vtDNYzfqLPHZvgD.
 
 ## Principles
 
@@ -87,7 +87,7 @@ Use `pnpm exec`, not `npx`: the root `devEngines` rejects npm.
 
 Lines light only when the file at the audio URL is the one the timings were made from (`timingsMatch`); SGPC sometimes uploads a day's file again. To test read-along on a past day, serve saved copies (`vpx scripts/serve-audio.ts <dir>` from `apps/mobile`, files named `hukamnama-YYYY-MM-DD.mp3` and `katha-YYYY-MM-DD.mp3`, mtime set to the fixture's `lastModified`) and set Settings → Developer → Audio server to `http://localhost:8790`.
 
-The app gets its days from `EXPO_PUBLIC_API_ORIGIN` (the website's origin), or in a dev build from Settings → Developer → Day server (for example the local `pnpm dev`); with neither it has only the fixtures. Every day it fetches is kept in MMKV.
+The app gets its days from https://hukamnama.app, or `EXPO_PUBLIC_API_ORIGIN` if set (a staging build), or in a dev build from Settings → Developer → Day server (for example the local `pnpm dev`). Until a day is fetched it has the fixtures. Every day it fetches is kept in MMKV.
 
 ## The pipeline
 
