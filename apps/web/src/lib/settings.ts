@@ -9,7 +9,6 @@
  */
 
 export const SETTINGS_KEY = "dh:settings";
-export const BANNER_KEY = "dh:app-banner";
 
 export type View = "lines" | "page";
 export type Appearance = "light" | "dark" | "system";
@@ -71,12 +70,7 @@ export function parseSettings(raw: string | null): Settings {
 }
 
 /** Write settings onto the root element. React calls this on every change. */
-export function applySettings(
-  root: HTMLElement,
-  raw: string | null,
-  prefersDark: boolean,
-  bannerOff: boolean,
-): void {
+export function applySettings(root: HTMLElement, raw: string | null, prefersDark: boolean): void {
   const s = parseSettings(raw);
   const hide: string[] = [];
   if (!s.english) hide.push("en");
@@ -93,7 +87,6 @@ export function applySettings(
     "dark",
     s.appearance === "dark" || (s.appearance === "system" && prefersDark),
   );
-  root.dataset.banner = bannerOff ? "off" : "on";
 }
 
 /**
@@ -101,4 +94,4 @@ export function applySettings(
  * rather than generated with `toString()`, which the server and client builds compile
  * differently (a hydration mismatch). settings.test.ts checks the two agree.
  */
-export const settingsScript = `try{(function(r,raw,dark,bannerOff){var s={};try{s=JSON.parse(raw||"{}")||{}}catch(e){}if(typeof s!=="object")s={};function o(k,f){return typeof s[k]==="boolean"?s[k]:f}var h=[];if(!o("english",true))h.push("en");if(!o("punjabi",true))h.push("pa");if(!o("hindiTranslit",false))h.push("tr-hi");if(!o("englishTranslit",false))h.push("tr-en");if(!o("shabadInfo",true))h.push("info");r.dataset.hide=h.join(" ");r.dataset.view=s.view==="page"?"page":"lines";r.dataset.larivaar=o("larivaar",false)?"on":"off";r.dataset.visraam=o("visraam",true)?"on":"off";var z=${JSON.stringify(TEXT_SIZES.map((t) => t.scale))}[s.textSize];r.style.setProperty("--gurbani-scale",String(typeof s.textSize==="number"&&z?z:1));r.classList.toggle("dark",s.appearance==="dark"||(s.appearance==="system"&&dark));r.dataset.banner=bannerOff?"off":"on"})(document.documentElement,localStorage.getItem(${JSON.stringify(SETTINGS_KEY)}),matchMedia("(prefers-color-scheme: dark)").matches,localStorage.getItem(${JSON.stringify(BANNER_KEY)})==="off")}catch(e){}`;
+export const settingsScript = `try{(function(r,raw,dark){var s={};try{s=JSON.parse(raw||"{}")||{}}catch(e){}if(typeof s!=="object")s={};function o(k,f){return typeof s[k]==="boolean"?s[k]:f}var h=[];if(!o("english",true))h.push("en");if(!o("punjabi",true))h.push("pa");if(!o("hindiTranslit",false))h.push("tr-hi");if(!o("englishTranslit",false))h.push("tr-en");if(!o("shabadInfo",true))h.push("info");r.dataset.hide=h.join(" ");r.dataset.view=s.view==="page"?"page":"lines";r.dataset.larivaar=o("larivaar",false)?"on":"off";r.dataset.visraam=o("visraam",true)?"on":"off";var z=${JSON.stringify(TEXT_SIZES.map((t) => t.scale))}[s.textSize];r.style.setProperty("--gurbani-scale",String(typeof s.textSize==="number"&&z?z:1));r.classList.toggle("dark",s.appearance==="dark"||(s.appearance==="system"&&dark))})(document.documentElement,localStorage.getItem(${JSON.stringify(SETTINGS_KEY)}),matchMedia("(prefers-color-scheme: dark)").matches)}catch(e){}`;

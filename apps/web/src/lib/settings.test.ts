@@ -47,13 +47,12 @@ describe("parseSettings", () => {
 describe("applySettings", () => {
   it("writes the defaults as nothing hidden but the transliterations", () => {
     const root = fakeRoot();
-    applySettings(root as unknown as HTMLElement, null, true, false);
+    applySettings(root as unknown as HTMLElement, null, true);
     expect(root.dataset).toEqual({
       hide: "tr-hi tr-en",
       view: "lines",
       larivaar: "off",
       visraam: "on",
-      banner: "on",
     });
     // Light by default even when the system is dark.
     expect(root.classes.has("dark")).toBe(false);
@@ -61,17 +60,16 @@ describe("applySettings", () => {
 
   it("follows the system only when asked to", () => {
     const root = fakeRoot();
-    applySettings(root as unknown as HTMLElement, '{"appearance":"system"}', true, false);
+    applySettings(root as unknown as HTMLElement, '{"appearance":"system"}', true);
     expect(root.classes.has("dark")).toBe(true);
-    applySettings(root as unknown as HTMLElement, '{"appearance":"system"}', false, true);
+    applySettings(root as unknown as HTMLElement, '{"appearance":"system"}', false);
     expect(root.classes.has("dark")).toBe(false);
-    expect(root.dataset.banner).toBe("off");
   });
 
   it("uses the same text sizes as the settings panel", () => {
     TEXT_SIZES.forEach((size, i) => {
       const root = fakeRoot();
-      applySettings(root as unknown as HTMLElement, JSON.stringify({ textSize: i }), false, false);
+      applySettings(root as unknown as HTMLElement, JSON.stringify({ textSize: i }), false);
       expect(root.styles.get("--gurbani-scale")).toBe(String(size.scale));
     });
   });
@@ -92,11 +90,11 @@ describe("applySettings", () => {
       for (const prefersDark of [true, false]) {
         const a = fakeRoot();
         const b = fakeRoot();
-        applySettings(a as unknown as HTMLElement, raw, prefersDark, true);
+        applySettings(a as unknown as HTMLElement, raw, prefersDark);
         // oxlint-disable-next-line typescript/no-implied-eval -- evaluating the exact string we ship in <head>
         new Function("document", "localStorage", "matchMedia", settingsScript)(
           { documentElement: b },
-          { getItem: (k: string) => (k === "dh:settings" ? raw : "off") },
+          { getItem: (k: string) => (k === "dh:settings" ? raw : null) },
           () => ({ matches: prefersDark }),
         );
         expect(b.dataset, String(raw)).toEqual(a.dataset);

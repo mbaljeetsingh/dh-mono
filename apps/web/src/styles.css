@@ -82,8 +82,7 @@ html[data-hide~="en"] .t-en,
 html[data-hide~="pa"] .t-pa,
 html[data-hide~="tr-en"] .tr-en,
 html[data-hide~="tr-hi"] .tr-hi,
-html[data-hide~="info"] .shabad-info,
-html[data-banner="off"] .app-banner {
+html[data-hide~="info"] .shabad-info {
   display: none;
 }
 

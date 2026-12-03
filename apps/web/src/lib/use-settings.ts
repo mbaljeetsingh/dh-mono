@@ -7,7 +7,6 @@ import { useEffect, useSyncExternalStore } from "react";
 
 import {
   applySettings,
-  BANNER_KEY,
   DEFAULT_SETTINGS,
   parseSettings,
   SETTINGS_KEY,
@@ -48,7 +47,6 @@ function applyRoot() {
     document.documentElement,
     memory.get(SETTINGS_KEY) ?? read(SETTINGS_KEY),
     matchMedia("(prefers-color-scheme: dark)").matches,
-    (memory.get(BANNER_KEY) ?? read(BANNER_KEY)) === "off",
   );
 }
 
@@ -67,11 +65,6 @@ export function updateSettings(patch: Partial<Settings>) {
   emit();
 }
 
-export function dismissBanner() {
-  write(BANNER_KEY, "off");
-  emit();
-}
-
 export function useSettings(): Settings {
   return useSyncExternalStore(subscribe, snapshot, () => DEFAULT_SETTINGS);
 }
@@ -84,7 +77,7 @@ export function useSettingsSync() {
   useEffect(() => {
     const media = matchMedia("(prefers-color-scheme: dark)");
     const onStorage = (e: StorageEvent) => {
-      if (e.key === SETTINGS_KEY || e.key === BANNER_KEY) emit();
+      if (e.key === SETTINGS_KEY) emit();
     };
     media.addEventListener("change", emit);
     window.addEventListener("storage", onStorage);
