@@ -1,0 +1,30 @@
+# CodeRabbit reviews pull requests. Project rules are in AGENTS.md.
+# yaml-language-server: $schema=https://coderabbit.ai/integrations/schema.v2.json
+language: en-GB
+reviews:
+  profile: chill
+  high_level_summary: true
+  poem: false
+  auto_review:
+    enabled: true
+    drafts: false
+  # Generated or recorded files (AGENTS.md: "never edit by hand"); reviewing them is noise.
+  path_filters:
+    - "!apps/web/src/routeTree.gen.ts"
+    - "!packages/core/fixtures/**"
+    - "!packages/core/jantri/*.json"
+    - "!packages/tokens/colors.ts"
+    - "!packages/tokens/tokens-native.css"
+    - "!docs/*.html"
+    - "!pnpm-lock.yaml"
+    - "!apps/web/void.lock.json"
+  path_instructions:
+    - path: "apps/web/src/pipeline/**"
+      instructions: "Runs on Cloudflare Workers. Call fetch bare, never as a method of another object (deps.fetch(...) throws Illegal invocation). Timings are trusted only when url and lastModified match the day's audio."
+    - path: "apps/mobile/src/**"
+      instructions: "Runs on Hermes (Expo SDK 58): no Array.prototype.toSorted/toReversed/findLast. utils/ is plain TypeScript with no React Native imports, tested with vp test."
+knowledge_base:
+  code_guidelines:
+    enabled: true
+    filePatterns:
+      - "AGENTS.md"
