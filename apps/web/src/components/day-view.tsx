@@ -57,8 +57,7 @@ export function DayView({ page, search }: { page: DayPage; search: DaySearch }) 
         {/* A fixed 52px (plus the 1px border): the pinned columns sit just below it. */}
         <div className="mx-auto flex h-13 max-w-[1240px] items-center gap-1 px-2 sm:gap-2 sm:px-4">
           <Link to="/" className="shrink-0 px-1 text-base font-semibold tracking-tight">
-            <span className="sm:hidden">Hukamnama</span>
-            <span className="hidden sm:inline">Daily Hukamnama</span>
+            Hukamnama
           </Link>
           <nav
             aria-label="Days"

@@ -149,7 +149,7 @@ function announce() {
     navigator.mediaSession.metadata = new MediaMetadata({
       title: verse !== null ? (t.verses[verse] ?? t.title) : t.title,
       artist: `${t.title} · Sri Darbar Sahib`,
-      album: "Daily Hukamnama",
+      album: "Hukamnama · Sri Darbar Sahib",
     });
   } catch {
     // A missing or refused widget must not stop the audio.

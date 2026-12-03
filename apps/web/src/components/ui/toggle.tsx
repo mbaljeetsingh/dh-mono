@@ -8,7 +8,10 @@ const toggleVariants = cva(
     variants: {
       variant: {
         default: "bg-transparent",
-        outline: "border border-input bg-transparent shadow-xs hover:bg-muted",
+        // Selected is the brand navy: shadcn's aria-pressed:bg-muted is #eff2f7 on a sheet
+        // of #f1f3f6 in our palette, so nothing looked selected.
+        outline:
+          "border border-input bg-transparent shadow-xs hover:bg-muted aria-pressed:border-primary aria-pressed:bg-primary aria-pressed:text-primary-foreground aria-pressed:hover:bg-primary-hover",
       },
       size: {
         default:

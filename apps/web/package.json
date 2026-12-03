@@ -1,7 +1,7 @@
 {
   "name": "@dh/web",
   "private": true,
-  "description": "The Daily Hukamnama website and everything server-side: pages, the morning poll cron, the device API and the push queue. One Cloudflare deployment, through Void.",
+  "description": "The Hukamnama website and everything server-side: pages, the morning poll cron, the device API and the push queue. One Cloudflare deployment, through Void.",
   "type": "module",
   "scripts": {
     "dev": "portless run --name dailyhukamnama vp dev",
