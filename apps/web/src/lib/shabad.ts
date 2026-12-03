@@ -27,6 +27,17 @@ export function isHeading(gurmukhi: string): boolean {
   return /ਮਹਲਾ|ਮਃ/.test(gurmukhi) && !PADA_END.test(gurmukhi) && gurmukhi.split(" ").length <= 5;
 }
 
+/** "Wed 2 Dec", "2 Dec", or with the year, "2 Dec 2025". Formatted in UTC as a plain date. */
+export function shortDate(date: string, weekday = false, year = false): string {
+  return new Date(`${date}T00:00:00Z`).toLocaleDateString("en-GB", {
+    weekday: weekday ? "short" : undefined,
+    day: "numeric",
+    month: "short",
+    year: year ? "numeric" : undefined,
+    timeZone: "UTC",
+  });
+}
+
 /** "Tuesday, 1 December 2026". The date is Amritsar's, so it is formatted in UTC as a plain date. */
 export function longDate(date: string): string {
   return new Date(`${date}T00:00:00Z`).toLocaleDateString("en-GB", {

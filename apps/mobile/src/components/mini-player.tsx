@@ -14,7 +14,7 @@ import { Keyboard, Platform, Pressable, Text, View } from "react-native";
 import { player, trackFor, usePlayer } from "@/audio/player";
 import { useToday } from "@/hooks/use-day";
 import { useColors } from "@/hooks/use-theme";
-import { shortDate } from "@/utils/format-date";
+import { longDate, shortDate } from "@/utils/format-date";
 
 import { Icon } from "./icon";
 
@@ -63,7 +63,16 @@ export function MiniPlayer() {
             {line ?? (track ? `${what} · ${shortDate(track.day.date)}` : "Today's Hukamnama")}
           </Text>
           <Text numberOfLines={1} className="text-xs text-muted-foreground">
-            {track ? `${what} · Sri Darbar Sahib` : "Listen to the recitation from Darbar Sahib"}
+            {/* Which day's recording: it keeps playing while other days are opened. */}
+            {track
+              ? `${what} · ${
+                  track.day.date === today.date
+                    ? "Today"
+                    : track.day.date.slice(0, 4) === today.date.slice(0, 4)
+                      ? shortDate(track.day.date)
+                      : longDate(track.day.date)
+                }`
+              : "Listen to the recitation from Darbar Sahib"}
           </Text>
         </Pressable>
         <Pressable

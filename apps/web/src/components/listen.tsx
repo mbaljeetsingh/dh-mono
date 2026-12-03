@@ -1,5 +1,7 @@
 import type { Day } from "@dh/core";
+import { Link } from "@tanstack/react-router";
 import {
+  ArrowUpRight,
   LoaderCircle,
   Maximize2,
   Pause,
@@ -14,6 +16,7 @@ import {
 import { SeekBar } from "@/components/seek-bar";
 import { Button } from "@/components/ui/button";
 import { getPlayerState, litVerse, player, type TrackKind, usePlayer } from "@/lib/player";
+import { shortDate } from "@/lib/shabad";
 import { formatTime } from "@/lib/timeline";
 import { playable, type Recording, type Recordings, trackFor } from "@/lib/use-recordings";
 import { cn } from "@/lib/utils";
@@ -54,6 +57,7 @@ export function ListenPanel({
         Listen
       </h2>
       {trackHere && <Stage day={day} onOpenNowPlaying={onOpenNowPlaying} />}
+      <PlayingElsewhere date={day.date} />
       {/* Both recordings always show; one that isn't up (yet) is disabled and says why. */}
       <ul className="flex flex-col gap-2">
         {kinds.map((k) => (
@@ -67,6 +71,48 @@ export function ListenPanel({
         </p>
       )}
     </section>
+  );
+}
+
+/**
+ * Something from another day is playing (the reader moved on while it played): say which
+ * day's Hukamnama or Katha it is, with the line being read, play/pause, and the way back.
+ */
+function PlayingElsewhere({ date }: { date: string }) {
+  const track = usePlayer((s) => (s.track && s.track.date !== date ? s.track : null));
+  const playing = usePlayer((s) => s.playing);
+  const verse = usePlayer((s) => (s.track ? litVerse(s, s.track.date) : null));
+  if (!track) return null;
+  const line = verse !== null ? track.verses[verse] : undefined;
+  return (
+    <div className="dark flex items-center gap-2 rounded-lg bg-background p-2.5 text-foreground">
+      <Button
+        variant="ghost"
+        size="icon-sm"
+        onClick={() => player.toggle()}
+        aria-label={playing ? "Pause" : "Play"}
+      >
+        {playing ? <Pause /> : <Play />}
+      </Button>
+      <div className="flex min-w-0 flex-1 flex-col">
+        <span className="text-[0.7rem] text-subtle-foreground">
+          Playing · {track.title} · {shortDate(track.date, false, true)}
+        </span>
+        <span lang="pa" className="truncate font-gurmukhi text-sm font-semibold text-verse">
+          {line ?? "Sri Darbar Sahib"}
+        </span>
+      </div>
+      <Button
+        variant="ghost"
+        size="icon-sm"
+        aria-label={`Go to ${shortDate(track.date, false, true)}`}
+        title={`Go to ${shortDate(track.date, false, true)}`}
+        render={<Link to="/$date" params={{ date: track.date }} />}
+        nativeButton={false}
+      >
+        <ArrowUpRight />
+      </Button>
+    </div>
   );
 }
 
@@ -247,25 +293,44 @@ export function MiniPlayer({ day, onOpenNowPlaying }: { day: Day; onOpenNowPlayi
   const verse = usePlayer((s) => (s.track ? litVerse(s, s.track.date) : null));
   const position = usePlayer((s) => Math.floor(s.position));
   if (!track) return null;
-  const line = track.date === day.date && verse !== null ? day.verses[verse]?.gurmukhi : null;
+  // The track carries its own verses, so the line is right even on another day's page.
+  const line = verse !== null ? track.verses[verse] : undefined;
+  const here = track.date === day.date;
+  const label = (
+    <>
+      <span className="text-[0.7rem] text-subtle-foreground">
+        {track.title} · {shortDate(track.date, false, true)} · {formatTime(position)}
+      </span>
+      <span lang="pa" className="truncate font-gurmukhi text-sm font-semibold text-verse">
+        {line ?? "Sri Darbar Sahib"}
+      </span>
+    </>
+  );
 
   return (
     <div className="dark fixed inset-x-0 bottom-0 z-30 border-t bg-background text-foreground lg:hidden">
       <div className="h-0.5 bg-primary" style={{ width: `${progress * 100}%` }} />
       <div className="flex items-center gap-1 py-1.5 pr-1.5 pl-3 pb-[max(0.375rem,env(safe-area-inset-bottom))]">
-        <button
-          type="button"
-          onClick={onOpenNowPlaying}
-          className="flex min-w-0 flex-1 flex-col text-left focus-visible:outline-none"
-          aria-label={`Open Now Playing: ${track.title}`}
-        >
-          <span className="text-[0.7rem] text-subtle-foreground">
-            {track.title} · {track.date === day.date ? formatTime(position) : track.date}
-          </span>
-          <span lang="pa" className="truncate font-gurmukhi text-sm font-semibold text-verse">
-            {line ?? "Sri Darbar Sahib"}
-          </span>
-        </button>
+        {/* On its own day it opens Now Playing; from another day's page it goes back there. */}
+        {here ? (
+          <button
+            type="button"
+            onClick={onOpenNowPlaying}
+            className="flex min-w-0 flex-1 flex-col text-left focus-visible:outline-none"
+            aria-label={`Open Now Playing: ${track.title}, ${shortDate(track.date, false, true)}`}
+          >
+            {label}
+          </button>
+        ) : (
+          <Link
+            to="/$date"
+            params={{ date: track.date }}
+            className="flex min-w-0 flex-1 flex-col text-left focus-visible:outline-none"
+            aria-label={`Go to ${track.title}, ${shortDate(track.date, false, true)}`}
+          >
+            {label}
+          </Link>
+        )}
         <Button
           variant="ghost"
           size="icon"

@@ -19,7 +19,7 @@ import { type DaySummary, summary } from "@/lib/day-summary";
 import { cueFor, dayUrl, type DaySearch } from "@/lib/deep-link";
 import { getPlayerState, litVerse, player, usePlayer } from "@/lib/player";
 import type { View } from "@/lib/settings";
-import { longDate } from "@/lib/shabad";
+import { longDate, shortDate } from "@/lib/shabad";
 import { dayShare, shabadText } from "@/lib/share";
 import { formatTime } from "@/lib/timeline";
 import { playable, trackFor, useRecordings } from "@/lib/use-recordings";
@@ -181,16 +181,6 @@ function DayLink({
 
 function shiftDate(date: string, days: number): string {
   return new Date(Date.parse(`${date}T00:00:00Z`) + days * 86_400_000).toISOString().slice(0, 10);
-}
-
-/** "Wed 2 Dec", or "2 Dec" where there's no room. */
-function shortDate(date: string, weekday: boolean): string {
-  return new Date(`${date}T00:00:00Z`).toLocaleDateString("en-GB", {
-    weekday: weekday ? "short" : undefined,
-    day: "numeric",
-    month: "short",
-    timeZone: "UTC",
-  });
 }
 
 /** Share the page, with a link to the moment playing when there is one. */
