@@ -74,6 +74,31 @@ export function useDayLookup(ref: DayRef | undefined): { day: Day | null; status
   return { day, status: day ? undefined : (status ?? "loading") };
 }
 
+/**
+ * Earlier years' days for "On this day", in the order given: each one held is shown as it
+ * is, the rest are fetched two at a time, as the web does, and kept on the phone. A year
+ * BaniDB has nothing for drops out; one still loading, or that failed, has no `day`.
+ */
+export function useOnThisDay(dates: readonly string[]): { date: string; day?: Day }[] {
+  const days = useStore(daysStore, (s) => s.days);
+  const status = useStore(daysStore, (s) => s.status);
+  const key = dates.join();
+  useEffect(() => {
+    const queue = dates.filter((d) => !daysStore.getState().days[d]);
+    let live = true;
+    const worker = async () => {
+      for (let next = queue.shift(); next && live; next = queue.shift())
+        await daysStore.getState().ensure(next);
+    };
+    void Promise.all([worker(), worker()]);
+    return () => {
+      live = false;
+    };
+    // oxlint-disable-next-line react-hooks/exhaustive-deps
+  }, [key]);
+  return dates.filter((d) => status[d] !== "missing").map((d) => ({ date: d, day: days[d] }));
+}
+
 /** Both recordings the day has carry their timings. */
 function timed(day: Day): boolean {
   return (["recitation", "katha"] as const).every(

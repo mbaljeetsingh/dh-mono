@@ -54,3 +54,20 @@ it("marks a date BaniDB has nothing for, and keeps what's held when offline", as
   expect(store2.getState().status.today).toBe("error");
   expect(store2.getState().today).toBe("2026-12-02");
 });
+
+it("ensure takes a day held on the phone as it is, and fetches only one it hasn't", async () => {
+  const cache = memoryCache();
+  cache.set("dh:day:2025-12-01", JSON.stringify({ ...dec01, date: "2025-12-01" }));
+  const asked: string[] = [];
+  const fake = (async (url: string) => {
+    asked.push(url);
+    return Response.json({ ...dec01, date: "2024-12-01" });
+  }) as typeof fetch;
+  const store = createDays({ fetch: fake, origin: () => "https://x.test", cache });
+  await store.getState().ensure("2025-12-01");
+  expect(asked).toEqual([]);
+  expect(store.getState().days["2025-12-01"]).toBeDefined();
+  await store.getState().ensure("2024-12-01");
+  expect(asked).toEqual(["https://x.test/api/days/2024-12-01"]);
+  expect(store.getState().days["2024-12-01"]).toBeDefined();
+});

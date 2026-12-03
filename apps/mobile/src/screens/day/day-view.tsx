@@ -4,7 +4,8 @@
  * Vaak all read through this.
  *
  * While its audio plays, the verse being read lights and is kept in view,
- * unless the reader has just scrolled themselves.
+ * unless the reader has just scrolled themselves. Below a dated day, "On this day" lists
+ * the same date in earlier years.
  */
 import type { Day } from "@dh/core";
 import { useEffect, useRef, type ComponentRef, type ReactNode } from "react";
@@ -20,6 +21,7 @@ import { istTime } from "@/utils/format-date";
 import { isHeading, rahaoVerses } from "@/utils/verse-roles";
 
 import { ListenRow } from "./listen-row";
+import { OnThisDay } from "./on-this-day";
 import { PageText } from "./page-text";
 import { VerseLine } from "./verse-line";
 
@@ -131,6 +133,9 @@ export function DayView({
             </View>
           )}
         </AngPage>
+
+        {/* Keyed by date, so "Show all" starts folded again when Today moves on. */}
+        {vaak ? null : <OnThisDay key={day.date} date={day.date} />}
       </View>
     </ScrollView>
   );

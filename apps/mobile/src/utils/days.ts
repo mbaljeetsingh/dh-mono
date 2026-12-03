@@ -42,6 +42,11 @@ export interface DaysState {
   status: Record<string, DayStatus>;
   /** Fetch a date, or "today". Keeps what's held if the network fails. */
   load(ref: string): Promise<void>;
+  /**
+   * A past day for a list ("On this day"): what's held, in memory or on the phone, as it
+   * is, else fetched. A list needs no timings, so a held day isn't asked for again.
+   */
+  ensure(date: string): Promise<void>;
 }
 
 const dayKey = (date: string) => `dh:day:${date}`;
@@ -104,6 +109,15 @@ export function createDays(deps: {
       } catch {
         set((s) => ({ status: { ...s.status, [ref]: "error" } }));
       }
+    },
+    async ensure(date) {
+      if (get().days[date]) return;
+      const held = cachedDay(date);
+      if (held) {
+        set((s) => ({ days: { ...s.days, [date]: held } }));
+        return;
+      }
+      await get().load(date);
     },
   }));
 }
