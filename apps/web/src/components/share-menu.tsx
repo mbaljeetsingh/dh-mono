@@ -1,5 +1,5 @@
 import { Copy, Download, Image, Link2, MessageCircle, Share2 } from "lucide-react";
-import { type ReactElement, useEffect, useState } from "react";
+import { cloneElement, type ReactElement, useEffect, useState } from "react";
 
 import { Popover, PopoverContent, PopoverTitle, PopoverTrigger } from "@/components/ui/popover";
 import { makeShareImage, type ShareImageRequest, shareImagesReady } from "@/lib/share-image";
@@ -19,6 +19,15 @@ export async function copy(text: string): Promise<boolean> {
 /** The phone's own share sheet, where there is one. */
 export function canShareNatively(): boolean {
   return typeof navigator !== "undefined" && typeof navigator.share === "function";
+}
+
+/**
+ * Whether Share should go straight to the system share sheet: phones and tablets (a coarse
+ * pointer) that have one. Desktop browsers with navigator.share keep our menu, where Copy
+ * text and Copy link are one click.
+ */
+function sharesDirectly(): boolean {
+  return canShareNatively() && matchMedia("(pointer: coarse)").matches;
 }
 
 export async function shareNatively(content: ShareContent): Promise<void> {
@@ -41,9 +50,10 @@ export function useFlash(): [string | null, (key: string) => void] {
 }
 
 /**
- * Share: the phone's share sheet where there is one (the Web Share API, on phones), and
- * WhatsApp, Copy text and Copy link everywhere. Share images come from packages/share-card
- * and show as coming soon until it lands (src/lib/share-image.ts).
+ * Share. On phones, the button opens the system share sheet directly (the Web Share API).
+ * Elsewhere it opens our menu: the share sheet if the browser has one, WhatsApp, Copy text
+ * and Copy link. Share images come from packages/share-card and show as coming soon until
+ * they're wired in (src/lib/share-image.ts).
  */
 export function ShareMenu({
   content,
@@ -67,7 +77,12 @@ export function ShareMenu({
 }) {
   const [flash, setFlash] = useFlash();
   const [native, setNative] = useState(false);
-  useEffect(() => setNative(canShareNatively()), []);
+  const [direct, setDirect] = useState(false);
+  // After hydration: the server can't know the device, and the HTML must match.
+  useEffect(() => {
+    setNative(canShareNatively());
+    setDirect(sharesDirectly());
+  }, []);
 
   async function copied(key: string, text: string) {
     setFlash((await copy(text)) ? key : `${key}-failed`);
@@ -81,6 +96,12 @@ export function ShareMenu({
     a.download = `hukamnama-${image.day.date}.png`;
     a.click();
     URL.revokeObjectURL(a.href);
+  }
+
+  if (direct) {
+    return cloneElement(trigger as ReactElement<{ onClick?: () => void }>, {
+      onClick: () => void shareNatively(content),
+    });
   }
 
   return (

@@ -38,7 +38,7 @@ const TRANSLITERATIONS = [
 
 /**
  * Everything about one line: every translation and transliteration with its source, where
- * it is read and where the Katha explains it, and Play from here, Copy and Share.
+ * it is read and where the Katha explains it, a play button for each, Copy and Share.
  */
 export function LineSheet({
   day,
@@ -112,18 +112,15 @@ function LineBody({
           className="text-center text-[calc(1.5rem*var(--gurbani-scale,1))] leading-snug"
         />
 
+        {/* Where this line is read and where the Katha takes it up, as play buttons; any
+            later times sit beside them as small chips. */}
         {(reads.length > 0 || explained.length > 0) && (
-          <div className="flex flex-col gap-1.5 rounded-lg bg-muted px-3 py-2.5 text-sm">
-            {reads.length > 0 && (
-              <p>
-                Read at <Times times={reads} onPick={(t) => play(recitation, t)} /> in the
-                recitation
-              </p>
+          <div className="flex flex-col gap-2">
+            {reads.length > 0 && recitation && (
+              <PlayAt label="Hukamnama" times={reads} onPick={(t) => play(recitation, t)} />
             )}
-            {explained.length > 0 && (
-              <p>
-                Explained in the Katha at <Times times={explained} onPick={(t) => play(katha, t)} />
-              </p>
+            {explained.length > 0 && katha && (
+              <PlayAt label="Katha" times={explained} onPick={(t) => play(katha, t)} />
             )}
           </div>
         )}
@@ -168,11 +165,6 @@ function LineBody({
         </dl>
       </SheetBody>
       <div className="flex flex-wrap gap-2 border-t px-5 py-3 pb-[max(0.75rem,env(safe-area-inset-bottom))]">
-        {reads.length > 0 && recitation && (
-          <Button onClick={() => play(recitation, reads[0])}>
-            <Play /> Play from here
-          </Button>
-        )}
         <Button
           variant="outline"
           onClick={async () => setFlash((await copy(withLink(share))) ? "copy" : "failed")}
@@ -197,22 +189,36 @@ function LineBody({
   );
 }
 
-function Times({ times, onPick }: { times: number[]; onPick: (t: number) => void }) {
+/** "▶ Hukamnama 2:06" as a button, then any later times as chips: "also 3:20". */
+function PlayAt({
+  label,
+  times,
+  onPick,
+}: {
+  label: string;
+  times: number[];
+  onPick: (t: number) => void;
+}) {
+  const [first, ...rest] = times;
   return (
-    <>
-      {times.map((t, i) => (
-        <span key={t}>
-          {i > 0 && (i === times.length - 1 ? " and " : ", ")}
-          <button
-            type="button"
-            onClick={() => onPick(t)}
-            className="font-semibold text-primary tabular-nums underline-offset-2 hover:underline focus-visible:ring-2 focus-visible:ring-ring/50 focus-visible:outline-none"
-            aria-label={`Play from ${formatTime(t)}`}
-          >
-            {formatTime(t)}
-          </button>
-        </span>
+    <div className="flex flex-wrap items-center gap-1.5">
+      <Button variant="secondary" size="sm" onClick={() => onPick(first!)}>
+        <Play /> {label}
+        <span className="text-muted-foreground tabular-nums">{formatTime(first!)}</span>
+      </Button>
+      {rest.length > 0 && <span className="text-xs text-subtle-foreground">also</span>}
+      {rest.map((t) => (
+        <Button
+          key={t}
+          variant="ghost"
+          size="sm"
+          className="h-7 px-2 tabular-nums"
+          onClick={() => onPick(t)}
+          aria-label={`Play ${label} from ${formatTime(t)}`}
+        >
+          {formatTime(t)}
+        </Button>
       ))}
-    </>
+    </div>
   );
 }

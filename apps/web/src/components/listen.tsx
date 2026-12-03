@@ -43,8 +43,6 @@ export function ListenPanel({
   onOpenNowPlaying: () => void;
 }) {
   const kinds = (["recitation", "katha"] as const).filter((k) => recordings[k]);
-  const checking = kinds.some((k) => recordings[k]!.state === null);
-  const any = kinds.some((k) => playable(recordings[k]));
   const trackHere = usePlayer((s) => s.track?.date === day.date);
 
   return (
@@ -56,25 +54,17 @@ export function ListenPanel({
         Listen
       </h2>
       {trackHere && <Stage day={day} onOpenNowPlaying={onOpenNowPlaying} />}
-      {kinds.length === 0 ? (
-        <p className="text-sm text-muted-foreground">No recordings for this day.</p>
-      ) : checking ? (
-        <p className="flex items-center gap-2 text-sm text-muted-foreground" role="status">
-          <LoaderCircle className="size-4 animate-spin" aria-hidden />
-          Checking the recordings…
-        </p>
-      ) : !any ? (
-        <p className="text-sm text-muted-foreground">
+      {/* Both recordings always show; one that isn't up (yet) is disabled and says why. */}
+      <ul className="flex flex-col gap-2">
+        {kinds.map((k) => (
+          <TrackRow key={k} day={day} rec={recordings[k]!} />
+        ))}
+      </ul>
+      {kinds.every((k) => recordings[k]!.state === "gone") && (
+        <p className="text-xs text-muted-foreground">
           Darbar Sahib's recordings for this day aren't available. Today's are usually up by about 6
           AM in Amritsar, and the Katha a few hours later.
         </p>
-      ) : (
-        <ul className="flex flex-col gap-2">
-          {kinds.map((k) => {
-            const rec = recordings[k]!;
-            return playable(rec) ? <TrackRow key={k} day={day} rec={rec} /> : null;
-          })}
-        </ul>
       )}
     </section>
   );
@@ -86,27 +76,37 @@ function TrackRow({ day, rec }: { day: Day; rec: Recording }) {
   const starting = usePlayer((s) => active && s.starting);
   const label = LABELS[rec.kind];
   const minutes = rec.audio.durationSec ? Math.round(rec.audio.durationSec / 60) : null;
-  const chapters = rec.state === "timed" ? rec.audio.chapters?.length : undefined;
-  const detail = [
-    minutes ? `${minutes} min` : null,
-    chapters ? `${chapters} chapters` : null,
-    rec.state === "timed" && rec.kind === "recitation" ? "read along" : null,
-  ]
-    .filter(Boolean)
-    .join(" · ");
+  const available = playable(rec);
+  const unavailable = rec.state === null ? "Checking…" : !available ? "Not available yet" : null;
+  const detail =
+    unavailable ??
+    [minutes ? `${minutes} min` : null, rec.state === "timed" ? "follow along" : null]
+      .filter(Boolean)
+      .join(" · ");
+  const why =
+    rec.state === "gone"
+      ? `Darbar Sahib hasn't put up the ${label.toLowerCase()} recording for this day`
+      : undefined;
 
   return (
     <li>
       <button
         type="button"
         onClick={() => playRecording(day, rec)}
+        disabled={!available}
+        title={why}
         aria-label={`${playing ? "Pause" : "Play"} ${label}${detail ? `, ${detail}` : ""}`}
         className={cn(
-          "flex w-full items-center gap-3 rounded-lg border bg-background p-2.5 text-left transition-colors hover:bg-muted focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none",
+          "flex w-full items-center gap-3 rounded-lg border bg-background p-2.5 text-left transition-colors hover:bg-muted focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-55 disabled:hover:bg-background",
           active && "border-primary/50",
         )}
       >
-        <span className="grid size-9 shrink-0 place-items-center rounded-full bg-primary text-primary-foreground">
+        <span
+          className={cn(
+            "grid size-9 shrink-0 place-items-center rounded-full",
+            available ? "bg-primary text-primary-foreground" : "bg-muted text-muted-foreground",
+          )}
+        >
           {starting ? (
             <LoaderCircle className="size-4 animate-spin" />
           ) : playing ? (

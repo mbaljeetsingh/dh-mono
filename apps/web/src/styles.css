@@ -162,9 +162,11 @@ html[data-larivaar="on"] .gurbani {
     background-color 220ms ease-out,
     box-shadow 220ms ease-out;
 }
+/* The same blue wash and amber left edge as the Lines view, no underline. With clone,
+   each wrapped piece of the verse gets its own edge, so it reads as one lit stretch. */
 .verse-inline[data-lit] {
   background-color: var(--verse-active-from);
-  box-shadow: inset 0 -2px 0 var(--highlight);
+  box-shadow: inset 2px 0 0 var(--highlight);
 }
 /* On the dark page the token's wash is close to the paper; lift it toward the accent. */
 .dark .verse-inline[data-lit],
@@ -182,7 +184,7 @@ html[data-larivaar="on"] .gurbani {
   }
 }
 
-/* The seek bar's thumb; the track is drawn by the component so ticks can sit on it. */
+/* The seek bar's thumb; the track is drawn by the component. */
 .seek-input::-webkit-slider-thumb {
   appearance: none;
   width: 14px;
@@ -205,4 +207,14 @@ html[data-larivaar="on"] .gurbani {
 }
 .seek-input:disabled::-webkit-slider-thumb {
   visibility: hidden;
+}
+
+/*
+ * Quiet scrollbars for the scrolling columns: thin and in the theme's own grey, without a
+ * library. Hiding them outright would leave no sense of how long a shabad is on desktop;
+ * phones and macOS overlay scrollbars already fade them out on their own.
+ */
+@utility scroll-quiet {
+  scrollbar-width: thin;
+  scrollbar-color: color-mix(in srgb, var(--muted-foreground) 35%, transparent) transparent;
 }

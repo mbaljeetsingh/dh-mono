@@ -1,16 +1,15 @@
 import { player, usePlayer } from "@/lib/player";
-import { formatTime, stops } from "@/lib/timeline";
+import { formatTime } from "@/lib/timeline";
 import { cn } from "@/lib/utils";
 
 /**
- * The seek bar, with a tick at each line start (recitation) or chapter (Katha). A native
- * range input underneath, so keyboards and screen readers get a real slider.
+ * The seek bar: a plain track, no tick marks (they meant little to listeners; the line or
+ * chapter list in Now Playing is the way to jump). A native range input underneath, so
+ * keyboards and screen readers get a real slider.
  */
 export function SeekBar({ className, label }: { className?: string; label: string }) {
   const position = usePlayer((s) => s.position);
   const duration = usePlayer((s) => s.duration);
-  const track = usePlayer((s) => s.track);
-  const ticks = track ? stops(track.lines ?? track.chapters ?? []) : [];
   const max = duration || 1;
 
   return (
@@ -21,15 +20,6 @@ export function SeekBar({ className, label }: { className?: string; label: strin
           className="absolute top-1/2 left-0 h-1 -translate-y-1/2 rounded-full bg-primary"
           style={{ width: `${(Math.min(position, max) / max) * 100}%` }}
         />
-        {duration > 0 &&
-          ticks.map((t) => (
-            <span
-              key={t}
-              aria-hidden
-              className="absolute top-1/2 h-2.5 w-px -translate-y-1/2 bg-current/45"
-              style={{ left: `${(t / max) * 100}%` }}
-            />
-          ))}
         <input
           type="range"
           min={0}

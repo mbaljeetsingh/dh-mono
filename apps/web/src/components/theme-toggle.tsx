@@ -4,8 +4,9 @@ import { Button } from "@/components/ui/button";
 import { updateSettings } from "@/lib/use-settings";
 
 /**
- * Light by default; dark is this one switch. It flips whatever is showing now (so from
- * "Follow system" it pins the opposite of the system); Settings has all three choices.
+ * Light by default; dark is this one switch, the only place appearance is set. It flips
+ * whatever is showing now (an older "Follow system" choice becomes the opposite of the
+ * system).
  */
 export function ThemeToggle() {
   function toggle() {

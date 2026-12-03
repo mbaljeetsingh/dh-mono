@@ -11,12 +11,11 @@ import { SettingsSheet } from "@/components/settings-sheet";
 import { ShareMenu } from "@/components/share-menu";
 import { ThemeToggle } from "@/components/theme-toggle";
 import { Button } from "@/components/ui/button";
-import { Toggle } from "@/components/ui/toggle";
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
 import type { DayPage, DaySummary } from "@/days";
 import { cueFor, dayUrl, type DaySearch } from "@/lib/deep-link";
 import { getPlayerState, litVerse, player, usePlayer } from "@/lib/player";
-import { TEXT_SIZES, type View } from "@/lib/settings";
+import type { View } from "@/lib/settings";
 import { longDate } from "@/lib/shabad";
 import { dayShare, shabadText } from "@/lib/share";
 import { formatTime } from "@/lib/timeline";
@@ -49,10 +48,13 @@ export function DayView({ page, search }: { page: DayPage; search: DaySearch }) 
   }, [cueRec?.state]);
 
   return (
+    // Desktop: the window scrolls the shabad (its scrollbar at the window's edge), while the
+    // calendar and Listen columns stay pinned beside it.
     <div className="flex min-h-dvh flex-col bg-card pb-16 lg:pb-0">
       <AppBanner />
       <header className="sticky top-0 z-20 border-b bg-background/95 backdrop-blur">
-        <div className="mx-auto flex max-w-[1240px] items-center gap-1 px-2 py-2 sm:gap-2 sm:px-4">
+        {/* A fixed 52px (plus the 1px border): the pinned columns sit just below it. */}
+        <div className="mx-auto flex h-13 max-w-[1240px] items-center gap-1 px-2 sm:gap-2 sm:px-4">
           <Link to="/" className="shrink-0 px-1 text-base font-semibold tracking-tight">
             <span className="sm:hidden">Hukamnama</span>
             <span className="hidden sm:inline">Daily Hukamnama</span>
@@ -97,7 +99,7 @@ export function DayView({ page, search }: { page: DayPage; search: DaySearch }) 
       </header>
 
       <div className="mx-auto grid w-full max-w-[1240px] flex-1 grid-cols-1 lg:grid-cols-[230px_minmax(0,1fr)_280px]">
-        <main className="min-w-0 px-2 py-4 sm:px-6 sm:py-6 lg:order-2">
+        <main className="min-w-0 bg-background px-2 py-4 sm:px-6 sm:py-6 lg:order-2 lg:border-x">
           {/* On phones the layout switch sits above the page, where the thumb is. */}
           <div className="mb-3 flex justify-center sm:hidden">
             <ToggleGroup
@@ -118,13 +120,12 @@ export function DayView({ page, search }: { page: DayPage; search: DaySearch }) 
           <AngPage day={day} onOpenLine={setSheetVerse} pointedLine={cue?.verse ?? null} />
         </main>
 
-        <aside className="flex flex-col gap-6 border-t px-4 py-6 lg:order-1 lg:border-t-0 lg:border-r">
+        <aside className="flex flex-col gap-6 border-t px-4 py-6 lg:sticky lg:top-[53px] lg:order-1 lg:max-h-[calc(100dvh-53px)] lg:self-start lg:overflow-y-auto lg:scroll-quiet lg:border-t-0">
           <MonthCalendar date={day.date} held={dates} />
           <OnThisDay days={page.onThisDay} />
-          <Display />
         </aside>
 
-        <aside className="order-first flex flex-col gap-4 border-b px-4 py-5 lg:order-3 lg:border-b-0 lg:border-l lg:py-6">
+        <aside className="order-first flex flex-col gap-4 border-b px-4 py-5 lg:sticky lg:top-[53px] lg:order-3 lg:max-h-[calc(100dvh-53px)] lg:self-start lg:overflow-y-auto lg:scroll-quiet lg:border-b-0 lg:py-6">
           <ListenPanel
             day={day}
             recordings={recordings}
@@ -256,59 +257,6 @@ function OnThisDay({ days }: { days: DaySummary[] }) {
           ))}
         </ul>
       )}
-    </section>
-  );
-}
-
-/** Quick display switches; the full list is in Settings. */
-function Display() {
-  const s = useSettings();
-  const pills = [
-    { key: "english", label: "English" },
-    { key: "punjabi", label: "ਪੰਜਾਬੀ", lang: "pa" },
-    { key: "larivaar", label: "Larivaar" },
-  ] as const;
-  return (
-    <section aria-labelledby="display-heading" className="flex flex-col gap-2">
-      <h2
-        id="display-heading"
-        className="text-[0.7rem] font-semibold tracking-widest text-subtle-foreground uppercase"
-      >
-        Display
-      </h2>
-      <div className="flex flex-wrap gap-1.5">
-        {pills.map((p) => (
-          <Toggle
-            key={p.key}
-            variant="outline"
-            size="sm"
-            pressed={s[p.key]}
-            onPressedChange={(v) => updateSettings({ [p.key]: v })}
-            lang={"lang" in p ? p.lang : undefined}
-            className={"lang" in p ? "font-gurmukhi" : undefined}
-          >
-            {p.label}
-          </Toggle>
-        ))}
-        <Button
-          variant="outline"
-          size="sm"
-          aria-label="Smaller text"
-          disabled={s.textSize === 0}
-          onClick={() => updateSettings({ textSize: s.textSize - 1 })}
-        >
-          A−
-        </Button>
-        <Button
-          variant="outline"
-          size="sm"
-          aria-label="Larger text"
-          disabled={s.textSize === TEXT_SIZES.length - 1}
-          onClick={() => updateSettings({ textSize: s.textSize + 1 })}
-        >
-          A+
-        </Button>
-      </div>
     </section>
   );
 }

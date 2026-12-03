@@ -1,13 +1,13 @@
 import { Dialog } from "@base-ui/react/dialog";
 import type { Day } from "@dh/core";
-import { ChevronDown, Share2 } from "lucide-react";
-import { useEffect, useRef } from "react";
+import { ChevronDown, ListOrdered, Share2 } from "lucide-react";
 
 import { Gurbani } from "@/components/ang-page";
 import { Transport } from "@/components/listen";
 import { SeekBar } from "@/components/seek-bar";
 import { ShareMenu } from "@/components/share-menu";
 import { Button } from "@/components/ui/button";
+import { Popover, PopoverContent, PopoverTitle, PopoverTrigger } from "@/components/ui/popover";
 import { dayUrl } from "@/lib/deep-link";
 import { getPlayerState, litVerse, player, usePlayer } from "@/lib/player";
 import { longDate, rahaoVerses } from "@/lib/shabad";
@@ -18,8 +18,8 @@ import { cn } from "@/lib/utils";
 
 /**
  * Now Playing: full screen, always the dark palette, one big line at a time with the lines
- * before and after dimmed (recitation), or the line being explained and the chapters
- * (Katha). Base UI's Dialog gives it the focus trap and Escape.
+ * before and after dimmed: the line being read (recitation) or explained (Katha). Base UI's
+ * Dialog gives it the focus trap and Escape.
  */
 export function NowPlaying({
   day,
@@ -55,8 +55,7 @@ export function NowPlaying({
             </Dialog.Title>
             {here ? <MomentShare day={day} /> : <span className="size-9" />}
           </header>
-          {here && kind === "recitation" && <LineStage day={day} />}
-          {here && kind === "katha" && <KathaStage day={day} />}
+          {here && kind && <Stage day={day} kind={kind} />}
           {!here && (
             <p className="flex-1 p-6 text-center text-muted-foreground">
               Playing the recording for {trackDate}.
@@ -65,7 +64,14 @@ export function NowPlaying({
           {kind && (
             <footer className="mx-auto flex w-full max-w-xl flex-col gap-4 px-6 pt-2 pb-[max(1.5rem,env(safe-area-inset-bottom))]">
               <SeekBar label={kind === "katha" ? "Katha position" : "Recitation position"} />
-              <Transport kind={kind} />
+              {/* The line or chapter list sits with the controls, left of the transport. */}
+              <div className="grid grid-cols-[1fr_auto_1fr] items-center gap-2">
+                <div className="justify-self-start">
+                  {here && <StopList day={day} kind={kind} />}
+                </div>
+                <Transport kind={kind} />
+                <span />
+              </div>
             </footer>
           )}
         </Dialog.Popup>
@@ -74,39 +80,57 @@ export function NowPlaying({
   );
 }
 
-/** One big line, the lines either side dimmed. The order is the reading's, repeats and all. */
-function LineStage({ day }: { day: Day }) {
-  const lines = usePlayer((s) => s.track?.lines);
-  const index = usePlayer((s) => (s.track?.lines ? timingIndexAt(s.track.lines, s.position) : -1));
+/** Which stop is playing: the line being read, or the Katha chapter running. */
+function stopIndex(s: ReturnType<typeof getPlayerState>, kind: "recitation" | "katha"): number {
+  if (kind === "recitation") return s.track?.lines ? timingIndexAt(s.track.lines, s.position) : -1;
+  const chapters = s.track?.chapters;
+  const current = chapters ? chapterAt(chapters, s.position) : null;
+  return chapters && current ? chapters.indexOf(current) : -1;
+}
+
+/** One stretch on the stage: a verse of the shabad, or (Katha) a labelled stretch. */
+type Stop = { start: number; verse?: number; label?: string };
+
+/**
+ * The stage, the same for both recordings: one big line, the ones before and after dimmed.
+ * For the recitation that's the line being read (the reading's order, repeats and all); for
+ * the Katha it's the line the Giani is explaining. The full list sits behind a button.
+ */
+function Stage({ day, kind }: { day: Day; kind: "recitation" | "katha" }) {
+  const stops = usePlayer((s): readonly Stop[] | undefined =>
+    kind === "recitation" ? s.track?.lines : s.track?.chapters,
+  );
+  const index = usePlayer((s) => stopIndex(s, kind));
   const settings = useSettings();
   const rahao = rahaoVerses(day.verses);
 
-  if (!lines?.length) {
+  if (!stops?.length) {
     return (
       <div className="flex flex-1 flex-col items-center justify-center gap-2 px-6 text-center">
-        <p className="text-muted-foreground">
-          Read-along isn't available for this recording: its line timings don't match the file
-          Darbar Sahib has up now.
+        <p className="max-w-md text-muted-foreground">
+          {kind === "recitation" ? "Read-along" : "Following the Katha line by line"} isn't ready
+          for this recording yet. The audio plays as usual.
         </p>
       </div>
     );
   }
 
-  const current = index >= 0 ? lines[index]!.verse : null;
-  const prev = index >= 1 ? lines[index - 1]!.verse : null;
-  const next = lines[index + 1]?.verse ?? null;
-  const verse = current !== null ? day.verses[current]! : null;
+  const current = index >= 0 ? stops[index]! : null;
+  const verse = current?.verse !== undefined ? day.verses[current.verse] : undefined;
 
   return (
     <div className="mx-auto flex w-full max-w-3xl flex-1 flex-col justify-center gap-6 overflow-hidden px-6 text-center">
-      <Dim day={day} verse={prev} />
+      <Dim day={day} stop={index >= 1 ? stops[index - 1]! : null} />
       <div aria-live="polite" className="flex min-h-[8rem] flex-col justify-center gap-3">
+        {kind === "katha" && verse && (
+          <p className="text-xs text-subtle-foreground">Now explaining</p>
+        )}
         {verse ? (
           <>
             <Gurbani
-              key={current}
+              key={`${index}`}
               verse={verse}
-              rahao={rahao.has(current!)}
+              rahao={rahao.has(current!.verse!)}
               className="animate-in text-[calc(2rem*var(--gurbani-scale,1))] leading-snug duration-200 fade-in sm:text-[calc(2.5rem*var(--gurbani-scale,1))]"
             />
             {settings.english && verse.translations.en && (
@@ -115,92 +139,77 @@ function LineStage({ day }: { day: Day }) {
               </p>
             )}
           </>
+        ) : current?.label ? (
+          <p className="text-2xl font-semibold">{current.label}</p>
         ) : (
-          <p className="text-muted-foreground">The reading begins shortly…</p>
+          <p className="text-muted-foreground">
+            {kind === "recitation" ? "The reading begins shortly…" : "The Katha begins shortly…"}
+          </p>
         )}
       </div>
-      <Dim day={day} verse={next} />
+      <Dim day={day} stop={stops[index + 1] ?? null} />
       <p className="text-xs text-subtle-foreground">
-        {current !== null ? `Line ${current + 1} of ${day.verses.length} · ` : ""}Ang{" "}
-        {day.shabad.ang} · {longDate(day.date)}
+        {verse ? `Line ${current!.verse! + 1} of ${day.verses.length} · ` : ""}Ang {day.shabad.ang}{" "}
+        · {longDate(day.date)}
       </p>
     </div>
   );
 }
 
-function Dim({ day, verse }: { day: Day; verse: number | null }) {
-  if (verse === null) return <div className="min-h-[2.5rem]" />;
+function Dim({ day, stop }: { day: Day; stop: Stop | null }) {
+  const text = stop?.verse !== undefined ? day.verses[stop.verse]?.gurmukhi : stop?.label;
+  if (!text) return <div className="min-h-[2.5rem]" />;
   return (
     <p
-      lang="pa"
+      lang={stop?.verse !== undefined ? "pa" : "en"}
       aria-hidden
-      className="line-clamp-2 min-h-[2.5rem] font-gurmukhi text-lg font-semibold text-verse opacity-35 sm:text-xl"
+      className={cn(
+        "line-clamp-2 min-h-[2.5rem] opacity-35",
+        stop?.verse !== undefined
+          ? "font-gurmukhi text-lg font-semibold text-verse sm:text-xl"
+          : "text-base",
+      )}
     >
-      {day.verses[verse]!.gurmukhi}
+      {text}
     </p>
   );
 }
 
-/** Katha: the line the Giani is explaining now, and the chapters to jump between. */
-function KathaStage({ day }: { day: Day }) {
-  const chapters = usePlayer((s) => s.track?.chapters);
-  const current = usePlayer((s) =>
-    s.track?.chapters ? chapterAt(s.track.chapters, s.position) : null,
+/**
+ * The lines (recitation: each verse once, at its first reading) or chapters (Katha), with
+ * their times, in a popover: for jumping, kept out of the way of listening.
+ */
+function StopList({ day, kind }: { day: Day; kind: "recitation" | "katha" }) {
+  const stops = usePlayer(
+    (s): readonly Stop[] => (kind === "recitation" ? s.track?.lines : s.track?.chapters) ?? [],
   );
-  const settings = useSettings();
-  const list = useRef<HTMLOListElement>(null);
-
-  useEffect(() => {
-    list.current
-      ?.querySelector('[aria-current="true"]')
-      ?.scrollIntoView({ block: "nearest", behavior: "smooth" });
-  }, [current]);
-
-  if (!chapters?.length) {
-    return (
-      <p className="flex-1 px-6 pt-10 text-center text-muted-foreground">
-        Chapters aren't available for this recording: they don't match the file Darbar Sahib has up
-        now.
-      </p>
-    );
-  }
-  const verse = current?.verse !== undefined ? day.verses[current.verse] : null;
-
+  const index = usePlayer((s) => stopIndex(s, kind));
+  if (!stops.length) return null;
+  const items =
+    kind === "recitation"
+      ? stops.filter((s, i) => stops.findIndex((o) => o.verse === s.verse) === i)
+      : stops;
+  const currentVerse = stops[index]?.verse;
   return (
-    <div className="mx-auto flex min-h-0 w-full max-w-xl flex-1 flex-col gap-5 px-6">
-      <section aria-live="polite" className="flex flex-col gap-2 pt-4 text-center">
-        <p className="text-xs text-subtle-foreground">
-          {current
-            ? `Now explaining · since ${formatTime(current.start)}`
-            : "Before the Katha begins"}
-        </p>
-        {verse ? (
-          <>
-            <Gurbani
-              verse={verse}
-              className="text-[calc(1.75rem*var(--gurbani-scale,1))] leading-snug"
-            />
-            {settings.english && verse.translations.en && (
-              <p className="text-muted-foreground">{verse.translations.en.text}</p>
-            )}
-          </>
-        ) : (
-          current?.label && <p className="text-xl font-semibold">{current.label}</p>
-        )}
-      </section>
-      <section aria-labelledby="chapters-heading" className="flex min-h-0 flex-1 flex-col gap-2">
-        <h3
-          id="chapters-heading"
-          className="text-[0.7rem] font-semibold tracking-widest text-subtle-foreground uppercase"
-        >
-          Chapters
-        </h3>
-        <ol ref={list} className="-mx-2 min-h-0 flex-1 overflow-y-auto">
-          {chapters.map((c) => {
-            const on = c === current;
+    <Popover>
+      <PopoverTrigger
+        render={
+          <Button variant="ghost" size="sm" className="h-7 gap-1.5 px-2 text-xs">
+            <ListOrdered className="size-3.5" />
+            {kind === "recitation" ? "Lines" : "Chapters"}
+          </Button>
+        }
+      />
+      <PopoverContent className="dark max-h-[60dvh] w-[min(26rem,90vw)] overflow-y-auto p-1">
+        <PopoverTitle className="px-2 pt-1 pb-1.5 text-xs font-semibold text-subtle-foreground">
+          {kind === "recitation" ? "Jump to a line" : "Jump to a chapter"}
+        </PopoverTitle>
+        <ol>
+          {items.map((c) => {
+            const on = kind === "recitation" ? c.verse === currentVerse : c === stops[index];
             const text = c.verse !== undefined ? day.verses[c.verse]?.gurmukhi : c.label;
             return (
-              <li key={c.start}>
+              <li key={`${c.start}`}>
                 <button
                   type="button"
                   aria-current={on || undefined}
@@ -213,7 +222,7 @@ function KathaStage({ day }: { day: Day }) {
                     on && "bg-accent",
                   )}
                 >
-                  <span className="w-14 shrink-0 text-xs text-subtle-foreground tabular-nums">
+                  <span className="w-12 shrink-0 text-xs text-subtle-foreground tabular-nums">
                     {formatTime(c.start)}
                   </span>
                   <span
@@ -225,14 +234,13 @@ function KathaStage({ day }: { day: Day }) {
                   >
                     {text}
                   </span>
-                  {on && <span className="size-2 shrink-0 rounded-full bg-highlight" aria-hidden />}
                 </button>
               </li>
             );
           })}
         </ol>
-      </section>
-    </div>
+      </PopoverContent>
+    </Popover>
   );
 }
 

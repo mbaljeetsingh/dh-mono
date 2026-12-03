@@ -11,7 +11,7 @@ import {
 } from "@/components/ui/sheet";
 import { Switch } from "@/components/ui/switch";
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
-import { type Appearance, type Settings, TEXT_SIZES } from "@/lib/settings";
+import { type Settings, TEXT_SIZES } from "@/lib/settings";
 import { updateSettings, useSettings } from "@/lib/use-settings";
 
 /** The old app's six toggles, with its names and in its order. */
@@ -76,28 +76,6 @@ export function SettingsSheet() {
                   <span style={{ fontSize: `${size.scale * 0.95}rem` }}>A</span>
                 </ToggleGroupItem>
               ))}
-            </ToggleGroup>
-          </Group>
-
-          <Group title="Appearance">
-            <ToggleGroup
-              aria-label="Appearance"
-              variant="outline"
-              size="sm"
-              spacing={0}
-              value={[s.appearance]}
-              onValueChange={(v) => v[0] && updateSettings({ appearance: v[0] as Appearance })}
-              className="w-full"
-            >
-              <ToggleGroupItem value="light" className="flex-1">
-                Light
-              </ToggleGroupItem>
-              <ToggleGroupItem value="dark" className="flex-1">
-                Dark
-              </ToggleGroupItem>
-              <ToggleGroupItem value="system" className="flex-1">
-                Follow system
-              </ToggleGroupItem>
             </ToggleGroup>
           </Group>
 
