@@ -98,11 +98,10 @@ function monthObservances(m: JantriMonth, samvat: number): Observance[] {
 const KIND_ORDER = new Map(OBSERVANCE_KINDS.map((k, i) => [k, i]));
 
 /** Every observance of every Jantri held, by date, then Sangrand first, Gurpurabs before the rest. */
+// `sort` on a fresh array, not `toSorted`: the app's Hermes doesn't have it.
 export const OBSERVANCES: readonly Observance[] = JANTRIS.flatMap((j) =>
   j.months.flatMap((m) => monthObservances(m, j.samvat)),
-).toSorted(
-  (a, b) => a.date.localeCompare(b.date) || KIND_ORDER.get(a.kind)! - KIND_ORDER.get(b.kind)!,
-);
+).sort((a, b) => a.date.localeCompare(b.date) || KIND_ORDER.get(a.kind)! - KIND_ORDER.get(b.kind)!);
 
 /** The dates the Jantris held cover: first Sangrand to the day before the next year's. */
 export function jantriRange(): { first: string; last: string } {

@@ -1,45 +1,13 @@
 /**
  * The Calendar tab's month view (blueprint screen 11): weeks Monday first, as
- * the mockup draws them, and the days of the Sikh calendar marked on it.
+ * the mockup draws them, and the days of SGPC's Jantri marked on it.
  *
  * Dates are YYYY-MM-DD strings throughout and built from their parts, never
  * through the phone's time zone (see format-date.ts).
  */
+import { type Observance, OBSERVANCES, observancesOn as coreObservancesOn } from "@dh/core";
 
-export type ObservanceKind = "sangrand" | "gurpurab" | "masya" | "puranmashi";
-
-export interface Observance {
-  date: string;
-  /** Inclusive, for stretches such as the Shaheedi week. */
-  until?: string;
-  kind: ObservanceKind;
-  name: string;
-}
-
-/**
- * SAMPLE DATA, hand-written for Dec 2026 – Jan 2027 so the month view has
- * something to mark. Dates are approximate: the real ones come each year from
- * the SGPC Jantri (Nanakshahi and lunar), which nothing reads yet.
- */
-export const SAMPLE_OBSERVANCES: readonly Observance[] = [
-  { date: "2026-12-09", kind: "masya", name: "Masya" },
-  { date: "2026-12-16", kind: "sangrand", name: "Poh Sangrand" },
-  {
-    date: "2026-12-21",
-    until: "2026-12-27",
-    kind: "gurpurab",
-    name: "Shaheedi of the Sahibzade",
-  },
-  { date: "2026-12-24", kind: "puranmashi", name: "Puranmashi" },
-  { date: "2027-01-07", kind: "masya", name: "Masya" },
-  { date: "2027-01-14", kind: "sangrand", name: "Magh Sangrand" },
-  {
-    date: "2027-01-15",
-    kind: "gurpurab",
-    name: "Gurpurab of Sri Guru Gobind Singh Ji",
-  },
-  { date: "2027-01-22", kind: "puranmashi", name: "Puranmashi" },
-];
+export type { Observance, ObservanceKind } from "@dh/core";
 
 const pad = (n: number) => String(n).padStart(2, "0");
 
@@ -81,25 +49,20 @@ export function monthGrid({ year, month }: Month): (string | null)[][] {
   return weeks;
 }
 
-/** What falls on a date: a single day, or inside a stretch. */
-export function observancesOn(
-  date: string,
-  list: readonly Observance[] = SAMPLE_OBSERVANCES,
-): Observance[] {
-  return list.filter((o) => date === o.date || (o.until && date > o.date && date <= o.until));
+/** What falls on a date, from SGPC's Jantri (`@dh/core`). */
+export function observancesOn(date: string): Observance[] {
+  return coreObservancesOn(date);
 }
 
-/** Observances starting on or after `from`, soonest first, for "Coming up". */
-export function comingUp(
-  from: string,
-  count: number,
-  list: readonly Observance[] = SAMPLE_OBSERVANCES,
-): Observance[] {
-  // Not toSorted: Hermes doesn't have it.
-  return list
-    .filter((o) => (o.until ?? o.date) >= from)
-    .sort((a, b) => a.date.localeCompare(b.date))
-    .slice(0, count);
+/**
+ * The next Gurpurabs, Sangrand, Masya, Puranmashi and Bhagats' days from `from`, soonest
+ * first, for "Coming up". Historical days are left to the month view.
+ */
+export function comingUp(from: string, count: number): Observance[] {
+  return OBSERVANCES.filter((o) => o.kind !== "historical" && (o.until ?? o.date) >= from).slice(
+    0,
+    count,
+  );
 }
 
 const MONTHS_LONG = [

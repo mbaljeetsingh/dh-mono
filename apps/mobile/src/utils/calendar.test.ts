@@ -43,17 +43,20 @@ describe("months", () => {
 });
 
 describe("observances", () => {
-  it("marks single days and every day of a stretch", () => {
+  it("reads SGPC's Jantri, a Jor Mela on each of its days", () => {
     expect(observancesOn("2026-12-16").map((o) => o.kind)).toEqual(["sangrand"]);
-    expect(observancesOn("2026-12-23").map((o) => o.kind)).toEqual(["gurpurab"]);
-    expect(observancesOn("2026-12-24").map((o) => o.kind)).toEqual(["gurpurab", "puranmashi"]);
-    expect(observancesOn("2026-12-28")).toEqual([]);
+    expect(observancesOn("2026-11-24").map((o) => o.kind)).toEqual(["puranmashi", "gurpurab"]);
+    expect(observancesOn("2026-10-08").some((o) => o.en.includes("Beed Baba Buddha"))).toBe(true);
   });
 
-  it("lists what is coming up, including a stretch already under way", () => {
-    expect(comingUp("2026-12-22", 2).map((o) => o.name)).toEqual([
-      "Shaheedi of the Sahibzade",
-      "Puranmashi",
+  it("lists what's coming up, without historical days", () => {
+    const next = comingUp("2026-12-03", 4);
+    expect(next.map((o) => o.date)).toEqual([
+      "2026-12-08",
+      "2026-12-12",
+      "2026-12-14",
+      "2026-12-16",
     ]);
+    expect(next.every((o) => o.kind !== "historical")).toBe(true);
   });
 });
