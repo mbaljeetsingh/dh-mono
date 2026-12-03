@@ -161,7 +161,7 @@ Sangrand, Masya, Puranmashi, Gurpurabs, Bhagat Sahiban and historical days come 
 - `packages/tokens/colors.ts`, `tokens-native.css`: `vp run @dh/tokens#generate` after editing `tokens.css`. When kp-mono's palette changes, copy its `tokens.css` and regenerate.
 - `packages/core/fixtures/*`: recorded API responses and probe output. `day-*.json` comes from `scripts/make-fixture.ts`.
 - `packages/core/jantri/*.json`: copied from SGPC's Jantri; fix a date only against the PDF.
-- `packages/tokens/brand/logo-badge.svg`: the brand mark, ਹ on a leaf of the Ang, as kp-mono's is ਕ in a play button. The letter is Mukta Mahee Bold's outline, unaltered; only its top line is split off in gold. `apps/web/public/brand/` holds copies for the site.
+- `packages/tokens/brand/logo-badge.svg`: the brand mark, ਹ across an open book (two leaves of the Ang); kp-mono's is ਕ in a play button, and the two share only the palette and the gold line. The letter is Mukta Mahee Bold's outline, unaltered; only its top line is split off in gold. `apps/web/public/brand/` holds copies for the site.
 
 <!--VITE PLUS START-->
 

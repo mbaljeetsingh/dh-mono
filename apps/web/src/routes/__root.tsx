@@ -13,7 +13,7 @@ export const Route = createRootRoute({
     ],
     links: [
       { rel: "stylesheet", href: appCss },
-      // The brand mark (packages/tokens/brand/logo-badge.svg): ਹ on a leaf of the Ang.
+      // The brand mark (packages/tokens/brand/logo-badge.svg): ਹ across an open book.
       { rel: "icon", type: "image/svg+xml", href: "/brand/logo-badge.svg" },
       { rel: "apple-touch-icon", href: "/brand/apple-touch-icon.png" },
     ],
