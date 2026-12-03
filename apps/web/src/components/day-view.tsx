@@ -290,8 +290,8 @@ function OnThisDay({ days }: { days: DaySummary[] }) {
                     Ang {d.ang}{" "}
                     <span className="font-normal text-muted-foreground">· {d.raag}</span>
                   </span>
-                  <span lang="pa" className="truncate font-gurmukhi text-sm text-verse">
-                    {d.firstLine}
+                  <span lang="pa" className="line-clamp-2 font-gurmukhi text-sm text-verse">
+                    {d.line}
                   </span>
                 </span>
               )}
