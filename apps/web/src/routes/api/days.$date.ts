@@ -1,0 +1,27 @@
+/**
+ * A day as JSON, for the app: `/api/days/2026-12-01`, or `/api/days/today`. The same lookup
+ * the pages use, so a past day nobody has opened is built on this first request.
+ */
+import { createFileRoute } from "@tanstack/react-router";
+
+import { dayJson, todayJson } from "@/days";
+
+export const Route = createFileRoute("/api/days/$date")({
+  server: {
+    handlers: {
+      GET: async ({ params }) => {
+        const today = params.date === "today";
+        const day = today ? await todayJson() : await dayJson(params.date);
+        if (!day) return Response.json({ error: "no Hukamnama for that date" }, { status: 404 });
+        return Response.json(day, {
+          headers: {
+            // Today changes each morning and picks up timings during it; a past day only
+            // when its read-along arrives.
+            "cache-control": `public, max-age=${today ? 60 : 600}`,
+            "access-control-allow-origin": "*",
+          },
+        });
+      },
+    },
+  },
+});

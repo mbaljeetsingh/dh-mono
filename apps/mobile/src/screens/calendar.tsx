@@ -1,6 +1,7 @@
 /**
- * Calendar (blueprint screen 11): the days held, month by month, with the
- * Sikh calendar marked on them. A day held opens its Hukamnama.
+ * Calendar (blueprint screen 11): month by month back to 2002, with the Sikh
+ * calendar marked on it. Any date up to today opens its Hukamnama (fetched on
+ * first open); dates already on the phone are bold. Nothing after today.
  *
  * The marks are a small hand-written sample (utils/calendar.ts) and say so;
  * the real dates will come from the SGPC Jantri.
@@ -20,7 +21,8 @@ import {
   observancesOn,
   type ObservanceKind,
 } from "@/utils/calendar";
-import { listDays, newestDay } from "@/utils/days";
+import { useHeldDates, useTodayDate } from "@/hooks/use-day";
+import { ARCHIVE_START } from "@/utils/days";
 import { shortDate } from "@/utils/format-date";
 import type { Palette } from "@dh/tokens/colors";
 
@@ -41,11 +43,15 @@ function markColor(kind: ObservanceKind, c: Palette): string {
 export function Calendar() {
   const router = useRouter();
   const colors = useColors();
-  const held = new Set(listDays());
-  const today = newestDay().date;
+  const held = useHeldDates();
+  const today = useTodayDate();
   const [month, setMonth] = useState(monthOf(today));
   const weeks = monthGrid(month);
   const upcoming = comingUp(today, 4);
+  const first = monthOf(ARCHIVE_START);
+  const last = monthOf(today);
+  const atFirst = month.year === first.year && month.month === first.month;
+  const atLast = month.year === last.year && month.month === last.month;
 
   return (
     <ScrollView
@@ -60,8 +66,10 @@ export function Calendar() {
         <Pressable
           accessibilityLabel="Previous month"
           hitSlop={10}
+          disabled={atFirst}
           onPress={() => setMonth(addMonths(month, -1))}
           className="p-2"
+          style={{ opacity: atFirst ? 0.3 : 1 }}
         >
           <Icon sf="chevron.left" md="chevron_left" size={18} color={colors.foreground} />
         </Pressable>
@@ -71,10 +79,21 @@ export function Calendar() {
         <Pressable
           accessibilityLabel="Next month"
           hitSlop={10}
+          disabled={atLast}
           onPress={() => setMonth(addMonths(month, 1))}
           className="p-2"
+          style={{ opacity: atLast ? 0.3 : 1 }}
         >
           <Icon sf="chevron.right" md="chevron_right" size={18} color={colors.foreground} />
+        </Pressable>
+        <Pressable
+          accessibilityLabel="Go to today"
+          disabled={atLast}
+          onPress={() => setMonth(last)}
+          className="ml-1 rounded-full border border-border px-3 py-1"
+          style={{ opacity: atLast ? 0.4 : 1 }}
+        >
+          <Text className="text-sm font-semibold text-foreground">Today</Text>
         </Pressable>
       </View>
 
@@ -91,12 +110,13 @@ export function Calendar() {
             {week.map((date, i) => {
               if (!date) return <View key={i} className="h-12 flex-1" />;
               const has = held.has(date);
+              const open = date >= ARCHIVE_START && date <= today;
               const marks = observancesOn(date);
               const isToday = date === today;
               return (
                 <Pressable
                   key={date}
-                  disabled={!has}
+                  disabled={!open}
                   accessibilityLabel={`${shortDate(date)}${has ? ", Hukamnama held" : ""}${marks.map((m) => `, ${m.name}`).join("")}`}
                   onPress={() => router.push({ pathname: "/day/[date]", params: { date } })}
                   className="h-12 flex-1 items-center justify-center gap-0.5"
@@ -116,7 +136,7 @@ export function Calendar() {
                       style={{
                         color: isToday
                           ? colors.primaryForeground
-                          : has
+                          : open
                             ? colors.foreground
                             : colors.subtleForeground,
                         fontWeight: has ? "600" : "400",
@@ -154,7 +174,7 @@ export function Calendar() {
       </View>
       <Text className="text-xs text-subtle-foreground">
         Sample dates for Dec 2026 – Jan 2027, to show the layout. The real ones will come from the
-        SGPC Jantri. Days in bold have a Hukamnama on this phone.
+        SGPC Jantri. Days in bold are already on this phone; any day up to today opens.
       </Text>
 
       <View className="gap-2">

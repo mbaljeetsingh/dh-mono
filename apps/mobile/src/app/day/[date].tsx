@@ -1,25 +1,31 @@
-/** Any day held, opened from the Calendar or Saved. */
+/** Any day, opened from the Calendar or Saved: fetched on first open, then kept on the phone. */
 import { Stack, useLocalSearchParams } from "expo-router";
-import { Text, View } from "react-native";
+import { ActivityIndicator, Text, View } from "react-native";
 
 import { Segmented } from "@/components/segmented";
-import { useDayRef } from "@/hooks/use-day";
+import { useDayLookup } from "@/hooks/use-day";
 import { PAGE_MODES, usePageMode } from "@/hooks/use-page-mode";
 import { DayView } from "@/screens/day/day-view";
 import { shortDate } from "@/utils/format-date";
 
 export default function DayRoute() {
   const { date } = useLocalSearchParams<{ date: string }>();
-  const day = useDayRef(date);
+  const { day, status } = useDayLookup(date);
   const [mode, setMode] = usePageMode();
 
   if (!day) {
     return (
       <View className="flex-1 items-center justify-center bg-background px-8">
-        <Stack.Screen options={{ title: "Not held" }} />
-        <Text className="text-center text-base text-muted-foreground">
-          The Hukamnama for this day isn't on this phone.
-        </Text>
+        <Stack.Screen options={{ title: date ? shortDate(date) : "" }} />
+        {status === "loading" ? (
+          <ActivityIndicator accessibilityLabel="Loading the Hukamnama" />
+        ) : (
+          <Text className="text-center text-base text-muted-foreground">
+            {status === "missing"
+              ? "There's no Hukamnama recorded for this day."
+              : "Couldn't load this day. Check the connection and try again."}
+          </Text>
+        )}
       </View>
     );
   }

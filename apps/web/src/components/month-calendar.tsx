@@ -1,61 +1,69 @@
-import { Link } from "@tanstack/react-router";
+import { useNavigate } from "@tanstack/react-router";
+import { useEffect, useState } from "react";
 
-import { cn } from "@/lib/utils";
+import { Button } from "@/components/ui/button";
+import { Calendar } from "@/components/ui/calendar";
+import type { DateRange } from "@/days";
 
-const WEEKDAYS = ["M", "T", "W", "T", "F", "S", "S"];
+/**
+ * shadcn's Calendar on the day shown, Monday first. Every date of the archive can be
+ * opened (a past day nobody has asked for is built on its first view), so the month and
+ * year dropdowns reach back to 2002.
+ *
+ * react-day-picker works in local `Date`s; days are built from their parts, so server and
+ * browser agree on the numbers whatever their time zones.
+ */
+export function MonthCalendar({ date, range }: { date: string; range: DateRange }) {
+  const navigate = useNavigate();
+  const selected = toDate(date);
+  const [month, setMonth] = useState(selected);
+  // Follow the page when the date changes (prev/next, a link), but let the reader browse.
+  useEffect(() => setMonth(toDate(date)), [date]);
+  const first = toDate(range.first);
+  const last = toDate(range.last);
 
-/** The month around `date`, Monday first. Days we hold a Hukamnama for are links. */
-export function MonthCalendar({ date, held }: { date: string; held: string[] }) {
-  const [y, m] = date.split("-").map(Number) as [number, number];
-  const first = new Date(Date.UTC(y, m - 1, 1));
-  const daysInMonth = new Date(Date.UTC(y, m, 0)).getUTCDate();
-  const lead = (first.getUTCDay() + 6) % 7;
-  const heldSet = new Set(held);
-  const month = first.toLocaleDateString("en-GB", {
-    month: "long",
-    year: "numeric",
-    timeZone: "UTC",
-  });
+  const onLast = month.getFullYear() === last.getFullYear() && month.getMonth() === last.getMonth();
 
   return (
-    <section aria-label={month} className="flex flex-col gap-2">
-      <h2 className="text-sm font-semibold">{month}</h2>
-      <div className="grid grid-cols-7 gap-0.5 text-center text-xs">
-        {WEEKDAYS.map((d, i) => (
-          <span key={i} className="py-1 font-semibold text-subtle-foreground">
-            {d}
-          </span>
-        ))}
-        {Array.from({ length: lead }, (_, i) => (
-          <span key={`lead-${i}`} />
-        ))}
-        {Array.from({ length: daysInMonth }, (_, i) => {
-          const d = `${y}-${String(m).padStart(2, "0")}-${String(i + 1).padStart(2, "0")}`;
-          const base = "grid aspect-square place-items-center rounded-md tabular-nums";
-          if (!heldSet.has(d)) {
-            return (
-              <span key={d} className={cn(base, "text-subtle-foreground/60")}>
-                {i + 1}
-              </span>
-            );
-          }
-          return (
-            <Link
-              key={d}
-              to="/$date"
-              params={{ date: d }}
-              aria-current={d === date ? "date" : undefined}
-              className={cn(
-                base,
-                "font-semibold text-foreground hover:bg-accent",
-                d === date && "bg-primary text-primary-foreground hover:bg-primary-hover",
-              )}
-            >
-              {i + 1}
-            </Link>
-          );
-        })}
-      </div>
-    </section>
+    <div className="flex flex-col gap-2">
+      <Calendar
+        mode="single"
+        required
+        selected={selected}
+        onSelect={(d) => void navigate({ to: "/$date", params: { date: toIso(d) } })}
+        month={month}
+        onMonthChange={setMonth}
+        captionLayout="dropdown"
+        startMonth={first}
+        endMonth={last}
+        disabled={[{ before: first }, { after: last }]}
+        weekStartsOn={1}
+        showOutsideDays={false}
+        className="w-full bg-transparent p-0 [--cell-size:--spacing(7)]"
+      />
+      {/* Nothing after today, so "Today" is the way forward after browsing back. */}
+      <Button
+        variant="outline"
+        size="sm"
+        className="self-start"
+        disabled={onLast && date === range.last}
+        onClick={() => {
+          setMonth(last);
+          if (date !== range.last) void navigate({ to: "/$date", params: { date: range.last } });
+        }}
+      >
+        Today
+      </Button>
+    </div>
   );
+}
+
+function toDate(iso: string): Date {
+  const [y, m, d] = iso.split("-").map(Number) as [number, number, number];
+  return new Date(y, m - 1, d);
+}
+
+function toIso(d: Date): string {
+  const pad = (n: number) => String(n).padStart(2, "0");
+  return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
 }

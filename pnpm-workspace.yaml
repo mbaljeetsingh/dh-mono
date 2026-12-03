@@ -29,6 +29,7 @@ catalog:
   # Exact, and Expo SDK 58's version: React Native requires the React it was built
   # against, and web and mobile share this one copy.
   react: 19.3.0
+  react-day-picker: ^10.0.2
   react-dom: 19.3.0
   tailwind-merge: ^3.7.3
   tailwindcss: ^4.3.5

@@ -1,15 +1,35 @@
 /**
  * Which Day a screen shows.
  *
- * Today is the newest day held; any other is opened by date (Calendar, Saved).
- * The Vaak is not a dated Hukamnama, so routes refer to it as "vaak" and it is
- * read from the Vaak store. Each is a checked `Day`, so one Ang view serves all.
+ * Today is the newest day the server has given us (asked again whenever the app comes to
+ * the front); any other is opened by date (Calendar, Saved) and fetched on first open. The
+ * Vaak is not a dated Hukamnama, so routes refer to it as "vaak" and it is read from the
+ * Vaak store. Each is a checked `Day`, so one Ang view serves all.
  */
 import type { Day } from "@dh/core";
+import { useEffect } from "react";
+import { AppState } from "react-native";
+import { useStore } from "zustand";
 
-import { loadDay, newestDay } from "@/utils/days";
+import { createDays, type DayStatus } from "@/utils/days";
+import { mmkv } from "@/utils/storage";
 
 import { useVaak } from "./use-vaak";
+
+/** Settings → Developer → Day server; read on every request, so a change applies at once. */
+export const DEV_API_ORIGIN_KEY = "dh:dev-api-origin";
+
+/** Where days come from: the developer setting in a dev build, otherwise the build's origin. */
+function origin(): string | undefined {
+  const dev = __DEV__ ? mmkv.getString(DEV_API_ORIGIN_KEY) : undefined;
+  return (dev || process.env.EXPO_PUBLIC_API_ORIGIN || undefined)?.replace(/\/$/, "");
+}
+
+const daysStore = createDays({
+  fetch: (...args) => fetch(...args),
+  origin,
+  cache: { get: (k) => mmkv.getString(k), set: (k, v) => mmkv.set(k, v) },
+});
 
 /** A route's reference to a day: a date, or "vaak". */
 export type DayRef = string;
@@ -17,11 +37,41 @@ export type DayRef = string;
 export const VAAK: DayRef = "vaak";
 
 export function useToday(): Day {
-  return newestDay();
+  const day = useStore(daysStore, (s) => s.days[s.today]!);
+  useEffect(() => {
+    void daysStore.getState().load("today");
+    const sub = AppState.addEventListener("change", (state) => {
+      if (state === "active") void daysStore.getState().load("today");
+    });
+    return () => sub.remove();
+  }, []);
+  return day;
 }
 
 export function useDayRef(ref: DayRef | undefined): Day | null {
+  return useDayLookup(ref).day;
+}
+
+/** A day and, while it isn't here, why: loading, missing (BaniDB has none) or error. */
+export function useDayLookup(ref: DayRef | undefined): { day: Day | null; status?: DayStatus } {
   const vaak = useVaak((s) => s.day);
-  if (ref === VAAK) return vaak;
-  return ref ? loadDay(ref) : newestDay();
+  const date = ref === VAAK ? undefined : ref;
+  const day = useStore(daysStore, (s) => (date ? s.days[date] : s.days[s.today]) ?? null);
+  const status = useStore(daysStore, (s) => (date ? s.status[date] : undefined));
+  useEffect(() => {
+    if (date && !daysStore.getState().days[date]) void daysStore.getState().load(date);
+  }, [date]);
+  if (ref === VAAK) return { day: vaak };
+  return { day, status: day ? undefined : (status ?? "loading") };
+}
+
+/** The date Today is on: the Calendar's last day. */
+export function useTodayDate(): string {
+  return useStore(daysStore, (s) => s.today);
+}
+
+/** Whether a date is already on the phone (bold in the Calendar). */
+export function useHeldDates(): Set<string> {
+  const days = useStore(daysStore, (s) => s.days);
+  return new Set(Object.keys(days));
 }

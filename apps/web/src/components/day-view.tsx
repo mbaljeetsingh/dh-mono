@@ -12,7 +12,10 @@ import { ShareMenu } from "@/components/share-menu";
 import { ThemeToggle } from "@/components/theme-toggle";
 import { Button } from "@/components/ui/button";
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
-import type { DayPage, DaySummary } from "@/days";
+import type { Day } from "@dh/core";
+
+import type { DayPage } from "@/days";
+import { type DaySummary, summary } from "@/lib/day-summary";
 import { cueFor, dayUrl, type DaySearch } from "@/lib/deep-link";
 import { getPlayerState, litVerse, player, usePlayer } from "@/lib/player";
 import type { View } from "@/lib/settings";
@@ -24,16 +27,17 @@ import { dismissBanner, updateSettings, useSettings, useSettingsSync } from "@/l
 
 /** Desktop: calendar on the left, the Ang page in the centre, listening on the right. */
 export function DayView({ page, search }: { page: DayPage; search: DaySearch }) {
-  const { day, dates } = page;
+  const { day, range } = page;
   const settings = useSettings();
   useSettingsSync();
   const recordings = useRecordings(day);
   const [sheetVerse, setSheetVerse] = useState<number | null>(null);
   const [nowPlaying, setNowPlaying] = useState(false);
   const cue = cueFor(day, search);
-  const index = dates.indexOf(day.date);
-  const prev = dates[index - 1];
-  const next = dates[index + 1];
+  // Every date of the archive opens (a past day is built on its first view), so the
+  // neighbours are just the calendar's.
+  const prev = shiftDate(day.date, -1);
+  const next = shiftDate(day.date, 1);
 
   // `?t=` and `?line=`: cue the audio (never play: browsers block it) once the recording
   // is known to be the right one.
@@ -63,7 +67,7 @@ export function DayView({ page, search }: { page: DayPage; search: DaySearch }) 
             aria-label="Days"
             className="flex min-w-0 flex-1 items-center justify-center gap-0.5"
           >
-            <DayLink date={prev} label="Previous day">
+            <DayLink date={prev >= range.first ? prev : undefined} label="Previous day">
               <ChevronLeft />
             </DayLink>
             <time dateTime={day.date} className="truncate text-sm text-muted-foreground">
@@ -73,7 +77,7 @@ export function DayView({ page, search }: { page: DayPage; search: DaySearch }) 
                 {longDate(day.date)} · {day.place.name}
               </span>
             </time>
-            <DayLink date={next} label="Next day">
+            <DayLink date={next <= range.last ? next : undefined} label="Next day">
               <ChevronRight />
             </DayLink>
           </nav>
@@ -121,7 +125,7 @@ export function DayView({ page, search }: { page: DayPage; search: DaySearch }) 
         </main>
 
         <aside className="flex flex-col gap-6 border-t px-4 py-6 lg:sticky lg:top-[53px] lg:order-1 lg:max-h-[calc(100dvh-53px)] lg:self-start lg:overflow-y-auto lg:scroll-quiet lg:border-t-0">
-          <MonthCalendar date={day.date} held={dates} />
+          <MonthCalendar date={day.date} range={range} />
           <OnThisDay days={page.onThisDay} />
         </aside>
 
@@ -175,6 +179,10 @@ function DayLink({
   );
 }
 
+function shiftDate(date: string, days: number): string {
+  return new Date(Date.parse(`${date}T00:00:00Z`) + days * 86_400_000).toISOString().slice(0, 10);
+}
+
 /** "Wed 2 Dec", or "2 Dec" where there's no room. */
 function shortDate(date: string, weekday: boolean): string {
   return new Date(`${date}T00:00:00Z`).toLocaleDateString("en-GB", {
@@ -218,7 +226,40 @@ function PageShare({ page }: { page: DayPage }) {
   );
 }
 
+/**
+ * The same date in every earlier year, newest first, each with its shabad. Years not held
+ * yet are fetched here, two at a time (each request builds that day on the server), so the
+ * list fills in as it's read; a year BaniDB has nothing for drops out.
+ */
 function OnThisDay({ days }: { days: DaySummary[] }) {
+  const [loaded, setLoaded] = useState<Record<string, DaySummary | null>>({});
+  const date = days[0]?.date.slice(4);
+  useEffect(() => {
+    setLoaded({});
+    const queue = days.filter((d) => d.ang === undefined).map((d) => d.date);
+    let live = true;
+    const worker = async () => {
+      for (let next = queue.shift(); next && live; next = queue.shift()) {
+        const at = next;
+        const found = await fetch(`/api/days/${at}`)
+          .then((r) => (r.ok ? (r.json() as Promise<Day>) : null))
+          .then((day) => (day ? summary(day) : null))
+          .catch(() => undefined);
+        // undefined (network trouble): leave the placeholder; null: no Hukamnama that day.
+        if (live && found !== undefined) setLoaded((l) => ({ ...l, [at]: found }));
+      }
+    };
+    void Promise.all([worker(), worker()]);
+    return () => {
+      live = false;
+    };
+    // oxlint-disable-next-line react-hooks/exhaustive-deps
+  }, [date]);
+
+  const rows = days
+    .map((d) => (d.ang === undefined && d.date in loaded ? loaded[d.date] : d))
+    .filter((d): d is DaySummary => d !== null);
+  if (rows.length === 0) return null;
   return (
     <section aria-labelledby="on-this-day" className="flex flex-col gap-2">
       <h2
@@ -227,22 +268,23 @@ function OnThisDay({ days }: { days: DaySummary[] }) {
       >
         On this day
       </h2>
-      {days.length === 0 ? (
-        <p className="text-xs text-muted-foreground">
-          The Hukamnama from this date in earlier years will appear here as the archive grows.
-        </p>
-      ) : (
-        <ul className="flex flex-col gap-1">
-          {days.map((d) => (
-            <li key={d.date}>
-              <Link
-                to="/$date"
-                params={{ date: d.date }}
-                className="flex gap-3 rounded-md px-1.5 py-1.5 hover:bg-accent focus-visible:ring-2 focus-visible:ring-ring/50 focus-visible:outline-none"
-              >
-                <span className="text-xs font-semibold text-subtle-foreground tabular-nums">
-                  {d.date.slice(0, 4)}
+      <ul className="flex flex-col gap-1">
+        {rows.map((d) => (
+          <li key={d.date}>
+            <Link
+              to="/$date"
+              params={{ date: d.date }}
+              className="flex gap-3 rounded-md px-1.5 py-1.5 hover:bg-accent focus-visible:ring-2 focus-visible:ring-ring/50 focus-visible:outline-none"
+            >
+              <span className="text-xs font-semibold text-subtle-foreground tabular-nums">
+                {d.date.slice(0, 4)}
+              </span>
+              {d.ang === undefined ? (
+                <span aria-label="Loading" className="flex min-w-0 flex-1 flex-col gap-1.5 py-0.5">
+                  <span className="h-3.5 w-24 animate-pulse rounded bg-muted" />
+                  <span className="h-3.5 w-full animate-pulse rounded bg-muted" />
                 </span>
+              ) : (
                 <span className="flex min-w-0 flex-col">
                   <span className="text-sm font-semibold">
                     Ang {d.ang}{" "}
@@ -252,11 +294,11 @@ function OnThisDay({ days }: { days: DaySummary[] }) {
                     {d.firstLine}
                   </span>
                 </span>
-              </Link>
-            </li>
-          ))}
-        </ul>
-      )}
+              )}
+            </Link>
+          </li>
+        ))}
+      </ul>
     </section>
   );
 }

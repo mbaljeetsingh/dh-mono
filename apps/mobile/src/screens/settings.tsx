@@ -12,7 +12,7 @@ import { DEV_AUDIO_BASE_KEY } from "@/audio/player";
 import { VerseWords } from "@/components/gurbani";
 import { Segmented } from "@/components/segmented";
 import { Switch } from "@/components/ui/switch";
-import { useToday } from "@/hooks/use-day";
+import { DEV_API_ORIGIN_KEY, useToday } from "@/hooks/use-day";
 import { useReadingSettings } from "@/hooks/use-reading-settings";
 import { useColors, useThemeChoice, type ThemeChoice } from "@/hooks/use-theme";
 import { clampTextSize, TEXT_SIZE, type ReadingSettings } from "@/utils/reading-settings";
@@ -118,37 +118,63 @@ export function Settings() {
 }
 
 /**
- * Dev builds only: point the player at local copies of the audio
- * (apps/mobile/scripts/serve-audio.ts), for testing read-along after SGPC has
- * overwritten the file a day's timings were made from. Lines still light only
- * if that server's Last-Modified matches the timings.
+ * Dev builds only. Day server: where days come from (`pnpm dev` in apps/web, reached from
+ * the simulator at its portless URL or http://localhost:<port>); empty falls back to
+ * EXPO_PUBLIC_API_ORIGIN, then the fixtures. Audio server: local copies of the audio
+ * (apps/mobile/scripts/serve-audio.ts), for testing read-along after SGPC has put a file
+ * up again. Lines still light only if that server's Last-Modified matches the timings.
  */
 function DeveloperSection() {
-  const colors = useColors();
-  const [base, setBase] = useMMKVString(DEV_AUDIO_BASE_KEY, mmkv);
-  // Uncontrolled: a controlled field drops keystrokes typed quickly (it cut
-  // "http://localhost:8790" to "http://loc" on the simulator).
-  const text = useRef(base ?? "");
   return (
     <Section title="Developer">
-      <View className="gap-2 px-4 py-3">
-        <Text className="text-base text-foreground">Audio server</Text>
-        <TextInput
-          defaultValue={base ?? ""}
-          onChangeText={(t) => (text.current = t)}
-          onEndEditing={() => setBase(text.current.trim() || undefined)}
-          placeholder="http://localhost:8790 (empty: SGPC)"
-          placeholderTextColor={colors.subtleForeground}
-          autoCapitalize="none"
-          autoCorrect={false}
-          keyboardType="url"
-          className="rounded-lg border border-border px-3 py-2 text-sm text-foreground"
-        />
-        <Text className="text-xs text-subtle-foreground">
-          Used the next time something starts playing.
-        </Text>
-      </View>
+      <DevField
+        storageKey={DEV_API_ORIGIN_KEY}
+        label="Day server"
+        placeholder="https://dailyhukamnama.localhost (empty: built-in)"
+        note="Used for the next day opened."
+      />
+      <DevField
+        storageKey={DEV_AUDIO_BASE_KEY}
+        label="Audio server"
+        placeholder="http://localhost:8790 (empty: SGPC)"
+        note="Used the next time something starts playing."
+      />
     </Section>
+  );
+}
+
+function DevField({
+  storageKey,
+  label,
+  placeholder,
+  note,
+}: {
+  storageKey: string;
+  label: string;
+  placeholder: string;
+  note: string;
+}) {
+  const colors = useColors();
+  const [value, setValue] = useMMKVString(storageKey, mmkv);
+  // Uncontrolled: a controlled field drops keystrokes typed quickly (it cut
+  // "http://localhost:8790" to "http://loc" on the simulator).
+  const text = useRef(value ?? "");
+  return (
+    <View className="gap-2 px-4 py-3">
+      <Text className="text-base text-foreground">{label}</Text>
+      <TextInput
+        defaultValue={value ?? ""}
+        onChangeText={(t) => (text.current = t)}
+        onEndEditing={() => setValue(text.current.trim() || undefined)}
+        placeholder={placeholder}
+        placeholderTextColor={colors.subtleForeground}
+        autoCapitalize="none"
+        autoCorrect={false}
+        keyboardType="url"
+        className="rounded-lg border border-border px-3 py-2 text-sm text-foreground"
+      />
+      <Text className="text-xs text-subtle-foreground">{note}</Text>
+    </View>
   );
 }
 
