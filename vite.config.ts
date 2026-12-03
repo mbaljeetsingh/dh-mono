@@ -21,7 +21,14 @@ export default defineConfig({
   lint: {
     ignorePatterns: untouched,
     jsPlugins: [{ name: "vite-plus", specifier: "vite-plus/oxlint-plugin" }],
-    rules: { "vite-plus/prefer-vite-plus-imports": "error" },
+    // Oxlint's defaults plus react, for the hooks rules: hooks mistakes were a common source
+    // of bugs in kp-mono (#16).
+    plugins: ["typescript", "unicorn", "oxc", "react"],
+    rules: {
+      "vite-plus/prefer-vite-plus-imports": "error",
+      "react/rules-of-hooks": "error",
+      "react/exhaustive-deps": "error",
+    },
     options: { typeAware: true, typeCheck: true },
   },
   run: {
