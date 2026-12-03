@@ -59,21 +59,150 @@
 }
 
 /*
- * The Ang leaf: a plain ruled margin, as on a printed Saroop. A firm outer rule and a fine
- * inner one, square corners, no ornament. The rules are the highlight amber so the page
- * reads as paper in both themes.
+ * The Ang page: no border. Frames and ornament live only on share images (AGENTS.md), so
+ * the page on screen is just the Gurbani on the background.
  */
 @utility ang-leaf {
-  --rule: color-mix(in srgb, var(--highlight) 78%, transparent);
-  --rule-soft: color-mix(in srgb, var(--highlight) 42%, transparent);
   background: var(--background);
-  border: 1.5px solid var(--rule);
-  box-shadow:
-    inset 0 0 0 4px var(--background),
-    inset 0 0 0 5px var(--rule-soft),
-    0 1px 2px rgb(15 23 42 / 0.06);
 }
 
 @utility ang-rule {
   border-top: 1px solid color-mix(in srgb, var(--highlight) 42%, transparent);
+}
+
+/*
+ * Reading settings. A script in <head> (src/lib/settings.ts) writes the reader's choices
+ * onto <html> before first paint; these rules show or hide what the server rendered for
+ * everyone. Never a cookie: it would make every request skip Void's cache.
+ */
+html:not([data-view="page"]) .view-page,
+html[data-view="page"] .view-lines,
+html[data-view="page"] .only-lines,
+html[data-hide~="en"] .t-en,
+html[data-hide~="pa"] .t-pa,
+html[data-hide~="tr-en"] .tr-en,
+html[data-hide~="tr-hi"] .tr-hi,
+html[data-hide~="info"] .shabad-info,
+html[data-banner="off"] .app-banner {
+  display: none;
+}
+
+.gurbani-line {
+  font-size: calc(1.375rem * var(--gurbani-scale, 1));
+  line-height: 1.5;
+}
+.gurbani-page {
+  font-size: calc(1.25rem * var(--gurbani-scale, 1));
+  line-height: 1.9;
+}
+.gurbani-page-heading {
+  font-size: calc(1.125rem * var(--gurbani-scale, 1));
+  line-height: 1.5;
+}
+
+.vis-main {
+  color: var(--visraam-main);
+}
+.vis-secondary {
+  color: var(--visraam-secondary);
+}
+html[data-visraam="off"] :is(.vis-main, .vis-secondary) {
+  color: inherit;
+}
+
+/* Larivaar: the words run together, and lines may wrap between any two letters. */
+html[data-larivaar="on"] .w-sep {
+  display: none;
+}
+html[data-larivaar="on"] .gurbani {
+  line-break: anywhere;
+}
+
+/*
+ * The lit line, after kp-mono's read-along: a blue wash with an amber edge that fades in
+ * over 220 ms. The wash sits on a pseudo-element because gradients can't transition.
+ */
+.verse-line::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-left: 2px solid var(--highlight);
+  border-radius: 0 0.375rem 0.375rem 0;
+  background: linear-gradient(to right, var(--verse-active-from), var(--verse-active-to));
+  opacity: 0;
+  transition: opacity 220ms ease-out;
+}
+.verse-line {
+  isolation: isolate;
+}
+.verse-line[data-lit]::before {
+  opacity: 1;
+}
+.verse-line:hover:not([data-lit])::before {
+  opacity: 0.45;
+  border-left-color: transparent;
+}
+.verse-line[data-pointed] {
+  animation: pointed 2.4s ease-out;
+}
+@keyframes pointed {
+  0%,
+  40% {
+    box-shadow: inset 0 0 0 2px var(--highlight);
+  }
+  100% {
+    box-shadow: inset 0 0 0 2px transparent;
+  }
+}
+.verse-inline {
+  box-decoration-break: clone;
+  -webkit-box-decoration-break: clone;
+  transition:
+    background-color 220ms ease-out,
+    box-shadow 220ms ease-out;
+}
+.verse-inline[data-lit] {
+  background-color: var(--verse-active-from);
+  box-shadow: inset 0 -2px 0 var(--highlight);
+}
+/* On the dark page the token's wash is close to the paper; lift it toward the accent. */
+.dark .verse-inline[data-lit],
+.dark .verse-line::before {
+  --verse-active-from: color-mix(in srgb, #222d42 78%, var(--primary));
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .verse-line::before,
+  .verse-inline {
+    transition: none;
+  }
+  .verse-line[data-pointed] {
+    animation: none;
+  }
+}
+
+/* The seek bar's thumb; the track is drawn by the component so ticks can sit on it. */
+.seek-input::-webkit-slider-thumb {
+  appearance: none;
+  width: 14px;
+  height: 14px;
+  border-radius: 9999px;
+  background: var(--primary);
+  border: 2px solid var(--background);
+}
+.seek-input::-moz-range-thumb {
+  width: 14px;
+  height: 14px;
+  border-radius: 9999px;
+  background: var(--primary);
+  border: 2px solid var(--background);
+}
+.seek-input:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 2px;
+  border-radius: 4px;
+}
+.seek-input:disabled::-webkit-slider-thumb {
+  visibility: hidden;
 }

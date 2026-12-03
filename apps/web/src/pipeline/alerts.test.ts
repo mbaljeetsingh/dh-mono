@@ -1,0 +1,146 @@
+import { parseDay } from "@dh/core";
+import fixture from "@dh/core/fixtures/day-2026-12-01.json";
+import { describe, expect, it } from "vite-plus/test";
+
+import {
+  type AlertDevice,
+  alertInWindow,
+  dueAtPublish,
+  dueInWindow,
+  rahaoLine,
+  sendMessages,
+  windowStart,
+} from "./alerts.ts";
+
+const day = parseDay(fixture);
+const at = (alertTime: string, timeZone: string, id = 1): AlertDevice => ({
+  id,
+  timeZone,
+  alertMode: "at_time",
+  alertTime,
+});
+const utc = (iso: string) => new Date(iso);
+
+describe("alertInWindow", () => {
+  it("matches the window's first minute and not its end", () => {
+    const start = utc("2026-12-02T01:30:00Z"); // 07:00 in Amritsar
+    expect(alertInWindow(at("07:00", "Asia/Kolkata"), start)).toEqual(start);
+    expect(alertInWindow(at("07:14", "Asia/Kolkata"), start)).toEqual(utc("2026-12-02T01:44:00Z"));
+    expect(alertInWindow(at("07:15", "Asia/Kolkata"), start)).toBeNull();
+    expect(alertInWindow(at("06:59", "Asia/Kolkata"), start)).toBeNull();
+  });
+
+  it("uses each zone's own offset, including a +5:45 one", () => {
+    const start = utc("2026-12-02T00:15:00Z"); // 06:00 in Kathmandu, 05:45 in Amritsar
+    expect(alertInWindow(at("06:00", "Asia/Kathmandu"), start)).not.toBeNull();
+    expect(alertInWindow(at("06:00", "Asia/Kolkata"), start)).toBeNull();
+    expect(alertInWindow(at("05:45", "Asia/Kolkata"), start)).not.toBeNull();
+  });
+
+  it("wraps past local midnight", () => {
+    // 23:45 in New York (UTC-5) on 1 Dec.
+    const start = utc("2026-12-02T04:45:00Z");
+    expect(alertInWindow(at("23:50", "America/New_York"), start)).not.toBeNull();
+    expect(alertInWindow(at("00:00", "America/New_York"), start)).toBeNull();
+  });
+
+  it("still sends an alert set inside the hour clocks skip in spring", () => {
+    // 8 Mar 2026, New York: 02:00 EST becomes 03:00 EDT. 06:45Z is 01:45 EST.
+    const start = utc("2026-03-08T06:45:00Z");
+    expect(alertInWindow(at("02:30", "America/New_York"), start)).not.toBeNull();
+    // The next window starts at 03:00 EDT and takes 03:00, not 02:30 again.
+    const next = utc("2026-03-08T07:00:00Z");
+    expect(alertInWindow(at("02:30", "America/New_York"), next)).toBeNull();
+    expect(alertInWindow(at("03:00", "America/New_York"), next)).not.toBeNull();
+  });
+
+  it("keeps a 15-minute window when clocks go back in autumn", () => {
+    // 1 Nov 2026, New York: 01:45 EDT (05:45Z), then 01:00 EST at 06:00Z.
+    const start = utc("2026-11-01T05:45:00Z");
+    expect(alertInWindow(at("01:50", "America/New_York"), start)).not.toBeNull();
+    expect(alertInWindow(at("01:15", "America/New_York"), start)).toBeNull();
+    // The repeated hour: 01:00 EST matches again, and the consumer's dedupe absorbs it.
+    expect(
+      alertInWindow(at("01:05", "America/New_York"), utc("2026-11-01T06:00:00Z")),
+    ).not.toBeNull();
+  });
+
+  it("ignores devices told on publication, and bad times", () => {
+    const start = utc("2026-12-02T01:30:00Z");
+    expect(
+      alertInWindow(
+        { id: 1, timeZone: "Asia/Kolkata", alertMode: "published", alertTime: "07:00" },
+        start,
+      ),
+    ).toBeNull();
+    expect(alertInWindow(at("7:00", "Asia/Kolkata"), start)).toBeNull();
+  });
+});
+
+describe("windowStart", () => {
+  it("floors a late fire to the window it was scheduled for", () => {
+    const scheduled = Date.parse("2026-12-02T01:30:00Z");
+    expect(windowStart(scheduled + 4 * 60_000 + 59_000)).toEqual(new Date(scheduled));
+  });
+});
+
+describe("dueInWindow", () => {
+  const published = "2026-12-01T23:00:00Z"; // 04:30 on 2 Dec in Amritsar
+  const devices = [at("07:00", "Asia/Kolkata", 1), at("07:00", "Europe/London", 2)];
+
+  it("takes devices whose time is in this window and after publication", () => {
+    const fired = Date.parse("2026-12-02T01:30:40Z"); // 07:00 IST, cron 40 s late
+    expect(dueInWindow(devices, published, fired).map((d) => d.id)).toEqual([1]);
+  });
+
+  it("leaves a time that came before publication to the publish sweep", () => {
+    // 04:00 IST, half an hour before it was out.
+    expect(
+      dueInWindow([at("04:00", "Asia/Kolkata")], published, Date.parse("2026-12-01T22:30:00Z")),
+    ).toEqual([]);
+  });
+
+  it("sends nothing for an unpublished or day-old Hukamnama", () => {
+    const fired = Date.parse("2026-12-02T01:30:00Z");
+    expect(dueInWindow(devices, undefined, fired)).toEqual([]);
+    // Next morning's 07:00 London, when BaniDB never moved on.
+    expect(dueInWindow(devices, published, Date.parse("2026-12-03T07:00:00Z"))).toEqual([]);
+  });
+});
+
+describe("dueAtPublish", () => {
+  const published = utc("2026-12-01T23:00:00Z"); // 04:30 IST, 18:00 New York
+  it("takes every published device and at-time devices whose time just passed", () => {
+    const devices: AlertDevice[] = [
+      { id: 1, timeZone: "America/New_York", alertMode: "published", alertTime: null },
+      at("04:00", "Asia/Kolkata", 2), // 30 min ago: told now
+      at("04:30", "Asia/Kolkata", 3), // this minute: told now
+      at("07:00", "Asia/Kolkata", 4), // later today: the window cron
+      at("07:00", "America/New_York", 5), // 11 hours ago: waits for tomorrow 07:00
+      at("15:00", "America/New_York", 6), // 3 hours ago: just inside the grace
+      at("14:59", "America/New_York", 7), // just outside it
+    ];
+    expect(dueAtPublish(devices, published).map((d) => d.id)).toEqual([1, 2, 3, 6]);
+  });
+});
+
+describe("messages", () => {
+  it("leads with the Rahao line", () => {
+    expect(rahaoLine(day)).toBe("ਸੰਤਹੁ ਰਾਮਦਾਸ ਸਰੋਵਰੁ ਨੀਕਾ ॥");
+  });
+
+  it("batches devices 100 to a message", () => {
+    const ids = Array.from({ length: 250 }, (_, i) => i + 1);
+    const messages = sendMessages("hukamnama", day, ids);
+    expect(messages.map((m) => m.deviceIds.length)).toEqual([100, 100, 50]);
+    expect(messages.flatMap((m) => m.deviceIds)).toEqual(ids);
+    expect(messages[0]).toMatchObject({
+      type: "send",
+      alert: "hukamnama",
+      date: day.date,
+      title: "Today's Hukamnama is here",
+      body: "ਸੰਤਹੁ ਰਾਮਦਾਸ ਸਰੋਵਰੁ ਨੀਕਾ ॥",
+    });
+    expect(sendMessages("katha", day, [])).toEqual([]);
+  });
+});

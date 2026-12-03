@@ -1,6 +1,6 @@
 /**
- * The page the Hukamnama sits on, after a printed Saroop without copying it:
- * a firm outer rule and a fine inner one, square corners, no ornament.
+ * The shabad's page: no border, just the Gurbani on the background. Frames
+ * belong to share images only (AGENTS.md); the web page is drawn the same way.
  */
 import { toGurmukhiDigits, type Day } from "@dh/core";
 import type { ReactNode } from "react";
@@ -8,30 +8,11 @@ import { Text, View } from "react-native";
 
 import { useColors } from "@/hooks/use-theme";
 
-/** Hex alpha suffixes: the rules are the highlight gold, softened (blueprint `.ang`). */
-const FIRM = "C7"; // 78%
+/** Hex alpha suffix for the short rule under the heading: the highlight gold, softened. */
 const FINE = "6B"; // 42%
 
 export function AngPage({ children }: { children: ReactNode }) {
-  const colors = useColors();
-  return (
-    <View
-      className="bg-background"
-      style={{
-        borderWidth: 1.5,
-        borderColor: colors.highlight + FIRM,
-        borderRadius: 2,
-        padding: 3,
-      }}
-    >
-      <View
-        className="gap-3 px-4 pb-5 pt-4"
-        style={{ borderWidth: 1, borderColor: colors.highlight + FINE }}
-      >
-        {children}
-      </View>
-    </View>
-  );
+  return <View className="gap-3 pb-5 pt-2">{children}</View>;
 }
 
 /** Ang and Raag centred at the top, in Gurmukhi numerals, and the Guru beneath. */

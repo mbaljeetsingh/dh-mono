@@ -30,8 +30,11 @@ export function LineSheet({ day, index, vaak }: { day: Day; index: number; vaak:
   const { en, pa, hi, es } = verse.translations;
   const tr = verse.transliterations;
 
-  // "Play from here" only where the timings are known to fit the file: before
-  // the check has run, and for a file that has moved on, a time is a guess.
+  // "Play from here" goes off once the check has found that the file at the
+  // URL has moved on (or couldn't be checked): the time would land somewhere
+  // else in a different recording. Before this day's recitation is loaded the
+  // check hasn't run, so the button is on, and the check that runs as it
+  // starts decides whether lines light.
   const recitation = day.audio.recitation;
   const start = recitation?.lines ? firstStartOf(recitation.lines, index) : null;
   const playable = usePlayer((s) => {

@@ -1,0 +1,30 @@
+{
+  "name": "@dh/share-card",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Share images (WhatsApp Status, post, line): one layout, the Darbar frame, auto-fit text.",
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts",
+    "./fonts/*": "./fonts/*"
+  },
+  "scripts": {
+    "test": "vp test",
+    "shaping-test": "vpx scripts/shaping-test.ts"
+  },
+  "dependencies": {
+    "@dh/core": "workspace:*",
+    "@dh/tokens": "workspace:*"
+  },
+  "devDependencies": {
+    "@resvg/resvg-wasm": "2.6.2",
+    "@types/node": "catalog:",
+    "esbuild": "0.28.2",
+    "playwright": "catalog:",
+    "satori": "0.64.3",
+    "satori-0.32": "npm:satori@0.32.0",
+    "typescript": "catalog:",
+    "vite-plus": "catalog:",
+    "workerd": "1.20261123.1"
+  }
+}

@@ -7,8 +7,9 @@
 - **Don't rebuild what already works.** Gurdwara screens use SikhiToTheMax; live Kirtan and Darbar Sahib recordings are Kirtan Player (kp-mono); Gurbani search is SikhiToTheMax and iGurbani. Daily Hukamnama is for what nobody does yet: read-along with the Hukamnama's own audio, Katha you can follow line by line, an alert the moment it's published, and a WhatsApp Status image worth sharing.
 - **Keep it simple.** Four tabs (Today, Calendar, Vaak, Saved), one player above them. No sign-in in v1: everything a person saves stays on the phone.
 - **Light by default**, dark as one switch. Share images are always light. Now Playing always uses the dark palette.
-- **Ornament lives on share images only.** The "Darbar" frame (bel vine band, rosette corners, lotus divider; see `docs/frames.html`) is drawn on the WhatsApp Status and other share images, and in the Share sheet's preview of them. The app and the web keep the plain ruled margin so the Gurbani reads cleanly; at most the small lotus divider under the Ang/Raag heading ties the two together. All ornament is our own SVG, never stock art.
-- **One file per day is the contract.** Every surface reads `Day` (`packages/core/src/day.ts`) and nothing else. Only the poll cron (`apps/web/crons/`) talks to BaniDB.
+- **Ornament lives on share images only.** The "Darbar" frame (bel vine band, rosette corners, lotus divider; see `docs/frames.html`) is drawn on the WhatsApp Status and other share images, and in the Share sheet's preview of them. The web and the app show no border at all, just the Gurbani on the background. The frame's vine is drawn as whole tiles between the corners (never an SVG `<pattern>`), so all four sides match and nothing is cut off at the corners. All ornament is our own SVG, never stock art.
+- **Share images are drawn by Chromium, not Satori in the Worker.** Satori's Worker-capable build mis-shapes Gurmukhi (sihari, pairin), and the build that shapes it right can't load its HarfBuzz in a Worker. The test and samples are in `packages/share-card/README.md`. The PNGs are made in the morning GitHub Action (`tools/share-render`) and belong in R2 at `share/YYYY-MM-DD/{status,post,line}.png`.
+- **One file per day is the contract.** Every surface reads `Day` (`packages/core/src/day.ts`) and nothing else. Only the poll cron (`apps/web/crons/`) talks to BaniDB, except the app's Vaak tab, which fetches `/v2/random` itself until an API serves it.
 
 ## Layout
 
@@ -19,12 +20,17 @@ apps/
   web/              TanStack Start + Void. One Cloudflare deployment holds everything server-side:
     src/routes/       pages and API routes (TanStack Start); routeTree.gen.ts is generated
     src/components/   page parts; ui/ is shadcn on Base UI (components.json)
-    src/days.ts       the only way pages get a Day (server functions; the fixture now, R2 later)
+    src/days.ts       the only way pages get a Day (server functions; the fixtures now, R2 later),
+                      and `checkRecordings`, the HEAD of SGPC's files (no CORS, so not from the browser)
+    src/lib/          the page's rules, each with its test: player.ts (one <audio>, Media Session),
+                      settings.ts (localStorage → attributes on <html>), recording.ts (play/light gate),
+                      timeline.ts, deep-link.ts (`?t=`, `?line=`, `audio=katha`), share.ts, share-image.ts
     src/poll-hukamnama.ts  the poll's logic and its tests, kept out of crons/ (every file there is a job)
-    crons/            scheduled jobs: the morning poll of BaniDB and SGPC, a thin wrapper over src/
-    queues/           (coming) queue consumers: sending pushes
-    db/               (coming) schema.ts + migrations/ (D1: devices, alert times, calendar days)
-    env.ts            (when the first variable is needed) validated environment variables (`void/env`)
+    src/pipeline/     timings merge, aligner trigger, alert timing, Expo sending, device API (tested)
+    crons/            scheduled jobs, thin wrappers over src/: the morning poll, the 15-minute alerts
+    queues/           queue consumers: push.ts sends through Expo
+    db/               schema.ts + migrations/ (D1: devices, calendar days, rate limits)
+    env.ts            validated server values (`void/env`); all optional, see "The pipeline"
     void.config.ts    Void overrides only (caching, prerender); resources are inferred from code
     void.lock.json    written by Void, committed; .void/ and .cloudflare/ are generated and ignored
   mobile/           Expo SDK 58, per Expo's structure guide (Expo Router, NativeWind v5, MMKV, expo-audio):
@@ -40,8 +46,10 @@ apps/
 packages/
   core/             @dh/core: the Day contract (Zod), BaniDB → Day mapping, read-along, Gurmukhi helpers. No framework
   tokens/           @dh/tokens: kp-mono's palette, copied so Daily Hukamnama and Kirtan Player look like one family
+  share-card/       @dh/share-card: the share images' layout (HTML), Darbar frame (SVG builders) and auto-fit
 tools/
   aligner/          Python read-along job (uv), run by GitHub Actions; see its README
+  share-render/     renders a Day's share images to PNG with Chromium, in the morning align run
 ```
 
 Rules that come with it:
@@ -66,6 +74,8 @@ vp run ready               # check and test (build joins once apps exist): run b
 
 In `apps/web`, `pnpm dev` serves the site at https://dailyhukamnama.localhost through [portless](https://portless.sh), as kp-mono does (`/` is the newest day, `/YYYY-MM-DD` any day held). Crons don't fire in dev: the dev server prints a `curl` with a trigger token for `/__void/scheduled`, and the poll then writes to local R2 under `.void/`.
 
+Reading settings never touch a cookie (it would bypass Void's cache): the server renders every view and translation, and a `<head>` script writes the reader's choices onto `<html>` for CSS to apply before first paint (`src/lib/settings.ts`). Lines light only when the recording's Last-Modified matches the timings (`src/lib/recording.ts`); SGPC replaces the files at midnight IST, so to try read-along later in the day, save that morning's copies first (`curl -R -o apps/web/.dev-audio/recitation-YYYY-MM-DD.mp3 <url>`, likewise `katha-…`). The dev server serves them at `/dev-audio/` and the page falls back to them when they match; they are gitignored and never deployed.
+
 The mobile app needs a dev build (MMKV is a native module, so Expo Go can't run it). From `apps/mobile`, with a UTF-8 locale (`LANG=en_US.UTF-8`); CocoaPods fails under any other:
 
 ```bash
@@ -75,6 +85,41 @@ pnpm exec expo run:ios     # prebuild, pods, build and install on the simulator,
 Use `pnpm exec`, not `npx`: the root `devEngines` rejects npm.
 
 Lines light only when the file at the audio URL is the one the timings were made from (`timingsMatch`), and SGPC overwrites it every morning. To test read-along on a past day, serve saved copies (`vpx scripts/serve-audio.ts <dir>` from `apps/mobile`, files named `hukamnama-YYYY-MM-DD.mp3` and `katha-YYYY-MM-DD.mp3`, mtime set to the fixture's `lastModified`) and set Settings → Developer → Audio server to `http://localhost:8790`.
+
+## The pipeline
+
+**One writer per file.** Only the poll (`src/poll-hukamnama.ts`, run by `crons/poll-hukamnama.ts`) writes `days/<date>.json` and `today.json`. Anything else with something for a day leaves it beside the day and the poll folds it in on its next run:
+
+| R2 key                                                          | Written by                                        | Read by       |
+| --------------------------------------------------------------- | ------------------------------------------------- | ------------- |
+| `days/<date>.json`, `today.json`                                | the poll only                                     | every surface |
+| `timings/<date>/<kind>.json` (`kind` = `recitation` \| `katha`) | `PUT /api/timings/<date>/<kind>` (from align.yml) | the poll      |
+| `timings/<date>/<kind>.requested`                               | the poll, once GitHub accepts a dispatch          | the poll      |
+
+The poll merges an upload only when its `url` and `lastModified` are exactly the day's audio's (`mergeTimings` in `src/pipeline/timings.ts`): stale uploads, for a file SGPC has since replaced, are never merged; an upload for a day or recording the poll has not seen yet waits for a later poll. The poll runs every 2 minutes 22:00–01:58 UTC and every 5 minutes to 07:55 UTC, because the Katha recording lands hours after the Hukamnama (03:47 UTC on 2 Dec 2026) and timings follow it by minutes.
+
+**The morning, in order:**
+
+1. The poll writes a new day. If it is that Amritsar date's first write, it queues "Today's Hukamnama is here" (the Rahao line as the body) for `published` devices, and for `at my time` devices whose time came in the 3 hours before (`dueAtPublish`).
+2. For each of today's recordings with no timings, the poll starts `align.yml` (`workflow_dispatch`, inputs `date` and `kind`); a failed dispatch is retried next poll, and each file is aligned once.
+3. align.yml aligns that kind and PUTs the output to `/api/timings/<date>/<kind>` (bearer `ALIGNER_TOKEN`), which validates it and stores it under `timings/`.
+4. The next poll merges it. When Katha chapters first reach today's day, it queues "Katha is ready" for devices that asked for it.
+5. `crons/alerts-at-time.ts`, every 15 minutes, queues `at my time` devices whose local time (by their IANA zone, DST included) falls in that window after publication (`dueInWindow`).
+6. `queues/push.ts` sends each message (≤100 devices) as one Expo request, skips devices already told about that day, deletes tokens Expo calls `DeviceNotRegistered` in a ticket or, 15 minutes later, a receipt.
+
+**Devices** (`/api/devices`, no accounts): `PUT` registers or updates by Expo push token (`token`, `platform`, `timeZone`, `alertMode` `published`|`at_time`, `alertTime` `HH:MM`, `kathaReady`, `calendarDays`); `DELETE` with `{ token }` unregisters. Zod validation, 2 KB bodies, 30 writes an hour per IP (hashed) in D1. `calendar_days` (date, kind, name) exists for Sangrand/Gurpurab; nothing fills or sends it yet.
+
+**Secrets.** All optional in `env.ts`; without one its feature logs that it is off. Set with `void secret put NAME`; never commit them.
+
+| Where          | Name                                                | For                                                                    |
+| -------------- | --------------------------------------------------- | ---------------------------------------------------------------------- |
+| Void (web app) | `ALIGNER_TOKEN`                                     | accepting align.yml's uploads (otherwise 503)                          |
+| Void           | `GITHUB_DISPATCH_TOKEN`, `GITHUB_REPOSITORY`        | starting align.yml: fine-grained token, Actions: write on `owner/name` |
+| Void           | `PUSH_DRY_RUN`                                      | defaults to on (log, don't send); set `false` in production            |
+| Void           | `EXPO_ACCESS_TOKEN`                                 | only if Expo's enhanced push security is on                            |
+| GitHub Actions | secret `DH_ALIGNER_TOKEN`, variable `DH_WEB_ORIGIN` | align.yml's upload (same value as `ALIGNER_TOKEN`; the site's origin)  |
+
+**Locally** (`apps/web`): `pnpm exec void db migrate` once, then `pnpm dev`. Crons run through the printed `/__void/scheduled` curl (`"cron":"*/2 22,23,0,1 * * *"` for the poll, `"*/15 * * * *"` for alerts). Void 1.12 gives a framework-mode (TanStack Start) dev server no queue producer binding, so a local send logs `push queue unbound … not queued: [messages]` instead; POST those messages to `/__void/queue` (`"queue":"push"`) to run the consumer. Deploy binds the queue normally. Put `ALIGNER_TOKEN=…` in `apps/web/.env` to try uploads.
 
 ## Deploying
 

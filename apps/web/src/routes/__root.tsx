@@ -1,6 +1,6 @@
 import { createRootRoute, HeadContent, Outlet, Scripts } from "@tanstack/react-router";
 
-import { themeScript } from "@/components/theme-toggle";
+import { settingsScript } from "@/lib/settings";
 import appCss from "@/styles.css?url";
 
 export const Route = createRootRoute({
@@ -19,10 +19,11 @@ export const Route = createRootRoute({
 
 function RootDocument() {
   return (
-    // The theme script adds `dark` before React hydrates.
+    // The settings script writes the reader's choices (theme, view, translations, text
+    // size) onto <html> before first paint; see src/lib/settings.ts.
     <html lang="en" suppressHydrationWarning>
       <head>
-        <script dangerouslySetInnerHTML={{ __html: themeScript }} />
+        <script dangerouslySetInnerHTML={{ __html: settingsScript }} />
         <HeadContent />
       </head>
       <body className="antialiased">

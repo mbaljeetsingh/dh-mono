@@ -1,0 +1,230 @@
+{
+  "version": 1,
+  "date": "2025-12-26",
+  "place": {
+    "id": "darbar-sahib",
+    "name": "Sri Darbar Sahib, Amritsar"
+  },
+  "shabad": {
+    "id": 2236,
+    "ang": 590,
+    "raag": {
+      "gurmukhi": "ਰਾਗੁ ਵਡਹੰਸੁ",
+      "english": "Raag Vadhans"
+    },
+    "writer": {
+      "english": "Guru Amar Daas Ji"
+    },
+    "source": {
+      "gurmukhi": "ਸ੍ਰੀ ਗੁਰੂ ਗ੍ਰੰਥ ਸਾਹਿਬ ਜੀ",
+      "english": "Sri Guru Granth Sahib Ji"
+    }
+  },
+  "verses": [
+    {
+      "id": 25740,
+      "gurmukhi": "ਪਉੜੀ ॥",
+      "larivaar": "ਪਉੜੀ॥",
+      "visraam": [],
+      "translations": {
+        "en": {
+          "text": "Pauree:",
+          "source": "bdb"
+        },
+        "pa": {
+          "text": "ਪਉੜੀ।",
+          "source": "ms"
+        },
+        "es": {
+          "text": "Pauri",
+          "source": "sn"
+        }
+      },
+      "transliterations": {
+        "en": "pauRee ||",
+        "hi": "पउड़ी ॥",
+        "ur": "پاڑیِ ۔۔",
+        "ipa": "poʊɽi."
+      }
+    },
+    {
+      "id": 25741,
+      "gurmukhi": "ਗੁਰਸਿਖਾਂ ਮਨਿ ਹਰਿ ਪ੍ਰੀਤਿ ਹੈ ਗੁਰੁ ਪੂਜਣ ਆਵਹਿ ॥",
+      "larivaar": "ਗੁਰਸਿਖਾਂਮਨਿਹਰਿਪ੍ਰੀਤਿਹੈਗੁਰੁਪੂਜਣਆਵਹਿ॥",
+      "visraam": [
+        {
+          "word": 4,
+          "kind": "main"
+        }
+      ],
+      "translations": {
+        "en": {
+          "text": "The minds of the Gursikhs are filled with the love of the Lord; they come and worship the Guru.",
+          "source": "bdb"
+        },
+        "pa": {
+          "text": "ਗੁਰਸਿੱਖਾਂ ਦੇ ਮਨ ਵਿਚ ਹਰੀ ਦਾ ਪਿਆਰ ਹੰੁਦਾ ਹੈ ਤੇ (ਉਸ ਪਿਆਰ ਦਾ ਸਦਕਾ ਉਹ) ਆਪਣੇ ਸਤਿਗੁਰੂ ਦੀ ਸੇਵਾ ਕਰਨ ਆਉਂਦੇ ਹਨ",
+          "source": "ss"
+        },
+        "hi": {
+          "text": "गुरसिखों के मन में हरी के प्रति प्यार होता है और (उस प्यार के सदका वे) अपने सतिगुरू की सेवा करते आते हैं;",
+          "source": "ss"
+        },
+        "es": {
+          "text": "Los Devotos del Guru aman al Señor y así alaban al Guru.",
+          "source": "sn"
+        }
+      },
+      "transliterations": {
+        "en": "gursikhaa(n) man har preet hai gur poojan aaveh ||",
+        "hi": "गुरसिखाँ मनि हरि प्रीति है गुरु पूजण आवहि ॥",
+        "ur": "گُرسکھاں من هرِ پریِت هَے گُر پُوجݨ آوه ۔۔",
+        "ipa": "Gʊrəsɪkʰɑⁿ mən hər pɹit̪ hæ Gʊr pud͡ʒəɳ əɑʋəh."
+      }
+    },
+    {
+      "id": 25742,
+      "gurmukhi": "ਹਰਿ ਨਾਮੁ ਵਣੰਜਹਿ ਰੰਗ ਸਿਉ ਲਾਹਾ ਹਰਿ ਨਾਮੁ ਲੈ ਜਾਵਹਿ ॥",
+      "larivaar": "ਹਰਿਨਾਮੁਵਣੰਜਹਿਰੰਗਸਿਉਲਾਹਾਹਰਿਨਾਮੁਲੈਜਾਵਹਿ॥",
+      "visraam": [
+        {
+          "word": 4,
+          "kind": "main"
+        }
+      ],
+      "translations": {
+        "en": {
+          "text": "They trade lovingly in the Lord's Name, and depart after earning the profit of the Lord's Name.",
+          "source": "bdb"
+        },
+        "pa": {
+          "text": "(ਸਤਿਗੁਰੂ ਦੇ ਕੋਲ ਆ ਕੇ) ਪਿਆਰ ਨਾਲ ਹਰੀ-ਨਾਮ ਦਾ ਵਪਾਰ ਕਰਦੇ ਹਨ ਤੇ ਹਰੀ-ਨਾਮ ਦਾ ਲਾਭ ਖੱਟ ਕੇ ਲੈ ਜਾਂਦੇ ਹਨ ।",
+          "source": "ss"
+        },
+        "hi": {
+          "text": "(सतिगुरू के पास आ के) प्यार से हरी-नाम का व्यापार करते हैं और हरी नाम का लाभ कमा के ले जाते हैं।",
+          "source": "ss"
+        },
+        "es": {
+          "text": "Comercian en el Nombre del Señor con Amor, y cosechan el Fruto del Nombre.",
+          "source": "sn"
+        }
+      },
+      "transliterations": {
+        "en": "har naam vana(n)jeh ra(n)g siau laahaa har naam lai jaaveh ||",
+        "hi": "हरि नामु वणंजहि रंग सिउ लाहा हरि नामु लै जावहि ॥",
+        "ur": "هر نام وݨںجه رںگ سا لاها هرِ نام لَے جاوه ۔۔",
+        "ipa": "hər nɑm ʋəɳəŋd͡ʒəh rəŋG sɪo lɑhɑ hər nɑm læ d͡ʒɑʋəh."
+      }
+    },
+    {
+      "id": 25743,
+      "gurmukhi": "ਗੁਰਸਿਖਾ ਕੇ ਮੁਖ ਉਜਲੇ ਹਰਿ ਦਰਗਹ ਭਾਵਹਿ ॥",
+      "larivaar": "ਗੁਰਸਿਖਾਕੇਮੁਖਉਜਲੇਹਰਿਦਰਗਹਭਾਵਹਿ॥",
+      "visraam": [
+        {
+          "word": 3,
+          "kind": "main"
+        }
+      ],
+      "translations": {
+        "en": {
+          "text": "The faces of the Gursikhs are radiant; in the Court of the Lord, they are approved.",
+          "source": "bdb"
+        },
+        "pa": {
+          "text": "(ਇਹੋ ਜਿਹੇ) ਗੁਰਸਿੱਖਾਂ ਦੇ ਮੂੰਹ ਉਜਲੇ ਹੰੁਦੇ ਹਨ ਤੇ ਹਰੀ ਦੀ ਦਰਗਾਹ ਵਿਚ ਉਹ ਪਿਆਰੇ ਲੱਗਦੇ ਹਨ ।",
+          "source": "ss"
+        },
+        "hi": {
+          "text": "(ऐसे) गुरसिखों के मुँह उज्जवल होते हैं और हरी की दरगाह में वे प्यारे लगते हैं।",
+          "source": "ss"
+        },
+        "es": {
+          "text": "Sus semblantes están resplandecientes y son aprobados en la Corte del Señor.",
+          "source": "sn"
+        }
+      },
+      "transliterations": {
+        "en": "gursikhaa ke mukh ujale har dharageh bhaaveh ||",
+        "hi": "गुरसिखा के मुख उजले हरि दरगह भावहि ॥",
+        "ur": "گُرسکھا کے مُکھ اُجلے هر درگه بھاوه ۔۔",
+        "ipa": "Gʊrəsɪkʰɑ ke mʊkʰ oʊd͡ʒəle hər d̪ərəGəh ɓɑʋəh."
+      }
+    },
+    {
+      "id": 25744,
+      "gurmukhi": "ਗੁਰੁ ਸਤਿਗੁਰੁ ਬੋਹਲੁ ਹਰਿ ਨਾਮ ਕਾ ਵਡਭਾਗੀ ਸਿਖ ਗੁਣ ਸਾਂਝ ਕਰਾਵਹਿ ॥",
+      "larivaar": "ਗੁਰੁਸਤਿਗੁਰੁਬੋਹਲੁਹਰਿਨਾਮਕਾਵਡਭਾਗੀਸਿਖਗੁਣਸਾਂਝਕਰਾਵਹਿ॥",
+      "visraam": [
+        {
+          "word": 5,
+          "kind": "main"
+        },
+        {
+          "word": 1,
+          "kind": "secondary"
+        },
+        {
+          "word": 7,
+          "kind": "secondary"
+        }
+      ],
+      "translations": {
+        "en": {
+          "text": "The Guru, the True Guru, is the treasure of the Lord's Name; how very fortunate are the Sikhs who share in this treasure of virtue.",
+          "source": "bdb"
+        },
+        "pa": {
+          "text": "ਗੁਰੂ ਸਤਿਗੁਰੂ ਹਰੀ ਦੇ ਨਾਮ ਦਾ (ਮਾਨੋ) ਬੋਹਲ ਹੈ, ਵੱਡੇ ਭਾਗਾਂ ਵਾਲੇ ਸਿੱਖ ਆ ਕੇ ਗੁਣਾਂ ਦੀ ਭਿਆਲੀ ਪਾਉਂਦੇ ਹਨ",
+          "source": "ss"
+        },
+        "hi": {
+          "text": "गुरू सतिगुरू हरी के नाम का (जैसे) बोहल है।बड़े भाग्यशाली सिख आ के गुणों की सांझ पाते हैं;",
+          "source": "ss"
+        },
+        "es": {
+          "text": "El Guru es el Tesoro del Nombre; sus afortunados Discípulos Lo comparten con Él.",
+          "source": "sn"
+        }
+      },
+      "transliterations": {
+        "en": "gur satigur bohal har naam kaa vaddabhaagee sikh gun saa(n)jh karaaveh ||",
+        "hi": "गुरु सतिगुरु बोहलु हरि नाम का वडभागी सिख गुण साँझ करावहि ॥",
+        "ur": "گُر ستگر بوهل هرِ نام کا وڈبھاگیِ سکھ گُݨ ساںجھ کراوه ۔۔",
+        "ipa": "Gʊr sət̪ɪGʊr bɔhəl hər nɑm kɑ ʋəɖəɓɑGi sɪkʰ Gʊɳ sɑⁿəɖ͡ʐ kərɑʋəh."
+      }
+    },
+    {
+      "id": 25745,
+      "gurmukhi": "ਤਿਨਾ ਗੁਰਸਿਖਾ ਕੰਉ ਹਉ ਵਾਰਿਆ ਜੋ ਬਹਦਿਆ ਉਠਦਿਆ ਹਰਿ ਨਾਮੁ ਧਿਆਵਹਿ ॥੧੧॥",
+      "larivaar": "ਤਿਨਾਗੁਰਸਿਖਾਕੰਉਹਉਵਾਰਿਆਜੋਬਹਦਿਆਉਠਦਿਆਹਰਿਨਾਮੁਧਿਆਵਹਿ॥੧੧॥",
+      "visraam": [],
+      "translations": {
+        "en": {
+          "text": "I am a sacrifice to those Gursikhs who, sitting and standing, meditate on the Lord's Name. ||11||",
+          "source": "bdb"
+        },
+        "pa": {
+          "text": "ਸਦਕੇ ਹਾਂ ਉਹਨਾਂ ਗੁਰਸਿੱਖਾਂ ਤੋਂ, ਜੋ ਬਹਦਿਆਂ ਉਠਦਿਆਂ (ਭਾਵ, ਹਰ ਵੇਲੇ) ਹਰੀ ਦਾ ਨਾਮ ਸਿਮਰਦੇ ਹਨ ।੧੧।",
+          "source": "ss"
+        },
+        "hi": {
+          "text": "सदके हूँ उन गुरसिखों से।जो बैठते-उठते (भाव।हर वक्त) हरी का नाम सिमरते हैं। 11।",
+          "source": "ss"
+        },
+        "es": {
+          "text": "Ofrezco mi ser en sacrificio a los Devotos del Guru, pues meditan siempre en el Nombre del Señor. (11)",
+          "source": "sn"
+        }
+      },
+      "transliterations": {
+        "en": "tinaa gursikhaa ka(n)au hau vaariaa jo bahadhiaa uThadhiaa har naam dhiaaveh ||11||",
+        "hi": "तिना गुरसिखा कंउ हउ वारिआ जो बहदिआ उठदिआ हरि नामु धिआवहि ॥११॥",
+        "ur": "تٍنا گُرسکھا کںا ها وارآ جو بهدآ اُٹھدآ هرِ نام دھآوه ۔۔۱۱۔۔",
+        "ipa": "t̪ɪnɑ Gʊrəsɪkʰɑ kəŋo ho ʋɑrɪəɑ d͡ʒɔ bəhəd̪ɪəɑ oʊʈʰəd̪ɪəɑ hər nɑm t̪ɪəɑʋəh.1ə1."
+      }
+    }
+  ],
+  "audio": {}
+}

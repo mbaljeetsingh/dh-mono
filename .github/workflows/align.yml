@@ -1,18 +1,28 @@
 # Read-along timings for one day: SGPC's recitation and Katha audio, aligned
 # to that day's Hukamnama (tools/aligner). Modelled on kp-mono's align.yml.
 #
-# By hand for now (Actions -> align -> Run workflow). SGPC overwrites the same
-# two MP3 URLs every day, so only today's audio can be aligned: the run fails
-# unless the files' Last-Modified falls on the date asked for (IST), rather
-# than writing one day's timings against another day's verses.
+# Started by the web app's poll cron (apps/web/crons/poll-hukamnama.ts) through
+# workflow_dispatch the first time it sees a new recording, one run per kind:
+# the recitation arrives around 6 AM IST, the Katha hours later. By hand, run it
+# from Actions -> align with kind "both". SGPC overwrites the same two MP3 URLs
+# every day, so only today's audio can be aligned: a kind fails unless its
+# file's Last-Modified falls on the date asked for (IST), rather than writing
+# one day's timings against another day's verses.
 #
 # Cost, from kp-mono's measurements of this model on this runner (4 vCPU):
 # one forward pass is RTF ~0.075, the per-window short pass RTF ~0.16. The
 # 7-minute recitation uses both (~2 min); the hour of Katha only the forward
 # pass (~5 min). The ASR model (184 MB) is cached between runs.
 #
-# Output is an artifact (the Day with both audio blocks, validated against
-# @dh/core's schema). Writing it to R2 waits for the web app's poll cron.
+# Output goes to the web app: each kind is PUT to /api/timings/<date>/<kind>,
+# which stores it beside the day in R2; the poll merges it into the day file
+# (the only writer of day files) when its lastModified is the day's. It is also
+# kept as a run artifact, with the day's share images (packages/share-card,
+# drawn by Chromium). Needs, in the repo's Actions settings:
+#   secret   DH_ALIGNER_TOKEN  the web app's ALIGNER_TOKEN
+#   variable DH_WEB_ORIGIN     e.g. https://dailyhukamnama.com
+# Without them the run still aligns and keeps the artifact, and says it did
+# not upload.
 name: align
 on:
   workflow_dispatch:
@@ -20,19 +30,25 @@ on:
       date:
         description: "Day to align, YYYY-MM-DD (IST). Must be today: SGPC keeps only today's audio."
         required: true
+      kind:
+        description: "Which recording: the poll sends one kind; by hand, both."
+        type: choice
+        options: [both, recitation, katha]
+        default: both
 
 jobs:
   align:
     runs-on: ubuntu-latest
     timeout-minutes: 30
     concurrency:
-      group: align-${{ inputs.date }}
+      group: align-${{ inputs.date }}-${{ inputs.kind }}
       cancel-in-progress: false
     defaults:
       run:
         working-directory: tools/aligner
     env:
       DATE: ${{ inputs.date }}
+      KINDS: ${{ inputs.kind == 'both' && 'recitation katha' || inputs.kind }}
     steps:
       - uses: actions/checkout@v5
       - uses: voidzero-dev/setup-vp@v1.21.2
@@ -57,7 +73,12 @@ jobs:
 
       - name: Check SGPC's files are this date's
         run: |
-          for url in https://hs.sgpc.net/uploadhukamnama/hukamnama.mp3 https://hs.sgpc.net/uploadkatha/katha.mp3; do
+          for kind in $KINDS; do
+            case $kind in
+              recitation) url=https://hs.sgpc.net/uploadhukamnama/hukamnama.mp3 ;;
+              katha) url=https://hs.sgpc.net/uploadkatha/katha.mp3 ;;
+              *) echo "::error::unknown kind $kind"; exit 1 ;;
+            esac
             lm=$(curl -sfI "$url" | tr -d '\r' | sed -n 's/^last-modified: //Ip')
             ist=$(TZ=Asia/Kolkata date -d "$lm" +%F)
             echo "$url: $lm ($ist IST)"
@@ -68,14 +89,50 @@ jobs:
           done
 
       - run: vpx scripts/day.ts --date "$DATE" --out day.json
-      - run: uv run align --day day.json --kind recitation --out recitation.json
-      - run: uv run align --day day.json --kind katha --out katha.json
-      - run: vpx scripts/validate.ts --day day.json --recitation recitation.json --katha katha.json --out "day-$DATE.json"
+      - name: Align
+        run: |
+          for kind in $KINDS; do
+            uv run align --day day.json --kind "$kind" --out "$kind.json"
+          done
+      - name: Validate
+        run: |
+          args=""
+          for kind in $KINDS; do args="$args --$kind $kind.json"; done
+          vpx scripts/validate.ts --day day.json $args --out "day-$DATE.json"
+
+      - name: Upload timings to the web app
+        env:
+          TOKEN: ${{ secrets.DH_ALIGNER_TOKEN }}
+          ORIGIN: ${{ vars.DH_WEB_ORIGIN }}
+        run: |
+          if [ -z "$TOKEN" ] || [ -z "$ORIGIN" ]; then
+            echo "::warning::DH_ALIGNER_TOKEN or DH_WEB_ORIGIN not set; timings kept as an artifact only"
+            exit 0
+          fi
+          for kind in $KINDS; do
+            curl -sS --fail-with-body -X PUT "$ORIGIN/api/timings/$DATE/$kind" \
+              -H "authorization: Bearer $TOKEN" -H "content-type: application/json" \
+              --data-binary "@$kind.json"
+            echo
+          done
+
+      # The share images (Status, Post, Line), from the finished Day. Chromium
+      # draws them here because the Worker-capable Satori mis-shapes Gurmukhi
+      # (packages/share-card/README.md). Nothing is uploaded yet: once R2
+      # exists they go at share/$DATE/{status,post,line}.png beside
+      # days/$DATE.json. Until then they ride along in the run's artifact.
+      - run: vp exec playwright install --with-deps chromium-headless-shell
+        working-directory: tools/share-render
+      - run: vpx render.ts --day "../aligner/day-$DATE.json" --out "../aligner/share/$DATE"
+        working-directory: tools/share-render
 
       - uses: actions/upload-artifact@v4
+        if: always()
         with:
-          name: day-${{ inputs.date }}
+          name: align-${{ inputs.date }}-${{ inputs.kind }}
+          if-no-files-found: ignore
           path: |
             tools/aligner/day-${{ inputs.date }}.json
             tools/aligner/recitation.json
             tools/aligner/katha.json
+            tools/aligner/share/

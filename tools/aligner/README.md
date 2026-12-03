@@ -49,9 +49,11 @@ checks what the schema cannot: verse indices exist, lines are sorted and do
 not overlap (`verseAt` is a binary search), and the audio's Last-Modified
 falls on the Day's date in IST.
 
-`.github/workflows/align.yml` runs all of this for one date
-(`workflow_dispatch`), and refuses a date whose audio SGPC has already
-replaced.
+`.github/workflows/align.yml` runs all of this for one date and kind
+(`workflow_dispatch`; the web app's poll starts it when a new recording
+appears), refuses a kind whose audio SGPC has already replaced, and PUTs the
+output to the web app's `/api/timings/<date>/<kind>`. The poll merges it into
+the day; the aligner never writes day files (AGENTS.md, "The pipeline").
 
 ## How it works
 

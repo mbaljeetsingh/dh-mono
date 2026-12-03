@@ -1,0 +1,170 @@
+/**
+ * Who gets told, and when. Pure functions: the producers (crons/poll-hukamnama.ts and
+ * crons/alerts-at-time.ts) load devices and call these; queues/push.ts sends.
+ *
+ * Two alert modes:
+ * - `published`: the moment the poll first writes the day.
+ * - `at_time`: at the device's chosen local time, the first time it comes round after the
+ *   Hukamnama is out. If that time passed shortly before publication (within
+ *   `LATE_GRACE_MIN`, say a 4:00 alert in Amritsar on a morning it came out at 4:30), the
+ *   device is told at publication instead of waiting almost a day.
+ */
+import type { Day } from "@dh/core";
+
+import { rahaoVerses } from "../lib/shabad.ts";
+
+export const WINDOW_MIN = 15;
+/** How long an `at_time` alert that came before publication waits for it. */
+export const LATE_GRACE_MIN = 180;
+/** A day older than this is not "today's" anywhere: never alert for it. */
+const FRESH_MS = 24 * 3600_000;
+/** Expo takes at most 100 messages per request; one queue message is one request. */
+export const EXPO_BATCH = 100;
+
+export type AlertKind = "hukamnama" | "katha";
+
+export interface AlertDevice {
+  id: number;
+  timeZone: string;
+  alertMode: "published" | "at_time";
+  alertTime: string | null;
+}
+
+const DAY_MIN = 24 * 60;
+const mod = (n: number, m: number) => ((n % m) + m) % m;
+
+/** Minutes past local midnight at `at` in `timeZone`, from the zone's own rules (DST included). */
+export function localMinutes(at: Date, timeZone: string): number {
+  const parts = new Intl.DateTimeFormat("en-GB", {
+    timeZone,
+    hourCycle: "h23",
+    hour: "2-digit",
+    minute: "2-digit",
+  }).formatToParts(at);
+  const get = (type: string) => Number(parts.find((p) => p.type === type)?.value);
+  return get("hour") * 60 + get("minute");
+}
+
+/** `HH:MM` as minutes past midnight, or null. */
+export function parseAlertTime(time: string | null): number | null {
+  const m = time && /^([01]\d|2[0-3]):([0-5]\d)$/.exec(time);
+  return m ? Number(m[1]) * 60 + Number(m[2]) : null;
+}
+
+export function isTimeZone(zone: string): boolean {
+  try {
+    new Intl.DateTimeFormat("en-GB", { timeZone: zone });
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+/** The start of the 15-minute window a cron fire belongs to, however late it fired. */
+export function windowStart(scheduledTime: number): Date {
+  const step = WINDOW_MIN * 60_000;
+  return new Date(Math.floor(scheduledTime / step) * step);
+}
+
+/**
+ * When, within the window starting at `start`, this device's alert time falls, or null.
+ *
+ * The window is measured on the device's own clock: from its local time at `start` to its
+ * local time 15 minutes later. On the night clocks go forward that span is longer (01:45
+ * to 03:00), so a 02:30 alert, a time that never happens that night, still goes out. When
+ * they go back the clock runs backwards (01:45 to 01:00) and the window is just 15
+ * minutes; the repeated hour can then match twice, which the consumer's per-day dedupe
+ * absorbs.
+ */
+export function alertInWindow(device: AlertDevice, start: Date): Date | null {
+  const alert = parseAlertTime(device.alertTime);
+  if (device.alertMode !== "at_time" || alert === null) return null;
+  const end = new Date(start.getTime() + WINDOW_MIN * 60_000);
+  const from = localMinutes(start, device.timeZone);
+  let span = mod(localMinutes(end, device.timeZone) - from, DAY_MIN);
+  if (span > 120) span = WINDOW_MIN; // clocks went back
+  const offset = mod(alert - from, DAY_MIN);
+  if (offset >= span) return null;
+  return new Date(start.getTime() + Math.min(offset, WINDOW_MIN - 1) * 60_000);
+}
+
+/**
+ * `at_time` devices due in this cron window: their time falls in it, and comes at or after
+ * the day's publication (earlier ones were told by the publish sweep), within a day of it.
+ */
+export function dueInWindow<D extends AlertDevice>(
+  devices: readonly D[],
+  publishedAt: string | undefined,
+  scheduledTime: number,
+): D[] {
+  if (!publishedAt) return [];
+  const published = Date.parse(publishedAt);
+  const start = windowStart(scheduledTime);
+  if (start.getTime() - published >= FRESH_MS) return [];
+  return devices.filter((d) => {
+    const at = alertInWindow(d, start);
+    return at !== null && at.getTime() >= published;
+  });
+}
+
+/**
+ * Devices to tell the moment a day is published: every `published` device, and every
+ * `at_time` device whose time came round in the `LATE_GRACE_MIN` before publication.
+ */
+export function dueAtPublish<D extends AlertDevice>(devices: readonly D[], publishedAt: Date): D[] {
+  return devices.filter((d) => {
+    if (d.alertMode === "published") return true;
+    const alert = parseAlertTime(d.alertTime);
+    if (alert === null) return false;
+    const ago = mod(localMinutes(publishedAt, d.timeZone) - alert, DAY_MIN);
+    return ago <= LATE_GRACE_MIN;
+  });
+}
+
+export type SendMessage = {
+  type: "send";
+  alert: AlertKind;
+  date: string;
+  title: string;
+  body: string;
+  deviceIds: number[];
+};
+
+/** The Rahao line, the shabad's centre: the first line of the pada marked ਰਹਾਉ. */
+export function rahaoLine(day: Day): string | null {
+  const first = [...rahaoVerses(day.verses)].sort((a, b) => a - b)[0];
+  return first === undefined ? null : day.verses[first]!.gurmukhi;
+}
+
+export function alertText(alert: AlertKind, day: Day): { title: string; body: string } {
+  if (alert === "katha") {
+    return {
+      title: "Katha is ready",
+      body: `Follow today's Katha verse by verse: ${day.shabad.raag.english}, Ang ${day.shabad.ang}.`,
+    };
+  }
+  return {
+    title: "Today's Hukamnama is here",
+    body: rahaoLine(day) ?? `${day.shabad.raag.english}, Ang ${day.shabad.ang}`,
+  };
+}
+
+/** One queue message per Expo request's worth of devices. */
+export function sendMessages(
+  alert: AlertKind,
+  day: Day,
+  deviceIds: readonly number[],
+): SendMessage[] {
+  const text = alertText(alert, day);
+  const out: SendMessage[] = [];
+  for (let i = 0; i < deviceIds.length; i += EXPO_BATCH) {
+    out.push({
+      type: "send",
+      alert,
+      date: day.date,
+      ...text,
+      deviceIds: deviceIds.slice(i, i + EXPO_BATCH),
+    });
+  }
+  return out;
+}
