@@ -178,6 +178,16 @@ html[data-larivaar="on"] .gurbani {
   --verse-active-from: color-mix(in srgb, #222d42 78%, var(--primary));
 }
 
+/* The skeleton over the centre while another day loads (day-view.tsx). */
+.day-loading {
+  animation: day-loading-in 200ms ease-out 150ms both;
+}
+@keyframes day-loading-in {
+  from {
+    opacity: 0;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .verse-line::before,
   .verse-inline {

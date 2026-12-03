@@ -1,8 +1,9 @@
-import { Link } from "@tanstack/react-router";
+import { Link, useRouterState } from "@tanstack/react-router";
 import { ChevronLeft, ChevronRight, Share2 } from "lucide-react";
 import { useEffect, useState } from "react";
 
 import { AngPage } from "@/components/ang-page";
+import { AngSkeleton } from "@/components/ang-skeleton";
 import { GetTheApp } from "@/components/get-the-app";
 import { LineSheet } from "@/components/line-sheet";
 import { ListenPanel, MiniPlayer } from "@/components/listen";
@@ -31,6 +32,7 @@ export function DayView({ page, search }: { page: DayPage; search: DaySearch }) 
   const [sheetVerse, setSheetVerse] = useState<number | null>(null);
   const [nowPlaying, setNowPlaying] = useState(false);
   const playingDay = usePlayer((s) => s.track?.day);
+  const loadingDay = useLoadingAnotherDay();
   const cue = cueFor(day, search);
   // Every date of the archive opens (a past day is built on its first view), so the
   // neighbours are just the calendar's.
@@ -98,6 +100,16 @@ export function DayView({ page, search }: { page: DayPage; search: DaySearch }) 
             <PageShare page={page} />
           </div>
           <AngPage day={day} onOpenLine={setSheetVerse} pointedLine={cue?.verse ?? null} />
+          {/* Covers the old day while the next loads. It fades in after 150 ms (styles.css),
+              so a preloaded or quick day swaps straight in with no flash. */}
+          {loadingDay && (
+            <div className="day-loading absolute inset-0 z-10 bg-background px-2 py-4 sm:px-6 sm:py-6">
+              {/* Sticky, so a reader scrolled down the old day still sees it. */}
+              <div className="sticky top-16">
+                <AngSkeleton />
+              </div>
+            </div>
+          )}
         </main>
 
         <aside className="flex flex-col gap-6 border-t px-4 py-6 lg:sticky lg:top-[53px] lg:order-1 lg:max-h-[calc(100dvh-53px)] lg:self-start lg:overflow-y-auto lg:scroll-quiet lg:border-t-0">
@@ -161,6 +173,16 @@ function DayLink({
       {children}
     </Button>
   );
+}
+
+/**
+ * Another day is on its way: the router keeps this page up until it arrives. Only for
+ * another path, so `?line=` or `?t=` on this day never cover the page.
+ */
+function useLoadingAnotherDay(): boolean {
+  return useRouterState({
+    select: (s) => s.status === "pending" && s.location.pathname !== s.resolvedLocation?.pathname,
+  });
 }
 
 function shiftDate(date: string, days: number): string {
