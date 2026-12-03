@@ -134,7 +134,7 @@ export function DayView({ page, search }: { page: DayPage; search: DaySearch }) 
             recordings={recordings}
             onOpenNowPlaying={() => setNowPlaying(true)}
           />
-          <OnThisDay dates={page.onThisDay} />
+          <OnThisDay days={page.onThisDay} />
           <GetTheApp />
         </aside>
       </div>

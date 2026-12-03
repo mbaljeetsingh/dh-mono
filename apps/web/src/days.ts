@@ -19,6 +19,7 @@ import day20261202 from "../../../tools/aligner/fixtures/day-2026-12-02.json";
 import katha20261202 from "../../../tools/aligner/fixtures/katha-2026-12-02.json";
 import recitation20261202 from "../../../tools/aligner/fixtures/recitation-2026-12-02.json";
 import { amritsarDate } from "@/lib/amritsar-date";
+import { type DaySummary, summary } from "@/lib/day-summary";
 import { ARCHIVE_START, isPastDate } from "@/pipeline/archive";
 import { r2 } from "@/pipeline/r2";
 import { dayKey, readDay, refreshDay, TODAY_KEY } from "@/poll-hukamnama";
@@ -64,28 +65,30 @@ async function today(): Promise<Day | null> {
 }
 
 /**
- * The same date in every earlier year of the archive, newest first. Only the dates: the
- * page lists them as years, and a year's Hukamnama is fetched (and built, the first time)
- * only when someone opens it, so a page view costs BaniDB nothing.
+ * The same date in every earlier year of the archive, newest first. Years we hold carry
+ * their Rahao line; the page fetches the rest from `/api/days/<date>`, which builds each
+ * one, so the list fills in as it's read and is whole from then on.
  */
-function onThisDay(date: string): string[] {
+async function onThisDay(date: string): Promise<DaySummary[]> {
   const year = Number(date.slice(0, 4));
   const first = Number(ARCHIVE_START.slice(0, 4));
-  return (
-    Array.from({ length: year - first }, (_, i) => `${year - 1 - i}${date.slice(4)}`)
-      // 29 Feb only exists in leap years.
-      .filter((d) => isDate(d) && new Date(`${d}T00:00:00Z`).toISOString().startsWith(d))
-  );
+  const dates = Array.from({ length: year - first }, (_, i) => `${year - 1 - i}${date.slice(4)}`)
+    // 29 Feb only exists in leap years.
+    .filter((d) => isDate(d) && new Date(`${d}T00:00:00Z`).toISOString().startsWith(d));
+  const days = await Promise.all(dates.map(storedDay));
+  return dates.map((d, i) => (days[i] ? summary(days[i]) : { date: d }));
 }
 
 /** The dates that can be opened: every day of the archive, up to the newest held. */
+export type { DaySummary };
+
 export type DateRange = { first: string; last: string };
 
 export type DayPage = {
   day: Day;
   range: DateRange;
   /** The same date in earlier years, newest first. */
-  onThisDay: string[];
+  onThisDay: DaySummary[];
 };
 
 async function page(day: Day): Promise<DayPage> {
@@ -95,7 +98,7 @@ async function page(day: Day): Promise<DayPage> {
     .filter((d): d is string => !!d)
     .toSorted()
     .at(-1)!;
-  return { day, range: { first: ARCHIVE_START, last }, onThisDay: onThisDay(day.date) };
+  return { day, range: { first: ARCHIVE_START, last }, onThisDay: await onThisDay(day.date) };
 }
 
 export const getDay = createServerFn({ method: "GET" })
