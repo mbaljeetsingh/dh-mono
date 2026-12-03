@@ -152,10 +152,15 @@ Void needs Node `^24.22.0 || >=26.12.0`; `.nvmrc` pins 24.22.3 (`nvm install`).
 - **Audio timings are only trusted when `timingsMatch()`** says they belong to the file at the URL right now.
 - Imports inside packages use explicit `.ts` extensions; packages export their TypeScript source directly (no build step).
 
+## The Sikh calendar
+
+Sangrand, Masya, Puranmashi, Gurpurabs, Bhagat Sahiban and historical days come from SGPC's own Jantri, the calendar Sri Darbar Sahib keeps (not the original 2003 Nanakshahi calendar, whose Sangrand and most Gurpurabs differ). SGPC posts it on sgpc.net each March as a PDF with no text in it, so each year is copied by hand into `packages/core/jantri/<samvat>.json` as printed: each month's first day and its entries by Nanakshahi day. `@dh/core`'s `jantri.ts` turns them into dates; its test checks every Masya and Puranmashi against the English date the Jantri prints beside it. 557 (2025–26) and 558 (2026–27) are held; SGPC hosts no older ones. Each March: add the new file, import it in `jantri.ts`, run the tests.
+
 ## Generated or recorded files — never edit by hand
 
 - `packages/tokens/colors.ts`, `tokens-native.css`: `vp run @dh/tokens#generate` after editing `tokens.css`. When kp-mono's palette changes, copy its `tokens.css` and regenerate.
 - `packages/core/fixtures/*`: recorded API responses and probe output. `day-*.json` comes from `scripts/make-fixture.ts`.
+- `packages/core/jantri/*.json`: copied from SGPC's Jantri; fix a date only against the PDF.
 
 <!--VITE PLUS START-->
 

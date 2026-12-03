@@ -78,7 +78,7 @@ export function MonthCalendar({ date, range }: { date: string; range: DateRange 
         modifiers={dots}
         modifiersClassNames={DAY_DOT_CLASS}
       />
-      <MonthObservances list={observances} monthLabel={monthLabel} />
+      <MonthObservances list={observances} monthLabel={monthLabel} last={range.last} />
     </section>
   );
 }
