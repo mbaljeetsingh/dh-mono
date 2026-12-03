@@ -1,6 +1,6 @@
 # Hukamnama: product requirements
 
-Status: draft, 3 Dec 2026. Sources: the code, `AGENTS.md`, and the blueprint (`docs/blueprint.html`, v4, 1 Dec 2026). Where the blueprint and the code disagree, this document follows the code and says what changed.
+Status: draft, 3 Dec 2026. Sources: the code, `AGENTS.md`, and the blueprint (https://claude.ai/artifact/DdhghX8vtDNYzfqLPHZvgD, v4, 1 Dec 2026). Where the blueprint and the code disagree, this document follows the code and says what changed.
 
 ## The problem
 

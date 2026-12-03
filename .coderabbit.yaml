@@ -15,7 +15,6 @@ reviews:
     - "!packages/core/jantri/*.json"
     - "!packages/tokens/colors.ts"
     - "!packages/tokens/tokens-native.css"
-    - "!docs/*.html"
     - "!pnpm-lock.yaml"
     - "!apps/web/void.lock.json"
   path_instructions:

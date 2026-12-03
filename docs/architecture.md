@@ -58,7 +58,7 @@ Vite+ monorepo (`vp`), pnpm workspaces with a catalog (`pnpm-workspace.yaml`). O
 | `tools/aligner`                          | Python (uv): read-along timings from SGPC audio, run in GitHub Actions                                                                                |
 | `tools/share-render`                     | Renders a `Day`'s share images to PNG with Playwright/Chromium                                                                                        |
 | `.github/workflows/align.yml`            | The only workflow: align one date and kind, upload, render share images                                                                               |
-| `docs/`                                  | `blueprint.html` (the original plan, a snapshot) and `frames.html` (the Darbar frame)                                                                 |
+| `docs/`                                  | PRD, BRD, this architecture and the task list (Markdown); the original blueprint is the link in AGENTS.md                                             |
 
 React is pinned to one version for both apps (`react: 19.3.0` in the catalog), because React Native needs the React it was built against.
 

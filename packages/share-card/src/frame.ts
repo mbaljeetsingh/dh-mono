@@ -1,5 +1,5 @@
 /**
- * The "Darbar" frame, ported from docs/frames.html: an amber outer rule, a
+ * The "Darbar" frame: an amber outer rule, a
  * bel (vine) band, a fine blue inner rule, rosette corners, and the lotus
  * divider. Our own drawing, never stock art.
  *

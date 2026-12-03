@@ -13,7 +13,7 @@ All three use the "Darbar" frame: an amber outer rule, a bel band, a blue
 inner rule, rosette corners and the lotus divider. Images are always light.
 
 - `src/layout.ts`: `cardHtml(day, format, options)` builds one self-contained HTML page per card.
-- `src/frame.ts`: the frame kit, ported from `docs/frames.html` as builders that return a node tree. `toSvg` turns the tree into markup. The app can map the same tree onto `react-native-svg`. Corners are fixed-size; edge bands repeat a 22×12 tile.
+- `src/frame.ts`: the frame kit (the "Darbar" frame chosen for share images) as builders that return a node tree. `toSvg` turns the tree into markup. The app can map the same tree onto `react-native-svg`. Corners are fixed-size; edge bands repeat a 22×12 tile.
 - `src/fit.ts`: auto-fit, described below.
 - `src/text.ts`: what goes on the card: the viakhya, the Punjabi date, the source names, and text clean-up.
 - `fonts/`: Mukta Mahee (OFL, `fonts/OFL.txt`), 500 to 800, from google/fonts.
