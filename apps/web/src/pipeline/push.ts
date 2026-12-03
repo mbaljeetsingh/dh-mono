@@ -125,7 +125,9 @@ async function expo(
   url: string,
   body: unknown,
 ): Promise<{ json: unknown } | { retryAfterSec: number }> {
-  const res = await deps.fetch(url, {
+  // Called bare: on Workers, deps.fetch(...) throws "Illegal invocation" (see align-trigger.ts).
+  const { fetch } = deps;
+  const res = await fetch(url, {
     method: "POST",
     headers: {
       accept: "application/json",

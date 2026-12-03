@@ -56,7 +56,10 @@ export function githubDispatch(opts: {
 }): Dispatch {
   return async (date, kind) => {
     const url = `https://api.github.com/repos/${opts.repository}/actions/workflows/${ALIGN_WORKFLOW}/dispatches`;
-    const res = await opts.fetch(url, {
+    // Called bare, not as opts.fetch(...): on Workers, fetch run as a method of another
+    // object throws "Illegal invocation", which stopped every align dispatch on first deploy.
+    const { fetch } = opts;
+    const res = await fetch(url, {
       method: "POST",
       headers: {
         accept: "application/vnd.github+json",
