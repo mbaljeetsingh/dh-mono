@@ -55,10 +55,12 @@ export function DayView({ page, search }: { page: DayPage; search: DaySearch }) 
     <div className="flex min-h-dvh flex-col bg-card pb-16 lg:pb-0">
       <header className="sticky top-0 z-20 border-b bg-background/95 backdrop-blur">
         {/* A fixed 52px (plus the 1px border): the pinned columns sit just below it. */}
-        <div className="mx-auto flex h-13 max-w-[1240px] items-center gap-1 px-2 sm:gap-2 sm:px-4">
+        {/* Desktop: the same three columns as the page below, so the date sits centred over
+            the shabad rather than over the whole window. */}
+        <div className="mx-auto flex h-13 max-w-[1240px] items-center gap-1 px-2 sm:gap-2 sm:px-4 lg:grid lg:grid-cols-[230px_minmax(0,1fr)_280px] lg:gap-0 lg:px-0">
           <Link
             to="/"
-            className="flex shrink-0 items-center gap-2 px-1 text-base font-semibold tracking-tight"
+            className="flex shrink-0 items-center gap-2 px-1 text-base font-semibold tracking-tight lg:px-4"
           >
             <img src="/brand/logo-badge.svg" alt="" className="size-7 rounded-md" />
             Hukamnama
@@ -81,8 +83,10 @@ export function DayView({ page, search }: { page: DayPage; search: DaySearch }) 
               <ChevronRight />
             </DayLink>
           </nav>
-          <SettingsSheet />
-          <ThemeToggle />
+          <div className="flex shrink-0 items-center gap-1 lg:justify-end lg:px-3">
+            <SettingsSheet />
+            <ThemeToggle />
+          </div>
         </div>
       </header>
 
