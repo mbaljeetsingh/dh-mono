@@ -229,6 +229,9 @@ html[data-larivaar="on"] .gurbani {
  * phones and macOS overlay scrollbars already fade them out on their own.
  */
 @utility scroll-quiet {
+  /* Room for the bar is kept even when it isn't needed, so a month with a long list of
+     important days doesn't narrow the column and re-wrap it. */
+  scrollbar-gutter: stable;
   scrollbar-width: thin;
   scrollbar-color: color-mix(in srgb, var(--muted-foreground) 35%, transparent) transparent;
 }

@@ -119,7 +119,7 @@ export function DayView({ page, search }: { page: DayPage; search: DaySearch }) 
         {/* Desktop: one pinned column. Phones: `contents` lets its parts take their own
             places in the stack, Listen above the shabad and the rest below it. */}
         <aside className="contents lg:sticky lg:top-[53px] lg:order-3 lg:flex lg:max-h-[calc(100dvh-53px)] lg:flex-col lg:gap-4 lg:self-start lg:overflow-y-auto lg:scroll-quiet lg:px-4 lg:py-6">
-          <div className="order-first border-b px-4 py-5 lg:order-none lg:border-0 lg:p-0">
+          <div className="order-first border-b px-4 py-3 lg:order-none lg:border-0 lg:p-0">
             <ListenPanel
               day={day}
               recordings={recordings}

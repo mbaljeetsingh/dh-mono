@@ -49,15 +49,16 @@ export function ListenPanel({
     <section aria-labelledby="listen-heading" className="flex flex-col gap-3">
       <h2
         id="listen-heading"
-        className="text-[0.7rem] font-semibold tracking-widest text-subtle-foreground uppercase"
+        className="text-[0.7rem] font-semibold tracking-widest text-subtle-foreground uppercase max-lg:sr-only"
       >
         Listen
       </h2>
       {/* Whatever is playing, from this day or another: one player, which changes only when
           another recording is started. */}
       <Stage pageDate={day.date} onOpenNowPlaying={onOpenNowPlaying} />
-      {/* Both recordings always show; one that isn't up (yet) is disabled and says why. */}
-      <ul className="flex flex-col gap-2">
+      {/* Both recordings always show; one that isn't up (yet) is disabled and says why.
+          Phones: one slim row of two pills, so the Gurbani starts near the top. */}
+      <ul className="flex gap-2 lg:flex-col">
         {kinds.map((k) => (
           <TrackRow key={k} day={day} rec={recordings[k]!} />
         ))}
@@ -91,7 +92,7 @@ function TrackRow({ day, rec }: { day: Day; rec: Recording }) {
       : undefined;
 
   return (
-    <li>
+    <li className="min-w-0 flex-1 lg:flex-none">
       <button
         type="button"
         onClick={() => playRecording(day, rec)}
@@ -99,13 +100,13 @@ function TrackRow({ day, rec }: { day: Day; rec: Recording }) {
         title={why}
         aria-label={`${playing ? "Pause" : "Play"} ${label}${detail ? `, ${detail}` : ""}`}
         className={cn(
-          "flex w-full items-center gap-3 rounded-lg border bg-background p-2.5 text-left transition-colors hover:bg-muted focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-55 disabled:hover:bg-background",
+          "flex w-full items-center gap-3 rounded-lg border bg-background p-2.5 text-left max-lg:gap-2 max-lg:rounded-full max-lg:p-1 max-lg:pr-3.5 transition-colors hover:bg-muted focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-55 disabled:hover:bg-background",
           active && "border-primary/50",
         )}
       >
         <span
           className={cn(
-            "grid size-9 shrink-0 place-items-center rounded-full",
+            "grid size-8 shrink-0 place-items-center rounded-full lg:size-9",
             available ? "bg-primary text-primary-foreground" : "bg-muted text-muted-foreground",
           )}
         >
@@ -119,7 +120,7 @@ function TrackRow({ day, rec }: { day: Day; rec: Recording }) {
         </span>
         <span className="flex min-w-0 flex-col">
           <span className="text-sm font-semibold">{label}</span>
-          {detail && <span className="text-xs text-muted-foreground">{detail}</span>}
+          {detail && <span className="truncate text-xs text-muted-foreground">{detail}</span>}
         </span>
       </button>
     </li>
@@ -136,7 +137,8 @@ function Stage({ pageDate, onOpenNowPlaying }: { pageDate: string; onOpenNowPlay
   const line = verse !== null ? day.verses[verse] : null;
 
   return (
-    <div className="dark flex flex-col gap-2.5 rounded-xl bg-background p-3.5 text-foreground shadow-sm ring-1 ring-white/10">
+    // Phones have the mini player at the bottom instead.
+    <div className="dark flex flex-col gap-2.5 rounded-xl bg-background p-3.5 text-foreground shadow-sm ring-1 ring-white/10 max-lg:hidden">
       <div className="flex items-center justify-between gap-2">
         <p className="text-[0.7rem] text-subtle-foreground">
           Now playing · {LABELS[kind]}
