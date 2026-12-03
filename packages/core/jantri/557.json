@@ -1,0 +1,735 @@
+{
+  "samvat": 557,
+  "source": "https://sgpc.net/storage/2025/03/Jantri-Nanakshahi-557.pdf",
+  "note": "Copied by hand from SGPC's Jantri, Nanakshahi Samvat 557 (pages 3-14: Sangrand, Masya and Puranmashi from each month's box; Gurpurab, Itihasak Dihare and Bhagat Sahiban lists). Government holidays are left out. Days are the Jantri's Nanakshahi days; the English date is the month's start plus the day.",
+  "months": [
+    {
+      "pa": "ਚੇਤ",
+      "en": "Chet",
+      "start": "2025-03-14",
+      "masya": [{ "day": 16, "date": "2025-03-29" }],
+      "puranmashi": [
+        { "day": 1, "date": "2025-03-14" },
+        { "day": 30, "date": "2025-04-12" }
+      ],
+      "days": [
+        {
+          "day": 14,
+          "kind": "gurpurab",
+          "pa": "ਗੁਰਿਆਈ ਦਿਵਸ ਸ੍ਰੀ ਗੁਰੂ ਹਰਿਰਾਇ ਸਾਹਿਬ ਜੀ",
+          "en": "Gurgaddi of Sri Guru Har Rai Sahib Ji"
+        },
+        {
+          "day": 17,
+          "kind": "gurpurab",
+          "pa": "ਗੁਰਿਆਈ ਦਿਵਸ ਸ੍ਰੀ ਗੁਰੂ ਅਮਰਦਾਸ ਸਾਹਿਬ ਜੀ",
+          "en": "Gurgaddi of Sri Guru Amar Das Sahib Ji"
+        },
+        {
+          "day": 19,
+          "kind": "gurpurab",
+          "pa": "ਜੋਤੀ-ਜੋਤਿ ਦਿਵਸ ਸ੍ਰੀ ਗੁਰੂ ਅੰਗਦ ਦੇਵ ਸਾਹਿਬ ਜੀ",
+          "en": "Joti Jot of Sri Guru Angad Dev Sahib Ji"
+        },
+        {
+          "day": 20,
+          "kind": "gurpurab",
+          "pa": "ਜੋਤੀ-ਜੋਤਿ ਦਿਵਸ ਸ੍ਰੀ ਗੁਰੂ ਹਰਿਗੋਬਿੰਦ ਸਾਹਿਬ ਜੀ",
+          "en": "Joti Jot of Sri Guru Hargobind Sahib Ji"
+        },
+        {
+          "day": 29,
+          "kind": "gurpurab",
+          "pa": "ਗੁਰਿਆਈ ਦਿਵਸ ਸ੍ਰੀ ਗੁਰੂ ਤੇਗ ਬਹਾਦਰ ਸਾਹਿਬ ਜੀ",
+          "en": "Gurgaddi of Sri Guru Tegh Bahadur Sahib Ji"
+        },
+        {
+          "day": 29,
+          "kind": "gurpurab",
+          "pa": "ਜੋਤੀ-ਜੋਤਿ ਦਿਵਸ ਸ੍ਰੀ ਗੁਰੂ ਹਰਿਕ੍ਰਿਸ਼ਨ ਸਾਹਿਬ ਜੀ",
+          "en": "Joti Jot of Sri Guru Har Krishan Sahib Ji"
+        },
+        {
+          "day": 1,
+          "kind": "historical",
+          "pa": "ਅਰੰਭਤਾ ਸੰਮਤ ਨਾਨਕਸ਼ਾਹੀ ੫੫੭",
+          "en": "Nanakshahi year 557 begins"
+        },
+        {
+          "day": 1,
+          "kind": "historical",
+          "pa": "ਸ਼ਹੀਦੀ ਦਿਹਾੜਾ ਜਥੇਦਾਰ ਅਕਾਲੀ ਬਾਬਾ ਫੂਲਾ ਸਿੰਘ ਜੀ",
+          "en": "Shaheedi of Jathedar Akali Baba Phula Singh Ji"
+        },
+        { "day": 2, "kind": "historical", "pa": "ਹੋਲਾ ਮਹੱਲਾ", "en": "Hola Mahalla" },
+        {
+          "day": 2,
+          "kind": "historical",
+          "pa": "ਸ. ਬਘੇਲ ਸਿੰਘ ਵੱਲੋਂ ਦਿੱਲੀ ਫ਼ਤਿਹ",
+          "en": "Delhi taken by S. Baghel Singh"
+        },
+        {
+          "day": 12,
+          "kind": "historical",
+          "pa": "ਸ਼ਹੀਦੀ ਦਿਹਾੜਾ ਭਾਈ ਸੁਬੇਗ ਸਿੰਘ ਭਾਈ ਸ਼ਾਹਬਾਜ਼ ਸਿੰਘ",
+          "en": "Shaheedi of Bhai Subeg Singh and Bhai Shahbaz Singh"
+        },
+        {
+          "day": 27,
+          "kind": "historical",
+          "pa": "ਜਨਮ ਦਿਹਾੜਾ ਸਾਹਿਬਜ਼ਾਦਾ ਬਾਬਾ ਜੁਝਾਰ ਸਿੰਘ ਜੀ",
+          "en": "Birth of Sahibzada Baba Jujhar Singh Ji"
+        }
+      ]
+    },
+    {
+      "pa": "ਵੈਸਾਖ",
+      "en": "Vaisakh",
+      "start": "2025-04-13",
+      "masya": [{ "day": 15, "date": "2025-04-27" }],
+      "puranmashi": [{ "day": 30, "date": "2025-05-12" }],
+      "days": [
+        {
+          "day": 6,
+          "kind": "gurpurab",
+          "pa": "ਪ੍ਰਕਾਸ਼ ਗੁਰਪੁਰਬ ਸ੍ਰੀ ਗੁਰੂ ਤੇਗ ਬਹਾਦਰ ਸਾਹਿਬ ਜੀ",
+          "en": "Parkash Gurpurab of Sri Guru Tegh Bahadur Sahib Ji"
+        },
+        {
+          "day": 8,
+          "kind": "gurpurab",
+          "pa": "ਪ੍ਰਕਾਸ਼ ਗੁਰਪੁਰਬ ਸ੍ਰੀ ਗੁਰੂ ਅਰਜਨ ਦੇਵ ਸਾਹਿਬ ਜੀ",
+          "en": "Parkash Gurpurab of Sri Guru Arjan Dev Sahib Ji"
+        },
+        {
+          "day": 16,
+          "kind": "gurpurab",
+          "pa": "ਪ੍ਰਕਾਸ਼ ਗੁਰਪੁਰਬ ਸ੍ਰੀ ਗੁਰੂ ਅੰਗਦ ਦੇਵ ਸਾਹਿਬ ਜੀ",
+          "en": "Parkash Gurpurab of Sri Guru Angad Dev Sahib Ji"
+        },
+        {
+          "day": 29,
+          "kind": "gurpurab",
+          "pa": "ਪ੍ਰਕਾਸ਼ ਗੁਰਪੁਰਬ ਸ੍ਰੀ ਗੁਰੂ ਅਮਰਦਾਸ ਸਾਹਿਬ ਜੀ",
+          "en": "Parkash Gurpurab of Sri Guru Amar Das Sahib Ji"
+        },
+        {
+          "day": 1,
+          "kind": "historical",
+          "pa": "ਖ਼ਾਲਸਾ ਸਾਜਣਾ ਦਿਵਸ (ਵੈਸਾਖੀ)",
+          "en": "Khalsa Sajna Divas (Vaisakhi)"
+        },
+        { "day": 1, "kind": "historical", "pa": "ਸਿੱਖ ਦਸਤਾਰ ਦਿਵਸ", "en": "Sikh Dastar Divas" },
+        {
+          "day": 21,
+          "kind": "historical",
+          "pa": "ਸ਼ਹੀਦੀ ਜੋੜ-ਮੇਲਾ ਸ੍ਰੀ ਮੁਕਤਸਰ ਸਾਹਿਬ",
+          "en": "Shaheedi Jor Mela, Sri Muktsar Sahib"
+        },
+        {
+          "day": 23,
+          "kind": "historical",
+          "pa": "ਜਨਮ ਦਿਹਾੜਾ ਸ. ਜੱਸਾ ਸਿੰਘ ਜੀ ਰਾਮਗੜ੍ਹੀਆ",
+          "en": "Birth of S. Jassa Singh Ramgarhia"
+        },
+        {
+          "day": 30,
+          "kind": "historical",
+          "pa": "ਬਾਬਾ ਬੰਦਾ ਸਿੰਘ ਬਹਾਦਰ ਵੱਲੋਂ ਸਰਹਿੰਦ ਫ਼ਤਿਹ ਦਿਵਸ",
+          "en": "Sirhind taken by Baba Banda Singh Bahadur"
+        },
+        {
+          "day": 8,
+          "kind": "bhagat",
+          "pa": "ਜਨਮ ਦਿਹਾੜਾ ਭਗਤ ਧੰਨਾ ਜੀ",
+          "en": "Birth of Bhagat Dhanna Ji"
+        }
+      ]
+    },
+    {
+      "pa": "ਜੇਠ",
+      "en": "Jeth",
+      "start": "2025-05-14",
+      "masya": [{ "day": 14, "date": "2025-05-27" }],
+      "puranmashi": [{ "day": 29, "date": "2025-06-11" }],
+      "days": [
+        {
+          "day": 7,
+          "kind": "gurpurab",
+          "pa": "ਗੁਰਿਆਈ ਦਿਵਸ ਸ੍ਰੀ ਗੁਰੂ ਹਰਿਗੋਬਿੰਦ ਸਾਹਿਬ ਜੀ",
+          "en": "Gurgaddi of Sri Guru Hargobind Sahib Ji"
+        },
+        {
+          "day": 17,
+          "kind": "gurpurab",
+          "pa": "ਸ਼ਹੀਦੀ ਦਿਵਸ ਸ੍ਰੀ ਗੁਰੂ ਅਰਜਨ ਦੇਵ ਸਾਹਿਬ ਜੀ",
+          "en": "Shaheedi of Sri Guru Arjan Dev Sahib Ji"
+        },
+        {
+          "day": 30,
+          "kind": "gurpurab",
+          "pa": "ਪ੍ਰਕਾਸ਼ ਗੁਰਪੁਰਬ ਸ੍ਰੀ ਗੁਰੂ ਹਰਿਗੋਬਿੰਦ ਸਾਹਿਬ ਜੀ",
+          "en": "Parkash Gurpurab of Sri Guru Hargobind Sahib Ji"
+        },
+        {
+          "day": 3,
+          "kind": "historical",
+          "pa": "ਛੋਟਾ ਘੱਲੂਘਾਰਾ ਕਾਹਨੂੰਵਾਨ (ਗੁਰਦਾਸਪੁਰ)",
+          "en": "Chhota Ghallughara, Kahnuwan (Gurdaspur)"
+        },
+        {
+          "day": 5,
+          "kind": "historical",
+          "pa": "ਜਨਮ ਦਿਹਾੜਾ ਸ. ਜੱਸਾ ਸਿੰਘ ਆਹਲੂਵਾਲੀਆ",
+          "en": "Birth of S. Jassa Singh Ahluwalia"
+        },
+        {
+          "day": 9,
+          "kind": "historical",
+          "pa": "ਸ਼ਹੀਦੀ ਸਾਕਾ ਪਾਉਂਟਾ ਸਾਹਿਬ",
+          "en": "Shaheedi Saka, Paonta Sahib"
+        },
+        {
+          "day": 20,
+          "kind": "historical",
+          "pa": "ਜਨਮ ਦਿਹਾੜਾ ਸੰਤ ਜਰਨੈਲ ਸਿੰਘ ਜੀ ਖ਼ਾਲਸਾ ਭਿੰਡਰਾਂਵਾਲੇ",
+          "en": "Birth of Sant Jarnail Singh Ji Khalsa Bhindranwale"
+        },
+        {
+          "day": 22,
+          "kind": "historical",
+          "pa": "ਘੱਲੂਘਾਰਾ ਸ੍ਰੀ ਅਕਾਲ ਤਖ਼ਤ ਸਾਹਿਬ (੧੯੮੪)",
+          "en": "Ghallughara at Sri Akal Takht Sahib (1984)"
+        },
+        {
+          "day": 24,
+          "kind": "historical",
+          "pa": "ਸ਼ਹੀਦੀ ਦਿਹਾੜਾ ਸੰਤ ਜਰਨੈਲ ਸਿੰਘ ਜੀ ਖ਼ਾਲਸਾ ਭਿੰਡਰਾਂਵਾਲੇ ਤੇ ਭਾਈ ਅਮਰੀਕ ਸਿੰਘ ਜੀ",
+          "en": "Shaheedi of Sant Jarnail Singh Ji Khalsa Bhindranwale and Bhai Amrik Singh Ji"
+        },
+        {
+          "day": 29,
+          "kind": "historical",
+          "pa": "ਜੋੜ-ਮੇਲਾ ਗੁਰਦੁਆਰਾ ਸ੍ਰੀ ਰੀਠਾ ਸਾਹਿਬ",
+          "en": "Jor Mela, Gurdwara Sri Reetha Sahib"
+        },
+        {
+          "day": 29,
+          "kind": "bhagat",
+          "pa": "ਜਨਮ ਦਿਹਾੜਾ ਭਗਤ ਕਬੀਰ ਜੀ",
+          "en": "Birth of Bhagat Kabir Ji"
+        }
+      ]
+    },
+    {
+      "pa": "ਹਾੜ",
+      "en": "Harh",
+      "start": "2025-06-15",
+      "masya": [{ "day": 11, "date": "2025-06-25" }],
+      "puranmashi": [{ "day": 26, "date": "2025-07-10" }],
+      "days": [
+        {
+          "day": 2,
+          "kind": "historical",
+          "pa": "ਸਿਰਜਣਾ ਦਿਵਸ ਸ੍ਰੀ ਅਕਾਲ ਤਖ਼ਤ ਸਾਹਿਬ",
+          "en": "Founding of Sri Akal Takht Sahib"
+        },
+        {
+          "day": 11,
+          "kind": "historical",
+          "pa": "ਸ਼ਹੀਦੀ ਦਿਹਾੜਾ ਬਾਬਾ ਬੰਦਾ ਸਿੰਘ ਜੀ ਬਹਾਦਰ",
+          "en": "Shaheedi of Baba Banda Singh Ji Bahadur"
+        },
+        {
+          "day": 15,
+          "kind": "historical",
+          "pa": "ਬਰਸੀ ਮਹਾਰਾਜਾ ਰਣਜੀਤ ਸਿੰਘ ਜੀ",
+          "en": "Barsi of Maharaja Ranjit Singh Ji"
+        },
+        {
+          "day": 21,
+          "kind": "historical",
+          "pa": "ਮੀਰੀ-ਪੀਰੀ ਦਿਵਸ ਪਾਤਸ਼ਾਹੀ ਛੇਵੀਂ",
+          "en": "Miri Piri Divas, the Sixth Patshah"
+        },
+        {
+          "day": 25,
+          "kind": "historical",
+          "pa": "ਸ਼ਹੀਦੀ ਦਿਹਾੜਾ ਭਾਈ ਮਨੀ ਸਿੰਘ ਜੀ",
+          "en": "Shaheedi of Bhai Mani Singh Ji"
+        }
+      ]
+    },
+    {
+      "pa": "ਸਾਵਣ",
+      "en": "Sawan",
+      "start": "2025-07-16",
+      "masya": [{ "day": 9, "date": "2025-07-24" }],
+      "puranmashi": [{ "day": 25, "date": "2025-08-09" }],
+      "days": [
+        {
+          "day": 4,
+          "kind": "gurpurab",
+          "pa": "ਪ੍ਰਕਾਸ਼ ਗੁਰਪੁਰਬ ਸ੍ਰੀ ਗੁਰੂ ਹਰਿਕ੍ਰਿਸ਼ਨ ਸਾਹਿਬ ਜੀ",
+          "en": "Parkash Gurpurab of Sri Guru Har Krishan Sahib Ji"
+        },
+        {
+          "day": 1,
+          "kind": "historical",
+          "pa": "ਸ਼ਹੀਦੀ ਦਿਹਾੜਾ ਭਾਈ ਤਾਰੂ ਸਿੰਘ ਜੀ",
+          "en": "Shaheedi of Bhai Taru Singh Ji"
+        },
+        {
+          "day": 24,
+          "kind": "historical",
+          "pa": "ਮੋਰਚਾ ਗੁਰੂ ਕਾ ਬਾਗ (ਸ੍ਰੀ ਅੰਮ੍ਰਿਤਸਰ)",
+          "en": "Morcha Guru Ka Bagh (Sri Amritsar)"
+        },
+        {
+          "day": 25,
+          "kind": "historical",
+          "pa": "ਜੋੜ-ਮੇਲਾ ਬਾਬਾ ਬਕਾਲਾ (ਗੁਰੂ ਲਾਧੋ ਰੇ ਦਿਵਸ)",
+          "en": "Jor Mela, Baba Bakala (Guru Ladho Re Divas)"
+        }
+      ]
+    },
+    {
+      "pa": "ਭਾਦੋਂ",
+      "en": "Bhadon",
+      "start": "2025-08-16",
+      "masya": [{ "day": 8, "date": "2025-08-23" }],
+      "puranmashi": [{ "day": 23, "date": "2025-09-07" }],
+      "days": [
+        {
+          "day": 9,
+          "kind": "gurpurab",
+          "pa": "ਪਹਿਲਾ ਪ੍ਰਕਾਸ਼ ਗੁਰਪੁਰਬ ਸ੍ਰੀ ਗੁਰੂ ਗ੍ਰੰਥ ਸਾਹਿਬ ਜੀ",
+          "en": "First Parkash of Sri Guru Granth Sahib Ji"
+        },
+        {
+          "day": 10,
+          "kind": "gurpurab",
+          "pa": "ਗੁਰਿਆਈ ਦਿਵਸ ਸ੍ਰੀ ਗੁਰੂ ਅਰਜਨ ਦੇਵ ਸਾਹਿਬ ਜੀ",
+          "en": "Gurgaddi of Sri Guru Arjan Dev Sahib Ji"
+        },
+        {
+          "day": 11,
+          "kind": "gurpurab",
+          "pa": "ਜੋਤੀ-ਜੋਤਿ ਦਿਵਸ ਸ੍ਰੀ ਗੁਰੂ ਰਾਮਦਾਸ ਸਾਹਿਬ ਜੀ",
+          "en": "Joti Jot of Sri Guru Ram Das Sahib Ji"
+        },
+        {
+          "day": 14,
+          "kind": "gurpurab",
+          "pa": "ਸੰਪੂਰਨਤਾ ਦਿਵਸ ਸ੍ਰੀ ਗੁਰੂ ਗ੍ਰੰਥ ਸਾਹਿਬ ਜੀ",
+          "en": "Completion of Sri Guru Granth Sahib Ji"
+        },
+        {
+          "day": 21,
+          "kind": "gurpurab",
+          "pa": "ਗੁਰਿਆਈ ਦਿਵਸ ਸ੍ਰੀ ਗੁਰੂ ਰਾਮਦਾਸ ਸਾਹਿਬ ਜੀ",
+          "en": "Gurgaddi of Sri Guru Ram Das Sahib Ji"
+        },
+        {
+          "day": 23,
+          "kind": "gurpurab",
+          "pa": "ਜੋਤੀ-ਜੋਤਿ ਦਿਵਸ ਸ੍ਰੀ ਗੁਰੂ ਅਮਰਦਾਸ ਸਾਹਿਬ ਜੀ (ਜੋੜ-ਮੇਲਾ ਗੋਇੰਦਵਾਲ ਸਾਹਿਬ)",
+          "en": "Joti Jot of Sri Guru Amar Das Sahib Ji (Jor Mela, Goindwal Sahib)"
+        },
+        {
+          "day": 28,
+          "kind": "gurpurab",
+          "pa": "ਗੁਰਿਆਈ ਦਿਵਸ ਸ੍ਰੀ ਗੁਰੂ ਅੰਗਦ ਦੇਵ ਸਾਹਿਬ ਜੀ",
+          "en": "Gurgaddi of Sri Guru Angad Dev Sahib Ji"
+        },
+        {
+          "day": 5,
+          "kind": "historical",
+          "pa": "ਸ਼ਹੀਦੀ ਦਿਹਾੜਾ ਸੰਤ ਹਰਚੰਦ ਸਿੰਘ ਜੀ ਲੌਂਗੋਵਾਲ",
+          "en": "Shaheedi of Sant Harchand Singh Ji Longowal"
+        },
+        {
+          "day": 15,
+          "kind": "historical",
+          "pa": "ਜੋੜ-ਮੇਲਾ ਗੁਰਦੁਆਰਾ ਕੰਧ ਸਾਹਿਬ ਤੇ ਗੁ: ਡੇਹਰਾ ਸਾਹਿਬ ਵਿਆਹ ਪੁਰਬ ਸ੍ਰੀ ਗੁਰੂ ਨਾਨਕ ਦੇਵ ਜੀ (ਬਟਾਲਾ)",
+          "en": "Jor Mela, Gurdwara Kandh Sahib and Dehra Sahib (wedding of Sri Guru Nanak Dev Ji, Batala)"
+        },
+        {
+          "day": 22,
+          "kind": "historical",
+          "pa": "ਸ੍ਰੀ ਦਰਬਾਰ ਸਾਹਿਬ ਦੀ ਪਵਿੱਤਰਤਾ ਲਈ ਮੱਸੇ ਰੰਘੜ ਨੂੰ ਮੌਤ ਦੇ ਘਾਟ ਉਤਾਰਿਆ",
+          "en": "Massa Ranghar punished for desecrating Sri Darbar Sahib"
+        },
+        {
+          "day": 27,
+          "kind": "historical",
+          "pa": "ਜੋੜ-ਮੇਲਾ ਬਾਬਾ ਬੁੱਢਾ ਜੀ (ਰਮਦਾਸ)",
+          "en": "Jor Mela, Baba Buddha Ji (Ramdas)"
+        }
+      ]
+    },
+    {
+      "pa": "ਅੱਸੂ",
+      "en": "Assu",
+      "start": "2025-09-16",
+      "masya": [{ "day": 6, "date": "2025-09-21" }],
+      "puranmashi": [{ "day": 22, "date": "2025-10-07" }],
+      "days": [
+        {
+          "day": 1,
+          "kind": "gurpurab",
+          "pa": "ਜੋਤੀ-ਜੋਤਿ ਦਿਵਸ ਸ੍ਰੀ ਗੁਰੂ ਨਾਨਕ ਦੇਵ ਸਾਹਿਬ ਜੀ",
+          "en": "Joti Jot of Sri Guru Nanak Dev Sahib Ji"
+        },
+        {
+          "day": 23,
+          "kind": "gurpurab",
+          "pa": "ਪ੍ਰਕਾਸ਼ ਗੁਰਪੁਰਬ ਸ੍ਰੀ ਗੁਰੂ ਰਾਮਦਾਸ ਸਾਹਿਬ ਜੀ",
+          "en": "Parkash Gurpurab of Sri Guru Ram Das Sahib Ji"
+        },
+        {
+          "day": 30,
+          "kind": "gurpurab",
+          "pa": "ਗੁਰਿਆਈ ਦਿਵਸ ਸ੍ਰੀ ਗੁਰੂ ਹਰਿਕ੍ਰਿਸ਼ਨ ਸਾਹਿਬ ਜੀ",
+          "en": "Gurgaddi of Sri Guru Har Krishan Sahib Ji"
+        },
+        {
+          "day": 30,
+          "kind": "gurpurab",
+          "pa": "ਜੋਤੀ-ਜੋਤਿ ਦਿਵਸ ਸ੍ਰੀ ਗੁਰੂ ਹਰਿਰਾਇ ਸਾਹਿਬ ਜੀ",
+          "en": "Joti Jot of Sri Guru Har Rai Sahib Ji"
+        },
+        {
+          "day": 5,
+          "kind": "historical",
+          "pa": "ਭਾਈ ਘਨੱਈਆ ਜੀ ਮਾਨਵ ਸੇਵਾ ਦਿਵਸ",
+          "en": "Bhai Ghanaiya Ji Manav Seva Divas"
+        },
+        {
+          "day": 16,
+          "kind": "historical",
+          "pa": "ਸਿੰਘ ਸਭਾ ਲਹਿਰ ਦਾ ਸਥਾਪਨਾ ਦਿਵਸ",
+          "en": "Founding of the Singh Sabha movement"
+        },
+        {
+          "day": 17,
+          "kind": "historical",
+          "pa": "ਦਰਬਾਰ ਖ਼ਾਲਸਾ (ਦੁਸਹਿਰਾ)",
+          "en": "Darbar Khalsa (Dussehra)"
+        },
+        {
+          "day": 21,
+          "until": 22,
+          "kind": "historical",
+          "pa": "ਜੋੜ-ਮੇਲਾ ਬੀੜ ਬਾਬਾ ਬੁੱਢਾ ਜੀ (ਠੱਠਾ)",
+          "en": "Jor Mela, Beed Baba Buddha Ji (Thatha)"
+        },
+        {
+          "day": 24,
+          "kind": "historical",
+          "pa": "ਸ਼ਹੀਦੀ ਦਿਹਾੜਾ ਭਾਈ ਸੁਖਦੇਵ ਸਿੰਘ ਜੀ (ਸੁੱਖਾ) ਅਤੇ ਭਾਈ ਹਰਜਿੰਦਰ ਸਿੰਘ ਜੀ (ਜਿੰਦਾ)",
+          "en": "Shaheedi of Bhai Sukhdev Singh Ji (Sukha) and Bhai Harjinder Singh Ji (Jinda)"
+        },
+        {
+          "day": 24,
+          "kind": "historical",
+          "pa": "ਜਨਮ ਦਿਹਾੜਾ ਭਾਈ ਤਾਰੂ ਸਿੰਘ ਜੀ",
+          "en": "Birth of Bhai Taru Singh Ji"
+        }
+      ]
+    },
+    {
+      "pa": "ਕੱਤਕ",
+      "en": "Katak",
+      "start": "2025-10-17",
+      "masya": [{ "day": 5, "date": "2025-10-21" }],
+      "puranmashi": [{ "day": 20, "date": "2025-11-05" }],
+      "days": [
+        {
+          "day": 7,
+          "kind": "gurpurab",
+          "pa": "ਗੁਰਿਆਈ ਦਿਵਸ ਸ੍ਰੀ ਗੁਰੂ ਗ੍ਰੰਥ ਸਾਹਿਬ ਜੀ",
+          "en": "Gurgaddi of Sri Guru Granth Sahib Ji"
+        },
+        {
+          "day": 10,
+          "kind": "gurpurab",
+          "pa": "ਜੋਤੀ-ਜੋਤਿ ਦਿਵਸ ਸ੍ਰੀ ਗੁਰੂ ਗੋਬਿੰਦ ਸਿੰਘ ਸਾਹਿਬ ਜੀ",
+          "en": "Joti Jot of Sri Guru Gobind Singh Sahib Ji"
+        },
+        {
+          "day": 20,
+          "kind": "gurpurab",
+          "pa": "ਪ੍ਰਕਾਸ਼ ਗੁਰਪੁਰਬ ਸ੍ਰੀ ਗੁਰੂ ਨਾਨਕ ਦੇਵ ਸਾਹਿਬ ਜੀ",
+          "en": "Parkash Gurpurab of Sri Guru Nanak Dev Sahib Ji"
+        },
+        {
+          "day": 5,
+          "kind": "historical",
+          "pa": "ਜਨਮ ਦਿਹਾੜਾ ਸੰਤ ਗਿਆਨੀ ਕਰਤਾਰ ਸਿੰਘ ਜੀ ਭਿੰਡਰਾਂਵਾਲੇ",
+          "en": "Birth of Sant Giani Kartar Singh Ji Bhindranwale"
+        },
+        {
+          "day": 5,
+          "kind": "historical",
+          "pa": "ਬੰਦੀ ਛੋੜ ਦਿਵਸ (ਦੀਵਾਲੀ)",
+          "en": "Bandi Chhor Divas (Diwali)"
+        },
+        {
+          "day": 7,
+          "kind": "historical",
+          "pa": "ਜਨਮ ਦਿਹਾੜਾ ਬਾਬਾ ਬੁੱਢਾ ਜੀ (ਕੱਥੂਨੰਗਲ)",
+          "en": "Birth of Baba Buddha Ji (Kathunangal)"
+        },
+        {
+          "day": 7,
+          "kind": "historical",
+          "pa": "ਅਕਾਲ ਚਲਾਣਾ ਸਰਦਾਰ ਜੱਸਾ ਸਿੰਘ ਆਹਲੂਵਾਲੀਆ",
+          "en": "Passing of Sardar Jassa Singh Ahluwalia"
+        },
+        {
+          "day": 14,
+          "kind": "historical",
+          "pa": "ਸਾਕਾ ਪੰਜਾ ਸਾਹਿਬ (ਪਾਕਿਸਤਾਨ)",
+          "en": "Saka Panja Sahib (Pakistan)"
+        },
+        {
+          "day": 15,
+          "kind": "historical",
+          "pa": "ਸ਼ਹੀਦੀ ਦਿਹਾੜਾ ਭਾਈ ਬੇਅੰਤ ਸਿੰਘ ਜੀ",
+          "en": "Shaheedi of Bhai Beant Singh Ji"
+        },
+        {
+          "day": 18,
+          "kind": "historical",
+          "pa": "ਜਨਮ ਦਿਹਾੜਾ ਮਾਤਾ ਸਾਹਿਬ ਕੌਰ ਜੀ",
+          "en": "Birth of Mata Sahib Kaur Ji"
+        },
+        {
+          "day": 30,
+          "kind": "historical",
+          "pa": "ਸ਼ਹੀਦੀ ਦਿਹਾੜਾ ਬਾਬਾ ਦੀਪ ਸਿੰਘ ਜੀ",
+          "en": "Shaheedi of Baba Deep Singh Ji"
+        },
+        {
+          "day": 30,
+          "kind": "historical",
+          "pa": "ਸਥਾਪਨਾ ਦਿਵਸ ਸ਼੍ਰੋਮਣੀ ਗੁਰਦੁਆਰਾ ਪ੍ਰਬੰਧਕ ਕਮੇਟੀ",
+          "en": "Founding of the Shiromani Gurdwara Parbandhak Committee"
+        },
+        {
+          "day": 17,
+          "kind": "bhagat",
+          "pa": "ਜਨਮ ਦਿਹਾੜਾ ਭਗਤ ਨਾਮਦੇਵ ਜੀ",
+          "en": "Birth of Bhagat Namdev Ji"
+        }
+      ]
+    },
+    {
+      "pa": "ਮੱਘਰ",
+      "en": "Maghar",
+      "start": "2025-11-16",
+      "masya": [{ "day": 5, "date": "2025-11-20" }],
+      "puranmashi": [{ "day": 19, "date": "2025-12-04" }],
+      "days": [
+        {
+          "day": 8,
+          "kind": "gurpurab",
+          "pa": "ਗੁਰਿਆਈ ਦਿਵਸ ਸ੍ਰੀ ਗੁਰੂ ਗੋਬਿੰਦ ਸਿੰਘ ਸਾਹਿਬ ਜੀ (੩੫੦ ਸਾਲਾ)",
+          "en": "Gurgaddi of Sri Guru Gobind Singh Sahib Ji (350th year)"
+        },
+        {
+          "day": 10,
+          "kind": "gurpurab",
+          "pa": "ਸ਼ਹੀਦੀ ਦਿਵਸ ਸ੍ਰੀ ਗੁਰੂ ਤੇਗ ਬਹਾਦਰ ਸਾਹਿਬ ਜੀ (੩੫੦ ਸਾਲਾ)",
+          "en": "Shaheedi of Sri Guru Tegh Bahadur Sahib Ji (350th year)"
+        },
+        {
+          "day": 9,
+          "kind": "historical",
+          "pa": "ਸ਼ਹੀਦੀ ਦਿਹਾੜਾ ਭਾਈ ਦਿਆਲਾ ਜੀ, ਭਾਈ ਮਤੀ ਦਾਸ ਜੀ ਤੇ ਭਾਈ ਸਤੀ ਦਾਸ ਜੀ (੩੫੦ ਸਾਲਾ)",
+          "en": "Shaheedi of Bhai Dayala Ji, Bhai Mati Das Ji and Bhai Sati Das Ji (350th year)"
+        },
+        {
+          "day": 13,
+          "kind": "historical",
+          "pa": "ਅਕਾਲ ਚਲਾਣਾ ਭਾਈ ਮਰਦਾਨਾ ਜੀ",
+          "en": "Passing of Bhai Mardana Ji"
+        },
+        {
+          "day": 15,
+          "kind": "historical",
+          "pa": "ਜਨਮ ਦਿਹਾੜਾ ਸਾਹਿਬਜ਼ਾਦਾ ਬਾਬਾ ਜ਼ੋਰਾਵਰ ਸਿੰਘ ਜੀ",
+          "en": "Birth of Sahibzada Baba Zorawar Singh Ji"
+        },
+        {
+          "day": 19,
+          "kind": "historical",
+          "pa": "ਸ਼ਹੀਦੀ ਦਿਹਾੜਾ ਬਾਬਾ ਗੁਰਬਖਸ਼ ਸਿੰਘ ਜੀ",
+          "en": "Shaheedi of Baba Gurbakhsh Singh Ji"
+        },
+        {
+          "day": 29,
+          "kind": "historical",
+          "pa": "ਜਨਮ ਦਿਹਾੜਾ ਸਾਹਿਬਜ਼ਾਦਾ ਬਾਬਾ ਫ਼ਤਿਹ ਸਿੰਘ ਜੀ",
+          "en": "Birth of Sahibzada Baba Fateh Singh Ji"
+        },
+        {
+          "day": 29,
+          "kind": "historical",
+          "pa": "ਸਥਾਪਨਾ ਦਿਵਸ ਸ਼੍ਰੋਮਣੀ ਅਕਾਲੀ ਦਲ",
+          "en": "Founding of the Shiromani Akali Dal"
+        }
+      ]
+    },
+    {
+      "pa": "ਪੋਹ",
+      "en": "Poh",
+      "start": "2025-12-15",
+      "masya": [{ "day": 5, "date": "2025-12-19" }],
+      "puranmashi": [{ "day": 20, "date": "2026-01-03" }],
+      "days": [
+        {
+          "day": 13,
+          "kind": "gurpurab",
+          "pa": "ਪ੍ਰਕਾਸ਼ ਗੁਰਪੁਰਬ ਸ੍ਰੀ ਗੁਰੂ ਗੋਬਿੰਦ ਸਿੰਘ ਸਾਹਿਬ ਜੀ",
+          "en": "Parkash Gurpurab of Sri Guru Gobind Singh Sahib Ji"
+        },
+        {
+          "day": 6,
+          "kind": "historical",
+          "pa": "ਕਿਲ੍ਹਾ ਸ੍ਰੀ ਅਨੰਦਗੜ੍ਹ ਸਾਹਿਬ ਛੱਡਣਾ",
+          "en": "Leaving Qila Sri Anandgarh Sahib"
+        },
+        {
+          "day": 7,
+          "kind": "historical",
+          "pa": "ਪਰਿਵਾਰ ਵਿਛੋੜਾ ਸਰਸਾ ਨੰਗਲ",
+          "en": "Parivar Vichhora at Sarsa Nangal"
+        },
+        {
+          "day": 7,
+          "kind": "historical",
+          "pa": "ਸ਼ਹੀਦੀ ਦਿਹਾੜਾ ਬਾਬਾ ਜੀਵਨ ਸਿੰਘ ਜੀ (ਭਾਈ ਜੈਤਾ ਜੀ)",
+          "en": "Shaheedi of Baba Jivan Singh Ji (Bhai Jaita Ji)"
+        },
+        {
+          "day": 8,
+          "kind": "historical",
+          "pa": "ਸ਼ਹੀਦੀ ਦਿਹਾੜਾ ਵੱਡੇ ਸਾਹਿਬਜ਼ਾਦੇ ਅਤੇ ਚਮਕੌਰ ਸਾਹਿਬ ਦੇ ਹੋਰ ਸ਼ਹੀਦ",
+          "en": "Shaheedi of the elder Sahibzade and the other Shaheeds of Chamkaur Sahib"
+        },
+        {
+          "day": 9,
+          "kind": "historical",
+          "pa": "ਸ਼ਹੀਦੀ ਦਿਹਾੜਾ ਭਾਈ ਸੰਗਤ ਸਿੰਘ ਜੀ",
+          "en": "Shaheedi of Bhai Sangat Singh Ji"
+        },
+        {
+          "day": 13,
+          "kind": "historical",
+          "pa": "ਸ਼ਹੀਦੀ ਦਿਹਾੜਾ ਛੋਟੇ ਸਾਹਿਬਜ਼ਾਦੇ ਅਤੇ ਮਾਤਾ ਗੁਜਰੀ ਜੀ",
+          "en": "Shaheedi of the younger Sahibzade and Mata Gujri Ji"
+        },
+        {
+          "day": 23,
+          "kind": "historical",
+          "pa": "ਸ਼ਹੀਦੀ ਦਿਹਾੜਾ ਭਾਈ ਕੇਹਰ ਸਿੰਘ ਤੇ ਭਾਈ ਸਤਵੰਤ ਸਿੰਘ ਜੀ",
+          "en": "Shaheedi of Bhai Kehar Singh and Bhai Satwant Singh Ji"
+        }
+      ]
+    },
+    {
+      "pa": "ਮਾਘ",
+      "en": "Magh",
+      "start": "2026-01-14",
+      "masya": [{ "day": 5, "date": "2026-01-18" }],
+      "puranmashi": [{ "day": 19, "date": "2026-02-01" }],
+      "days": [
+        {
+          "day": 18,
+          "kind": "gurpurab",
+          "pa": "ਪ੍ਰਕਾਸ਼ ਗੁਰਪੁਰਬ ਸ੍ਰੀ ਗੁਰੂ ਹਰਿਰਾਇ ਸਾਹਿਬ ਜੀ",
+          "en": "Parkash Gurpurab of Sri Guru Har Rai Sahib Ji"
+        },
+        {
+          "day": 1,
+          "kind": "historical",
+          "pa": "ਨੀਂਹ-ਪੱਥਰ ਸੱਚਖੰਡ ਸ੍ਰੀ ਹਰਿਮੰਦਰ ਸਾਹਿਬ (ਸ੍ਰੀ ਅੰਮ੍ਰਿਤਸਰ)",
+          "en": "Foundation stone of Sachkhand Sri Harmandar Sahib (Sri Amritsar)"
+        },
+        {
+          "day": 1,
+          "kind": "historical",
+          "pa": "ਜੋੜ-ਮੇਲਾ ਸ੍ਰੀ ਮੁਕਤਸਰ ਸਾਹਿਬ (ਮਾਘੀ)",
+          "en": "Jor Mela, Sri Muktsar Sahib (Maghi)"
+        },
+        {
+          "day": 7,
+          "kind": "historical",
+          "pa": "ਚਾਬੀਆਂ ਦਾ ਮੋਰਚਾ (ਸ੍ਰੀ ਅੰਮ੍ਰਿਤਸਰ)",
+          "en": "Chabian Da Morcha (Sri Amritsar)"
+        },
+        {
+          "day": 10,
+          "kind": "historical",
+          "pa": "ਵਿਆਹ ਪੁਰਬ ਸ੍ਰੀ ਗੁਰੂ ਗੋਬਿੰਦ ਸਿੰਘ ਸਾਹਿਬ ਜੀ ਗੁਰੂ ਕਾ ਲਾਹੌਰ",
+          "en": "Wedding of Sri Guru Gobind Singh Sahib Ji, Guru Ka Lahore"
+        },
+        { "day": 10, "kind": "historical", "pa": "ਬਸੰਤ ਪੰਚਮੀ", "en": "Basant Panchami" },
+        {
+          "day": 14,
+          "kind": "historical",
+          "pa": "ਜਨਮ ਦਿਹਾੜਾ ਬਾਬਾ ਦੀਪ ਸਿੰਘ ਜੀ",
+          "en": "Birth of Baba Deep Singh Ji"
+        },
+        {
+          "day": 27,
+          "kind": "historical",
+          "pa": "ਵੱਡਾ ਘੱਲੂਘਾਰਾ ਕੁੱਪ-ਰੋਹੀੜਾ (ਸੰਗਰੂਰ)",
+          "en": "Vadda Ghallughara, Kup-Rohira (Sangrur)"
+        },
+        {
+          "day": 29,
+          "kind": "historical",
+          "pa": "ਜਨਮ ਦਿਹਾੜਾ ਸਾਹਿਬਜ਼ਾਦਾ ਬਾਬਾ ਅਜੀਤ ਸਿੰਘ ਜੀ",
+          "en": "Birth of Sahibzada Baba Ajit Singh Ji"
+        },
+        {
+          "day": 19,
+          "kind": "bhagat",
+          "pa": "ਜਨਮ ਦਿਹਾੜਾ ਭਗਤ ਰਵਿਦਾਸ ਜੀ",
+          "en": "Birth of Bhagat Ravidas Ji"
+        }
+      ]
+    },
+    {
+      "pa": "ਫੱਗਣ",
+      "en": "Phagan",
+      "start": "2026-02-12",
+      "masya": [{ "day": 6, "date": "2026-02-17" }],
+      "puranmashi": [{ "day": 20, "date": "2026-03-03" }],
+      "days": [
+        {
+          "day": 10,
+          "kind": "historical",
+          "pa": "ਸਾਕਾ ਨਨਕਾਣਾ ਸਾਹਿਬ (ਪਾਕਿਸਤਾਨ)",
+          "en": "Saka Nankana Sahib (Pakistan)"
+        },
+        {
+          "day": 10,
+          "kind": "historical",
+          "pa": "ਜੈਤੋ ਦਾ ਮੋਰਚਾ (ਫਰੀਦਕੋਟ)",
+          "en": "Jaito Da Morcha (Faridkot)"
+        },
+        {
+          "day": 10,
+          "until": 12,
+          "kind": "historical",
+          "pa": "ਸਲਾਨਾ ਜੋੜ-ਮੇਲਾ (ਵੱਡੇ ਘੱਲੂਘਾਰੇ ਦੀ ਯਾਦ 'ਚ) ਗਹਿਲ, ਬਰਨਾਲਾ",
+          "en": "Annual Jor Mela in memory of the Vadda Ghallughara, Gahil (Barnala)"
+        }
+      ]
+    }
+  ]
+}

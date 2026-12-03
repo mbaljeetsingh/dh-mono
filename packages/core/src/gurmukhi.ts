@@ -25,8 +25,7 @@ const VIRAMA = "੍";
 /**
  * Split Larivaar text into akhar clusters so it can wrap anywhere a reader
  * would, without breaking a letter from its matras. Joined with a zero-width
- * space, Larivaar justifies and wraps like the printed Saroop. Same idea as
- * SikhiToTheMax's `fixLarivaarUnicode`.
+ * space, Larivaar justifies and wraps like the printed Saroop.
  */
 export function larivaarClusters(text: string): string[] {
   const out: string[] = [];

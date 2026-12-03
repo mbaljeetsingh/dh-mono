@@ -4,10 +4,10 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Mukta+Mahee:wght@500;600;700;800&family=Noto+Serif+Gurmukhi:wght@400;500;600;700&family=Geist:wght@400;500;600;700&family=Geist+Mono:wght@400;500&display=swap">
 <style>
 /* Layout: long reading page; mockups in device frames on wrapping grids; sticky section nav.
-   Palette: kp-mono's tokens (SikhiToTheMax Next): white, slate, Khalsa blue, amber. Geist for UI,
+   Palette: kp-mono's tokens: white, slate, Khalsa blue, amber. Geist for UI,
    heavy sans Gurmukhi for Gurbani, set like a leaf of the Saroop. Now Playing uses kp-mono's dark palette. */
 :root{
-  /* kp-mono @kp/tokens values (themselves SikhiToTheMax Next's palette), so Hukam and Kirtan Player read as one family */
+  /* kp-mono @kp/tokens values, so Hukam and Kirtan Player read as one family */
   --paper:#F8FAFC; --page:#FFFFFF; --ink:#0F172A; --muted:#475569; --line:#E2E8F0;
   --copper:#113979; --copper-ink:#FFFFFF; --chip:#EFF2F7; --gold:#D28423;
   --kesri:#D28423; --green:#1F7A17; --teeka:#475569; --gurbani:#113979;
@@ -273,7 +273,7 @@ ol.q li b{font-size:1rem}
   <div class="eyebrow">Daily Hukamnama, rebuilt · research and prototype screens · v4 · 1 Dec 2026</div>
   <h1>Today's <span class="gur">ਹੁਕਮ</span>, read as it sits on the Ang, with every line lit as it's read.</h1>
   <p class="lede">The successor to the 2018 Ionic app. It does one thing: the daily Hukamnama, with its recitation and Katha, the days that give it meaning, and the archive behind it. All Gurbani and timings shown are real, from today's Hukamnama (Ang 623, Raag Sorath, Guru Arjan Dev Ji) and today's SGPC audio.</p>
-  <div class="changes"><span><b>v2</b> Live Kirtan removed: it belongs to Kirtan Player (kp-mono)</span><span><b>v2</b> Web in React + shadcn</span><span><b>v2</b> Single-line Now Playing</span><span><b>v2</b> Read-along tested on real audio</span><span><b>v2</b> Sangrand, Gurpurabs and "on this day"</span><span><b>v4</b> Saroop-style ruled margin + Page view</span><span><b>v4</b> Worth doing vs gimmicks</span><span><b>v3</b> kp-mono / SikhiToTheMax palette</span><span><b>v3</b> WhatsApp Status formats</span><span><b>v3</b> Cloudflare: fetch once, cache everywhere</span></div>
+  <div class="changes"><span><b>v2</b> Live Kirtan removed: it belongs to Kirtan Player (kp-mono)</span><span><b>v2</b> Web in React + shadcn</span><span><b>v2</b> Single-line Now Playing</span><span><b>v2</b> Read-along tested on real audio</span><span><b>v2</b> Sangrand, Gurpurabs and "on this day"</span><span><b>v4</b> Saroop-style ruled margin + Page view</span><span><b>v4</b> Worth doing vs gimmicks</span><span><b>v3</b> kp-mono palette</span><span><b>v3</b> WhatsApp Status formats</span><span><b>v3</b> Cloudflare: fetch once, cache everywhere</span></div>
   <div class="verdicts">
     <div><span>Platforms</span><b>iOS, Android, web</b><span>Desktop is the web app, installable as a PWA.</span></div>
     <div><span>Mobile</span><b>Expo + React Native Reusables</b><span>kp-mono's mobile stack: expo-audio, NativeWind, MMKV.</span></div>
@@ -300,7 +300,7 @@ ol.q li b{font-size:1rem}
       <tr><td>Toolchain</td><td class="win">Vite+ (Vite, Vitest, Rolldown, Oxlint, Oxfmt, task runner) for web, packages and Workers; Expo keeps Metro for the app</td><td>VoidZero, part of Cloudflare since June 2026</td><td>pnpm + Turborepo + ESLint + Prettier, as kp-mono uses</td></tr>
       <tr><td>Audio</td><td class="win">expo-audio (lock screen, Android foreground service) · HTMLAudio + Media Session on web</td><td><code>@kp/playback</code></td><td>react-native-track-player v5 went commercial in 2026</td></tr>
       <tr><td>Read-along</td><td class="win">Offline job using kp-mono's aligner model, writing <code>line_timings</code></td><td>kp-mono <code>packages/aligner</code></td><td>Manual timing (doesn't scale to a daily schedule)</td></tr>
-      <tr><td>Theme</td><td class="win">kp-mono <code>@kp/tokens</code> as they are: white, slate, Khalsa blue #113979, amber #D28423. The same palette SikhiToTheMax Next uses</td><td>kp-mono <code>packages/tokens</code></td><td>np-mono copper (v2): a different family from Kirtan Player</td></tr>
+      <tr><td>Theme</td><td class="win">kp-mono <code>@kp/tokens</code> as they are: white, slate, Khalsa blue #113979, amber #D28423.</td><td>kp-mono <code>packages/tokens</code></td><td>np-mono copper (v2): a different family from Kirtan Player</td></tr>
       <tr><td>Backend</td><td class="win">Cloudflare: Workers, Cron, R2, D1, Queues (section 10)</td><td>New</td><td>Supabase + Netlify, as kp-mono uses: fine, but this app is a daily spike of identical reads, which a CDN serves best</td></tr>
     </tbody>
   </table></div>
@@ -330,7 +330,7 @@ ol.q li b{font-size:1rem}
 <!-- LOOK & SHARING -->
 <section id="look">
   <div class="sec-head"><div class="eyebrow">3 · Look and sharing</div><h2>Look like what people already share</h2>
-  <p class="muted">Most people meet the Hukamnama as an image on WhatsApp Status: white page, blue Gurbani, the Punjabi viakhya underneath, the date and Ang at the bottom. SikhiToTheMax Next uses the same family: a white page, deep Khalsa blue and amber. So the app takes that palette, and sharing becomes the main feature instead of an extra.</p></div>
+  <p class="muted">Most people meet the Hukamnama as an image on WhatsApp Status: white page, blue Gurbani, the Punjabi viakhya underneath, the date and Ang at the bottom: a white page, deep Khalsa blue and amber. So the app takes that palette, and sharing becomes the main feature instead of an extra.</p></div>
 
   <div class="swatches">
     <div><i style="background:#FFFFFF;box-shadow:inset 0 0 0 1px #E2E8F0"></i><b>Page</b><span>#FFFFFF</span></div>
@@ -340,11 +340,11 @@ ol.q li b{font-size:1rem}
     <div><i style="background:#F99D1B"></i><b>Amber</b><span>#F99D1B</span></div>
     <div><i style="background:#D28423"></i><b>Highlight / visraam</b><span>#D28423</span></div>
   </div>
-  <p class="muted" style="font-size:.88rem;max-width:80ch">Values taken from SikhiToTheMax Next's stylesheet (<code>--sui-semantic-accent-default</code>, <code>--sui-colors-amber</code>, <code>--gurbani-highlight</code>). Gurbani is set in a heavy sans Gurmukhi (Mukta Mahee 700 here; Baloo Paaji 2, which STTM uses, is the other candidate). That's closer to the bold Gurmukhi in the images people share than the serif in v2. Navy and amber are also the colours of the Nishan Sahib.</p>
+  <p class="muted" style="font-size:.88rem;max-width:80ch">Values from kp-mono's tokens. Gurbani is set in a heavy sans Gurmukhi (Mukta Mahee 700 here; Baloo Paaji 2 is the other candidate). That's closer to the bold Gurmukhi in the images people share than the serif in v2. Navy and amber are also the colours of the Nishan Sahib.</p>
 
   <div class="cards">
     <div class="card"><div class="eyebrow">Light or dark</div><h3>Light by default, keep dark as a single switch</h3>
-      <p style="font-size:.9rem">Light is the identity: it matches the Saroop, the shared images and STTM. But many people read at Amrit Vela, at 4 or 5 AM in a dark room, and a white screen is harsh then. So: light by default, one "Dark" switch (or follow the phone), no theme picker. Share images are always light, whatever the app is set to, because they're made for other people.</p></div>
+      <p style="font-size:.9rem">Light is the identity: it matches the Saroop and the shared images. But many people read at Amrit Vela, at 4 or 5 AM in a dark room, and a white screen is harsh then. So: light by default, one "Dark" switch (or follow the phone), no theme picker. Share images are always light, whatever the app is set to, because they're made for other people.</p></div>
     <div class="card"><div class="eyebrow">Keeping it simple</div><h3>Three taps from notification to Status</h3>
       <p style="font-size:.9rem">Notification → Today → <b>Share to Status</b>. The image for each format is rendered once on the server when the Hukamnama arrives, so sharing is instant and every image is identical. Each one carries a small <span class="mono">hukam.app/1-12</span> and a QR code, so every Status is an invitation back.</p></div>
   </div>
@@ -438,7 +438,7 @@ flowchart LR
 <!-- MOBILE -->
 <section id="mobile">
   <div class="sec-head"><div class="eyebrow">5 · Mobile screens</div><h2>Every screen in the flow</h2>
-  <p class="muted">The reading page borrows from a printed Saroop without copying it: a plain ruled margin (a firm outer rule and a fine inner one, square corners, no ornament), the Ang and Raag centred at the top, bold Gurmukhi, the Rahao line set heavier. A "Page" view sets the shabad as one justified block, the way it sits on the Ang. Visraam colours follow SikhiToTheMax and iGurbani (amber for the main pause, green for the secondary). Colours are kp-mono's tokens, so Hukam and Kirtan Player look like one family; Gurbani is Khalsa blue in a heavy sans Gurmukhi, like the images people share. Now Playing uses kp-mono's dark palette so the one line stands out. These are prototypes for deciding flow and content, not final visual design.</p></div>
+  <p class="muted">The reading page borrows from a printed Saroop without copying it: a plain ruled margin (a firm outer rule and a fine inner one, square corners, no ornament), the Ang and Raag centred at the top, bold Gurmukhi, the Rahao line set heavier. A "Page" view sets the shabad as one justified block, the way it sits on the Ang. Visraam colours: amber for the main pause, green for the secondary. Colours are kp-mono's tokens, so Hukam and Kirtan Player look like one family; Gurbani is Khalsa blue in a heavy sans Gurmukhi, like the images people share. Now Playing uses kp-mono's dark palette so the one line stands out. These are prototypes for deciding flow and content, not final visual design.</p></div>
 
   <div class="group"><h3>A · First run <small>Three short steps, each can be skipped</small></h3>
   <div class="screens">
@@ -856,9 +856,9 @@ flowchart LR
     <div class="card"><div class="eyebrow">Worth it, second wave</div><ul>
       <li>Widgets</li><li>Katha "now explaining" + chapters</li><li>Sangrand and Gurpurab calendar (about 40 dates a year by hand)</li><li>On this day, My days</li><li>Search by Ang and first letters</li><li>Page view</li></ul></div>
     <div class="card"><div class="eyebrow">Gimmicks for now</div><ul>
-      <li>CLI and MCP: fun to build, few users. Cheap later because the JSON is public</li><li>Katha auto-transcript: quality isn't there</li><li>AI explanation: risky, and the Katha already explains</li><li>Five Takhts: no data source</li><li>Embed and podcast: small audiences</li><li>Gurdwara TV mode: Gurdwaras already run SikhiToTheMax on their screens</li><li>Reading-history dots, "moments", QR codes on images</li></ul></div>
+      <li>CLI and MCP: fun to build, few users. Cheap later because the JSON is public</li><li>Katha auto-transcript: quality isn't there</li><li>AI explanation: risky, and the Katha already explains</li><li>Five Takhts: no data source</li><li>Embed and podcast: small audiences</li><li>Gurdwara TV mode: Gurdwaras already have screens for this</li><li>Reading-history dots, "moments", QR codes on images</li></ul></div>
   </div>
-  <div class="callout"><b>Rule for every feature:</b> don't rebuild what already works. Gurdwara screens use SikhiToTheMax, live Kirtan and Darbar Sahib recordings are in Kirtan Player, and Gurbani search belongs to SikhiToTheMax and iGurbani. Hukam exists for what nobody does yet: the Hukamnama read along with its own audio, Katha you can follow line by line, an alert the moment it's published, and a Status image worth sharing.</div>
+  <div class="callout"><b>Rule for every feature:</b> don't rebuild what already works. Gurdwara screens and Gurbani search are done well elsewhere, and live Kirtan and Darbar Sahib recordings are in Kirtan Player. Hukam exists for what nobody does yet: the Hukamnama read along with its own audio, Katha you can follow line by line, an alert the moment it's published, and a Status image worth sharing.</div>
   <div class="tally" id="tally"></div>
   <div class="tbl"><table class="scope">
     <thead><tr><th>Feature</th><th>Old app</th><th>SikhNet</th><th>HukamnamaSahib.com</th><th>Phase</th></tr></thead>
@@ -971,7 +971,7 @@ flowchart LR
   <div class="sec-head"><div class="eyebrow">Sources</div></div>
   <ul class="src">
     <li>kp-mono: <code>docs/architecture.md</code>, <code>packages/aligner</code>, <code>ReadAlongLine.tsx</code></li>
-    <li>kp-mono: <code>packages/tokens/tokens.css</code> · <a href="https://next.sikhitothemax.org/">SikhiToTheMax Next</a> stylesheet</li>
+    <li>kp-mono: <code>packages/tokens/tokens.css</code></li>
     <li><a href="https://github.com/mbaljeetsingh/dailyhukamnama-ionic-app-old">Old app repository (private)</a></li>
     <li><a href="https://ui-sdk.dev/docs">UI SDK docs</a> · <a href="https://ui-sdk.dev/docs/core/changelog">changelog</a></li>
     <li><a href="https://sikhnet.com/hukam">SikhNet Daily Hukamnama</a> · <a href="https://hukamnamasahib.com/">HukamnamaSahib.com</a></li>
@@ -1071,7 +1071,7 @@ const FEATURES=[
   ["Explore","Search by Ang, words, first letters","No","No","Keyword, Ang","v2"],
   ["Explore","Five Takhts' Hukamnamas","No","No","No","no"],
   ["Web","Prerendered page per date, PWA install","No","Yes","Yes","mvp"],
-  ["Web","Gurdwara TV mode (SikhiToTheMax already does this)","No","No","No","no"],
+  ["Web","Gurdwara TV mode (already done elsewhere)","No","No","No","no"],
   ["Web","Embed script, RSS, JSON, llms.txt","No","No","No","later"],
   ["Agents","CLI (npx hukam)","No","No","No","later"],
   ["Agents","MCP server","No","No","No","later"],

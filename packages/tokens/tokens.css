@@ -67,8 +67,7 @@
 
 :root {
   /*
-   * SikhiToTheMax's light theme: white page, slate text, navy accent, from its
-   * `--sui-semantic-*` and `--sui-atom-*` tokens (named beside each value).
+   * The light theme: white page, slate text, navy accent.
    *
    * The accent is spent on one thing per screen: the play control, the lit
    * line, the selected tab. Three text tiers, not two: `muted-foreground` is
@@ -141,10 +140,10 @@
   color-scheme: dark;
 
   /*
-   * SikhiToTheMax's dark theme: a blue-black page, with surfaces, cool grey text
-   * and the pale blue accent from its `--sui-semantic-*` tokens. The accent is
-   * their accent-default rather than their button fill, because ours is also
-   * used as text and #203c6a cannot be read on this page.
+   * The dark theme: a blue-black page, with surfaces, cool grey text and a pale
+   * blue accent. The accent is the pale blue rather than the darker button
+   * blue, because ours is also used as text and #203c6a cannot be read on this
+   * page.
    *
    * Their two lower text greys are each moved up a step (tertiary to secondary
    * copy, muted to metadata), because their subtle grey is only 3.8:1 here.

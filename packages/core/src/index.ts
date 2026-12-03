@@ -3,3 +3,4 @@ export * from "./banidb.ts";
 export * from "./read-along.ts";
 export * from "./gurmukhi.ts";
 export * from "./sgpc.ts";
+export * from "./jantri.ts";

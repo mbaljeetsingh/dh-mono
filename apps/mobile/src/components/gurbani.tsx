@@ -2,8 +2,8 @@
  * A verse's words as nested Text spans, so a line, a page or a sheet can set
  * them inside its own Text.
  *
- * Visraam colours follow SikhiToTheMax and iGurbani: amber for the main pause,
- * green for the secondary.
+ * Visraam colours: amber for the main pause, green for the secondary, as
+ * Gurbani readers expect.
  */
 import type { Verse } from "@dh/core";
 import { Text } from "react-native";

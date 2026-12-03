@@ -2,6 +2,12 @@ import { useNavigate } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 
 import { Button } from "@/components/ui/button";
+import {
+  DAY_DOT_CLASS,
+  dotsByKind,
+  MonthObservances,
+  observancesInMonth,
+} from "@/components/month-observances";
 import { Calendar } from "@/components/ui/calendar";
 import type { DateRange } from "@/days";
 
@@ -23,6 +29,9 @@ export function MonthCalendar({ date, range }: { date: string; range: DateRange 
   const last = toDate(range.last);
 
   const onToday = date === range.last;
+  const observances = observancesInMonth(month);
+  const dots = dotsByKind(observances);
+  const monthLabel = month.toLocaleDateString("en-GB", { month: "long", year: "numeric" });
 
   return (
     <section aria-labelledby="calendar-heading" className="flex flex-col gap-2">
@@ -65,7 +74,11 @@ export function MonthCalendar({ date, range }: { date: string; range: DateRange 
         weekStartsOn={1}
         showOutsideDays={false}
         className="w-full bg-transparent p-0 [--cell-size:--spacing(7)]"
+        // A dot under each date with a Gurpurab, Sangrand, Masya, Puranmashi or Bhagat's day.
+        modifiers={dots}
+        modifiersClassNames={DAY_DOT_CLASS}
       />
+      <MonthObservances list={observances} monthLabel={monthLabel} />
     </section>
   );
 }

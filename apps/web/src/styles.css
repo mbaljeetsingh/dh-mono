@@ -23,7 +23,7 @@
 }
 
 :root {
-  /* Visraam: amber for the main pause, green for the secondary (SikhiToTheMax, iGurbani). */
+  /* Visraam: amber for the main pause, green for the secondary, as Gurbani readers expect. */
   --visraam-main: #b86e12;
   --visraam-secondary: #1f7a17;
   --teeka: #475569;

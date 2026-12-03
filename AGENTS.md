@@ -4,7 +4,7 @@
 
 ## Principles
 
-- **Don't rebuild what already works.** Gurdwara screens use SikhiToTheMax; live Kirtan and Darbar Sahib recordings are Kirtan Player (kp-mono); Gurbani search is SikhiToTheMax and iGurbani. Daily Hukamnama is for what nobody does yet: read-along with the Hukamnama's own audio, Katha you can follow line by line, an alert the moment it's published, and a WhatsApp Status image worth sharing.
+- **Don't rebuild what already works.** Gurdwara screens, live Kirtan, recordings and Gurbani search are done well elsewhere (live Kirtan and recordings are our own Kirtan Player, kp-mono). Daily Hukamnama is for what nobody does yet: read-along with the Hukamnama's own audio, Katha you can follow line by line, an alert the moment it's published, and a WhatsApp Status image worth sharing.
 - **Keep it simple.** Four tabs (Today, Calendar, Vaak, Saved), one player above them. No sign-in in v1: everything a person saves stays on the phone.
 - **Light by default**, dark as one switch. Share images are always light. Now Playing always uses the dark palette.
 - **Ornament lives on share images only.** The "Darbar" frame (bel vine band, rosette corners, lotus divider; see `docs/frames.html`) is drawn on the WhatsApp Status and other share images, and in the Share sheet's preview of them. The web and the app show no border at all, just the Gurbani on the background. The frame's vine is drawn as whole tiles between the corners (never an SVG `<pattern>`), so all four sides match and nothing is cut off at the corners. All ornament is our own SVG, never stock art.
