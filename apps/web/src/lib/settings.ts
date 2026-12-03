@@ -15,7 +15,7 @@ export type Appearance = "light" | "dark" | "system";
 
 export type Settings = {
   view: View;
-  /** The old app's six toggles, in its order and with its names. */
+  /** The reading toggles. */
   english: boolean;
   punjabi: boolean;
   hindiTranslit: boolean;

@@ -14,7 +14,7 @@ import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
 import { DEFAULT_SETTINGS, type Settings, TEXT_SIZES, type View } from "@/lib/settings";
 import { updateSettings, useSettings } from "@/lib/use-settings";
 
-/** The old app's six toggles, with its names and in its order. */
+/** The reading toggles, in this order. */
 const READING: { key: keyof Settings; label: string; hint?: string }[] = [
   { key: "english", label: "English translation" },
   { key: "punjabi", label: "Punjabi translation", hint: "Prof. Sahib Singh" },

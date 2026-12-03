@@ -1,0 +1,273 @@
+# Hukamnama: architecture
+
+How it is built as of 3 Dec 2026, checked against the code. `AGENTS.md` is the short version; this is the long one. Where a comment in the code disagrees with the code, the last section says so.
+
+## System context
+
+```mermaid
+flowchart LR
+  subgraph Sources
+    BANIDB[("BaniDB API")]
+    SGPC[("SGPC dated MP3s")]
+  end
+  subgraph CF["Cloudflare: one Worker, deployed with Void"]
+    WEB["TanStack Start pages and /api routes"]
+    CRONS["crons: poll, archive, alerts-at-time"]
+    QUEUE["queue: push"]
+    R2[("R2: days, today.json, timings, markers")]
+    D1[("D1: devices, rate_limits, calendar_days")]
+    KV[("KV: Void ISR cache")]
+  end
+  GHA["GitHub Actions: align.yml (aligner and share-render)"]
+  EXPO["Expo Push"]
+  APP["iOS and Android app (Expo)"]
+  BROWSER["Browser"]
+
+  CRONS -->|"today and past days"| BANIDB
+  WEB -->|"past day on first view"| BANIDB
+  CRONS -->|"HEAD for Last-Modified"| SGPC
+  CRONS --> R2
+  CRONS -->|"workflow_dispatch"| GHA
+  GHA -->|"download MP3"| SGPC
+  GHA -->|"PUT /api/timings/date/kind"| WEB
+  WEB --> R2
+  WEB --> D1
+  WEB --- KV
+  CRONS --> QUEUE
+  QUEUE --> D1
+  QUEUE --> EXPO
+  EXPO --> APP
+  APP -->|"GET /api/days, PUT /api/devices"| WEB
+  APP -->|"stream audio"| SGPC
+  APP -->|"/v2/random (Vaak)"| BANIDB
+  BROWSER --> WEB
+  BROWSER -->|"stream audio"| SGPC
+```
+
+## Monorepo
+
+Vite+ monorepo (`vp`), pnpm workspaces with a catalog (`pnpm-workspace.yaml`). One lint and format config at the root (`vite.config.ts`). Packages export TypeScript source; there is no build step for them.
+
+| Path                                     | What it is                                                                                                                                            |
+| ---------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `apps/web` (`@dh/web`)                   | TanStack Start site and everything server-side: pages, `/api` routes, crons, the push queue, D1 schema. One Cloudflare deployment through Void 1.13.0 |
+| `apps/mobile` (`@dh/mobile`)             | Expo SDK 58 app (Expo Router, NativeWind v5, MMKV, expo-audio, expo-notifications), React Native 0.88.1, React 19.3.0                                 |
+| `packages/core` (`@dh/core`)             | The `Day` contract (Zod), BaniDB to `Day` mapping, read-along, Gurmukhi helpers, SGPC URLs, the Jantri. No framework                                  |
+| `packages/tokens` (`@dh/tokens`)         | kp-mono's palette, copied; generates `colors.ts` and `tokens-native.css`                                                                              |
+| `packages/share-card` (`@dh/share-card`) | Share-image layout (HTML), the Darbar frame (SVG builders), auto-fit                                                                                  |
+| `tools/aligner`                          | Python (uv): read-along timings from SGPC audio, run in GitHub Actions                                                                                |
+| `tools/share-render`                     | Renders a `Day`'s share images to PNG with Playwright/Chromium                                                                                        |
+| `.github/workflows/align.yml`            | The only workflow: align one date and kind, upload, render share images                                                                               |
+| `docs/`                                  | `blueprint.html` (the original plan, a snapshot) and `frames.html` (the Darbar frame)                                                                 |
+
+React is pinned to one version for both apps (`react: 19.3.0` in the catalog), because React Native needs the React it was built against.
+
+## The Day contract
+
+`packages/core/src/day.ts`. One JSON document per date; every surface reads it and nothing else.
+
+| Field                             | Meaning                                                                                                                                                                                                              |
+| --------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `version`                         | Literal `1`. Bump on any breaking change: installed apps read old cached files for a long time                                                                                                                       |
+| `date`                            | The Amritsar (IST) calendar date                                                                                                                                                                                     |
+| `place`                           | `{ id: "darbar-sahib", name }`                                                                                                                                                                                       |
+| `publishedAt`                     | When the poll first saw it, on its own Amritsar date. Not set for backfilled days                                                                                                                                    |
+| `shabad`                          | BaniDB shabad id, Ang, Raag, writer, source                                                                                                                                                                          |
+| `verses[]`                        | BaniDB verse id, Gurmukhi, larivaar, visraam (word index, `main` or `secondary`), translations `en`, `pa`, `hi`, `es` (each `{ text, source }` with the BaniDB source key), transliterations `en`, `hi`, `ur`, `ipa` |
+| `audio.recitation`, `audio.katha` | `url` (SGPC's dated file), `lastModified`, `durationSec`, `lines[]` (`{ verse, start, end }`) for the recitation, `chapters[]` (`{ start, verse?, label? }`) for the Katha                                           |
+
+`timingsMatch()` decides whether timings belong to the file at the URL now. SGPC sometimes uploads a day's file again (15 Jun 2025's file carries 19 Jun), so the tie is `lastModified`, never the date.
+
+`@dh/core`'s `sgpcAudioUrl(date, kind)` builds the dated URL: `https://hs.sgpc.net/hukamnamaaudio/SGPCNETddmmyy.mp3` and `https://hs.sgpc.net/kathaaudio/kathaddmmyy.mp3`. `recordingFor(day, kind)` gives any day its recording, stored or not.
+
+## Storage
+
+### R2 (`dh-web-storage`, binding `STORAGE`)
+
+Day files have one writer at a time: `pollHukamnama` for today, `refreshDay` for past days, and `refreshDay` never writes the day `today.json` is on. Everything else leaves its data beside the day.
+
+| Key                                                                   | Written by                                                                                          | Read by             |
+| --------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------- | ------------------- |
+| `days/<date>.json`                                                    | The poll (today); `refreshDay` (past days: archive cron, first page view, `/prepare`, upload merge) | Every surface       |
+| `today.json`                                                          | The poll only; never moved back to an older day                                                     | Every surface       |
+| `timings/<date>/<kind>.json`                                          | `PUT /api/timings/<date>/<kind>` (align.yml)                                                        | Poll, `refreshDay`  |
+| `timings/<date>/<kind>.requested`                                     | `requestAlignments`, once GitHub accepts a dispatch; holds the `lastModified` it was started for    | `requestAlignments` |
+| `pending/align/<date>`, `pending/merge/<date>`, `pending/text/<date>` | `/prepare`, the upload endpoint, the sweep                                                          | Archive cron        |
+| `sweep/align-next`, `sweep/text-next`                                 | The nightly sweep (cursors)                                                                         | The sweep           |
+| `share/<date>/{status,post,line}.png`                                 | Planned. Nothing writes it yet                                                                      | Nothing yet         |
+
+### D1 (`dh-web-db`, `apps/web/db/schema.ts`)
+
+| Table           | Columns                                                                                                                                                                                                            | Use                                                                                                                                    |
+| --------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------- |
+| `devices`       | `token` (unique Expo token), `platform`, `time_zone` (IANA), `alert_mode` (`published` \| `at_time`), `alert_time` (`HH:MM`), `katha_ready`, `calendar_days`, `last_hukamnama_date`, `last_katha_date`, timestamps | One row per phone. The last-sent dates let the consumer skip a device already told about a day                                         |
+| `calendar_days` | `date`, `kind` (`sangrand` \| `gurpurab` \| `other`), `name`                                                                                                                                                       | Exists for Sangrand and Gurpurab alerts. Nothing fills or reads it                                                                     |
+| `rate_limits`   | `key`, `window_start`, `count`                                                                                                                                                                                     | Fixed-window counters: device writes per hashed IP, and alignments started from page views. D1 rather than KV because D1 is consistent |
+
+One migration: `db/migrations/20261202113451_nervous_the_hunter.sql`. Change `schema.ts`, then `pnpm exec void db generate`.
+
+### KV
+
+`ISR_CACHE`, created by Void for its page cache. The app code does not use KV.
+
+## The morning pipeline
+
+```mermaid
+sequenceDiagram
+  autonumber
+  participant Poll as crons/poll-hukamnama (2 to 5 min)
+  participant BaniDB
+  participant SGPC
+  participant R2
+  participant GH as GitHub align.yml
+  participant API as PUT /api/timings
+  participant Q as push queue
+  participant Alerts as crons/alerts-at-time (15 min)
+  participant Expo as Expo Push
+
+  Poll->>BaniDB: GET /v2/hukamnamas/today
+  Poll->>SGPC: HEAD recitation and Katha (Last-Modified)
+  Poll->>R2: merge timings/date/kind.json if url and lastModified match
+  Poll->>R2: write days/date.json and today.json (only if changed)
+  alt first write on its Amritsar date
+    Poll->>Q: "Today's Hukamnama is here" (published, and at_time due in the last 3 h)
+  end
+  Poll->>GH: workflow_dispatch(date, kind) for each recording without timings
+  Poll->>R2: timings/date/kind.requested
+  GH->>SGPC: download the MP3
+  GH->>API: PUT timings (Bearer ALIGNER_TOKEN)
+  API->>R2: validate, store timings/date/kind.json
+  Note over Poll,R2: the next poll merges it into the day
+  alt Katha chapters reach today's day
+    Poll->>Q: "Katha is ready"
+  end
+  Alerts->>R2: read today.json
+  Alerts->>Q: at_time devices due in this window
+  Q->>Expo: one request per 100 devices
+  Q->>Expo: receipts 15 minutes later
+```
+
+### 1. Poll (`crons/poll-hukamnama.ts`, logic in `src/poll-hukamnama.ts`)
+
+- Schedule: `*/2 22,23,0,1 * * *` and `*/5 2-7 * * *` (UTC). That is every 2 minutes from 3:30 to 7:28 AM in Amritsar, then every 5 minutes to 1:25 PM, because the Katha lands hours after the recitation (03:47 UTC on 2 Dec 2026). About 192 runs a day.
+- Each run: one BaniDB request, two HEADs to SGPC, reads any uploaded timings, builds the `Day`, and writes `days/<date>.json` and `today.json` only when something changed. An unreachable recording never stops the text being published.
+- `publishedAt` is set the first time the day is seen on its own Amritsar date, and kept after that.
+- `firstPublished` (no stored day before this run) queues "Today's Hukamnama is here". `kathaReady` (Katha chapters arrived this run, on the day's own date) queues "Katha is ready".
+- For today's recordings without timings it starts align.yml, one dispatch per kind. A failed dispatch is retried next poll. Each file (by `lastModified`) is aligned once.
+
+### 2. Aligner (`.github/workflows/align.yml`, `tools/aligner`)
+
+- `workflow_dispatch` with `date` and `kind` (`recitation`, `katha`, or `both` by hand). Runs on `ubuntu-latest`, 30-minute timeout, one concurrent run per date and kind.
+- Steps: install ffmpeg and the Python package; check SGPC has the file (older dates may lack one kind); build the day from BaniDB (`scripts/day.ts`); align (`uv run align`); validate (`scripts/validate.ts`); PUT each kind to `$DH_WEB_ORIGIN/api/timings/<date>/<kind>`; install Chromium and render share images; upload everything as a run artifact.
+- Model: [karansea/indicconformer-stt-pa-ctc-shabad-preview](https://huggingface.co/karansea/indicconformer-stt-pa-ctc-shabad-preview), int8 ONNX, 184 MB, CPU, cached between runs. A port of kp-mono's aligner with a CTC forced alignment, a Katha quote spotter and the reader's spoken forms.
+- Cost noted in the workflow: about 2 minutes for the recitation, about 5 for the Katha, on the 4-vCPU runner.
+
+### 3. Upload (`PUT /api/timings/<date>/<kind>`, `src/pipeline/timings-upload.ts`)
+
+- Bearer `ALIGNER_TOKEN`, compared by SHA-256 digest. 503 if no token is configured; 512 KB body limit.
+- `timingsProblems` checks: the schema, the URL is SGPC's dated file for that date and kind, `lastModified` present, recitation lines sorted and not overlapping (`verseAt` is a binary search), Katha chapters in order with a verse or label.
+- Stores `timings/<date>/<kind>.json` and a `pending/merge/<date>` marker. For a past day it also merges at once (`mergePastDay`).
+
+### 4. Merge (`mergeTimings`, `src/pipeline/timings.ts`)
+
+Outcomes: `merged`, `current`, `waiting` (the day has no recording of that kind yet), `stale` (made from another upload of the file, never merged), `invalid` (names verses the day lacks).
+
+### 5. Alerts (`src/pipeline/alerts.ts`)
+
+- `published` devices are told the moment the poll first writes the day (`dueAtPublish`). So are `at_time` devices whose time came in the 3 hours before publication (`LATE_GRACE_MIN = 180`).
+- `crons/alerts-at-time.ts` runs every 15 minutes (`*/15 * * * *`): reads `today.json` and queues `at_time` devices whose local time falls in the window, at or after publication, within a day of it (`dueInWindow`). DST is handled by the zone's own rules. It also clears old rate-limit rows.
+- Body: the Rahao line, or Raag and Ang when there is none. Katha: "Follow today's Katha verse by verse: <Raag>, Ang <n>."
+- One queue message holds up to 100 device ids (Expo's per-request limit).
+
+### 6. Push (`queues/push.ts`, `src/pipeline/push.ts`)
+
+- Batch 10, concurrency 2, 5 retries, 60 s retry delay.
+- Skips devices already told about that day (`last_*_date`). Sends one Expo request per message with `data: { url: "/<date>", date, alert }`.
+- Deletes tokens Expo calls `DeviceNotRegistered` in a ticket, or in a receipt checked 15 minutes later (a delayed `receipts` message).
+- 429 and 5xx from Expo come back as a retry with `retry-after`.
+- `PUSH_DRY_RUN` defaults to true: it logs a warning and marks devices as sent, without calling Expo.
+
+## Past days and the archive
+
+`src/pipeline/archive.ts`, run by `crons/archive.ts` every 10 minutes.
+
+- Any date from 2002-01-01 (`ARCHIVE_START`) to the newest day opens. A page view or `GET /api/days/<date>` builds a past day nobody has opened with `refreshDay` (BaniDB, two HEADs, R2), so its audio plays from SGPC at once.
+- Markers under `pending/` are worked in the order `align`, `merge`, `text`, newest dates first, 20 days a run.
+  - `align`: build the day and start align.yml for recordings without timings, at most 4 days a run. The marker stays until all the day's recordings are timed, or 24 hours pass.
+  - `merge`: fold an upload into the past day.
+  - `text`: write the day's text and recordings.
+- `POST /api/days/<date>/prepare` (the web calls it when a reader opens a past day without timings): marks `pending/align/<date>` and, while the site-wide budget of 12 an hour in D1 allows, starts align.yml at once. Returns 202.
+- The nightly sweep (the archive run in 19:00–19:09 UTC, 00:30 in Amritsar) queues the next 8 days for aligning and 200 for text, walking back from yesterday, and stores its cursors.
+- A date BaniDB has no Hukamnama for is dropped.
+- The web page checks every 30 s for new timings on a past day and lights the lines without a reload.
+
+## API routes (`apps/web/src/routes/api/`)
+
+| Route                                 | Method      | What it does                                                                                              |
+| ------------------------------------- | ----------- | --------------------------------------------------------------------------------------------------------- |
+| `/api/days/<date>`, `/api/days/today` | GET         | The `Day` as JSON. `cache-control` 60 s for today, 600 s for a past day; CORS `*`. 404 if BaniDB has none |
+| `/api/days/<date>/prepare`            | POST        | Queue a past day for aligning; start now within budget                                                    |
+| `/api/timings/<date>/<kind>`          | PUT         | The aligner's upload                                                                                      |
+| `/api/devices`                        | PUT, DELETE | Register or update a device; unregister by `{ token }`                                                    |
+
+### Devices API (`src/pipeline/devices.ts`)
+
+- PUT body (strict Zod): `token` (`ExponentPushToken[...]` only), `platform` (`ios` \| `android`), `timeZone` (valid IANA), `alertMode`, `alertTime` (`HH:MM`, required for `at_time`), `kathaReady`, `calendarDays` (both default true).
+- 2 KB body limit; 30 writes an hour per client IP, hashed, never stored raw.
+- No accounts: the token is the only handle, and only that phone knows it.
+
+## Web app (`apps/web`)
+
+- TanStack Start with Void on Cloudflare Workers. Tailwind 4 and shadcn on Base UI (`components.json`). Mukta Mahee for Gurmukhi, Geist for Latin.
+- Routes: `/` (newest day), `/$date`, and the API routes above. `routeTree.gen.ts` is generated.
+- Caching (`void.config.ts`): `revalidate` 60 s for `/`, an hour for everything else. `/2026-12-01` is prerendered.
+- `src/days.ts` is the only way pages and `/api/days` get a `Day`: R2, then a past day built on first view, then the fixtures while R2 is empty. It also HEADs SGPC's files (`checkRecordings`), since SGPC sends no CORS headers.
+- Reading settings never touch a cookie (a cookie would bypass Void's cache). The server renders every view and translation; a `<head>` script writes the reader's choices from localStorage onto `<html>` before first paint (`src/lib/settings.ts`).
+- `src/lib/`: `player.ts` (one `<audio>`, Media Session), `recording.ts` (play and light only when Last-Modified matches), `timeline.ts`, `deep-link.ts` (`?t=`, `?line=`, `audio=katha`), `share.ts`, `share-image.ts` (returns null; `shareImagesReady = false`), `stores.ts` (store URLs, empty until listings are live).
+- Dev: `pnpm dev` serves https://hukamnama.localhost through portless. Crons are triggered by a printed `curl` to `/__void/scheduled`. In dev, Void gives a framework-mode server no queue producer, so sends are logged; POST them to `/__void/queue` to run the consumer.
+
+## Mobile app (`apps/mobile`)
+
+- Expo SDK 58 (`expo ~58.1.0`), Expo Router with typed routes, React Compiler on, NativeWind v5 (`src/global.css` imports `@dh/tokens/tokens-native.css`), React Native Reusables copies in `src/components/ui`, MMKV, Zustand, expo-audio with background playback.
+- Name "Hukamnama", slug `hukamnama`, scheme `hukamnama`, bundle and package `com.beejaysoft.hukamnama`, EAS owner `beejaysoft`. `ios/` and `android/` are generated by prebuild.
+- Routes (`src/app/`): `(tabs)/index` (Today), `(tabs)/calendar`, `(tabs)/vaak`, `(tabs)/saved`, `day/[date]`, `line/[verse]` (sheet), `now-playing`, `settings`. Screen bodies live in `src/screens/`.
+- Days: `src/utils/days.ts` fetches `/api/days/<date>` and `/api/days/today` from https://hukamnama.app, or `EXPO_PUBLIC_API_ORIGIN`, or in a dev build the Developer setting. Every day fetched is kept in MMKV; until then the fixtures stand in.
+- Audio: `src/audio/` holds the one player (expo-audio driver and the store instance). Lines light only when `timingsMatch`. `scripts/serve-audio.ts` serves saved copies for testing past days.
+- Vaak calls BaniDB `/v2/random` directly and maps it through `dayFromBaniDb`.
+- Alerts (uncommitted, in progress): `src/hooks/use-alerts.ts` and `src/utils/alerts.ts` add expo-notifications, a Settings → Alerts section (when published, or at a time in 15-minute steps; Katha is ready), registration with `PUT /api/devices` whenever choices, token or time zone change, and a tap handler that opens Today or that day. The system prompt appears only when the person turns alerts on.
+- Builds: `eas.json` has `development` (dev client, simulator), `preview` (internal) and `production` (store, auto-increment, Android submit to the internal track as a draft). The app needs a dev build: MMKV is native, so Expo Go cannot run it.
+
+## Share images
+
+- Layout: `packages/share-card` builds one self-contained HTML page per format: `status` 1080×1920, `post` 1080×1350, `line` 1080×1080. The Darbar frame (amber outer rule, bel band drawn as whole tiles, blue inner rule, rosette corners, lotus divider) is our own SVG. Always light.
+- Rendering: `tools/share-render/render.ts` opens each page in Chromium (Playwright, `chromium-headless-shell`) and writes PNGs. It runs at the end of every align.yml run.
+- Why Chromium: Satori 0.32 (the last version that runs in a Worker) misplaces sihari and fails pairin; Satori 0.64 shapes correctly but its HarfBuzz cannot load in a Worker. Details in `packages/share-card/README.md`.
+- Today: the PNGs stay in the run artifact. They are not uploaded to R2, and neither app shows them yet.
+
+## Secrets and settings
+
+All server values are optional (`apps/web/env.ts`); without one, its feature logs that it is off.
+
+| Where          | Name                                                | For                                                     | Set                           |
+| -------------- | --------------------------------------------------- | ------------------------------------------------------- | ----------------------------- |
+| Void           | `ALIGNER_TOKEN`                                     | Accepting align.yml's uploads (503 otherwise)           | Yes                           |
+| Void           | `GITHUB_DISPATCH_TOKEN`, `GITHUB_REPOSITORY`        | Starting align.yml (fine-grained token, Actions: write) | Yes (`mbaljeetsingh/dh-mono`) |
+| Void           | `PUSH_DRY_RUN`                                      | Defaults to on; set `false` in production               | Not yet false                 |
+| Void           | `EXPO_ACCESS_TOKEN`                                 | Only if Expo's enhanced push security is on             | Not set                       |
+| GitHub Actions | secret `DH_ALIGNER_TOKEN`, variable `DH_WEB_ORIGIN` | align.yml's upload                                      | Yes                           |
+
+## Deployment
+
+- `void deploy` from `apps/web` to the owner's Cloudflare account. Void infers D1, R2, KV and the queue from the code and records them in `void.lock.json` (committed): Worker `dh-web`, D1 `dh-web-db`, R2 `dh-web-storage`, KV `ISR_CACHE`, queue `dh-web-push`, custom domains `hukamnama.app` and `www.hukamnama.app`, compatibility date 2026-02-24.
+- Known issue: deploy works only with `--skip-migrations`, because Void's D1 migration step removes `.wrangler/deploy/config.json`. To be reported to Void.
+- Node `^24.22.0 || >=26.12.0` for Void; `.nvmrc` pins 24.22.3.
+- Phone apps: Expo EAS (project `@beejaysoft/hukamnama`). Not yet built for a phone or submitted.
+- Aligner: GitHub Actions in the private repo `mbaljeetsingh/dh-mono`.
+- Before every push: `vp run ready` (check and test).
+
+## Where code comments are out of date
+
+- `packages/core/src/day.ts` header: says only the poll cron writes day files, that a day is immutable once over, and that a CLI and MCP server read it. `refreshDay` also writes past days, past days change when timings arrive, and there is no CLI or MCP server.
+- `.github/workflows/align.yml`: the `date` input says "Must be today: SGPC keeps only today's audio". Every day has a dated file; past days are aligned through it daily. The share-image step says "once R2 exists": R2 exists, and the upload is still not written.
+- `tools/share-render/render.ts`: "until R2 exists". Same.
+- `apps/web/src/lib/share-image.ts` and `apps/mobile/src/utils/share-image.ts`: say share-card "is being built". It is built; only the wiring is missing.

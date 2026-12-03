@@ -5,7 +5,7 @@ import { expect, it } from "vite-plus/test";
 import { dayShare, lineShare, shabadText, whatsappUrl, withLink } from "./share.ts";
 
 const day = parseDay(fixture);
-const url = "https://dailyhukamnama.localhost/2026-12-01";
+const url = "https://hukamnama.localhost/2026-12-01";
 
 it("teases the page with its first line of Gurbani, not the heading", () => {
   const share = dayShare(day, url);

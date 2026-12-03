@@ -13,7 +13,7 @@ const params = { date: "2026-12-02", kind: "katha" };
 
 function call(init: { auth?: string; body?: unknown; token?: string; params?: typeof params }) {
   const stored = new Map<string, string>();
-  const request = new Request("https://dailyhukamnama.localhost/api/timings/x/y", {
+  const request = new Request("https://hukamnama.localhost/api/timings/x/y", {
     method: "PUT",
     headers: init.auth ? { authorization: init.auth } : {},
     body: JSON.stringify(init.body ?? body),
