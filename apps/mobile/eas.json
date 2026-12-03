@@ -5,7 +5,12 @@
     "appVersionSource": "remote"
   },
   "build": {
+    "base": {
+      "node": "24.22.3",
+      "pnpm": "10.33.0"
+    },
     "development": {
+      "extends": "base",
       "developmentClient": true,
       "distribution": "internal",
       "ios": {
@@ -14,6 +19,7 @@
       "channel": "development"
     },
     "preview": {
+      "extends": "base",
       "distribution": "internal",
       "channel": "preview",
       "android": {
@@ -21,6 +27,7 @@
       }
     },
     "production": {
+      "extends": "base",
       "distribution": "store",
       "autoIncrement": true,
       "channel": "production"
