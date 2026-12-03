@@ -26,9 +26,9 @@ const READING: { key: keyof Settings; label: string; hint?: string }[] = [
 
 /**
  * What "Reset" puts back: everything in this sheet. The theme (its own switch in the
- * header) and the layout, a choice of its own, are left as they are.
+ * header) is left as it is.
  */
-const RESET_KEYS = [...READING.map((r) => r.key), "visraam", "textSize"] as const;
+const RESET_KEYS = [...READING.map((r) => r.key), "visraam", "textSize", "view"] as const;
 
 function readingIsDefault(s: Settings): boolean {
   return RESET_KEYS.every((k) => s[k] === DEFAULT_SETTINGS[k]);
