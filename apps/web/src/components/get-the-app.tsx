@@ -13,7 +13,7 @@ export function GetTheApp() {
       href: STORE_URLS.ios,
       src: "/badges/app-store.svg",
       alt: "Download on the App Store",
-      size: "h-10",
+      size: "h-9",
     },
     // Google's PNG carries its own clear margin (about 7.5% each side), so it's drawn
     // larger and pulled in to sit the same size as Apple's.
@@ -21,7 +21,7 @@ export function GetTheApp() {
       href: STORE_URLS.android,
       src: "/badges/google-play.png",
       alt: "Get it on Google Play",
-      size: "-my-[0.4rem] -mx-[0.4rem] h-[3.45rem]",
+      size: "-my-[0.36rem] -mx-[0.36rem] h-[3.1rem]",
     },
   ];
   const live = stores.some((s) => s.href);
@@ -37,7 +37,8 @@ export function GetTheApp() {
         An alert the moment the Hukamnama is out, and audio that keeps playing.
         {!live && " Coming soon to iPhone and Android."}
       </p>
-      <div className="flex flex-wrap items-center gap-2">
+      {/* Side by side, as the stores show them; sized to fit the 248px column. */}
+      <div className="flex items-center gap-2">
         {stores.map((s) =>
           s.href ? (
             <a key={s.alt} href={s.href} target="_blank" rel="noreferrer">
