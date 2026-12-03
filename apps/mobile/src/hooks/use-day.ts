@@ -65,10 +65,33 @@ export function useDayLookup(ref: DayRef | undefined): { day: Day | null; status
   const day = useStore(daysStore, (s) => (date ? s.days[date] : s.days[s.today]) ?? null);
   const status = useStore(daysStore, (s) => (date ? s.status[date] : undefined));
   useEffect(() => {
-    if (date && !daysStore.getState().days[date]) void daysStore.getState().load(date);
+    // Not on the phone yet, or held without read-along: ask the server, which has the
+    // timings once the aligner has run (askForTimings).
+    const held = date ? daysStore.getState().days[date] : undefined;
+    if (date && (!held || !timed(held))) void daysStore.getState().load(date);
   }, [date]);
   if (ref === VAAK) return { day: vaak };
   return { day, status: day ? undefined : (status ?? "loading") };
+}
+
+/** Both recordings the day has carry their timings. */
+function timed(day: Day): boolean {
+  return (["recitation", "katha"] as const).every(
+    (k) => !day.audio[k] || day.audio[k]!.lines?.length || day.audio[k]!.chapters?.length,
+  );
+}
+
+const asked = new Set<string>();
+
+/**
+ * A past day is playing with no read-along yet: ask the website to make it (it starts the
+ * aligner, as the web page does). Once per day per session; the timings reach this phone
+ * the next time the day is opened.
+ */
+export function askForTimings(date: string): void {
+  if (asked.has(date) || date >= daysStore.getState().today) return;
+  asked.add(date);
+  void fetch(`${apiOrigin()}/api/days/${date}/prepare`, { method: "POST" }).catch(() => {});
 }
 
 /** The date Today is on, outside React (where an alert's tap is handled). */
