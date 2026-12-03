@@ -1,6 +1,8 @@
 /** Any day, opened from the Calendar or Saved: fetched on first open, then kept on the phone. */
 import { Stack, useLocalSearchParams } from "expo-router";
-import { ActivityIndicator, Text, View } from "react-native";
+import { ScrollView, Text, View } from "react-native";
+
+import { AngSkeleton } from "@/components/ang-skeleton";
 
 import { useDayLookup } from "@/hooks/use-day";
 import { usePageMode } from "@/hooks/use-page-mode";
@@ -12,19 +14,29 @@ export default function DayRoute() {
   const { day, status } = useDayLookup(date);
   const [mode] = usePageMode();
 
+  if (!day && status === "loading") {
+    // The ScrollView is the screen's root, so iOS insets it below the large header.
+    return (
+      <ScrollView
+        className="flex-1 bg-background"
+        contentInsetAdjustmentBehavior="automatic"
+        scrollEnabled={false}
+      >
+        <Stack.Screen options={{ title: date ? shortDate(date) : "" }} />
+        <AngSkeleton />
+      </ScrollView>
+    );
+  }
+
   if (!day) {
     return (
       <View className="flex-1 items-center justify-center bg-background px-8">
         <Stack.Screen options={{ title: date ? shortDate(date) : "" }} />
-        {status === "loading" ? (
-          <ActivityIndicator accessibilityLabel="Loading the Hukamnama" />
-        ) : (
-          <Text className="text-center text-base text-muted-foreground">
-            {status === "missing"
-              ? "There's no Hukamnama recorded for this day."
-              : "Couldn't load this day. Check the connection and try again."}
-          </Text>
-        )}
+        <Text className="text-center text-base text-muted-foreground">
+          {status === "missing"
+            ? "There's no Hukamnama recorded for this day."
+            : "Couldn't load this day. Check the connection and try again."}
+        </Text>
       </View>
     );
   }
