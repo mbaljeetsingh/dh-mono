@@ -157,15 +157,20 @@ html[data-larivaar="on"] .gurbani {
 .verse-inline {
   box-decoration-break: clone;
   -webkit-box-decoration-break: clone;
+  border-radius: 0.25rem;
   transition:
     background-color 220ms ease-out,
-    box-shadow 220ms ease-out;
+    opacity 220ms ease-out;
 }
-/* The same blue wash and amber left edge as the Lines view, no underline. With clone,
-   each wrapped piece of the verse gets its own edge, so it reads as one lit stretch. */
+/* In one justified block, a pale wash with an amber edge on each wrapped piece read as
+   stray bars mid-line, and the lit verse didn't stand out. So while a verse is lit, the
+   others step back and the lit one keeps full ink on the wash, as lyrics views do. */
 .verse-inline[data-lit] {
   background-color: var(--verse-active-from);
-  box-shadow: inset 2px 0 0 var(--highlight);
+  padding: 0.05em 0.15em;
+}
+.gurbani-page:has(.verse-inline[data-lit]) .verse-inline:not([data-lit]) {
+  opacity: 0.4;
 }
 /* On the dark page the token's wash is close to the paper; lift it toward the accent. */
 .dark .verse-inline[data-lit],
