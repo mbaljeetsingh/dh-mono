@@ -1,10 +1,11 @@
 /**
  * The daily file: one JSON document per date, the only thing every surface reads.
  *
- * The poll cron (`apps/web/crons/`) writes it to R2 (`days/YYYY-MM-DD.json`, immutable once the
- * day is over; `today.json` points at the current one). The app, the web pages,
- * push notifications, share images, the CLI and the MCP server all read this
- * shape and nothing else, so nothing but that cron ever talks to BaniDB.
+ * Written to R2 (`days/YYYY-MM-DD.json`; `today.json` points at the current one) only by
+ * `apps/web/src/poll-hukamnama.ts`: the morning poll writes today, the archive writes past
+ * days, and both fold in timings uploaded later, so a day's file changes after the day is
+ * over. The app, the web pages, push notifications and share images read this shape and
+ * nothing else; only those two writers (and the app's Vaak tab) talk to BaniDB.
  *
  * Bump `version` on any breaking change: installed apps keep reading old files
  * from the cache for a long time.

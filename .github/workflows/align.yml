@@ -27,7 +27,7 @@ on:
   workflow_dispatch:
     inputs:
       date:
-        description: "Day to align, YYYY-MM-DD (IST). Must be today: SGPC keeps only today's audio."
+        description: "Day to align, YYYY-MM-DD (IST). Any day: SGPC keeps every day's dated files."
         required: true
       kind:
         description: "Which recording: the poll sends one kind; by hand, both."
@@ -128,8 +128,8 @@ jobs:
 
       # The share images (Status, Post, Line), from the finished Day. Chromium
       # draws them here because the Worker-capable Satori mis-shapes Gurmukhi
-      # (packages/share-card/README.md). Nothing is uploaded yet: once R2
-      # exists they go at share/$DATE/{status,post,line}.png beside
+      # (packages/share-card/README.md). Nothing uploads them yet (#26):
+      # they belong at share/$DATE/{status,post,line}.png beside
       # days/$DATE.json. Until then they ride along in the run's artifact.
       - run: vp exec playwright install --with-deps chromium-headless-shell
         working-directory: tools/share-render

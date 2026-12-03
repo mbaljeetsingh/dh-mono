@@ -5,8 +5,8 @@
  *
  * Writes status.png (1080×1920), post.png (1080×1350) and line.png
  * (1080×1080). In production they belong in R2 at share/YYYY-MM-DD/<format>.png
- * next to days/YYYY-MM-DD.json; until R2 exists the align workflow keeps them
- * as a run artifact.
+ * next to days/YYYY-MM-DD.json; until something uploads them (#26) the align
+ * workflow keeps them as a run artifact.
  *
  * Chromium, not Satori in the Worker: Satori's Worker-capable build mis-shapes
  * Gurmukhi (see packages/share-card/README.md).

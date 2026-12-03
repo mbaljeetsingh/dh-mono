@@ -28,7 +28,8 @@ apps/
                       timeline.ts, deep-link.ts (`?t=`, `?line=`, `audio=katha`), share.ts, share-image.ts
     src/poll-hukamnama.ts  the poll's logic and its tests, kept out of crons/ (every file there is a job)
     src/pipeline/     timings merge, aligner trigger, alert timing, Expo sending, device API (tested)
-    crons/            scheduled jobs, thin wrappers over src/: the morning poll, the 15-minute alerts
+    crons/            scheduled jobs, thin wrappers over src/: the morning poll, the 15-minute alerts,
+                      the archive (past days, and the nightly sweep)
     queues/           queue consumers: push.ts sends through Expo
     db/               schema.ts + migrations/ (D1: devices, calendar days, rate limits)
     env.ts            validated server values (`void/env`); all optional, see "The pipeline"
