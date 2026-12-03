@@ -1,11 +1,11 @@
 /**
  * Settings (blueprint screen 16). Layout (Lines or Page) comes first, as on the web, where
- * it moved out of the page's header; then the old app's six toggles, with the same names,
+ * it moved out of the page's header; then the reading toggles,
  * visraam, text size and appearance. Everything is kept
  * on this phone; there is no account in v1.
  */
-import { useRef } from "react";
-import { Pressable, ScrollView, Text, TextInput, View } from "react-native";
+import { useRef, useState } from "react";
+import { Linking, Pressable, ScrollView, Text, TextInput, View } from "react-native";
 import { useMMKVString } from "react-native-mmkv";
 
 import { DEV_AUDIO_BASE_KEY } from "@/audio/player";
@@ -13,10 +13,12 @@ import { DEV_AUDIO_BASE_KEY } from "@/audio/player";
 import { VerseWords } from "@/components/gurbani";
 import { Segmented } from "@/components/segmented";
 import { Switch } from "@/components/ui/switch";
+import { enableAlerts, syncNow, useAlertPrefs, type EnableResult } from "@/hooks/use-alerts";
 import { DEV_API_ORIGIN_KEY, useToday } from "@/hooks/use-day";
 import { useReadingSettings } from "@/hooks/use-reading-settings";
 import { PAGE_MODES, usePageMode } from "@/hooks/use-page-mode";
 import { useColors, useThemeChoice, type ThemeChoice } from "@/hooks/use-theme";
+import { formatTime, shiftTime, TIME_STEP_MIN, type AlertMode } from "@/utils/alerts";
 import { clampTextSize, TEXT_SIZE, type ReadingSettings } from "@/utils/reading-settings";
 import { mmkv } from "@/utils/storage";
 import { rahaoVerses } from "@/utils/verse-roles";
@@ -113,6 +115,8 @@ export function Settings() {
         </Text>
       </View>
 
+      <AlertsSection />
+
       <Section title="Appearance">
         <View className="px-3 py-3">
           <Segmented options={APPEARANCE} value={theme} onChange={setTheme} />
@@ -129,6 +133,132 @@ export function Settings() {
   );
 }
 
+const WHEN = [
+  { value: "published", label: "When published" },
+  { value: "at_time", label: "At my time" },
+] as const satisfies readonly { value: AlertMode; label: string }[];
+
+const PROBLEM: Record<Exclude<EnableResult, "on">, string> = {
+  denied: "Notifications are off for Hukamnama. Turn them on in the phone's Settings.",
+  "no-token":
+    // A simulator or a build without the push capability (iOS: "no valid aps-environment")
+    // lands here too, so the message doesn't blame the connection alone.
+    "This phone couldn't get a push address. On a simulator or a local build that's expected; on an installed app, check the connection and try again.",
+};
+
+/** Blueprint screen 3's choices: when the daily alert comes, and whether Katha gets one. */
+function AlertsSection() {
+  const [prefs, update] = useAlertPrefs();
+  const [problem, setProblem] = useState<string | null>(null);
+  const [busy, setBusy] = useState(false);
+
+  const toggle = async (on: boolean) => {
+    setProblem(null);
+    if (!on) return update({ enabled: false });
+    setBusy(true);
+    try {
+      const result = await enableAlerts();
+      if (result !== "on") setProblem(PROBLEM[result]);
+      else
+        await syncNow().catch(() =>
+          setProblem("Couldn't reach hukamnama.app. It will try again next time the app opens."),
+        );
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  return (
+    <Section title="Alerts">
+      <Row
+        label="Daily Hukamnama"
+        detail={
+          prefs.enabled
+            ? prefs.mode === "published"
+              ? "As soon as it's published at Darbar Sahib"
+              : `Every day at ${formatTime(prefs.time)}, your time`
+            : "Off"
+        }
+        checked={prefs.enabled}
+        disabled={busy}
+        onChange={(on) => void toggle(on)}
+      />
+      {prefs.enabled ? (
+        <>
+          <View className="border-b border-border px-3 py-3">
+            <Segmented options={WHEN} value={prefs.mode} onChange={(mode) => update({ mode })} />
+          </View>
+          {prefs.mode === "at_time" ? (
+            <View className="flex-row items-center gap-3 border-b border-border px-4 py-2.5">
+              <Text className="flex-1 text-base text-foreground">Time</Text>
+              <SizeButton
+                label={`${TIME_STEP_MIN} minutes earlier`}
+                glyph="−"
+                disabled={false}
+                onPress={() => update({ time: shiftTime(prefs.time, -TIME_STEP_MIN) })}
+              />
+              <Text className="w-20 text-center text-base font-semibold tabular-nums text-foreground">
+                {formatTime(prefs.time)}
+              </Text>
+              <SizeButton
+                label={`${TIME_STEP_MIN} minutes later`}
+                glyph="+"
+                disabled={false}
+                onPress={() => update({ time: shiftTime(prefs.time, TIME_STEP_MIN) })}
+              />
+            </View>
+          ) : null}
+          <Row
+            label="Katha is ready"
+            detail="Usually a few hours after the Hukamnama"
+            checked={prefs.kathaReady}
+            onChange={(kathaReady) => update({ kathaReady })}
+          />
+        </>
+      ) : null}
+      {problem ? (
+        <Pressable
+          onPress={() => void Linking.openSettings()}
+          className="px-4 py-3"
+          accessibilityRole="button"
+        >
+          <Text className="text-sm text-destructive">{problem}</Text>
+        </Pressable>
+      ) : null}
+    </Section>
+  );
+}
+
+function Row({
+  label,
+  detail,
+  checked,
+  disabled,
+  onChange,
+}: {
+  label: string;
+  detail?: string;
+  checked: boolean;
+  disabled?: boolean;
+  onChange: (checked: boolean) => void;
+}) {
+  return (
+    <Pressable
+      accessibilityRole="switch"
+      accessibilityState={{ checked, disabled }}
+      disabled={disabled}
+      onPress={() => onChange(!checked)}
+      className="min-h-12 flex-row items-center gap-3 border-b border-border px-4 py-2.5 active:bg-muted"
+    >
+      <View className="flex-1">
+        <Text className="text-base text-foreground">{label}</Text>
+        {detail ? <Text className="text-xs text-subtle-foreground">{detail}</Text> : null}
+      </View>
+      <Switch checked={checked} onCheckedChange={onChange} disabled={disabled} />
+    </Pressable>
+  );
+}
+
 /**
  * Dev builds only. Day server: where days come from (`pnpm dev` in apps/web, reached from
  * the simulator at its portless URL or http://localhost:<port>); empty falls back to
@@ -142,7 +272,7 @@ function DeveloperSection() {
       <DevField
         storageKey={DEV_API_ORIGIN_KEY}
         label="Day server"
-        placeholder="https://dailyhukamnama.localhost (empty: hukamnama.app)"
+        placeholder="https://hukamnama.localhost (empty: hukamnama.app)"
         note="Used for the next day opened."
       />
       <DevField

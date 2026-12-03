@@ -26,14 +26,14 @@ const SITE = "https://hukamnama.app";
  * Where days come from: the developer setting in a dev build, else EXPO_PUBLIC_API_ORIGIN
  * (a staging build), else the website.
  */
-function origin(): string {
+export function apiOrigin(): string {
   const dev = __DEV__ ? mmkv.getString(DEV_API_ORIGIN_KEY) : undefined;
   return (dev || process.env.EXPO_PUBLIC_API_ORIGIN || SITE).replace(/\/$/, "");
 }
 
 const daysStore = createDays({
   fetch: (...args) => fetch(...args),
-  origin,
+  origin: apiOrigin,
   cache: { get: (k) => mmkv.getString(k), set: (k, v) => mmkv.set(k, v) },
 });
 
@@ -69,6 +69,11 @@ export function useDayLookup(ref: DayRef | undefined): { day: Day | null; status
   }, [date]);
   if (ref === VAAK) return { day: vaak };
   return { day, status: day ? undefined : (status ?? "loading") };
+}
+
+/** The date Today is on, outside React (where an alert's tap is handled). */
+export function todayDate(): string {
+  return daysStore.getState().today;
 }
 
 /** The date Today is on: the Calendar's last day. */

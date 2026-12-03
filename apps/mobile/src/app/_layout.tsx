@@ -16,6 +16,7 @@ import { StatusBar } from "expo-status-bar";
 import { useEffect } from "react";
 import { useColorScheme } from "react-native";
 
+import { useAlertsRuntime } from "@/hooks/use-alerts";
 import { useColors } from "@/hooks/use-theme";
 
 // Held until the fonts are in, so Gurbani is never drawn in the system face
@@ -41,6 +42,7 @@ export default function RootLayout() {
   const scheme = useColorScheme();
   const colors = useColors();
   const [fontsReady, fontError] = useFonts(FONTS);
+  useAlertsRuntime();
 
   useEffect(() => {
     // A font that fails to load is not worth a blank app: show the system face.
