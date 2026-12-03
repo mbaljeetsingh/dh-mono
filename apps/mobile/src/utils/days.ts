@@ -63,8 +63,10 @@ export function createDays(deps: {
     }
   };
   const cachedToday = deps.cache.get(TODAY_KEY);
+  // sort(), not toSorted(): Hermes in SDK 58 has no toSorted, and the app crashed at launch.
+  // map() already made a fresh array, so sorting it in place touches nothing shared.
   const newestFixture = FIXTURE_DAYS.map((d) => d.date)
-    .toSorted()
+    .sort()
     .at(-1)!;
   const todayDay = cachedToday ? cachedDay(cachedToday) : undefined;
 
