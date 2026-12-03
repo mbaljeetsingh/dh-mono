@@ -15,14 +15,14 @@
     "@expo-google-fonts/mukta-mahee": "^0.4.1",
     "@rn-primitives/switch": "^1.5.2",
     "clsx": "catalog:",
-    "expo": "~58.1.0",
+    "expo": "catalog:",
     "expo-audio": "~58.0.12",
     "expo-constants": "~58.0.16",
     "expo-font": "~58.0.12",
     "expo-linear-gradient": "~58.0.4",
     "expo-linking": "~58.0.17",
     "expo-notifications": "catalog:",
-    "expo-router": "~58.0.33",
+    "expo-router": "catalog:",
     "expo-splash-screen": "~58.0.15",
     "expo-status-bar": "~58.0.5",
     "expo-symbols": "~58.0.5",
@@ -52,5 +52,12 @@
     "tailwindcss": "catalog:",
     "typescript": "catalog:",
     "vite-plus": "catalog:"
+  },
+  "expo": {
+    "install": {
+      "exclude": [
+        "typescript"
+      ]
+    }
   }
 }
