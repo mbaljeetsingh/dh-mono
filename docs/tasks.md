@@ -22,7 +22,7 @@ As of 3 Dec 2026. `[x]` done, `[ ]` next; in-progress items are marked **In prog
 - [x] Store badges ready, greyed out until the listings are live.
 - [ ] Wire share images _(found in code)_: `makeShareImage` returns null and `shareImagesReady = false` in `apps/web/src/lib/share-image.ts`. Done when: Status image and Download image serve the day's PNGs from R2.
 - [ ] Enable the store badges. Done when: `STORE_URLS` in `src/lib/stores.ts` holds both listing URLs.
-- [ ] Fix stale comments _(found in code)_: `day.ts` header (single writer, immutable, CLI/MCP), align.yml's `date` input ("Must be today"), "once R2 exists" in align.yml and `render.ts`.
+- [x] Fix stale comments _(found in code)_: `day.ts` header (single writer, immutable, CLI/MCP), align.yml's `date` input ("Must be today"), "once R2 exists" in align.yml and `render.ts`.
 
 ## Mobile
 
