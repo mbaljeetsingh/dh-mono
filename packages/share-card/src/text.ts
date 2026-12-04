@@ -106,6 +106,17 @@ export function punjabiDate(date: Day["date"]): string {
   return `${weekday}, ${toGurmukhiDigits(d)} ${MONTHS[m - 1]} ${toGurmukhiDigits(y)}`;
 }
 
+/** "2026-12-01" → "Tuesday, 1 December 2026", or "1 Dec" where space is tight. */
+export function englishDate(date: Day["date"], month: "long" | "short" = "long"): string {
+  return new Date(`${date}T00:00:00Z`).toLocaleDateString("en-GB", {
+    weekday: "long",
+    day: "numeric",
+    month,
+    year: "numeric",
+    timeZone: "UTC",
+  });
+}
+
 /** 83.4 → "1:23". */
 export function timestamp(seconds: number): string {
   const s = Math.max(0, Math.floor(seconds));

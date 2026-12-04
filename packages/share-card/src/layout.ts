@@ -13,6 +13,7 @@ import { palettes } from "@dh/tokens/colors";
 import { chooseFit, type FitRange, type FitStep, fitSteps } from "./fit.ts";
 import { darbarFrame, lotusDivider, toSvg } from "./frame.ts";
 import {
+  englishDate,
   explanation,
   type Meaning,
   normalizeText,
@@ -36,7 +37,7 @@ export const SIZES: Record<Format, { width: number; height: number }> = {
 
 /**
  * Printed at the foot of every share image, where people can find us: the website, which
- * is live and ours (no social accounts were set up for a handle).
+ * has the recitation, the Katha and the full meaning.
  */
 export const HANDLE = "hukamnama.app";
 
@@ -136,25 +137,25 @@ function postParts(day: Day): Parts {
   };
 }
 
-const EXPLANATION_TEXT: Record<Meaning, { title: string; more: string }> = {
-  pa: { title: "ਵਿਆਖਿਆ", more: "ਪੂਰੀ ਵਿਆਖਿਆ" },
-  en: { title: "Meaning in English", more: "Full meaning" },
+const EXPLANATION_TEXT: Record<Meaning, { title: string; credit: string; more: string }> = {
+  pa: { title: "ਵਿਆਖਿਆ", credit: "", more: "ਪੂਰੀ ਵਿਆਖਿਆ" },
+  en: { title: "Meaning in English", credit: "Translation: ", more: "Full meaning" },
 };
 
 function explanationParts(day: Day, lang: Meaning, short: boolean): Parts {
   const verses = short ? featuredVerses(day.verses) : day.verses;
   const e = explanation(verses, lang);
   if (!e) throw new Error(`${day.date} has no ${lang} explanation`);
-  const { title, more } = EXPLANATION_TEXT[lang];
+  const { title, credit, more } = EXPLANATION_TEXT[lang];
   return {
     header: `<div class="title">${title}</div>
-      <div class="place">${esc(sourceName(e.source, lang))}</div>
+      <div class="place">${credit}${esc(sourceName(e.source, lang))}</div>
       <div class="divider">${toSvg(lotusDivider())}</div>`,
     // Alone, the Rahao's meaning needs the Rahao above it.
     body: `${short ? `<p class="gurbani line">${gurbaniHtml(shabadText(verses))}</p>` : ""}
       <p class="explanation${short ? " short" : ""}">${esc(e.text)}</p>
       ${short ? `<p class="label">${more}: ${HANDLE}</p>` : ""}`,
-    footer: footer(day),
+    footer: footer(day, lang),
     steps: fitSteps(short ? { ...EXPLANATION, max: 56, min: 18 } : EXPLANATION, {
       translation: false,
     }),
@@ -186,8 +187,12 @@ function lineParts(day: Day, opts: CardOptions): Parts {
   };
 }
 
-function footer(day: Day): string {
-  return `<div class="foot"><span>${esc(punjabiDate(day.date))}</span><span class="site">${HANDLE}</span><span>ਅੰਗ ${toGurmukhiDigits(day.shabad.ang)}</span></div>`;
+function footer(day: Day, lang: Meaning = "pa"): string {
+  const [date, ang] =
+    lang === "en"
+      ? [englishDate(day.date, "short"), `Ang ${day.shabad.ang}`]
+      : [punjabiDate(day.date), `ਅੰਗ ${toGurmukhiDigits(day.shabad.ang)}`];
+  return `<div class="foot"><span>${esc(date)}</span><span class="site">${HANDLE}</span><span>${ang}</span></div>`;
 }
 
 /** The card for one Day in one format, as a standalone HTML page. */

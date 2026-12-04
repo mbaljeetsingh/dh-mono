@@ -106,7 +106,13 @@ describe("layout", () => {
 
   it("explains the shabad in each language, naming whose words they are", () => {
     expect(cardHtml(day, "pa", { fonts })).toContain("ਪ੍ਰੋ. ਸਾਹਿਬ ਸਿੰਘ");
-    expect(cardHtml(day, "en", { fonts })).toContain("BaniDB");
+    expect(cardHtml(day, "en", { fonts })).toContain("Translation: BaniDB");
+  });
+
+  it("writes the date and Ang in English on the English card", () => {
+    const html = cardHtml(day, "en", { fonts });
+    expect(html).toContain("Tuesday, 1 Dec 2026");
+    expect(html).toContain("Ang 623");
   });
 
   it("explains only the Rahao on a long day, and says where the rest is", () => {
