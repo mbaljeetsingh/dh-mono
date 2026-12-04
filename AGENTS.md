@@ -7,8 +7,8 @@
 - **Don't rebuild what already works.** Gurdwara screens, live Kirtan, recordings and Gurbani search are done well elsewhere (live Kirtan and recordings are our own Kirtan Player, kp-mono). Hukamnama is for what nobody does yet: read-along with the Hukamnama's own audio, Katha you can follow line by line, an alert the moment it's published, and a WhatsApp Status image worth sharing.
 - **Keep it simple.** Four tabs (Today, Calendar, Vaak, Saved), one player above them. No sign-in in v1: everything a person saves stays on the phone.
 - **Light by default**, dark as one switch. Share images are always light. Now Playing always uses the dark palette.
-- **Ornament lives on share images only.** The "Darbar" frame (bel vine band, rosette corners, lotus divider; `packages/share-card/src/frame.ts`) is drawn on the WhatsApp Status and other share images, and in the Share sheet's preview of them. The web and the app show no border at all, just the Gurbani on the background. The frame's vine is drawn as whole tiles between the corners (never an SVG `<pattern>`), so all four sides match and nothing is cut off at the corners. All ornament is our own SVG, never stock art.
-- **Share images are drawn by Chromium, not Satori in the Worker.** Satori's Worker-capable build mis-shapes Gurmukhi (sihari, pairin), and the build that shapes it right can't load its HarfBuzz in a Worker. The test and samples are in `packages/share-card/README.md`. The PNGs are made in the morning GitHub Action (`tools/share-render`) and belong in R2 at `share/YYYY-MM-DD/{status,post,line}.png`.
+- **Ornament lives on share images only.** The "Darbar" frame (a thin amber rule, small rosette corners, lotus divider; `packages/share-card/src/frame.ts`) is drawn on the WhatsApp Status and other share images, and in the Share sheet's preview of them. The web and the app show no border at all, just the Gurbani on the background. The frame stays thin: the Gurbani needs the room. All ornament is our own SVG, never stock art.
+- **Share images are drawn by Chromium, not Satori in the Worker.** Satori's Worker-capable build mis-shapes Gurmukhi (sihari, pairin), and the build that shapes it right can't load its HarfBuzz in a Worker. The test is in `packages/share-card/README.md`. The PNGs are made in the morning GitHub Action (`tools/share-render`) and belong in R2 at `share/YYYY-MM-DD/{status,post,line}.png`.
 - **One file per day is the contract.** Every surface reads `Day` (`packages/core/src/day.ts`) and nothing else. Only the poll cron (`apps/web/crons/`) talks to BaniDB, except the app's Vaak tab, which fetches `/v2/random` itself until an API serves it.
 
 ## Layout
@@ -51,7 +51,8 @@ packages/
   share-card/       @dh/share-card: the share images' layout (HTML), Darbar frame (SVG builders) and auto-fit
 tools/
   aligner/          Python read-along job (uv), run by GitHub Actions; see its README
-  share-render/     renders a Day's share images to PNG with Chromium, in the morning align run
+  share-render/     renders a Day's share images to PNG with Chromium, in the morning align run,
+                    and posts today's to Instagram and Facebook through Buffer (post-social.ts)
 ```
 
 Rules that come with it:
@@ -129,13 +130,14 @@ The poll and the archive merge an upload only when its `url` and `lastModified` 
 
 **Secrets.** All optional in `env.ts`; without one its feature logs that it is off. Set with `void secret put NAME`; never commit them.
 
-| Where          | Name                                                | For                                                                    |
-| -------------- | --------------------------------------------------- | ---------------------------------------------------------------------- |
-| Void (web app) | `ALIGNER_TOKEN`                                     | accepting align.yml's uploads (otherwise 503)                          |
-| Void           | `GITHUB_DISPATCH_TOKEN`, `GITHUB_REPOSITORY`        | starting align.yml: fine-grained token, Actions: write on `owner/name` |
-| Void           | `PUSH_DRY_RUN`                                      | defaults to on (log, don't send); set `false` in production            |
-| Void           | `EXPO_ACCESS_TOKEN`                                 | only if Expo's enhanced push security is on                            |
-| GitHub Actions | secret `DH_ALIGNER_TOKEN`, variable `DH_WEB_ORIGIN` | align.yml's upload (same value as `ALIGNER_TOKEN`; the site's origin)  |
+| Where          | Name                                                | For                                                                           |
+| -------------- | --------------------------------------------------- | ----------------------------------------------------------------------------- |
+| Void (web app) | `ALIGNER_TOKEN`                                     | accepting align.yml's uploads (otherwise 503)                                 |
+| Void           | `GITHUB_DISPATCH_TOKEN`, `GITHUB_REPOSITORY`        | starting align.yml: fine-grained token, Actions: write on `owner/name`        |
+| Void           | `PUSH_DRY_RUN`                                      | defaults to on (log, don't send); set `false` in production                   |
+| Void           | `EXPO_ACCESS_TOKEN`                                 | only if Expo's enhanced push security is on                                   |
+| GitHub Actions | secret `DH_ALIGNER_TOKEN`, variable `DH_WEB_ORIGIN` | align.yml's upload (same value as `ALIGNER_TOKEN`; the site's origin)         |
+| GitHub Actions | secret `BUFFER_API_KEY`                             | posting the day's image to Instagram and Facebook (a Buffer key lasts a year) |
 
 **Locally** (`apps/web`): `pnpm exec void db migrate` once, then `pnpm dev`. Crons run through the printed `/__void/scheduled` curl (`"cron":"*/2 22,23,0,1 * * *"` for the poll, `"*/15 * * * *"` for alerts). Void 1.12 gives a framework-mode (TanStack Start) dev server no queue producer binding, so a local send logs `push queue unbound … not queued: [messages]` instead; POST those messages to `/__void/queue` (`"queue":"push"`) to run the consumer. Deploy binds the queue normally. Put `ALIGNER_TOKEN=…` in `apps/web/.env` to try uploads.
 
@@ -164,7 +166,7 @@ Sangrand, Masya, Puranmashi, Gurpurabs, Bhagat Sahiban and historical days come 
 - `packages/tokens/colors.ts`, `tokens-native.css`: `vp run @dh/tokens#generate` after editing `tokens.css`. When kp-mono's palette changes, copy its `tokens.css` and regenerate.
 - `packages/core/fixtures/*`: recorded API responses and probe output. `day-*.json` comes from `scripts/make-fixture.ts`.
 - `packages/core/jantri/*.json`: copied from SGPC's Jantri; fix a date only against the PDF.
-- `packages/tokens/brand/logo-badge.svg`: the brand mark, ਹ across an open book (two leaves of the Ang); kp-mono's is ਕ in a play button, and the two share only the palette and the gold line. The letter is Mukta Mahee Bold's outline, unaltered; only its top line is split off in gold. `apps/web/public/brand/` holds copies for the site.
+- `packages/tokens/brand/logo-badge.svg`: the brand mark, ਹ across an open book (two leaves of the Ang); kp-mono's is ਕ in a play button, and the two share only the palette and the gold line. The letter is Mukta Mahee Bold's outline, unaltered; only its top line is split off in gold. `apps/web/public/brand/` holds copies for the site. `social-avatar.svg` is the same mark at 78% on a square, for profile pictures cropped to a circle; its `.png` is the 1080 px render.
 
 <!--VITE PLUS START-->
 

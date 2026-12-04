@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 
 import { AngPage } from "@/components/ang-page";
 import { AngSkeleton } from "@/components/ang-skeleton";
+import { FollowUs } from "@/components/follow-us";
 import { GetTheApp } from "@/components/get-the-app";
 import { LineSheet } from "@/components/line-sheet";
 import { ListenPanel, MiniPlayer } from "@/components/listen";
@@ -129,6 +130,7 @@ export function DayView({ page, search }: { page: DayPage; search: DaySearch }) 
           <div className="order-last flex flex-col gap-4 border-t px-4 py-6 lg:order-none lg:border-0 lg:p-0 empty:hidden">
             <OnThisDay days={page.onThisDay} />
             <GetTheApp />
+            <FollowUs />
           </div>
         </aside>
       </div>

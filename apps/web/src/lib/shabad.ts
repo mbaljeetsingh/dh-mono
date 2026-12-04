@@ -1,31 +1,7 @@
 /** How a shabad's verses are set on the Ang page. */
-import type { Day, Verse } from "@dh/core";
+import { type Day, isHeading } from "@dh/core";
 
-/** Ends with a verse number such as ॥੧॥ or ॥੪॥੭॥੫੭॥: the close of a pada. */
-const PADA_END = /॥[੦-੯]+॥\s*$/;
-
-/**
- * Indexes of the Rahao verses: the verse marked ਰਹਾਉ and the lines of its pada before it
- * (back to the previous numbered close), all set heavier, as in the Saroop.
- */
-export function rahaoVerses(verses: readonly Pick<Verse, "gurmukhi">[]): Set<number> {
-  const out = new Set<number>();
-  verses.forEach((v, i) => {
-    if (!v.gurmukhi.includes("ਰਹਾਉ")) return;
-    out.add(i);
-    for (let j = i - 1; j >= 0; j--) {
-      const prev = verses[j]!.gurmukhi;
-      if (PADA_END.test(prev) || isHeading(prev)) break;
-      out.add(j);
-    }
-  });
-  return out;
-}
-
-/** The opening line that names the Raag and Mahalla, e.g. ਸੋਰਠਿ ਮਹਲਾ ੫ ॥ */
-export function isHeading(gurmukhi: string): boolean {
-  return /ਮਹਲਾ|ਮਃ/.test(gurmukhi) && !PADA_END.test(gurmukhi) && gurmukhi.split(" ").length <= 5;
-}
+export { isHeading, rahaoVerses } from "@dh/core";
 
 /** "Wed 2 Dec", "2 Dec", or with the year, "2 Dec 2025". Formatted in UTC as a plain date. */
 export function shortDate(date: string, weekday = false, year = false): string {

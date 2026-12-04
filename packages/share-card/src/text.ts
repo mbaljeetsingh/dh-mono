@@ -1,5 +1,5 @@
 /** The words on a card: what is drawn, cleaned so it shapes correctly. */
-import { type Day, type Verse, toGurmukhiDigits } from "@dh/core";
+import { type Day, isHeading, type Verse, toGurmukhiDigits } from "@dh/core";
 
 const NASAL = "ੰਂ";
 const VOWEL_SIGNS = "ਾਿੀੁੂੇੈੋੌ";
@@ -27,6 +27,9 @@ export function shabadText(verses: readonly Verse[]): string {
   return cleanGurmukhi(verses.map((v) => v.gurmukhi).join(" "));
 }
 
+/** The languages a shabad is explained in. */
+export type Meaning = "pa" | "en";
+
 /** Who a translation is by, as the card credits it. Unknown keys show as-is. */
 const SOURCE_NAMES: Record<string, { pa: string; en: string }> = {
   ss: { pa: "ਪ੍ਰੋ. ਸਾਹਿਬ ਸਿੰਘ", en: "Prof. Sahib Singh" },
@@ -36,7 +39,7 @@ const SOURCE_NAMES: Record<string, { pa: string; en: string }> = {
   bdb: { pa: "ਬਾਣੀਡੀਬੀ", en: "BaniDB" },
 };
 
-export function sourceName(key: string, lang: "pa" | "en"): string {
+export function sourceName(key: string, lang: Meaning): string {
   return SOURCE_NAMES[key]?.[lang] ?? key;
 }
 
@@ -56,11 +59,28 @@ export function viakhya(verses: readonly Verse[]): { text: string; source: strin
   return null;
 }
 
-/** The English translation as one paragraph, with its source (BaniDB's, usually). */
-export function english(verses: readonly Verse[]): { text: string; source: string } | null {
-  const parts = verses.flatMap((v) => (v.translations.en ? [v.translations.en] : []));
-  if (!parts.length) return null;
-  return { text: normalizeText(parts.map((p) => p.text).join(" ")), source: parts[0]!.source };
+/**
+ * What the verses mean, as one paragraph by one author: Prof. Sahib Singh in Punjabi, BaniDB in
+ * English. Headings are left out.
+ */
+export function explanation(
+  verses: readonly Verse[],
+  lang: Meaning,
+): { text: string; source: string } | null {
+  const all = verses.flatMap((v) => {
+    const t = v.translations[lang];
+    return t && !isHeading(v.gurmukhi) ? [t] : [];
+  });
+  const source = (all.find((t) => t.source === "ss") ?? all[0])?.source;
+  if (!source) return null;
+  const text = normalizeText(
+    all
+      .filter((t) => t.source === source)
+      .map((t) => t.text)
+      .join(" "),
+  );
+  // BaniDB's English ends a pada with its number and "Pause": ||1||Pause||
+  return { text: text.replace(/\s*\|\|(\s*(\d+|Pause)\s*\|\|)+/g, ""), source };
 }
 
 const MONTHS = [
@@ -84,6 +104,17 @@ export function punjabiDate(date: Day["date"]): string {
   const [y, m, d] = date.split("-").map(Number) as [number, number, number];
   const weekday = WEEKDAYS[new Date(Date.UTC(y, m - 1, d)).getUTCDay()]!;
   return `${weekday}, ${toGurmukhiDigits(d)} ${MONTHS[m - 1]} ${toGurmukhiDigits(y)}`;
+}
+
+/** "2026-12-01" → "Tuesday, 1 December 2026", or "1 Dec" where space is tight. */
+export function englishDate(date: Day["date"], month: "long" | "short" = "long"): string {
+  return new Date(`${date}T00:00:00Z`).toLocaleDateString("en-GB", {
+    weekday: "long",
+    day: "numeric",
+    month,
+    year: "numeric",
+    timeZone: "UTC",
+  });
 }
 
 /** 83.4 → "1:23". */
