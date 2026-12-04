@@ -139,6 +139,7 @@ The poll and the archive merge an upload only when its `url` and `lastModified` 
 | Void           | `EXPO_ACCESS_TOKEN`                                 | only if Expo's enhanced push security is on                                   |
 | GitHub Actions | secret `DH_ALIGNER_TOKEN`, variable `DH_WEB_ORIGIN` | align.yml's upload (same value as `ALIGNER_TOKEN`; the site's origin)         |
 | GitHub Actions | secret `BUFFER_API_KEY`                             | posting the day's image to Instagram and Facebook (a Buffer key lasts a year) |
+| EAS            | file `GOOGLE_SERVICES_JSON`                         | push alerts on Android (Firebase's `google-services.json`, gitignored)        |
 
 **Locally** (`apps/web`): `pnpm exec void db migrate` once, then `pnpm dev`. Crons run through the printed `/__void/scheduled` curl (`"cron":"*/2 22,23,0,1 * * *"` for the poll, `"*/15 * * * *"` for alerts). Void 1.12 gives a framework-mode (TanStack Start) dev server no queue producer binding, so a local send logs `push queue unbound … not queued: [messages]` instead; POST those messages to `/__void/queue` (`"queue":"push"`) to run the consumer. Deploy binds the queue normally. Put `ALIGNER_TOKEN=…` in `apps/web/.env` to try uploads.
 
