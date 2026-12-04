@@ -38,15 +38,20 @@ Notifications.setNotificationHandler({
 });
 
 export function useAlertPrefs(): [AlertPrefs, (patch: Partial<AlertPrefs>) => void] {
-  const [raw, setRaw] = useMMKVString(PREFS_KEY, mmkv);
-  const prefs = parseAlertPrefs(raw);
-  return [prefs, (patch) => setRaw(JSON.stringify({ ...prefs, ...patch }))];
+  const [raw] = useMMKVString(PREFS_KEY, mmkv);
+  return [parseAlertPrefs(raw), writePrefs];
+}
+
+/** Onto the choices as they are now: turning alerts on can finish long after the tap. */
+function writePrefs(patch: Partial<AlertPrefs>) {
+  const prefs = parseAlertPrefs(mmkv.getString(PREFS_KEY));
+  mmkv.set(PREFS_KEY, JSON.stringify({ ...prefs, ...patch }));
 }
 
 export type EnableResult = "on" | "denied" | "no-token";
 
-/** Apple, Google or Expo may never answer, and turning alerts on mustn't wait for ever. */
-const TOKEN_WAIT_MS = 15_000;
+/** Apple, Google, Expo or our server may never answer, and nothing here may wait for ever. */
+const WAIT_MS = 15_000;
 
 /**
  * What alerts need before they can be turned on: permission (the system prompt, the first
@@ -68,7 +73,7 @@ export async function enableAlerts(): Promise<EnableResult> {
     const token = await Promise.race([
       pushToken(),
       new Promise<string | undefined>((resolve) =>
-        setTimeout(() => resolve(mmkv.getString(TOKEN_KEY)), TOKEN_WAIT_MS),
+        setTimeout(() => resolve(mmkv.getString(TOKEN_KEY)), WAIT_MS),
       ),
     ]);
     return token ? "on" : "no-token";
@@ -109,7 +114,12 @@ async function sync(): Promise<SyncResult> {
   const token = mmkv.getString(TOKEN_KEY);
   if (!token) return "unchanged";
   return syncAlerts({
-    fetch: (...args) => fetch(...args),
+    fetch: (url, init) => {
+      // Android sets no time limit of its own, and a stalled request would hold up every later one.
+      const abort = new AbortController();
+      const timer = setTimeout(() => abort.abort(), WAIT_MS);
+      return fetch(url, { ...init, signal: abort.signal }).finally(() => clearTimeout(timer));
+    },
     origin: apiOrigin(),
     prefs: parseAlertPrefs(mmkv.getString(PREFS_KEY)),
     device: {

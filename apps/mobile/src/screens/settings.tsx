@@ -205,6 +205,9 @@ const PROBLEM: Record<Exclude<EnableResult, "on">, string> = {
     "This phone couldn't get a push address. On a simulator or a local build that's expected; on an installed app, check the connection, then close and reopen the app and try again.",
 };
 
+/** Outside the component: a tap still counts after Settings is closed and opened again. */
+let latestTap = 0;
+
 /** Blueprint screen 3's choices: when the daily alert comes, and whether Katha gets one. */
 function AlertsSection() {
   const [prefs, update] = useAlertPrefs();
@@ -213,21 +216,21 @@ function AlertsSection() {
   // The switch moves when tapped; the choice is saved once the phone can receive alerts. Only
   // the latest tap counts.
   const [turningOn, setTurningOn] = useState(false);
-  const taps = useRef(0);
 
   const toggle = async (on: boolean) => {
-    const tap = ++taps.current;
+    const tap = ++latestTap;
     setProblem(null);
     setTurningOn(on);
     if (!on) return update({ enabled: false });
     const result = await enableAlerts();
-    if (tap !== taps.current) return;
+    if (tap !== latestTap) return;
     setTurningOn(false);
     if (result !== "on") return setProblem(PROBLEM[result]);
     update({ enabled: true });
-    await syncNow().catch(() =>
-      setProblem("Couldn't reach hukamnama.app. It will try again next time the app opens."),
-    );
+    await syncNow().catch(() => {
+      if (tap === latestTap)
+        setProblem("Couldn't reach hukamnama.app. It will try again next time the app opens.");
+    });
   };
 
   return (
@@ -239,7 +242,9 @@ function AlertsSection() {
             ? prefs.mode === "published"
               ? "As soon as it's published at Darbar Sahib"
               : `Every day at ${formatTime(prefs.time)}, your time`
-            : "Off"
+            : turningOn
+              ? "Turning on…"
+              : "Off"
         }
         checked={prefs.enabled || turningOn}
         onChange={(on) => void toggle(on)}
