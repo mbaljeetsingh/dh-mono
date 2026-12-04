@@ -2,14 +2,18 @@
 import { dayImage, shareContent, SITE, type Day, type DaySearch } from "@dh/core";
 import { requireOptionalNativeModule } from "expo";
 import { File, Paths } from "expo-file-system";
-import { Share } from "react-native";
+import { Platform, Share } from "react-native";
 
 import { apiOrigin } from "./use-day";
 
 /** One line or moment of a day as text; `search` is what the link opens at. */
 export function share(day: Day, search?: DaySearch, verse?: number) {
+  void Share.share({ message: messageOf(day, search, verse) });
+}
+
+function messageOf(day: Day, search?: DaySearch, verse?: number): string {
   const { text, url } = shareContent(day, search, verse);
-  void Share.share({ message: `${text}\n\n${url}` });
+  return `${text}\n\n${url}`;
 }
 
 /** A slower download than this gives way to sharing the text and link. */
@@ -17,7 +21,7 @@ const WAIT_MS = 4000;
 
 let sharing = false;
 
-/** A whole day, as its image; as text and a link when there is no image to be had. */
+/** A whole day: its image with the text and link, or those alone when there is no image to be had. */
 export async function shareDay(day: Day) {
   // A second tap while the image downloads would open a second sheet.
   if (sharing) return;
@@ -25,8 +29,17 @@ export async function shareDay(day: Day) {
   try {
     const uri = await downloadImage(day.date);
     if (!uri) return share(day);
+    const text = messageOf(day);
+    if (Platform.OS === "ios") {
+      // Not awaited: React Native doesn't always say when the sheet closes, and Share would stay off.
+      Share.share({ url: uri, message: text }).catch(() => {});
+      return;
+    }
+    // React Native can't share a file on Android. `text` is our patch (patches/expo-sharing); a
+    // build from before it shares the image alone. The patch also drops the module's `publication`
+    // config, without which Android would link Expo's prebuilt library and skip the change.
     const { shareAsync } = await import("expo-sharing");
-    await shareAsync(uri, { mimeType: "image/png", UTI: "public.png" });
+    await shareAsync(uri, { mimeType: "image/png", text });
   } catch {
     // The sheet couldn't open: nothing to do.
   } finally {

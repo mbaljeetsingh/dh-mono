@@ -44,3 +44,5 @@ catalog:
 catalogMode: prefer
 overrides:
   vite@*: "catalog:"
+patchedDependencies:
+  expo-sharing@58.0.24: patches/expo-sharing@58.0.24.patch
