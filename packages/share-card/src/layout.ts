@@ -148,7 +148,7 @@ function explanationParts(day: Day, lang: Meaning, short: boolean): Parts {
   if (!e) throw new Error(`${day.date} has no ${lang} explanation`);
   const { title, more } = EXPLANATION_TEXT[lang];
   return {
-    // The English is credited in the post's caption instead (tools/share-render/caption.ts).
+    // The English isn't credited in posts (the owner's choice); the site they link to names it.
     header: `<div class="title">${title}</div>
       ${lang === "pa" ? `<div class="place">${esc(sourceName(e.source, lang))}</div>` : ""}
       <div class="divider">${toSvg(lotusDivider())}</div>`,

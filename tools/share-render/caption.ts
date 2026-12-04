@@ -1,6 +1,6 @@
 /** The words posted with the day's image on Instagram and Facebook. */
 import { type Day, featuredVerses } from "@dh/core";
-import { englishDate, explanation, sourceName } from "@dh/share-card";
+import { englishDate, explanation } from "@dh/share-card";
 
 export type Service = "instagram" | "facebook";
 
@@ -21,7 +21,7 @@ export function caption(day: Day, service: Service): string {
     captionTitle(day),
     "",
     ...verses.map((v) => v.gurmukhi),
-    ...(en ? [`${en.text} (${sourceName(en.source, "en")})`] : []),
+    ...(en ? [en.text] : []),
     "",
     `Read along with the recitation and Katha: ${where}`,
     "#hukamnama #darbarsahib #gurbani #waheguru",

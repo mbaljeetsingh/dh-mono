@@ -14,7 +14,7 @@ it("gives the date, the Ang, and the whole Rahao with its credited translation",
   const [first, second] = [day.verses[5]!, day.verses[6]!];
   expect(second.gurmukhi).toContain("ਰਹਾਉ");
   expect(text).toContain(
-    `\n\n${first.gurmukhi}\n${second.gurmukhi}\n${first.translations.en!.text} ${second.translations.en!.text.replace(/ \|\|.*/, "")} (BaniDB)\n\n`,
+    `\n\n${first.gurmukhi}\n${second.gurmukhi}\n${first.translations.en!.text} ${second.translations.en!.text.replace(/ \|\|.*/, "")}\n\n`,
   );
 });
 
