@@ -23,11 +23,11 @@ export function useSaved() {
 
   return {
     items,
-    isDaySaved: (day: Day, vaak = false) => isSaved(items, dayKey(day, vaak)),
+    isDaySaved: (day: Day, random = false) => isSaved(items, dayKey(day, random)),
     isLineSaved: (day: Day, verse: number) => isSaved(items, lineKey(day, verse)),
-    toggleDay: (day: Day, vaak = false) => write(toggleDay(items, day, new Date(), vaak)),
-    toggleLine: (day: Day, verse: number, vaak = false) =>
-      write(toggleLine(items, day, verse, new Date(), vaak)),
+    toggleDay: (day: Day, random = false) => write(toggleDay(items, day, new Date(), random)),
+    toggleLine: (day: Day, verse: number, random = false) =>
+      write(toggleLine(items, day, verse, new Date(), random)),
     setNote: (key: string, note: string) => write(setNote(items, key, note)),
     remove: (key: string) => write(items.filter((i) => i.key !== key)),
   };

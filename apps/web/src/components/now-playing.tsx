@@ -1,17 +1,16 @@
 import { Dialog } from "@base-ui/react/dialog";
-import type { Day } from "@dh/core";
-import { ChevronDown, ListOrdered, Share2 } from "lucide-react";
+import { type Day, shareContent } from "@dh/core";
+import { Link } from "@tanstack/react-router";
+import { ChevronDown, ChevronRight, ListOrdered } from "lucide-react";
 
 import { Gurbani } from "@/components/ang-page";
 import { Transport } from "@/components/listen";
 import { SeekBar } from "@/components/seek-bar";
-import { ShareMenu } from "@/components/share-menu";
+import { ShareButton } from "@/components/share-button";
 import { Button } from "@/components/ui/button";
 import { Popover, PopoverContent, PopoverTitle, PopoverTrigger } from "@/components/ui/popover";
-import { dayUrl } from "@/lib/deep-link";
 import { getPlayerState, litVerse, player, usePlayer } from "@/lib/player";
 import { longDate, rahaoVerses } from "@/lib/shabad";
-import { lineShare } from "@/lib/share";
 import { chapterAt, formatTime, timingIndexAt } from "@/lib/timeline";
 import { useSettings } from "@/lib/use-settings";
 import { cn } from "@/lib/utils";
@@ -51,7 +50,15 @@ export function NowPlaying({
               <ChevronDown className="size-5" />
             </Dialog.Close>
             <Dialog.Title className="min-w-0 flex-1 truncate text-center text-sm font-medium text-muted-foreground">
-              {kind === "katha" ? "Katha" : "Hukamnama"} · {day.place.name}
+              {/* Opens the page of the day that is playing. */}
+              <Dialog.Close
+                nativeButton={false}
+                render={<Link to="/$date" params={{ date: trackDate ?? day.date }} />}
+                className="inline-flex items-center gap-1 hover:text-foreground"
+              >
+                {kind === "katha" ? "Katha" : "Hukamnama"} · {longDate(trackDate ?? day.date)}
+                <ChevronRight className="size-4" />
+              </Dialog.Close>
             </Dialog.Title>
             {here ? <MomentShare day={day} /> : <span className="size-9" />}
           </header>
@@ -192,9 +199,9 @@ function Dim({ day, stop }: { day: Day; stop: Stop | null }) {
  * their times, in a popover: for jumping, kept out of the way of listening.
  */
 function StopList({ day, kind }: { day: Day; kind: "recitation" | "katha" }) {
-  const stops = usePlayer(
-    (s): readonly Stop[] => (kind === "recitation" ? s.track?.lines : s.track?.chapters) ?? [],
-  );
+  // `?? []` outside the selector: a new array from inside it on every read loops forever.
+  const stops: readonly Stop[] =
+    usePlayer((s) => (kind === "recitation" ? s.track?.lines : s.track?.chapters)) ?? [];
   const index = usePlayer((s) => stopIndex(s, kind));
   if (!stops.length) return null;
   const items =
@@ -258,32 +265,16 @@ function StopList({ day, kind }: { day: Day; kind: "recitation" | "katha" }) {
 
 /** Share this moment: the line playing, with a link that cues the audio at this second. */
 function MomentShare({ day }: { day: Day }) {
-  const settings = useSettings();
   const kind = usePlayer((s) => s.track?.kind);
   const verse = usePlayer((s) => litVerse(s, day.date));
-  const at = usePlayer((s) => Math.floor(s.position));
-  const search = { t: at, ...(kind === "katha" ? { audio: "katha" as const } : {}) };
-  const url = dayUrl(day.date, search);
-  const content =
-    verse !== null
-      ? { ...lineShare(day, verse, settings, url) }
-      : {
-          title: `Hukamnama, ${longDate(day.date)}`,
-          text: `Hukamnama, ${longDate(day.date)} · ${day.place.name}`,
-          url,
-        };
+  const t = usePlayer((s) => Math.floor(s.position));
+  const audio = kind === "katha" ? kind : undefined;
   return (
-    <ShareMenu
-      title="Share this moment"
-      className="dark"
-      content={content}
-      moment={null}
-      image={{ day, verse: verse ?? undefined, format: "line", at }}
-      trigger={
-        <Button variant="ghost" size="icon" aria-label="Share this moment">
-          <Share2 className="size-5" />
-        </Button>
-      }
+    <ShareButton
+      variant="ghost"
+      size="icon"
+      content={shareContent(day, { t, audio }, verse ?? undefined)}
+      label="Share this moment"
     />
   );
 }

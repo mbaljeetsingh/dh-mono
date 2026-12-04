@@ -14,7 +14,7 @@ const c = palettes.dark;
 
 export function ShabadStage({ day }: { day: Day }) {
   const verse = usePlayer((s) => s.verse);
-  const lines = usePlayer((s) => s.track?.audio.lines ?? []);
+  const lines = usePlayer((s) => s.track?.audio.lines) ?? [];
   const scroll = useRef<ComponentRef<typeof ScrollView>>(null);
   const ys = useRef(new Map<number, number>());
 

@@ -1,22 +1,28 @@
-import { Moon, Sun } from "lucide-react";
+import { Monitor, Moon, Sun } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
-import { updateSettings } from "@/lib/use-settings";
+import type { Appearance } from "@/lib/settings";
+import { updateSettings, useSettings } from "@/lib/use-settings";
 
-/**
- * Light by default; dark is this one switch, the only place appearance is set. It flips
- * whatever is showing now (an older "Follow system" choice becomes the opposite of the
- * system).
- */
+/** The same three as the app's Appearance setting, in the order the button steps through. */
+const CHOICES = {
+  light: { label: "Light", icon: Sun, next: "dark" },
+  dark: { label: "Dark", icon: Moon, next: "system" },
+  system: { label: "System", icon: Monitor, next: "light" },
+} as const satisfies Record<Appearance, { label: string; icon: typeof Sun; next: Appearance }>;
+
+/** Light by default. The icon is the choice in use; a tap moves to the next. */
 export function ThemeToggle() {
-  function toggle() {
-    const dark = document.documentElement.classList.contains("dark");
-    updateSettings({ appearance: dark ? "light" : "dark" });
-  }
+  const { label, icon: Icon, next } = CHOICES[useSettings().appearance];
   return (
-    <Button variant="ghost" size="icon" onClick={toggle} aria-label="Switch light or dark">
-      <Sun className="hidden dark:block" />
-      <Moon className="dark:hidden" />
+    <Button
+      variant="ghost"
+      size="icon"
+      onClick={() => updateSettings({ appearance: next })}
+      aria-label={`Theme: ${label}`}
+      title={`Theme: ${label}`}
+    >
+      <Icon />
     </Button>
   );
 }

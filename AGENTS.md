@@ -5,11 +5,11 @@
 ## Principles
 
 - **Don't rebuild what already works.** Gurdwara screens, live Kirtan, recordings and Gurbani search are done well elsewhere (live Kirtan and recordings are our own Kirtan Player, kp-mono). Hukamnama is for what nobody does yet: read-along with the Hukamnama's own audio, Katha you can follow line by line, an alert the moment it's published, and a WhatsApp Status image worth sharing.
-- **Keep it simple.** Four tabs (Today, Calendar, Vaak, Saved), one player above them. No sign-in in v1: everything a person saves stays on the phone.
-- **Light by default**, dark as one switch. Share images are always light. Now Playing always uses the dark palette.
-- **Ornament lives on share images only.** The "Darbar" frame (a thin amber rule, small rosette corners, lotus divider; `packages/share-card/src/frame.ts`) is drawn on the WhatsApp Status and other share images, and in the Share sheet's preview of them. The web and the app show no border at all, just the Gurbani on the background. The frame stays thin: the Gurbani needs the room. All ornament is our own SVG, never stock art.
+- **Keep it simple.** Four tabs (Today, Calendar, Random, Saved), one player above them. No sign-in in v1: everything a person saves stays on the phone.
+- **Light by default**, with Dark and System to choose. Share images are always light. Now Playing always uses the dark palette.
+- **Ornament lives on share images only.** The "Darbar" frame (a thin amber rule, small rosette corners, lotus divider; `packages/share-card/src/frame.ts`) is drawn on the WhatsApp Status and other share images. The web and the app show no border at all, just the Gurbani on the background. The frame stays thin: the Gurbani needs the room. All ornament is our own SVG, never stock art.
 - **Share images are drawn by Chromium, not Satori in the Worker.** Satori's Worker-capable build mis-shapes Gurmukhi (sihari, pairin), and the build that shapes it right can't load its HarfBuzz in a Worker. The test is in `packages/share-card/README.md`. The PNGs are made in the morning GitHub Action (`tools/share-render`) and belong in R2 at `share/YYYY-MM-DD/{status,post,line}.png`.
-- **One file per day is the contract.** Every surface reads `Day` (`packages/core/src/day.ts`) and nothing else. Only the poll cron (`apps/web/crons/`) talks to BaniDB, except the app's Vaak tab, which fetches `/v2/random` itself until an API serves it.
+- **One file per day is the contract.** Every surface reads `Day` (`packages/core/src/day.ts`) and nothing else. Only the poll cron (`apps/web/crons/`) talks to BaniDB, except the app's Random tab, which fetches `/v2/random` itself until an API serves it.
 
 ## Layout
 
@@ -25,7 +25,7 @@ apps/
                       and `checkRecordings`, the HEAD of SGPC's files (no CORS, so not from the browser)
     src/lib/          the page's rules, each with its test: player.ts (one <audio>, Media Session),
                       settings.ts (localStorage → attributes on <html>), recording.ts (play/light gate),
-                      timeline.ts, deep-link.ts (`?t=`, `?line=`, `audio=katha`), share.ts, share-image.ts
+                      timeline.ts, deep-link.ts (`?t=`, `?line=`, `audio=katha`)
     src/poll-hukamnama.ts  the poll's logic and its tests, kept out of crons/ (every file there is a job)
     src/pipeline/     timings merge, aligner trigger, alert timing, Expo sending, device API (tested)
     crons/            scheduled jobs, thin wrappers over src/: the morning poll, the 15-minute alerts,
@@ -40,7 +40,7 @@ apps/
     src/screens/      screen bodies the routes render; private parts colocated
     src/components/   reusable UI (mini player, lit-line wash); React Native Reusables copies in components/ui/
     src/audio/        the one player: expo-audio driver and the store instance, outside every screen
-    src/hooks/        theme, reading settings, which Day, saved items, Vaak, share menu
+    src/hooks/        theme, reading settings, which Day, saved items, share
     src/utils/        plain TypeScript, tested with `vp test` (no React Native imports): player store, days (fetched from /api/days, kept in MMKV), timeline, calendar, saved
     scripts/          serve-audio.ts: local copies of a day's audio for testing read-along after SGPC moves on
     src/global.css    NativeWind's theme: imports @dh/tokens/tokens-native.css
@@ -140,6 +140,10 @@ The poll and the archive merge an upload only when its `url` and `lastModified` 
 | GitHub Actions | secret `BUFFER_API_KEY`                             | posting the day's image to Instagram and Facebook (a Buffer key lasts a year) |
 
 **Locally** (`apps/web`): `pnpm exec void db migrate` once, then `pnpm dev`. Crons run through the printed `/__void/scheduled` curl (`"cron":"*/2 22,23,0,1 * * *"` for the poll, `"*/15 * * * *"` for alerts). Void 1.12 gives a framework-mode (TanStack Start) dev server no queue producer binding, so a local send logs `push queue unbound … not queued: [messages]` instead; POST those messages to `/__void/queue` (`"queue":"push"`) to run the consumer. Deploy binds the queue normally. Put `ALIGNER_TOKEN=…` in `apps/web/.env` to try uploads.
+
+## Looking alike
+
+The website and the app are one product: the same Lucide icons (`lucide-react`, `lucide-react-native`; the tab bar uses the system's), the same play buttons, and the same share text, links and Follow icons from `@dh/core` (`share.ts`, `socials.ts`). Share is one tap to the system share sheet, with no menu. Change one, change the other.
 
 ## Deploying
 

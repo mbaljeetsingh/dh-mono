@@ -1,9 +1,9 @@
-import type { Day } from "@dh/core";
-import { Copy, Play, Share2 } from "lucide-react";
+import { type Day, shareContent } from "@dh/core";
+import { Play } from "lucide-react";
 
 import { Gurbani } from "@/components/ang-page";
 import { playRecording } from "@/components/listen";
-import { copy, ShareMenu, useFlash } from "@/components/share-menu";
+import { ShareButton } from "@/components/share-button";
 import { Button } from "@/components/ui/button";
 import {
   Sheet,
@@ -13,13 +13,10 @@ import {
   SheetHeader,
   SheetTitle,
 } from "@/components/ui/sheet";
-import { dayUrl } from "@/lib/deep-link";
 import { rahaoVerses } from "@/lib/shabad";
-import { lineShare, withLink } from "@/lib/share";
 import { translatorName } from "@/lib/sources";
 import { explanationsOf, formatTime, readingsOf } from "@/lib/timeline";
 import type { Recording, Recordings } from "@/lib/use-recordings";
-import { useSettings } from "@/lib/use-settings";
 
 const TRANSLATIONS = [
   { key: "en", label: "English", lang: "en" },
@@ -39,7 +36,7 @@ const TRANSLITERATIONS = [
 
 /**
  * Everything about one line: every translation and transliteration with its source, where
- * it is read and where the Katha explains it, and in the footer Play, Copy and Share.
+ * it is read and where the Katha explains it, and in the footer Play and Share.
  */
 export function LineSheet({
   day,
@@ -81,8 +78,6 @@ function LineBody({
     onPlay();
   }
   const verse = day.verses[index]!;
-  const settings = useSettings();
-  const [flash, setFlash] = useFlash();
   const recitation = recordings.recitation;
   const katha = recordings.katha;
   // Timestamps only when they belong to the files up now: they are also links into them.
@@ -94,7 +89,6 @@ function LineBody({
     katha?.state === "timed" && katha.audio.chapters
       ? explanationsOf(katha.audio.chapters, index)
       : [];
-  const share = lineShare(day, index, settings, dayUrl(day.date, { line: index + 1 }));
 
   return (
     <>
@@ -167,25 +161,13 @@ function LineBody({
             <span className="tabular-nums opacity-70">{formatTime(explained[0])}</span>
           </Button>
         )}
-        <Button
+        <ShareButton
           variant="outline"
-          onClick={async () => setFlash((await copy(withLink(share))) ? "copy" : "failed")}
+          content={shareContent(day, { line: index + 1 }, index)}
+          label="Share line"
         >
-          <Copy /> {flash === "copy" ? "Copied" : "Copy"}
-        </Button>
-        <ShareMenu
-          title="Share line"
-          content={share}
-          image={{ day, verse: index, format: "line" }}
-          trigger={
-            <Button variant="outline">
-              <Share2 /> Share line
-            </Button>
-          }
-        />
-        <p role="status" className="sr-only">
-          {flash === "copy" ? "Copied" : flash === "failed" ? "Couldn't copy" : ""}
-        </p>
+          Share
+        </ShareButton>
       </div>
     </>
   );

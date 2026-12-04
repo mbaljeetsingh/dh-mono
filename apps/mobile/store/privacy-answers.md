@@ -22,7 +22,7 @@ Settings, saved lines and fetched days live on the device only (MMKV). On-device
 data is not "collected" in either store's sense.
 
 Other traffic, none of it carrying personal data: audio from sgpc.net, days from
-hukamnama.app, a random shabad from api.banidb.com (Vaak, `src/utils/vaak.ts`).
+hukamnama.app, a random shabad from api.banidb.com (Random, `src/utils/random-shabad.ts`).
 
 **Not collected — do not declare:** accounts, email, name, analytics or usage
 data (no analytics SDK), crash or diagnostics data (no Sentry), location

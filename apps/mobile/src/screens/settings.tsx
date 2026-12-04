@@ -6,14 +6,15 @@
  */
 import { SOCIALS } from "@dh/core";
 import { Stack } from "expo-router";
+import { RotateCcw } from "lucide-react-native";
 import { useRef, useState } from "react";
 import { Linking, Pressable, ScrollView, Text, TextInput, View } from "react-native";
 import { useMMKVString } from "react-native-mmkv";
+import Svg, { Path } from "react-native-svg";
 
 import { DEV_AUDIO_BASE_KEY } from "@/audio/player";
 
 import { VerseWords } from "@/components/gurbani";
-import { Icon } from "@/components/icon";
 import { Segmented } from "@/components/segmented";
 import { Switch } from "@/components/ui/switch";
 import { enableAlerts, syncNow, useAlertPrefs, type EnableResult } from "@/hooks/use-alerts";
@@ -84,12 +85,7 @@ export function Settings() {
               hitSlop={8}
               className={`flex-row items-center gap-1 px-1 ${isDefault ? "opacity-40" : ""}`}
             >
-              <Icon
-                sf="arrow.counterclockwise"
-                md="restart_alt"
-                size={16}
-                color={colors.mutedForeground}
-              />
+              <RotateCcw size={16} color={colors.mutedForeground} />
               <Text className="text-base text-muted-foreground">Reset</Text>
             </Pressable>
           ),
@@ -163,16 +159,27 @@ export function Settings() {
       </Section>
 
       <Section title="Follow">
-        {SOCIALS.map((s, i) => (
-          <Pressable
-            key={s.name}
-            accessibilityRole="link"
-            onPress={() => void Linking.openURL(s.url)}
-            className={`px-4 py-3 active:opacity-60 ${i > 0 ? "border-t border-border" : ""}`}
-          >
-            <Text className="text-base text-foreground">{s.name}</Text>
-          </Pressable>
-        ))}
+        <View className="flex-row gap-2 px-2 py-1.5">
+          {SOCIALS.map((s) => (
+            <Pressable
+              key={s.name}
+              accessibilityRole="link"
+              accessibilityLabel={s.name}
+              onPress={() => void Linking.openURL(s.url)}
+              className="size-11 items-center justify-center rounded-full active:bg-muted"
+            >
+              <Svg width={22} height={22} viewBox="0 0 24 24" fill="none">
+                <Path
+                  d={s.icon}
+                  stroke={colors.mutedForeground}
+                  strokeWidth={2}
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                />
+              </Svg>
+            </Pressable>
+          ))}
+        </View>
       </Section>
 
       {__DEV__ ? <DeveloperSection /> : null}

@@ -5,12 +5,12 @@
  */
 import type { Day } from "@dh/core";
 import { palettes } from "@dh/tokens/colors";
+import { ListOrdered, X } from "lucide-react-native";
 import { useState } from "react";
 import { Modal, Pressable, ScrollView, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { player, usePlayer } from "@/audio/player";
-import { Icon } from "@/components/icon";
 import { clock } from "@/utils/timeline";
 
 const c = palettes.dark;
@@ -20,9 +20,9 @@ type Stop = { start: number; verse?: number; label?: string };
 export function StopListButton({ day, katha }: { day: Day; katha: boolean }) {
   const [open, setOpen] = useState(false);
   const trusted = usePlayer((s) => s.trusted);
-  const stops = usePlayer(
-    (s): readonly Stop[] => (katha ? s.track?.audio.chapters : s.track?.audio.lines) ?? [],
-  );
+  // `?? []` outside the selector: a new array from inside it on every read loops forever.
+  const stops: readonly Stop[] =
+    usePlayer((s) => (katha ? s.track?.audio.chapters : s.track?.audio.lines)) ?? [];
   if (!trusted || !stops.length) return <View className="size-11" />;
   return (
     <>
@@ -32,7 +32,7 @@ export function StopListButton({ day, katha }: { day: Day; katha: boolean }) {
         hitSlop={10}
         className="size-11 items-center justify-center"
       >
-        <Icon sf="list.number" md="format_list_numbered" color={c.foreground} />
+        <ListOrdered size={22} color={c.foreground} />
       </Pressable>
       <Modal visible={open} transparent animationType="slide" onRequestClose={() => setOpen(false)}>
         <StopSheet day={day} katha={katha} stops={stops} onClose={() => setOpen(false)} />
@@ -71,7 +71,7 @@ function StopSheet({
             {katha ? "Jump to a chapter" : "Jump to a line"}
           </Text>
           <Pressable accessibilityLabel="Close" onPress={onClose} hitSlop={10}>
-            <Icon sf="xmark" md="close" color={c.mutedForeground} />
+            <X size={22} color={c.mutedForeground} />
           </Pressable>
         </View>
         <ScrollView contentContainerClassName="px-3 pb-4">

@@ -5,7 +5,7 @@
  * `apps/web/src/poll-hukamnama.ts`: the morning poll writes today, the archive writes past
  * days, and both fold in timings uploaded later, so a day's file changes after the day is
  * over. The app, the web pages, push notifications and share images read this shape and
- * nothing else; only those two writers (and the app's Vaak tab) talk to BaniDB.
+ * nothing else; only those two writers (and the app's Random tab) talk to BaniDB.
  *
  * Bump `version` on any breaking change: installed apps keep reading old files
  * from the cache for a long time.

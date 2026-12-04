@@ -91,6 +91,7 @@ export default function RootLayout() {
             presentation: "fullScreenModal",
             headerShown: false,
             animation: "slide_from_bottom",
+            statusBarStyle: "light",
             contentStyle: { backgroundColor: "#121720" },
           }}
         />

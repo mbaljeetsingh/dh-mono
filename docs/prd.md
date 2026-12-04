@@ -45,23 +45,23 @@ These are left out on purpose. The rule (from `AGENTS.md`): don't rebuild what a
 
 Status as of 3 Dec 2026: **built** means in the code on `main`; **in progress** means uncommitted work; **not built** means nothing in the code yet.
 
-| Feature                             | Done means                                                                                                                                                                      | Status                                                                                                                                                           |
-| ----------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Today's Hukamnama                   | The day's shabad from BaniDB, Gurmukhi with English and Punjabi translations, transliteration, Ang, Raag and writer; each translation names its source                          | Built, web and mobile                                                                                                                                            |
-| Reading settings                    | English and Punjabi translation, Hindi and English transliteration, shabad info, larivaar, visraam marks and text size; Lines or Page layout; light by default, one Dark switch | Built, web and mobile                                                                                                                                            |
-| Recitation and Katha playback       | Streams SGPC's dated file for the day; plays in the background and on the lock screen (expo-audio; Media Session on web); one player above the tabs                             | Built                                                                                                                                                            |
-| Read-along (recitation)             | The current line lit as it is read, only when the file's `lastModified` matches the timings (`timingsMatch`)                                                                    | Built; aligner runs end to end (27 Oct 2026 recitation timings merged)                                                                                           |
-| Katha chapters and "now explaining" | The line the Giani is explaining, and the chapter list                                                                                                                          | Built in both apps (the blueprint had this as v1.1)                                                                                                              |
-| Push alerts                         | "Today's Hukamnama is here" (the Rahao line as the body) when published, or at the reader's time in 15-minute steps; "Katha is ready" if asked for; tapping opens the day       | Server built and deployed (pushes are a dry run). Mobile sign-up in progress                                                                                     |
-| WhatsApp Status image               | Status 9:16, Post 4:5 and Line 1:1 PNGs, Darbar frame, always light, offered in the share menu                                                                                  | Layout and Chromium render built; PNGs kept only as an Actions artifact; both apps show "coming soon" (`shareImagesReady = false`, `STATUS_IMAGE_READY = false`) |
-| Share text and link                 | Text with the link last; links to a line or a second (`?line=`, `?t=`, `audio=katha`)                                                                                           | Built on web; mobile shares text and links but does not open them                                                                                                |
-| A page per date                     | Any date from 2002-01-01 to the newest day opens, with its audio from SGPC                                                                                                      | Built (web `/YYYY-MM-DD`, app `day/[date]`)                                                                                                                      |
-| Past-day read-along                 | Opening a past day starts the aligner; lines light when timings arrive, without a reload                                                                                        | Built on web; not yet on mobile                                                                                                                                  |
-| Vaak                                | A random shabad from BaniDB `/v2/random`                                                                                                                                        | Built on mobile                                                                                                                                                  |
-| Saved                               | Whole Hukamnamas and single lines with a short note, on the phone only                                                                                                          | Built on mobile                                                                                                                                                  |
-| Calendar                            | Month view, SGPC Jantri dates (Sangrand, Masya, Puranmashi, Gurpurabs) marked; any date opens                                                                                   | Built, web and mobile (Jantri 557 and 558)                                                                                                                       |
-| First run                           | Welcome, reading preferences, alert time, then the system prompt                                                                                                                | Not built                                                                                                                                                        |
-| Offline                             | Last 30 days of text on the phone; today's audio downloaded on Wi-Fi                                                                                                            | Not built. Days already opened are kept in MMKV                                                                                                                  |
+| Feature                             | Done means                                                                                                                                                                      | Status                                                                                    |
+| ----------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------- |
+| Today's Hukamnama                   | The day's shabad from BaniDB, Gurmukhi with English and Punjabi translations, transliteration, Ang, Raag and writer; each translation names its source                          | Built, web and mobile                                                                     |
+| Reading settings                    | English and Punjabi translation, Hindi and English transliteration, shabad info, larivaar, visraam marks and text size; Lines or Page layout; light by default, one Dark switch | Built, web and mobile                                                                     |
+| Recitation and Katha playback       | Streams SGPC's dated file for the day; plays in the background and on the lock screen (expo-audio; Media Session on web); one player above the tabs                             | Built                                                                                     |
+| Read-along (recitation)             | The current line lit as it is read, only when the file's `lastModified` matches the timings (`timingsMatch`)                                                                    | Built; aligner runs end to end (27 Oct 2026 recitation timings merged)                    |
+| Katha chapters and "now explaining" | The line the Giani is explaining, and the chapter list                                                                                                                          | Built in both apps (the blueprint had this as v1.1)                                       |
+| Push alerts                         | "Today's Hukamnama is here" (the Rahao line as the body) when published, or at the reader's time in 15-minute steps; "Katha is ready" if asked for; tapping opens the day       | Server built and deployed (pushes are a dry run). Mobile sign-up in progress              |
+| Share images                        | Status 9:16, Post 4:5 and Line 1:1 PNGs, Darbar frame, always light                                                                                                             | Drawn each morning and kept in R2; posted to Instagram and Facebook. Not offered in Share |
+| Share text and link                 | Text with the link last; links to a line or a second (`?line=`, `?t=`, `audio=katha`)                                                                                           | Built on web; mobile shares text and links but does not open them                         |
+| A page per date                     | Any date from 2002-01-01 to the newest day opens, with its audio from SGPC                                                                                                      | Built (web `/YYYY-MM-DD`, app `day/[date]`)                                               |
+| Past-day read-along                 | Opening a past day starts the aligner; lines light when timings arrive, without a reload                                                                                        | Built on web; not yet on mobile                                                           |
+| Random                              | A random shabad from BaniDB `/v2/random`                                                                                                                                        | Built on mobile                                                                           |
+| Saved                               | Whole Hukamnamas and single lines with a short note, on the phone only                                                                                                          | Built on mobile                                                                           |
+| Calendar                            | Month view, SGPC Jantri dates (Sangrand, Masya, Puranmashi, Gurpurabs) marked; any date opens                                                                                   | Built, web and mobile (Jantri 557 and 558)                                                |
+| First run                           | Welcome, reading preferences, alert time, then the system prompt                                                                                                                | Not built                                                                                 |
+| Offline                             | Last 30 days of text on the phone; today's audio downloaded on Wi-Fi                                                                                                            | Not built. Days already opened are kept in MMKV                                           |
 
 ### Changes from the blueprint's MVP
 
@@ -85,7 +85,7 @@ Later, if at all: CLI and MCP server, RSS and llms.txt, Gurpurab collections, op
 
 ## Screens
 
-The app has four tabs (Today, Calendar, Vaak, Saved) and one player above them (`apps/mobile/src/app/(tabs)/`). The web has the same parts on one page per date.
+The app has four tabs (Today, Calendar, Random, Saved) and one player above them (`apps/mobile/src/app/(tabs)/`). The web has the same parts on one page per date.
 
 ### Today
 
@@ -97,9 +97,9 @@ Done when: it opens on the newest day the server has, with its recordings, and w
 A month view with SGPC's Jantri dates marked. Any date up to today opens its Hukamnama. Days already on the phone are in bold. The web adds "Important days" and "On this day" (each earlier year's Rahao line).
 Done when: every date since 2002 opens. Mobile still lacks On this day.
 
-### Vaak
+### Random
 
-A random shabad from Sri Guru Granth Sahib Ji, in the same Ang view as Today, with "take another". No audio, no date.
+A random shabad from Sri Guru Granth Sahib Ji, in the same Ang view as Today, with a button for another. App only. No audio, no date.
 
 ### Saved
 
@@ -116,11 +116,11 @@ Layout (Lines or Page) first, then reading toggles, appearance, Alerts (mobile, 
 
 ### Line sheet
 
-Every translation for one line with its source named, where the line is read in the recitation, where the Katha explains it, and Play from here, Copy, Share line, Save.
+Every translation for one line with its source named, where the line is read in the recitation, where the Katha explains it, and Play from here, Share line, Save.
 
 ### Share
 
-A menu: text and link now; Status image "coming soon" until the PNGs are wired in. On phones the web opens the system share sheet directly.
+One tap opens the system share sheet with the Gurbani and a link. A browser without one copies them.
 
 ## Success measures
 

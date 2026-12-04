@@ -13,7 +13,7 @@ import { useColors } from "@/hooks/use-theme";
 const TABS = [
   { name: "index", label: "Today", sf: "book.pages", md: "menu_book" },
   { name: "calendar", label: "Calendar", sf: "calendar", md: "calendar_month" },
-  { name: "vaak", label: "Vaak", sf: "text.book.closed", md: "auto_stories" },
+  { name: "random", label: "Random", sf: "shuffle", md: "shuffle" },
   { name: "saved", label: "Saved", sf: "heart", md: "favorite" },
 ] as const;
 
@@ -44,7 +44,9 @@ export default function TabLayout() {
         ) : null}
       </NativeTabs>
       {/* Where there is no slot, a card drawn over the foot of the screen instead. */}
-      <FloatingMiniPlayer bottom={insets.bottom + TAB_BAR_HEIGHT + 8} />
+      {HAS_TAB_ACCESSORY ? null : (
+        <FloatingMiniPlayer bottom={insets.bottom + TAB_BAR_HEIGHT + 8} />
+      )}
     </View>
   );
 }
