@@ -1,6 +1,6 @@
 /** The words posted with the day's image on Instagram and Facebook. */
-import { type Day, isHeading, PADA_END, rahaoVerses, type Verse } from "@dh/core";
-import { english, sourceName } from "@dh/share-card";
+import { type Day, featuredVerses } from "@dh/core";
+import { explanation, sourceName } from "@dh/share-card";
 
 export type Service = "instagram" | "facebook";
 
@@ -19,22 +19,9 @@ export function captionTitle(day: Day): string {
   return `ਅੱਜ ਦਾ ਹੁਕਮਨਾਮਾ, ਸ੍ਰੀ ਦਰਬਾਰ ਸਾਹਿਬ · ${date} · Ang ${day.shabad.ang}`;
 }
 
-/**
- * The Rahao, or the first pada of a Salok or Pauri, which has none. Whole, because one line's
- * translation often stops mid-sentence.
- */
-function featured({ verses }: Day): Verse[] {
-  const rahao = Math.min(...rahaoVerses(verses));
-  const start = Number.isFinite(rahao) ? rahao : verses.findIndex((v) => !isHeading(v.gurmukhi));
-  const end = verses.findIndex(
-    (v, i) => i >= start && (v.gurmukhi.includes("ਰਹਾਉ") || PADA_END.test(v.gurmukhi)),
-  );
-  return verses.slice(start, end < 0 ? undefined : end + 1);
-}
-
 export function caption(day: Day, service: Service): string {
-  const verses = featured(day);
-  const en = english(verses);
+  const verses = featuredVerses(day.verses);
+  const en = explanation(verses, "en");
   // Links in Instagram captions can't be tapped.
   const where = service === "instagram" ? "link in bio" : `https://hukamnama.app/${day.date}`;
   return [

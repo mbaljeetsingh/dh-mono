@@ -3,12 +3,12 @@
 The share images, drawn from one `Day`: the WhatsApp Status image, the Instagram and
 Facebook post with its explanations, and a card for one line.
 
-| Format           | Size             | What's on it                                                                                                              |
-| ---------------- | ---------------- | ------------------------------------------------------------------------------------------------------------------------- |
-| `status`         | 1080×1920 (9:16) | ਅੱਜ ਦਾ ਹੁਕਮਨਾਮਾ header, the whole shabad as one paragraph, Prof. Sahib Singh's viakhya, then the date, the Ang and the site |
-| `post`           | 1080×1350 (4:5)  | The shabad alone, larger                                                                                                  |
-| `pa`, `hi`, `en` | 1080×1350 (4:5)  | What the shabad means in that language, posted after `post`. Up to 3 images each on long days                             |
-| `line`           | 1080×1080 (1:1)  | One verse (the Rahao line by default) with its translation, and `▶ m:ss` when the recitation timing is known              |
+| Format     | Size             | What's on it                                                                                                              |
+| ---------- | ---------------- | ------------------------------------------------------------------------------------------------------------------------- |
+| `status`   | 1080×1920 (9:16) | ਅੱਜ ਦਾ ਹੁਕਮਨਾਮਾ header, the whole shabad as one paragraph, Prof. Sahib Singh's viakhya, then the date, the Ang and the site |
+| `post`     | 1080×1350 (4:5)  | The shabad alone, larger                                                                                                  |
+| `pa`, `en` | 1080×1350 (4:5)  | What the shabad means in that language, posted after `post`. On long days, only the Rahao's meaning                       |
+| `line`     | 1080×1080 (1:1)  | One verse (the Rahao line by default) with its translation, and `▶ m:ss` when the recitation timing is known              |
 
 All use the "Darbar" frame: a thin amber rule, small rosette corners and the lotus divider. Images are always light.
 
@@ -16,7 +16,7 @@ All use the "Darbar" frame: a thin amber rule, small rosette corners and the lot
 - `src/frame.ts`: the frame kit (the "Darbar" frame chosen for share images) as builders that return a node tree. `toSvg` turns the tree into markup. The app can map the same tree onto `react-native-svg`.
 - `src/fit.ts`: auto-fit, described below.
 - `src/text.ts`: what goes on the card: the viakhya, the Punjabi date, the source names, and text clean-up.
-- `fonts/`: Mukta Mahee (OFL, `fonts/OFL.txt`), 500 to 800, and Mukta for the Hindi (`fonts/OFL-Mukta.txt`), from google/fonts.
+- `fonts/`: Mukta Mahee (OFL, `fonts/OFL.txt`), 500 to 800, from google/fonts.
 
 PNGs are rendered by [`tools/share-render`](../../tools/share-render/render.ts)
 with Chromium. That is the decision below.

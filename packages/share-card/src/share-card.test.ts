@@ -3,16 +3,7 @@ import { describe, expect, it } from "vite-plus/test";
 import { parseDay } from "@dh/core";
 import { DARBAR, darbarFrame, lotusDivider, type SvgNode, toSvg } from "./frame.ts";
 import { cardHtml, defaultVerse, gurbaniHtml } from "./layout.ts";
-import {
-  english,
-  explanation,
-  normalizeText,
-  paginate,
-  punjabiDate,
-  shabadText,
-  timestamp,
-  viakhya,
-} from "./text.ts";
+import { explanation, normalizeText, punjabiDate, shabadText, timestamp, viakhya } from "./text.ts";
 
 const day = parseDay(
   JSON.parse(
@@ -55,16 +46,8 @@ describe("text", () => {
     expect(v.text).not.toContain("ਸਮੰੁਦਰ");
   });
 
-  it("drops BaniDB's pada marks from the English and spaces out its Hindi sentences", () => {
-    expect(english(day.verses)!.text).not.toContain("||");
-    expect(explanation(day.verses, "hi")!.parts.join(" ")).not.toMatch(/।[\u0905-\u0939]/);
-  });
-
-  it("spreads an explanation over pages without losing or splitting a verse", () => {
-    const parts = explanation(day.verses, "pa")!.parts;
-    const pages = paginate(parts, 3);
-    expect(pages.join(" ")).toBe(parts.join(" "));
-    expect(pages.every((p) => p.length > 0)).toBe(true);
+  it("drops BaniDB's pada marks from the English", () => {
+    expect(explanation(day.verses, "en")!.text).not.toContain("||");
   });
 
   it("writes the date in Punjabi with Gurmukhi digits", () => {
@@ -123,9 +106,14 @@ describe("layout", () => {
 
   it("explains the shabad in each language, naming whose words they are", () => {
     expect(cardHtml(day, "pa", { fonts })).toContain("ਪ੍ਰੋ. ਸਾਹਿਬ ਸਿੰਘ");
-    expect(cardHtml(day, "hi", { fonts })).toContain("प्रो. साहिब सिंह");
-    const en = cardHtml(day, "en", { fonts, page: { index: 1, count: 2 } });
-    expect(en).toContain("BaniDB · 2/2");
+    expect(cardHtml(day, "en", { fonts })).toContain("BaniDB");
+  });
+
+  it("explains only the Rahao on a long day, and says where the rest is", () => {
+    const html = cardHtml(day, "en", { fonts, short: true });
+    expect(html).toContain("the purifying pool of Ram Das is sublime");
+    expect(html).not.toContain("The Creator Lord Himself stood between us");
+    expect(html).toContain("Full meaning: hukamnama.app");
   });
 
   it("shows the Rahao line by default on a Line card, with its timestamp", () => {

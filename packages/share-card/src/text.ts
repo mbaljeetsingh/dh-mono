@@ -28,11 +28,11 @@ export function shabadText(verses: readonly Verse[]): string {
 }
 
 /** The languages a shabad is explained in. */
-export type Meaning = "pa" | "hi" | "en";
+export type Meaning = "pa" | "en";
 
 /** Who a translation is by, as the card credits it. Unknown keys show as-is. */
-const SOURCE_NAMES: Record<string, { pa: string; en: string; hi?: string }> = {
-  ss: { pa: "ਪ੍ਰੋ. ਸਾਹਿਬ ਸਿੰਘ", en: "Prof. Sahib Singh", hi: "प्रो. साहिब सिंह" },
+const SOURCE_NAMES: Record<string, { pa: string; en: string }> = {
+  ss: { pa: "ਪ੍ਰੋ. ਸਾਹਿਬ ਸਿੰਘ", en: "Prof. Sahib Singh" },
   ft: { pa: "ਫ਼ਰੀਦਕੋਟ ਟੀਕਾ", en: "Faridkot Teeka" },
   ms: { pa: "ਡਾ. ਮਨਮੋਹਨ ਸਿੰਘ", en: "Dr. Manmohan Singh" },
   ssk: { pa: "ਸੰਤ ਸਿੰਘ ਖ਼ਾਲਸਾ", en: "Sant Singh Khalsa" },
@@ -40,8 +40,7 @@ const SOURCE_NAMES: Record<string, { pa: string; en: string; hi?: string }> = {
 };
 
 export function sourceName(key: string, lang: Meaning): string {
-  const names = SOURCE_NAMES[key];
-  return names?.[lang] ?? names?.en ?? key;
+  return SOURCE_NAMES[key]?.[lang] ?? key;
 }
 
 /**
@@ -61,47 +60,27 @@ export function viakhya(verses: readonly Verse[]): { text: string; source: strin
 }
 
 /**
- * What the shabad means, verse by verse, by one author: Prof. Sahib Singh in Punjabi and
- * Hindi, BaniDB in English. Headings are left out.
+ * What the verses mean, as one paragraph by one author: Prof. Sahib Singh in Punjabi, BaniDB in
+ * English. Headings are left out.
  */
 export function explanation(
   verses: readonly Verse[],
   lang: Meaning,
-): { parts: string[]; source: string } | null {
+): { text: string; source: string } | null {
   const all = verses.flatMap((v) => {
     const t = v.translations[lang];
     return t && !isHeading(v.gurmukhi) ? [t] : [];
   });
   const source = (all.find((t) => t.source === "ss") ?? all[0])?.source;
   if (!source) return null;
-  const parts = all.filter((t) => t.source === source).map((t) => normalizeText(t.text));
-  // BaniDB's English ends a pada with its number and "Pause" (||1||Pause||), and its Hindi
-  // runs sentences together (हैं।मैं).
-  const clean = (s: string) =>
-    lang === "en"
-      ? s.replace(/\s*\|\|(\s*(\d+|Pause)\s*\|\|)+/g, "")
-      : lang === "hi"
-        ? s.replace(/।(?=[^\s।\d०-९])/g, "। ")
-        : s;
-  return { parts: parts.map(clean), source };
-}
-
-/** The English translation as one paragraph, with its source. */
-export function english(verses: readonly Verse[]): { text: string; source: string } | null {
-  const e = explanation(verses, "en");
-  return e && { text: e.parts.join(" "), source: e.source };
-}
-
-/** Verses' text as `count` paragraphs of about the same length, none split inside a verse. */
-export function paginate(parts: readonly string[], count: number): string[] {
-  const total = parts.reduce((n, p) => n + p.length, 0);
-  const pages: string[][] = Array.from({ length: count }, () => []);
-  let seen = 0;
-  for (const p of parts) {
-    pages[Math.min(count - 1, Math.floor(((seen + p.length / 2) / total) * count))]!.push(p);
-    seen += p.length;
-  }
-  return pages.map((page) => page.join(" "));
+  const text = normalizeText(
+    all
+      .filter((t) => t.source === source)
+      .map((t) => t.text)
+      .join(" "),
+  );
+  // BaniDB's English ends a pada with its number and "Pause": ||1||Pause||
+  return { text: text.replace(/\s*\|\|(\s*(\d+|Pause)\s*\|\|)+/g, ""), source };
 }
 
 const MONTHS = [

@@ -1,6 +1,6 @@
 /**
  * Posts a Day's images to Instagram and Facebook through Buffer: the shabad, then what it means
- * in Punjabi, Hindi and English (render.ts draws them into DIR).
+ * in Punjabi and English (render.ts draws them into DIR).
  *
  *   BUFFER_API_KEY=... vpx post-social.ts --day day.json --images DIR [--draft]
  *   vpx post-social.ts --day day.json --dry-run
@@ -93,14 +93,12 @@ async function upload(path: string): Promise<string> {
   return ((await res.json()) as { id: string }).id;
 }
 
-/** The shabad first, then each language in turn. */
+/** The shabad first, then what it means. */
 async function uploadAll(dir: string): Promise<string[]> {
   const files = await readdir(dir);
-  const explanations = ["pa", "hi", "en"].flatMap((lang) =>
-    files.filter((f) => f.startsWith(`${lang}-`)).sort(),
-  );
   const ids: string[] = [];
-  for (const f of ["post.png", ...explanations]) ids.push(await upload(join(dir, f)));
+  for (const f of ["post.png", "pa.png", "en.png"])
+    if (files.includes(f)) ids.push(await upload(join(dir, f)));
   return ids;
 }
 

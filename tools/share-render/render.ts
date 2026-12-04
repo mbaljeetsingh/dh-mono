@@ -5,8 +5,7 @@
  *
  * Writes status.png (1080×1920), post.png (1080×1350) and line.png (1080×1080), which
  * align.yml uploads to the site's /api/share/<date>/<format>, and the shabad explained in
- * Punjabi, Hindi and English (pa-1.png, hi-1.png, en-1.png; -2 and -3 on long days), which
- * post-social.ts posts after post.png.
+ * Punjabi and English (pa.png, en.png), which post-social.ts posts after post.png.
  *
  * Chromium, not Satori in the Worker: Satori's Worker-capable build mis-shapes
  * Gurmukhi (see packages/share-card/README.md).
@@ -24,7 +23,6 @@ import {
   explanation,
   type FontUrls,
   type Format,
-  MAX_PAGES,
   SIZES,
 } from "@dh/share-card";
 
@@ -58,7 +56,6 @@ const fonts: FontUrls = {
   600: await font("MuktaMahee-SemiBold"),
   700: await font("MuktaMahee-Bold"),
   800: await font("MuktaMahee-ExtraBold"),
-  hindi: { 500: await font("Mukta-Medium"), 700: await font("Mukta-Bold") },
 };
 
 const options: CardOptions = {
@@ -72,10 +69,10 @@ await mkdir(out, { recursive: true });
 const browser = await chromium.launch();
 
 /** The card as a PNG, or null when its text doesn't fit at any size. */
-async function draw(format: Format, page?: CardOptions["page"]): Promise<Buffer | null> {
+async function draw(format: Format, short = false): Promise<Buffer | null> {
   const tab = await browser.newPage({ viewport: SIZES[format], deviceScaleFactor: 1 });
   try {
-    await tab.setContent(cardHtml(day, format, { ...options, ...(page ? { page } : {}) }));
+    await tab.setContent(cardHtml(day, format, { ...options, short }));
     await tab.waitForSelector("html[data-fit]", { state: "attached" });
     const fit = await tab.evaluate(() => document.documentElement.dataset.fit);
     return fit === "overflow" ? null : await tab.screenshot();
@@ -97,16 +94,12 @@ try {
     if (!png) throw new Error(`${day.date} ${format}: text doesn't fit at any size`);
     await save(format, png);
   }
-  for (const lang of ["pa", "hi", "en"] as const) {
+  for (const lang of ["pa", "en"] as const) {
     if (!explanation(day.verses, lang)) continue;
-    let pages: (Buffer | null)[] = [null];
-    for (let count = 1; count <= MAX_PAGES && pages.includes(null); count++) {
-      pages = [];
-      for (let index = 0; index < count; index++) pages.push(await draw(lang, { index, count }));
-    }
+    const png = (await draw(lang)) ?? (await draw(lang, true));
     // The site and the app don't use these, so a day too long for them still gets its images.
-    if (pages.includes(null)) console.error(`::warning::${day.date} ${lang}: explanation left out`);
-    else for (const [i, png] of pages.entries()) await save(`${lang}-${i + 1}`, png!);
+    if (png) await save(lang, png);
+    else console.error(`::warning::${day.date} ${lang}: explanation left out`);
   }
 } finally {
   await browser.close();
