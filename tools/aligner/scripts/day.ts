@@ -7,17 +7,18 @@
  */
 import { writeFileSync } from "node:fs";
 import { parseArgs } from "node:util";
-import { dayFromBaniDb, type BaniDbHukamnama } from "@dh/core";
+import { banidbUrlFor, dayFromBaniDb, hukamnamaFrom, type BaniDbHukamnama } from "@dh/core";
 
 const { values } = parseArgs({
   options: { out: { type: "string" }, date: { type: "string" } },
 });
-const path = values.date
-  ? `hukamnamas/${values.date.split("-").map(Number).join("/")}`
-  : "hukamnamas/today";
-const res = await fetch(`https://api.banidb.com/v2/${path}`);
-if (!res.ok) throw new Error(`BaniDB ${path}: ${res.status}`);
-const day = dayFromBaniDb((await res.json()) as BaniDbHukamnama);
+const url = values.date ? banidbUrlFor(values.date) : "https://api.banidb.com/v2/hukamnamas/today";
+const res = await fetch(url);
+if (!res.ok) throw new Error(`${url}: ${res.status}`);
+const body: unknown = await res.json();
+const day = dayFromBaniDb(
+  values.date ? hukamnamaFrom(values.date, body) : (body as BaniDbHukamnama),
+);
 const json = JSON.stringify(day, null, 2) + "\n";
 if (values.out) writeFileSync(values.out, json);
 else process.stdout.write(json);

@@ -4,6 +4,7 @@
  *
  * Only the fields we use are typed; BaniDB returns much more.
  */
+import fixes from "./banidb-fixes.json" with { type: "json" };
 import { Day, type Translation, type Verse, type Visraam } from "./day.ts";
 
 type Text = { gurmukhi?: string | null; unicode?: string | null } | null | undefined;
@@ -80,6 +81,39 @@ function verse(v: BaniDbVerse): Verse {
     },
     transliterations: { en: tr.en, hi: tr.hi, ur: tr.ur, ipa: tr.ipa },
   };
+}
+
+/**
+ * Days BaniDB has another day's Hukamnama for, or none, and the shabads they should have:
+ * most of January to July 2019, and three others. Found by SGPC's own text for each day, the
+ * less certain ones checked against its recordings (4 Dec 2026). Temporary: once BaniDB corrects its dates
+ * (#40), delete the JSON file, this, `hukamnamaFrom` and `hasWrongShabad`.
+ */
+const FIXES: Record<string, number[] | undefined> = fixes;
+
+/** Where BaniDB has a past date's Hukamnama, e.g. /v2/hukamnamas/2025/6/15. */
+export function banidbUrlFor(date: string): string {
+  const shabads = FIXES[date];
+  return shabads
+    ? `https://api.banidb.com/v2/shabads/${shabads.join(",")}`
+    : `https://api.banidb.com/v2/hukamnamas/${date.split("-").map(Number).join("/")}`;
+}
+
+/** A day stored with BaniDB's wrong shabad, before its date was fixed here. */
+export function hasWrongShabad(day: Day): boolean {
+  const shabads = FIXES[day.date];
+  return !!shabads && shabads[0] !== day.shabad.id;
+}
+
+/** What `banidbUrlFor(date)` answered, as a Hukamnama: a fixed date is asked for by its shabads. */
+export function hukamnamaFrom(date: string, body: unknown): BaniDbHukamnama {
+  if (!FIXES[date]) return body as BaniDbHukamnama;
+  const [year, month, day] = date.split("-").map(Number) as [number, number, number];
+  type Shabad = BaniDbHukamnama["shabads"][number];
+  const found = body as { shabads?: Shabad[] } & Partial<Shabad>;
+  // One shabad comes back on its own, several as a list.
+  const shabads = found.shabads ?? (found.verses ? [found as Shabad] : []);
+  return { date: { gregorian: { year, month, date: day } }, shabads };
 }
 
 const pad = (n: number) => String(n).padStart(2, "0");
