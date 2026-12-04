@@ -11,20 +11,11 @@
  * Gurmukhi (see packages/share-card/README.md).
  */
 import { mkdir, readFile, writeFile } from "node:fs/promises";
-import { createRequire } from "node:module";
 import { join } from "node:path";
 import { parseArgs } from "node:util";
-import { chromium } from "playwright";
 import { firstStartOf, parseDay, type Day } from "@dh/core";
-import {
-  cardHtml,
-  type CardOptions,
-  defaultVerse,
-  explanation,
-  type FontUrls,
-  type Format,
-  SIZES,
-} from "@dh/share-card";
+import { type CardOptions, defaultVerse, explanation } from "@dh/share-card";
+import { openCards } from "./draw.ts";
 
 const { values } = parseArgs({
   options: {
@@ -48,38 +39,14 @@ const verse = values.verse === undefined ? defaultVerse(day) : Number(values.ver
 const recited = day.audio.recitation?.lines;
 const at = values.at !== undefined ? Number(values.at) : recited && firstStartOf(recited, verse);
 
-const require = createRequire(import.meta.url);
-const font = async (name: string) =>
-  `data:font/ttf;base64,${(await readFile(require.resolve(`@dh/share-card/fonts/${name}.ttf`))).toString("base64")}`;
-const fonts: FontUrls = {
-  500: await font("MuktaMahee-Medium"),
-  600: await font("MuktaMahee-SemiBold"),
-  700: await font("MuktaMahee-Bold"),
-  800: await font("MuktaMahee-ExtraBold"),
-};
-
-const options: CardOptions = {
-  fonts,
+const options: Omit<CardOptions, "fonts"> = {
   verse,
   translation: values.translation === "pa" ? "pa" : "en",
   ...(at != null ? { at } : {}),
 };
 
 await mkdir(out, { recursive: true });
-const browser = await chromium.launch();
-
-/** The card as a PNG, or null when its text doesn't fit at any size. */
-async function draw(format: Format, short = false): Promise<Buffer | null> {
-  const tab = await browser.newPage({ viewport: SIZES[format], deviceScaleFactor: 1 });
-  try {
-    await tab.setContent(cardHtml(day, format, { ...options, short }));
-    await tab.waitForSelector("html[data-fit]", { state: "attached" });
-    const fit = await tab.evaluate(() => document.documentElement.dataset.fit);
-    return fit === "overflow" ? null : await tab.screenshot();
-  } finally {
-    await tab.close();
-  }
-}
+const cards = await openCards();
 
 async function save(name: string, png: Buffer) {
   const file = join(out, `${name}.png`);
@@ -89,18 +56,20 @@ async function save(name: string, png: Buffer) {
 
 try {
   for (const format of ["status", "post", "line"] as const) {
-    const png = await draw(format);
+    const png = await cards.draw(day, format, options);
     // Never ship a card with Gurbani cut off by the frame.
     if (!png) throw new Error(`${day.date} ${format}: text doesn't fit at any size`);
     await save(format, png);
   }
   for (const lang of ["pa", "en"] as const) {
     if (!explanation(day.verses, lang)) continue;
-    const png = (await draw(lang)) ?? (await draw(lang, true));
+    const png =
+      (await cards.draw(day, lang, options)) ??
+      (await cards.draw(day, lang, { ...options, short: true }));
     // The site and the app don't use these, so a day too long for them still gets its images.
     if (png) await save(lang, png);
     else console.error(`::warning::${day.date} ${lang}: explanation left out`);
   }
 } finally {
-  await browser.close();
+  await cards.close();
 }

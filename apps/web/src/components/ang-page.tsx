@@ -60,7 +60,7 @@ export function AngPage({
       className="ang-leaf mx-auto flex w-full max-w-[640px] flex-col gap-3 px-4 pt-0 pb-6 sm:px-10"
     >
       <header className="flex flex-col items-center gap-2">
-        <p className="shabad-info flex flex-wrap justify-center gap-x-2.5 font-gurmukhi text-sm font-medium text-muted-foreground">
+        <p className="shabad-info flex flex-wrap justify-center gap-x-2.5 px-6 sm:px-0 font-gurmukhi text-sm font-medium text-muted-foreground">
           <span lang="pa">ਅੰਗ {toGurmukhiDigits(shabad.ang)}</span>
           <span aria-hidden>·</span>
           <span lang="pa">{shabad.raag.gurmukhi}</span>

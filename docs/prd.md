@@ -53,7 +53,7 @@ Status as of 3 Dec 2026: **built** means in the code on `main`; **in progress** 
 | Read-along (recitation)             | The current line lit as it is read, only when the file's `lastModified` matches the timings (`timingsMatch`)                                                                    | Built; aligner runs end to end (27 Oct 2026 recitation timings merged)                    |
 | Katha chapters and "now explaining" | The line the Giani is explaining, and the chapter list                                                                                                                          | Built in both apps (the blueprint had this as v1.1)                                       |
 | Push alerts                         | "Today's Hukamnama is here" (the Rahao line as the body) when published, or at the reader's time in 15-minute steps; "Katha is ready" if asked for; tapping opens the day       | Server built and deployed (pushes are a dry run). Mobile sign-up in progress              |
-| Share images                        | Status 9:16, Post 4:5 and Line 1:1 PNGs, Darbar frame, always light                                                                                                             | Drawn each morning and kept in R2; posted to Instagram and Facebook. Not offered in Share |
+| Share images                        | Status 9:16, Post 4:5 and Line 1:1 PNGs, Darbar frame, always light                                                                                                             | Drawn each morning and kept in R2; posted to Instagram and Facebook. Share sends the Post |
 | Share text and link                 | Text with the link last; links to a line or a second (`?line=`, `?t=`, `audio=katha`)                                                                                           | Built on web; mobile shares text and links but does not open them                         |
 | A page per date                     | Any date from 2002-01-01 to the newest day opens, with its audio from SGPC                                                                                                      | Built (web `/YYYY-MM-DD`, app `day/[date]`)                                               |
 | Past-day read-along                 | Opening a past day starts the aligner; lines light when timings arrive, without a reload                                                                                        | Built on web; not yet on mobile                                                           |
@@ -120,7 +120,7 @@ Every translation for one line with its source named, where the line is read in 
 
 ### Share
 
-One tap opens the system share sheet with the Gurbani and a link. A browser without one copies them.
+One tap opens the system share sheet, on phones and computers. A whole day is shared as its image: the Gurbani as on the Ang, whatever the reader's layout. A line, a moment, or a day with no image yet is shared as text and a link; a browser without a share sheet copies them. The website also has Download for the image.
 
 ## Success measures
 

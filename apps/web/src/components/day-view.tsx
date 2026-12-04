@@ -5,6 +5,7 @@ import { useEffect, useState } from "react";
 
 import { AngPage } from "@/components/ang-page";
 import { AngSkeleton } from "@/components/ang-skeleton";
+import { DownloadButton } from "@/components/download-button";
 import { FollowUs } from "@/components/follow-us";
 import { GetTheApp } from "@/components/get-the-app";
 import { LineSheet } from "@/components/line-sheet";
@@ -96,11 +97,15 @@ export function DayView({ page, search }: { page: DayPage; search: DaySearch }) 
         <main className="relative min-w-0 bg-background px-2 py-4 sm:px-6 sm:py-6 lg:order-2 lg:border-x">
           {/* Floats over the page's top corner, so the shabad still starts level with the
               side columns' labels. */}
+          <div className="absolute top-3 left-2 sm:top-5 sm:right-14 sm:left-auto">
+            <DownloadButton date={day.date} />
+          </div>
           <div className="absolute top-3 right-2 sm:top-5 sm:right-5">
             <ShareButton
               variant="ghost"
               size="icon"
               content={shareContent(day)}
+              imageOf={day.date}
               label="Share this Hukamnama"
             />
           </div>

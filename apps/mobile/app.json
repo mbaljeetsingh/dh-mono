@@ -13,7 +13,8 @@
       "associatedDomains": ["applinks:hukamnama.app"],
       "supportsTablet": true,
       "infoPlist": {
-        "ITSAppUsesNonExemptEncryption": false
+        "ITSAppUsesNonExemptEncryption": false,
+        "NSPhotoLibraryAddUsageDescription": "Saves the Hukamnama image you choose to your photos."
       }
     },
     "android": {

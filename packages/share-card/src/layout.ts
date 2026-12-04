@@ -46,6 +46,8 @@ export type FontUrls = Record<500 | 600 | 700 | 800, string>;
 
 export interface CardOptions {
   fonts: FontUrls;
+  /** Drawn after the day itself: the heading doesn't say "today's". */
+  past?: boolean;
   /** Explanations: only the Rahao's, for days too long to explain on one image. */
   short?: boolean;
   /** Line: which verse (index into `day.verses`). Defaults to the first Rahao line. */
@@ -100,7 +102,7 @@ interface Parts {
   steps: FitStep[];
 }
 
-const TITLE = `<div class="title">ਅੱਜ ਦਾ ਹੁਕਮਨਾਮਾ</div>
+const title = (past = false) => `<div class="title">${past ? "ਹੁਕਮਨਾਮਾ" : "ਅੱਜ ਦਾ ਹੁਕਮਨਾਮਾ"}</div>
       <div class="place">ਸ੍ਰੀ ਦਰਬਾਰ ਸਾਹਿਬ, ਸ੍ਰੀ ਅੰਮ੍ਰਿਤਸਰ</div>
       <div class="divider">${toSvg(lotusDivider())}</div>`;
 
@@ -111,10 +113,10 @@ function shabadHtml({ verses }: Day): string {
     <p class="gurbani">${gurbaniHtml(shabadText(heading ? verses.slice(1) : verses))}</p>`;
 }
 
-function statusParts(day: Day): Parts {
+function statusParts(day: Day, past?: boolean): Parts {
   const v = viakhya(day.verses);
   return {
-    header: TITLE,
+    header: title(past),
     body: `${shabadHtml(day)}${
       v
         ? `<div class="tr"><p class="label">ਵਿਆਖਿਆ · ${esc(sourceName(v.source, "pa"))}</p>
@@ -128,9 +130,9 @@ function statusParts(day: Day): Parts {
   };
 }
 
-function postParts(day: Day): Parts {
+function postParts(day: Day, past?: boolean): Parts {
   return {
-    header: TITLE,
+    header: title(past),
     body: shabadHtml(day),
     footer: footer(day),
     steps: fitSteps(RANGES.post, { translation: false }),
@@ -201,9 +203,9 @@ export function cardHtml(day: Day, format: Format, opts: CardOptions): string {
   const { width, height } = SIZES[format];
   const parts =
     format === "status"
-      ? statusParts(day)
+      ? statusParts(day, opts.past)
       : format === "post"
-        ? postParts(day)
+        ? postParts(day, opts.past)
         : format === "line"
           ? lineParts(day, opts)
           : explanationParts(day, format, opts.short ?? false);

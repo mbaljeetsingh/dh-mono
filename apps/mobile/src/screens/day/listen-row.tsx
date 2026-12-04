@@ -12,7 +12,7 @@ import { ActivityIndicator, Pressable, Text, View } from "react-native";
 
 import { player, trackFor, usePlayer } from "@/audio/player";
 import { useSaved } from "@/hooks/use-saved";
-import { share, shareShabad } from "@/hooks/use-share";
+import { shareDay, shareShabad } from "@/hooks/use-share";
 import { useRecordingAvailable } from "@/hooks/use-recording-available";
 import { askForTimings } from "@/hooks/use-day";
 import { useColors } from "@/hooks/use-theme";
@@ -52,7 +52,7 @@ export function DayActions({ day, random }: { day: Day; random: boolean }) {
       <Pressable
         accessibilityRole="button"
         accessibilityLabel="Share"
-        onPress={() => (random ? shareShabad(day) : share(day))}
+        onPress={() => (random ? shareShabad(day) : void shareDay(day))}
         className="size-10 items-center justify-center rounded-full active:bg-muted"
       >
         <Share2 size={20} color={colors.foreground} />

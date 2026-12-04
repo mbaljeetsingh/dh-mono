@@ -1,4 +1,4 @@
-/** What sharing sends, the same from the website and the app: the Gurbani, then the link. */
+/** What sharing sends, the same from the website and the app. */
 import type { Day } from "./day.ts";
 import type { DaySearch } from "./deep-link.ts";
 import { featuredVerses } from "./rahao.ts";
@@ -6,6 +6,15 @@ import { featuredVerses } from "./rahao.ts";
 export const SITE = "https://hukamnama.app";
 
 export type ShareContent = { title: string; text: string; url: string };
+
+/**
+ * What sharing a whole day sends: its Gurbani as on the Ang (@dh/share-card's `post`),
+ * whatever the reader's settings. A day the aligner hasn't run on has no image yet, and is
+ * shared as text and a link.
+ */
+export function dayImage(date: string): { path: string; filename: string } {
+  return { path: `/api/share/${date}/post`, filename: `hukamnama-${date}.png` };
+}
 
 /** The link to a day, or to a line or moment of it. */
 export function dayUrl(date: string, search: DaySearch = {}): string {

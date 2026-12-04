@@ -2,6 +2,7 @@
  * A day's share images: align.yml draws them with Chromium each morning and PUTs them here
  * (bearer ALIGNER_TOKEN).
  */
+import { SITE } from "@dh/core";
 import { createFileRoute } from "@tanstack/react-router";
 import { storage } from "void/storage";
 
@@ -22,10 +23,13 @@ export const Route = createFileRoute("/api/share/$date/$format")({
     handlers: {
       GET: async ({ params }) => {
         const object = valid(params) ? await storage.get(key(params)) : null;
+        // Local storage has no images: the dev server shows the site's.
+        if (!object && import.meta.env.DEV && valid(params))
+          return fetch(`${SITE}/api/share/${params.date}/${params.format}`);
         if (!object) return new Response(null, { status: 404 });
-        // An hour: a later align run of the same day draws them again.
+        // Five minutes: a day's images are drawn again when its text is corrected.
         return new Response(object.body, {
-          headers: { "content-type": "image/png", "cache-control": "public, max-age=3600" },
+          headers: { "content-type": "image/png", "cache-control": "public, max-age=300" },
         });
       },
       PUT: async ({ request, params }) => {
