@@ -1,0 +1,51 @@
+# Deploys apps/web (the site, the poll and alert crons, the push queue) to
+# Cloudflare on every push to main, after the same checks as `vp run ready`.
+# Shaped on the workflow `void init --github` writes, which it won't write for
+# an app inside a monorepo (workflows must sit at the repo root).
+#
+# `void deploy` applies D1 migrations first. Void 1.13.0 lost its deploy config
+# in that step and stopped (#7, voidzero-dev/void#1024); 1.13.1 fixed it, so the
+# deploy no longer needs --skip-migrations.
+#
+# Needs, in the repo's Actions settings:
+#   secret   CLOUDFLARE_API_TOKEN  Workers Scripts Edit, D1 Edit, Workers R2
+#            Storage Edit, Workers KV Storage Edit, Queues Edit, and Workers
+#            Routes Edit on the hukamnama.app zone (the custom domains)
+# The account is void.lock.json's account_id; CLOUDFLARE_ACCOUNT_ID only matters
+# if the token can see more than one account.
+name: deploy
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+# The newest push wins: a deploy still running for an older commit is cancelled
+# rather than allowed to finish after the newer one.
+concurrency:
+  group: deploy-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v5
+      - uses: voidzero-dev/setup-vp@v1.21.2
+        with:
+          node-version-file: .nvmrc
+          cache: true
+      - run: vp install --frozen-lockfile
+      # The type check reads the .void/ types, which are generated and ignored.
+      - run: vp exec void prepare
+        working-directory: apps/web
+      - run: vp run ready
+      - name: Deploy
+        working-directory: apps/web
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}
+        run: vp exec void deploy --platform cloudflare

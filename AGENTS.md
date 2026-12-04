@@ -143,6 +143,8 @@ The poll and the archive merge an upload only when its `url` and `lastModified` 
 
 Everything except the phone apps runs on Cloudflare, deployed with [Void](https://void.cloud/guide/deployment) to our own Cloudflare account. Follow Void's conventions as they are (`crons/`, `queues/`, `void.config.ts`, `void deploy`) and let it create D1, R2, KV and Queues from the code. Don't add other deploy tooling or config; if something doesn't work, solve that one problem when it comes up. The phone apps ship through Expo EAS; the read-along aligner (Python) runs in GitHub Actions, as in kp-mono.
 
+Every push to `main` deploys `apps/web` from `.github/workflows/deploy.yml` (checks, then `void deploy`, D1 migrations included); it needs the `CLOUDFLARE_API_TOKEN` repo secret. By hand, from `apps/web`: `pnpm exec void deploy`.
+
 Void needs Node `^24.22.0 || >=26.12.0`; `.nvmrc` pins 24.22.3 (`nvm install`).
 
 ## Conventions
