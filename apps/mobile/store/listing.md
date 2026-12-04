@@ -16,7 +16,7 @@ app; check it against the code before a release.
 | Play category          | Lifestyle                                                                             |
 | Support URL            | `https://hukamnama.app`                                                               |
 | Privacy policy URL     | `https://hukamnama.app/privacy/`                                                      |
-| Support email          | `hukamnama@beejaysoft.com` (confirm the inbox exists)                                 |
+| Support email          | `hukamnama@beejaysoft.com` (as Kirtan Player's `kirtanplayer@beejaysoft.com`)         |
 | Price                  | Free, no in-app purchases, no ads                                                     |
 
 ## Full description (both stores)
