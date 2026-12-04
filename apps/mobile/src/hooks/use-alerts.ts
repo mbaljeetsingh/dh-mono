@@ -38,39 +38,58 @@ Notifications.setNotificationHandler({
 });
 
 export function useAlertPrefs(): [AlertPrefs, (patch: Partial<AlertPrefs>) => void] {
-  const [raw, setRaw] = useMMKVString(PREFS_KEY, mmkv);
-  const prefs = parseAlertPrefs(raw);
-  return [prefs, (patch) => setRaw(JSON.stringify({ ...prefs, ...patch }))];
+  const [raw] = useMMKVString(PREFS_KEY, mmkv);
+  return [parseAlertPrefs(raw), writePrefs];
+}
+
+/** Onto the choices as they are now: turning alerts on can finish long after the tap. */
+function writePrefs(patch: Partial<AlertPrefs>) {
+  const prefs = parseAlertPrefs(mmkv.getString(PREFS_KEY));
+  mmkv.set(PREFS_KEY, JSON.stringify({ ...prefs, ...patch }));
 }
 
 export type EnableResult = "on" | "denied" | "no-token";
 
+/** Apple, Google, Expo or our server may never answer, and nothing here may wait for ever. */
+const WAIT_MS = 15_000;
+
 /**
- * Asks for permission (the system prompt, the first time), gets this phone's push token and
- * turns alerts on. "no-token" is a phone that can't receive pushes (a simulator without
- * push support) or one offline when Expo was asked.
+ * What alerts need before they can be turned on: permission (the system prompt, the first
+ * time) and this phone's push token. "no-token" is a phone that can't receive pushes (a
+ * simulator without push support), one offline, or no answer in time.
  */
 export async function enableAlerts(): Promise<EnableResult> {
-  const current = await Notifications.getPermissionsAsync();
-  const granted = current.granted ? true : (await Notifications.requestPermissionsAsync()).granted;
-  if (!granted) return "denied";
-  if (Platform.OS === "android") {
-    // Expo sends to the "default" channel when a message names none.
-    await Notifications.setNotificationChannelAsync("default", {
-      name: "Hukamnama",
-      importance: Notifications.AndroidImportance.HIGH,
-    });
+  try {
+    const current = await Notifications.getPermissionsAsync();
+    const granted = current.granted || (await Notifications.requestPermissionsAsync()).granted;
+    if (!granted) return "denied";
+    if (Platform.OS === "android") {
+      // Expo sends to the "default" channel when a message names none.
+      await Notifications.setNotificationChannelAsync("default", {
+        name: "Hukamnama",
+        importance: Notifications.AndroidImportance.HIGH,
+      });
+    }
+    const token = await Promise.race([
+      pushToken(),
+      new Promise<string | undefined>((resolve) =>
+        setTimeout(() => resolve(mmkv.getString(TOKEN_KEY)), WAIT_MS),
+      ),
+    ]);
+    return token ? "on" : "no-token";
+  } catch (error) {
+    console.warn(`alerts: couldn't turn on: ${String(error)}`);
+    return "no-token";
   }
-  const token = await pushToken();
-  if (!token) return "no-token";
-  writePrefs({ enabled: true });
-  return "on";
 }
 
-async function pushToken(): Promise<string | undefined> {
+/** This phone's Expo push token, for `devicePushToken` if the phone has just reported one. */
+async function pushToken(
+  devicePushToken?: Notifications.DevicePushToken,
+): Promise<string | undefined> {
   const projectId = Constants.expoConfig?.extra?.eas?.projectId as string | undefined;
   try {
-    const { data } = await Notifications.getExpoPushTokenAsync({ projectId });
+    const { data } = await Notifications.getExpoPushTokenAsync({ projectId, devicePushToken });
     mmkv.set(TOKEN_KEY, data);
     return data;
   } catch (error) {
@@ -79,17 +98,28 @@ async function pushToken(): Promise<string | undefined> {
   }
 }
 
-function writePrefs(patch: Partial<AlertPrefs>) {
-  const prefs = parseAlertPrefs(mmkv.getString(PREFS_KEY));
-  mmkv.set(PREFS_KEY, JSON.stringify({ ...prefs, ...patch }));
+let lastSync: Promise<unknown> = Promise.resolve();
+
+/**
+ * Sends the current choices to the server if they changed since it last accepted them. One at
+ * a time: turned off while "on" was still being sent, the phone would stay registered.
+ */
+export function syncNow(): Promise<SyncResult> {
+  const next = lastSync.catch(() => {}).then(sync);
+  lastSync = next;
+  return next;
 }
 
-/** Sends the current choices to the server if they changed since it last accepted them. */
-export async function syncNow(): Promise<SyncResult> {
+async function sync(): Promise<SyncResult> {
   const token = mmkv.getString(TOKEN_KEY);
   if (!token) return "unchanged";
   return syncAlerts({
-    fetch: (...args) => fetch(...args),
+    fetch: (url, init) => {
+      // Android sets no time limit of its own, and a stalled request would hold up every later one.
+      const abort = new AbortController();
+      const timer = setTimeout(() => abort.abort(), WAIT_MS);
+      return fetch(url, { ...init, signal: abort.signal }).finally(() => clearTimeout(timer));
+    },
     origin: apiOrigin(),
     prefs: parseAlertPrefs(mmkv.getString(PREFS_KEY)),
     device: {
@@ -116,8 +146,10 @@ export function useAlertsRuntime() {
   }, [raw]);
 
   useEffect(() => {
-    const tokens = Notifications.addPushTokenListener(() => {
-      void pushToken().then(() => syncNow().catch(() => {}));
+    // The token reported is used as it is. Asking the phone for it here would fire this listener
+    // again, without end (Expo's docs warn of it; a simulator gets no token, so never shows it).
+    const tokens = Notifications.addPushTokenListener((devicePushToken) => {
+      void pushToken(devicePushToken).then(() => syncNow().catch(() => {}));
     });
     const open = (response: Notifications.NotificationResponse | null) => {
       if (!response) return;

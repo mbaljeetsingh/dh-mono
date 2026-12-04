@@ -120,12 +120,18 @@ export async function syncAlerts(deps: {
   const body = JSON.stringify(registration(prefs, device));
   const key = `${origin} ${body}`;
   if (deps.sent === key) return "unchanged";
+  // Noted before it's sent: the server may keep it though its answer is lost, and turning
+  // alerts off must then still remove this phone.
+  deps.saveSent("unconfirmed");
   const res = await fetch(url, {
     method: "PUT",
     headers: { "content-type": "application/json" },
     body,
   });
-  if (!res.ok) throw new Error(`server answered ${res.status}`);
+  if (!res.ok) {
+    deps.saveSent(deps.sent);
+    throw new Error(`server answered ${res.status}`);
+  }
   deps.saveSent(key);
   return "registered";
 }

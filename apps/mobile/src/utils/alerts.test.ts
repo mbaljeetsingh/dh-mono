@@ -125,6 +125,22 @@ describe("syncAlerts", () => {
     ).rejects.toThrow("429");
     expect(sent).toBeUndefined();
   });
+
+  it("still unregisters a phone whose registration was never answered", async () => {
+    let sent: string | undefined;
+    const run = (prefs: AlertPrefs, fetch: typeof globalThis.fetch) =>
+      syncAlerts({
+        fetch,
+        origin: "https://x",
+        prefs,
+        device,
+        sent,
+        saveSent: (s) => (sent = s),
+      });
+    const lost = () => Promise.reject(new Error("connection lost"));
+    await expect(run(on, lost)).rejects.toThrow("connection lost");
+    expect(await run(DEFAULT_ALERTS, fakeFetch())).toBe("unregistered");
+  });
 });
 
 describe("alertRoute", () => {

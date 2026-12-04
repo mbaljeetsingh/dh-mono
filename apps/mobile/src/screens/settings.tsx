@@ -202,29 +202,35 @@ const PROBLEM: Record<Exclude<EnableResult, "on">, string> = {
   "no-token":
     // A simulator or a build without the push capability (iOS: "no valid aps-environment")
     // lands here too, so the message doesn't blame the connection alone.
-    "This phone couldn't get a push address. On a simulator or a local build that's expected; on an installed app, check the connection and try again.",
+    "This phone couldn't get a push address. On a simulator or a local build that's expected; on an installed app, check the connection, then close and reopen the app and try again.",
 };
+
+/** Outside the component: a tap still counts after Settings is closed and opened again. */
+let latestTap = 0;
 
 /** Blueprint screen 3's choices: when the daily alert comes, and whether Katha gets one. */
 function AlertsSection() {
   const [prefs, update] = useAlertPrefs();
   const [problem, setProblem] = useState<string | null>(null);
-  const [busy, setBusy] = useState(false);
+
+  // The switch moves when tapped; the choice is saved once the phone can receive alerts. Only
+  // the latest tap counts.
+  const [turningOn, setTurningOn] = useState(false);
 
   const toggle = async (on: boolean) => {
+    const tap = ++latestTap;
     setProblem(null);
+    setTurningOn(on);
     if (!on) return update({ enabled: false });
-    setBusy(true);
-    try {
-      const result = await enableAlerts();
-      if (result !== "on") setProblem(PROBLEM[result]);
-      else
-        await syncNow().catch(() =>
-          setProblem("Couldn't reach hukamnama.app. It will try again next time the app opens."),
-        );
-    } finally {
-      setBusy(false);
-    }
+    const result = await enableAlerts();
+    if (tap !== latestTap) return;
+    setTurningOn(false);
+    if (result !== "on") return setProblem(PROBLEM[result]);
+    update({ enabled: true });
+    await syncNow().catch(() => {
+      if (tap === latestTap)
+        setProblem("Couldn't reach hukamnama.app. It will try again next time the app opens.");
+    });
   };
 
   return (
@@ -236,10 +242,11 @@ function AlertsSection() {
             ? prefs.mode === "published"
               ? "As soon as it's published at Darbar Sahib"
               : `Every day at ${formatTime(prefs.time)}, your time`
-            : "Off"
+            : turningOn
+              ? "Turning on…"
+              : "Off"
         }
-        checked={prefs.enabled}
-        disabled={busy}
+        checked={prefs.enabled || turningOn}
         onChange={(on) => void toggle(on)}
       />
       {prefs.enabled ? (
@@ -292,20 +299,17 @@ function Row({
   label,
   detail,
   checked,
-  disabled,
   onChange,
 }: {
   label: string;
   detail?: string;
   checked: boolean;
-  disabled?: boolean;
   onChange: (checked: boolean) => void;
 }) {
   return (
     <Pressable
       accessibilityRole="switch"
-      accessibilityState={{ checked, disabled }}
-      disabled={disabled}
+      accessibilityState={{ checked }}
       onPress={() => onChange(!checked)}
       className="min-h-12 flex-row items-center gap-3 border-b border-border px-4 py-2.5 active:bg-muted"
     >
@@ -313,7 +317,7 @@ function Row({
         <Text className="text-base text-foreground">{label}</Text>
         {detail ? <Text className="text-xs text-subtle-foreground">{detail}</Text> : null}
       </View>
-      <Switch checked={checked} onCheckedChange={onChange} disabled={disabled} />
+      <Switch checked={checked} onCheckedChange={onChange} />
     </Pressable>
   );
 }
