@@ -145,7 +145,7 @@ The poll and the archive merge an upload only when its `url` and `lastModified` 
 
 ## Looking alike
 
-The website and the app are one product: the same Lucide icons (`lucide-react`, `lucide-react-native`; the tab bar uses the system's), the same play buttons, and the same share text, links and Follow icons from `@dh/core` (`share.ts`, `socials.ts`). Share is one tap to the system share sheet, with no menu: a whole day goes as its Page image (`post`), a line or moment as text and a link. The website has a Download button beside it. Change one, change the other.
+The website and the app are one product: the same Lucide icons (`lucide-react`, `lucide-react-native`; the tab bar uses the system's), the same play buttons, and the same share text, links and Follow icons from `@dh/core` (`share.ts`, `socials.ts`). Share is one tap to the system share sheet, with no menu: a whole day goes as its Page image (`post`) with its text and link (the image alone from a computer), a line or moment as text and a link. The website has a Download button beside it. Change one, change the other.
 
 ## Deploying
 

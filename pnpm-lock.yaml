@@ -109,6 +109,11 @@ catalogs:
 overrides:
   vite@*: npm:@voidzero-dev/vite-plus-core@8.3.8001
 
+patchedDependencies:
+  expo-sharing@58.0.24:
+    hash: 3274120d043713f25b6f790d8ae91da610677bd698d1ac8d27496871c2f8d369
+    path: patches/expo-sharing@58.0.24.patch
+
 importers:
 
   .:
@@ -163,7 +168,7 @@ importers:
         version: 58.0.34(a8f15de0a8a4ec223ff0de748d7b05a5)
       expo-sharing:
         specifier: 'catalog:'
-        version: 58.0.24(expo@58.1.1)(react-native@0.88.1(@babel/core@7.29.16)(@react-native/metro-config@0.88.1(@babel/core@7.29.16))(@types/react@19.3.3)(react@19.3.0))(react@19.3.0)(typescript@7.0.2)
+        version: 58.0.24(patch_hash=3274120d043713f25b6f790d8ae91da610677bd698d1ac8d27496871c2f8d369)(expo@58.1.1)(react-native@0.88.1(@babel/core@7.29.16)(@react-native/metro-config@0.88.1(@babel/core@7.29.16))(@types/react@19.3.3)(react@19.3.0))(react@19.3.0)(typescript@7.0.2)
       expo-splash-screen:
         specifier: ~58.0.15
         version: 58.0.15(expo@58.1.1)(typescript@7.0.2)
@@ -9960,7 +9965,7 @@ snapshots:
 
   expo-server@58.1.1: {}
 
-  expo-sharing@58.0.24(expo@58.1.1)(react-native@0.88.1(@babel/core@7.29.16)(@react-native/metro-config@0.88.1(@babel/core@7.29.16))(@types/react@19.3.3)(react@19.3.0))(react@19.3.0)(typescript@7.0.2):
+  expo-sharing@58.0.24(patch_hash=3274120d043713f25b6f790d8ae91da610677bd698d1ac8d27496871c2f8d369)(expo@58.1.1)(react-native@0.88.1(@babel/core@7.29.16)(@react-native/metro-config@0.88.1(@babel/core@7.29.16))(@types/react@19.3.3)(react@19.3.0))(react@19.3.0)(typescript@7.0.2):
     dependencies:
       '@expo/config-plugins': 58.0.14(typescript@7.0.2)
       '@expo/config-types': 58.0.3

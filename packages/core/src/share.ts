@@ -8,7 +8,7 @@ export const SITE = "https://hukamnama.app";
 export type ShareContent = { title: string; text: string; url: string };
 
 /**
- * What sharing a whole day sends: its Gurbani as on the Ang (@dh/share-card's `post`),
+ * The image sharing a whole day sends: its Gurbani as on the Ang (@dh/share-card's `post`),
  * whatever the reader's settings. A day the aligner hasn't run on has no image yet, and is
  * shared as text and a link.
  */

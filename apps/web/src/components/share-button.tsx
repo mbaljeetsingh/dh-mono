@@ -7,8 +7,9 @@ import { fetchDayImage, shareableDayImage } from "@/lib/day-image";
 
 /**
  * Share: the device's own share sheet, on phones and computers. A whole day (`imageOf`) goes
- * as its image, alone: some apps drop the picture when text comes with it. Everything else
- * goes as text and a link, which a browser without a share sheet copies instead.
+ * as its image, with the text and link on phones and tablets. On a computer it goes alone: given
+ * text too, WhatsApp on a Mac pastes the file's path and attaches the image twice (np-mono).
+ * Everything else goes as text and a link, which a browser without a share sheet copies instead.
  */
 export function ShareButton({
   content,
@@ -30,11 +31,13 @@ export function ShareButton({
   };
 
   async function share() {
+    const text = `${content.text}\n\n${content.url}`;
     const file = imageOf && "canShare" in navigator ? await shareableDayImage(imageOf) : null;
-    if (file && (await shared({ files: [file] }))) return;
+    const touch = matchMedia("(pointer: coarse)").matches;
+    if (file && (await shared({ files: [file], ...(touch && { text }) }))) return;
     if ("share" in navigator && (await shared(content))) return;
     try {
-      await navigator.clipboard.writeText(`${content.text}\n\n${content.url}`);
+      await navigator.clipboard.writeText(text);
       setCopied(true);
       setTimeout(() => setCopied(false), 1600);
     } catch {
