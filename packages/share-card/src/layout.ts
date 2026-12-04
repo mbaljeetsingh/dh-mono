@@ -25,12 +25,14 @@ import {
 } from "./text.ts";
 
 /** `pa` and `en` explain the shabad in that language: the images after the post's first. */
-export type Format = "status" | "post" | "line" | Meaning;
+export type Format = "status" | "post" | "line" | "preview" | Meaning;
 
 export const SIZES: Record<Format, { width: number; height: number }> = {
   status: { width: 1080, height: 1920 },
   post: { width: 1080, height: 1350 },
   line: { width: 1080, height: 1080 },
+  // What WhatsApp, Facebook and others show above a shared link.
+  preview: { width: 1200, height: 630 },
   pa: { width: 1080, height: 1350 },
   en: { width: 1080, height: 1350 },
 };
@@ -69,6 +71,7 @@ const RANGES: Record<Exclude<Format, Meaning>, FitRange> = {
   // 4:5 card near 26px: small, but Gurbani is never cut short.
   post: { max: 84, min: 18, step: 1, ratio: 0.5, minT: 22 },
   line: { max: 84, min: 34, step: 2, ratio: 0.5, minT: 26 },
+  preview: { max: 84, min: 18, step: 2, ratio: 0.5, minT: 22 },
 };
 
 const c = palettes.light;
@@ -136,6 +139,18 @@ function postParts(day: Day, past?: boolean): Parts {
     body: shabadHtml(day),
     footer: footer(day),
     steps: fitSteps(RANGES.post, { translation: false }),
+  };
+}
+
+/** The Rahao alone: a link preview is a few centimetres wide, too small for the whole shabad. */
+function previewParts(day: Day): Parts {
+  return {
+    // Never "today's": a link is opened on any day.
+    header: `<div class="title">ਹੁਕਮਨਾਮਾ</div>
+      <div class="place">ਸ੍ਰੀ ਦਰਬਾਰ ਸਾਹਿਬ, ਸ੍ਰੀ ਅੰਮ੍ਰਿਤਸਰ</div>`,
+    body: `<p class="gurbani line">${gurbaniHtml(shabadText(featuredVerses(day.verses)))}</p>`,
+    footer: footer(day),
+    steps: fitSteps(RANGES.preview, { translation: false }),
   };
 }
 
@@ -208,7 +223,9 @@ export function cardHtml(day: Day, format: Format, opts: CardOptions): string {
         ? postParts(day, opts.past)
         : format === "line"
           ? lineParts(day, opts)
-          : explanationParts(day, format, opts.short ?? false);
+          : format === "preview"
+            ? previewParts(day)
+            : explanationParts(day, format, opts.short ?? false);
   const faces = Object.entries(opts.fonts)
     .map(
       ([weight, url]) =>

@@ -127,10 +127,10 @@ jobs:
             echo
           done
 
-      # The share images (Status, Post, Line), from the finished Day. Chromium
+      # The share images (Status, Post, Line, link preview), from the finished Day. Chromium
       # draws them here because the Worker-capable Satori mis-shapes Gurmukhi
       # (packages/share-card/README.md). Uploaded to /api/share/$DATE/<format>,
-      # which keeps them in R2 at share/$DATE/{status,post,line}.png.
+      # which keeps them in R2 at share/$DATE/{status,post,line,preview}.png.
       - run: vp exec playwright install --with-deps chromium-headless-shell
         working-directory: tools/share-render
       - run: vpx render.ts --day "../aligner/day-$DATE.json" --out "../aligner/share/$DATE"
@@ -142,7 +142,7 @@ jobs:
           ORIGIN: ${{ vars.DH_WEB_ORIGIN }}
         run: |
           if [ -z "$TOKEN" ] || [ -z "$ORIGIN" ]; then exit 0; fi
-          for format in status post line; do
+          for format in status post line preview; do
             curl -sS --fail-with-body -X PUT "$ORIGIN/api/share/$DATE/$format" \
               -H "authorization: Bearer $TOKEN" -H "content-type: image/png" \
               --data-binary "@share/$DATE/$format.png"

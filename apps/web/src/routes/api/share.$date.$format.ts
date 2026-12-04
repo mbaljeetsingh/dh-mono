@@ -10,7 +10,7 @@ import env from "../../../env.ts";
 import { bearerMatches } from "@/pipeline/timings-upload";
 
 const DATE = /^\d{4}-\d{2}-\d{2}$/;
-const FORMATS = new Set(["status", "post", "line"]);
+const FORMATS = new Set(["status", "post", "line", "preview"]);
 const MAX_BODY = 4 * 1024 * 1024;
 const PNG = [0x89, 0x50, 0x4e, 0x47];
 
@@ -26,6 +26,9 @@ export const Route = createFileRoute("/api/share/$date/$format")({
         // Local storage has no images: the dev server shows the site's.
         if (!object && import.meta.env.DEV && valid(params))
           return fetch(`${SITE}/api/share/${params.date}/${params.format}`);
+        // A link shared before the day's images are drawn still gets a picture.
+        if (!object && valid(params) && params.format === "preview")
+          return Response.redirect(`${SITE}/brand/cover.png`, 302);
         if (!object) return new Response(null, { status: 404 });
         // Five minutes: a day's images are drawn again when its text is corrected.
         return new Response(object.body, {
