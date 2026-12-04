@@ -55,6 +55,8 @@ def align(lp, segs, texts):
     text. Returns per segment {first, last, fit}: the frames its first and last
     tokens are emitted on, and how well its tokens fit the audio (1.0 when
     every token is the model's own top choice where it was placed)."""
+    if not segs:  # nothing matched, or every match was dropped (12 Mar 2019)
+        return []
     T = len(lp)
     gap_emit = gap_emission(lp)
     # State layout: G, [line 0 chain], G, [line 1 chain], ..., G.

@@ -86,15 +86,15 @@ React is pinned to one version for both apps (`react: 19.3.0` in the catalog), b
 
 Day files have one writer at a time: `pollHukamnama` for today, `refreshDay` for past days, and `refreshDay` never writes the day `today.json` is on. Everything else leaves its data beside the day.
 
-| Key                                                                   | Written by                                                                                          | Read by             |
-| --------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------- | ------------------- |
-| `days/<date>.json`                                                    | The poll (today); `refreshDay` (past days: archive cron, first page view, `/prepare`, upload merge) | Every surface       |
-| `today.json`                                                          | The poll only; never moved back to an older day                                                     | Every surface       |
-| `timings/<date>/<kind>.json`                                          | `PUT /api/timings/<date>/<kind>` (align.yml)                                                        | Poll, `refreshDay`  |
-| `timings/<date>/<kind>.requested`                                     | `requestAlignments`, once GitHub accepts a dispatch; holds the `lastModified` it was started for    | `requestAlignments` |
-| `pending/align/<date>`, `pending/merge/<date>`, `pending/text/<date>` | `/prepare`, the upload endpoint, the sweep                                                          | Archive cron        |
-| `sweep/align-next`, `sweep/text-next`                                 | The nightly sweep (cursors)                                                                         | The sweep           |
-| `share/<date>/{status,post,line}.png`                                 | Planned. Nothing writes it yet                                                                      | Nothing yet         |
+| Key                                                                   | Written by                                                                                                     | Read by             |
+| --------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------- | ------------------- |
+| `days/<date>.json`                                                    | The poll (today); `refreshDay` (past days: archive cron, first page view, `/prepare`, upload merge)            | Every surface       |
+| `today.json`                                                          | The poll only; never moved back to an older day                                                                | Every surface       |
+| `timings/<date>/<kind>.json`                                          | `PUT /api/timings/<date>/<kind>` (align.yml)                                                                   | Poll, `refreshDay`  |
+| `timings/<date>/<kind>.requested`                                     | `requestAlignments`, once GitHub accepts a dispatch; holds the file and text it was started for, and how often | `requestAlignments` |
+| `pending/align/<date>`, `pending/merge/<date>`, `pending/text/<date>` | `/prepare`, the upload endpoint, the sweep                                                                     | Archive cron        |
+| `sweep/align-next`, `sweep/text-next`                                 | The nightly sweep (cursors)                                                                                    | The sweep           |
+| `share/<date>/{status,post,line}.png`                                 | Planned. Nothing writes it yet                                                                                 | Nothing yet         |
 
 ### D1 (`dh-web-db`, `apps/web/db/schema.ts`)
 
@@ -153,7 +153,7 @@ sequenceDiagram
 - Each run: one BaniDB request, two HEADs to SGPC, reads any uploaded timings, builds the `Day`, and writes `days/<date>.json` and `today.json` only when something changed. An unreachable recording never stops the text being published.
 - `publishedAt` is set the first time the day is seen on its own Amritsar date, and kept after that.
 - `firstPublished` (no stored day before this run) queues "Today's Hukamnama is here". `kathaReady` (Katha chapters arrived this run, on the day's own date) queues "Katha is ready".
-- For today's recordings without timings it starts align.yml, one dispatch per kind. A failed dispatch is retried next poll. Each file (by `lastModified`) is aligned once.
+- For today's recordings without timings it starts align.yml, one dispatch per kind. A failed dispatch is retried next poll. A run that leaves no timings is tried again an hour later, three times in all; a new file (by `lastModified`) or corrected text starts the count afresh.
 
 ### 2. Aligner (`.github/workflows/align.yml`, `tools/aligner`)
 

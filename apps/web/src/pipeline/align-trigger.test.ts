@@ -6,6 +6,8 @@ import { githubDispatch, requestAlignments } from "./align-trigger.ts";
 import { requestedKey, timingsKey } from "./timings.ts";
 
 const MODIFIED = "2026-12-01T00:33:57.000Z";
+const NOW = new Date("2026-12-01T00:40:00Z");
+const later = (hours: number) => new Date(NOW.getTime() + hours * 3600 * 1000);
 const day: Day = {
   ...parseDay(fixture),
   audio: { recitation: { url: sgpcAudioUrl("2026-12-01", "recitation"), lastModified: MODIFIED } },
@@ -23,14 +25,14 @@ function memory(initial: Record<string, string> = {}) {
 }
 
 describe("requestAlignments", () => {
-  it("starts align.yml once per file, for kinds that have audio and no timings", async () => {
+  it("starts align.yml for kinds that have audio and no timings", async () => {
     const { store, files } = memory();
     const dispatch = vi.fn(async () => {});
-    expect(await requestAlignments(day, store, dispatch)).toEqual(["recitation"]);
+    expect(await requestAlignments(day, store, dispatch, NOW)).toEqual(["recitation"]);
     expect(dispatch).toHaveBeenCalledWith(day.date, "recitation");
-    expect(files.get(requestedKey(day.date, "recitation"))).toBe(MODIFIED);
+    expect(files.get(requestedKey(day.date, "recitation"))).toContain(MODIFIED);
 
-    expect(await requestAlignments(day, store, dispatch)).toEqual([]);
+    expect(await requestAlignments(day, store, dispatch, NOW)).toEqual([]);
     expect(dispatch).toHaveBeenCalledTimes(1);
   });
 
@@ -39,23 +41,48 @@ describe("requestAlignments", () => {
     const failing = vi.fn(async () => {
       throw new Error("GitHub answered 502");
     });
-    await expect(requestAlignments(day, store, failing)).rejects.toThrow(/502/);
+    await expect(requestAlignments(day, store, failing, NOW)).rejects.toThrow(/502/);
     expect(files.has(requestedKey(day.date, "recitation"))).toBe(false);
   });
 
   it("asks again when SGPC replaces the file, and not while an upload for it waits", async () => {
     const { store } = memory({
-      [requestedKey(day.date, "recitation")]: "2026-12-01T00:10:00.000Z",
+      [requestedKey(day.date, "recitation")]: JSON.stringify({
+        lastModified: "2026-12-01T00:10:00.000Z",
+        text: day.verses.map((v) => v.id).join(","),
+        tries: 3,
+        at: NOW.toISOString(),
+      }),
     });
     const dispatch = vi.fn(async () => {});
-    expect(await requestAlignments(day, store, dispatch)).toEqual(["recitation"]);
+    expect(await requestAlignments(day, store, dispatch, NOW)).toEqual(["recitation"]);
 
     const waiting = memory({
       [timingsKey(day.date, "recitation")]: JSON.stringify({
         lastModified: "2026-12-01T00:33:57+00:00",
       }),
     });
-    expect(await requestAlignments(day, waiting.store, dispatch)).toEqual([]);
+    expect(await requestAlignments(day, waiting.store, dispatch, NOW)).toEqual([]);
+  });
+
+  it("tries a run that left no timings again, an hour apart, three times in all", async () => {
+    const { store } = memory();
+    const dispatch = vi.fn(async () => {});
+    const at = (hours: number) => requestAlignments(day, store, dispatch, later(hours));
+    expect(await at(0)).toEqual(["recitation"]);
+    expect(await at(0.5)).toEqual([]);
+    expect(await at(1)).toEqual(["recitation"]);
+    expect(await at(2)).toEqual(["recitation"]);
+    expect(await at(3)).toEqual([]);
+    expect(await at(300)).toEqual([]);
+  });
+
+  it("starts afresh when the day's text is corrected", async () => {
+    const { store } = memory();
+    const dispatch = vi.fn(async () => {});
+    for (const h of [0, 1, 2]) await requestAlignments(day, store, dispatch, later(h));
+    const corrected: Day = { ...day, verses: day.verses.slice(1) };
+    expect(await requestAlignments(corrected, store, dispatch, later(2.1))).toEqual(["recitation"]);
   });
 
   it("leaves days that already have timings alone", async () => {
@@ -64,7 +91,7 @@ describe("requestAlignments", () => {
       audio: { recitation: { ...day.audio.recitation!, lines: [{ verse: 0, start: 0, end: 1 }] } },
     };
     const dispatch = vi.fn(async () => {});
-    expect(await requestAlignments(aligned, memory().store, dispatch)).toEqual([]);
+    expect(await requestAlignments(aligned, memory().store, dispatch, NOW)).toEqual([]);
   });
 });
 

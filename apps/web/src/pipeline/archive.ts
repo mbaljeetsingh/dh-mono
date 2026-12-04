@@ -98,7 +98,7 @@ export async function processPending(deps: ArchiveDeps): Promise<Processed[]> {
         continue;
       }
       if (deps.dispatch && aligned < ALIGN_PER_RUN) {
-        const started = await requestAlignments(result.day, store, deps.dispatch);
+        const started = await requestAlignments(result.day, store, deps.dispatch, now);
         if (started.length) aligned++;
         done.push({
           date,
@@ -157,7 +157,7 @@ export function previousDate(date: string): string {
  * timings. Queues it for aligning (the archive's 10-minute run is the fallback) and, while
  * the site-wide budget allows (`startNow`, a few an hour), starts align.yml straight away,
  * so read-along is ready minutes after the reader presses play rather than after the next
- * archive run. Each file is still aligned only once (`requestAlignments`). No accounts, no
+ * archive run. `requestAlignments` limits how often each file is tried. No accounts, no
  * body; asking twice is harmless.
  */
 export async function handlePrepare(
@@ -182,7 +182,7 @@ export async function handlePrepare(
       const result =
         today && date >= today ? null : await refreshDay(date, { ...deps, fetch: deps.fetch });
       if (result && !result.missing)
-        started = await requestAlignments(result.day, deps.store, deps.dispatch);
+        started = await requestAlignments(result.day, deps.store, deps.dispatch, deps.now);
     } catch (error) {
       // GitHub or BaniDB unreachable: the marker stays, and the archive tries again.
       console.log(`prepare: ${date} not started now: ${String(error)}`);
