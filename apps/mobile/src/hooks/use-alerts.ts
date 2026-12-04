@@ -45,6 +45,9 @@ export function useAlertPrefs(): [AlertPrefs, (patch: Partial<AlertPrefs>) => vo
 
 export type EnableResult = "on" | "denied" | "no-token";
 
+/** Apple may never answer a request for a push address, and the switch mustn't wait for ever. */
+const TOKEN_WAIT_MS = 15_000;
+
 /**
  * Asks for permission (the system prompt, the first time), gets this phone's push token and
  * turns alerts on. "no-token" is a phone that can't receive pushes (a simulator without
@@ -61,16 +64,22 @@ export async function enableAlerts(): Promise<EnableResult> {
       importance: Notifications.AndroidImportance.HIGH,
     });
   }
-  const token = await pushToken();
+  const token = await Promise.race([
+    pushToken(),
+    new Promise<undefined>((resolve) => setTimeout(() => resolve(undefined), TOKEN_WAIT_MS)),
+  ]);
   if (!token) return "no-token";
   writePrefs({ enabled: true });
   return "on";
 }
 
-async function pushToken(): Promise<string | undefined> {
+/** This phone's Expo push token, for `devicePushToken` if the phone has just reported one. */
+async function pushToken(
+  devicePushToken?: Notifications.DevicePushToken,
+): Promise<string | undefined> {
   const projectId = Constants.expoConfig?.extra?.eas?.projectId as string | undefined;
   try {
-    const { data } = await Notifications.getExpoPushTokenAsync({ projectId });
+    const { data } = await Notifications.getExpoPushTokenAsync({ projectId, devicePushToken });
     mmkv.set(TOKEN_KEY, data);
     return data;
   } catch (error) {
@@ -116,8 +125,10 @@ export function useAlertsRuntime() {
   }, [raw]);
 
   useEffect(() => {
-    const tokens = Notifications.addPushTokenListener(() => {
-      void pushToken().then(() => syncNow().catch(() => {}));
+    // The token reported is used as it is. Asking the phone for it here would fire this listener
+    // again, without end (Expo's docs warn of it; a simulator gets no token, so never shows it).
+    const tokens = Notifications.addPushTokenListener((devicePushToken) => {
+      void pushToken(devicePushToken).then(() => syncNow().catch(() => {}));
     });
     const open = (response: Notifications.NotificationResponse | null) => {
       if (!response) return;
