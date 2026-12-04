@@ -49,11 +49,19 @@ export type EnableResult = "on" | "denied" | "no-token";
 const TOKEN_WAIT_MS = 15_000;
 
 /**
- * Asks for permission (the system prompt, the first time), gets this phone's push token and
- * turns alerts on. "no-token" is a phone that can't receive pushes (a simulator without
- * push support) or one offline when Expo was asked.
+ * Turns alerts on at once, so the switch moves when tapped, then asks for permission (the
+ * system prompt, the first time) and gets this phone's push token; without both, off again.
+ * "no-token" is a phone that can't receive pushes (a simulator without push support) or one
+ * offline when Expo was asked.
  */
 export async function enableAlerts(): Promise<EnableResult> {
+  writePrefs({ enabled: true });
+  const result = await preparePush().catch((): EnableResult => "no-token");
+  if (result !== "on") writePrefs({ enabled: false });
+  return result;
+}
+
+async function preparePush(): Promise<EnableResult> {
   const current = await Notifications.getPermissionsAsync();
   const granted = current.granted ? true : (await Notifications.requestPermissionsAsync()).granted;
   if (!granted) return "denied";
@@ -68,9 +76,7 @@ export async function enableAlerts(): Promise<EnableResult> {
     pushToken(),
     new Promise<undefined>((resolve) => setTimeout(() => resolve(undefined), TOKEN_WAIT_MS)),
   ]);
-  if (!token) return "no-token";
-  writePrefs({ enabled: true });
-  return "on";
+  return token ? "on" : "no-token";
 }
 
 /** This phone's Expo push token, for `devicePushToken` if the phone has just reported one. */

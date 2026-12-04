@@ -209,22 +209,16 @@ const PROBLEM: Record<Exclude<EnableResult, "on">, string> = {
 function AlertsSection() {
   const [prefs, update] = useAlertPrefs();
   const [problem, setProblem] = useState<string | null>(null);
-  const [busy, setBusy] = useState(false);
 
   const toggle = async (on: boolean) => {
     setProblem(null);
     if (!on) return update({ enabled: false });
-    setBusy(true);
-    try {
-      const result = await enableAlerts();
-      if (result !== "on") setProblem(PROBLEM[result]);
-      else
-        await syncNow().catch(() =>
-          setProblem("Couldn't reach hukamnama.app. It will try again next time the app opens."),
-        );
-    } finally {
-      setBusy(false);
-    }
+    const result = await enableAlerts();
+    if (result !== "on") setProblem(PROBLEM[result]);
+    else
+      await syncNow().catch(() =>
+        setProblem("Couldn't reach hukamnama.app. It will try again next time the app opens."),
+      );
   };
 
   return (
@@ -239,7 +233,6 @@ function AlertsSection() {
             : "Off"
         }
         checked={prefs.enabled}
-        disabled={busy}
         onChange={(on) => void toggle(on)}
       />
       {prefs.enabled ? (
@@ -292,20 +285,17 @@ function Row({
   label,
   detail,
   checked,
-  disabled,
   onChange,
 }: {
   label: string;
   detail?: string;
   checked: boolean;
-  disabled?: boolean;
   onChange: (checked: boolean) => void;
 }) {
   return (
     <Pressable
       accessibilityRole="switch"
-      accessibilityState={{ checked, disabled }}
-      disabled={disabled}
+      accessibilityState={{ checked }}
       onPress={() => onChange(!checked)}
       className="min-h-12 flex-row items-center gap-3 border-b border-border px-4 py-2.5 active:bg-muted"
     >
@@ -313,7 +303,7 @@ function Row({
         <Text className="text-base text-foreground">{label}</Text>
         {detail ? <Text className="text-xs text-subtle-foreground">{detail}</Text> : null}
       </View>
-      <Switch checked={checked} onCheckedChange={onChange} disabled={disabled} />
+      <Switch checked={checked} onCheckedChange={onChange} />
     </Pressable>
   );
 }
