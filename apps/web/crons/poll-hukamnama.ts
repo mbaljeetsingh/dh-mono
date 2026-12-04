@@ -37,24 +37,12 @@ export default defineScheduled(async () => {
 
   if (result.firstPublished && day.publishedAt) {
     const due = dueAtPublish(await candidates("hukamnama", day.date), new Date(day.publishedAt));
-    await enqueuePush(
-      sendMessages(
-        "hukamnama",
-        day,
-        due.map((d) => d.id),
-      ),
-    );
+    await enqueuePush(sendMessages("hukamnama", day, due));
     console.log(`poll-hukamnama: queued "Today's Hukamnama" for ${due.length} device(s)`);
   }
   if (result.kathaReady) {
     const due = await candidates("katha", day.date);
-    await enqueuePush(
-      sendMessages(
-        "katha",
-        day,
-        due.map((d) => d.id),
-      ),
-    );
+    await enqueuePush(sendMessages("katha", day, due));
     console.log(`poll-hukamnama: queued "Katha is ready" for ${due.length} device(s)`);
   }
 });

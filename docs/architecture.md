@@ -15,7 +15,7 @@ flowchart LR
     CRONS["crons: poll, archive, alerts-at-time"]
     QUEUE["queue: push"]
     R2[("R2: days, today.json, timings, markers")]
-    D1[("D1: devices, rate_limits, calendar_days")]
+    D1[("D1: devices, rate_limits")]
     KV[("KV: Void ISR cache")]
   end
   GHA["GitHub Actions: align.yml (aligner and share-render)"]
@@ -98,11 +98,9 @@ Day files have one writer at a time: `pollHukamnama` for today, `refreshDay` for
 
 ### D1 (`dh-web-db`, `apps/web/db/schema.ts`)
 
-| Table           | Columns                                                                                                                                                                                                            | Use                                                                                                                                    |
-| --------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------- |
-| `devices`       | `token` (unique Expo token), `platform`, `time_zone` (IANA), `alert_mode` (`published` \| `at_time`), `alert_time` (`HH:MM`), `katha_ready`, `calendar_days`, `last_hukamnama_date`, `last_katha_date`, timestamps | One row per phone. The last-sent dates let the consumer skip a device already told about a day                                         |
-| `calendar_days` | `date`, `kind` (`sangrand` \| `gurpurab` \| `other`), `name`                                                                                                                                                       | Exists for Sangrand and Gurpurab alerts. Nothing fills or reads it                                                                     |
-| `rate_limits`   | `key`, `window_start`, `count`                                                                                                                                                                                     | Fixed-window counters: device writes per hashed IP, and alignments started from page views. D1 rather than KV because D1 is consistent |
+| Table     | Columns                                                                                                                                                                                                            | Use                                                                                            |
+| --------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ---------------------------------------------------------------------------------------------- |
+| `devices` | `token` (unique Expo token), `platform`, `time_zone` (IANA), `alert_mode` (`published` \| `at_time`), `alert_time` (`HH:MM`), `katha_ready`, `calendar_days`, `last_hukamnama_date`, `last_katha_date`, timestamps | One row per phone. The last-sent dates let the consumer skip a device already told about a day |     | `rate_limits` | `key`, `window_start`, `count` | Fixed-window counters: device writes per hashed IP, and alignments started from page views. D1 rather than KV because D1 is consistent |
 
 One migration: `db/migrations/20261202113451_nervous_the_hunter.sql`. Change `schema.ts`, then `pnpm exec void db generate`.
 

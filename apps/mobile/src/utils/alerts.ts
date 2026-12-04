@@ -71,7 +71,7 @@ export type Registration = {
   alertMode: AlertMode;
   alertTime?: string;
   kathaReady: boolean;
-  /** Sangrand and Gurpurab notes: the server keeps the choice, but sends none yet. */
+  /** Name the day's Sangrand or Gurpurab in the morning alert's title. */
   calendarDays: boolean;
 };
 

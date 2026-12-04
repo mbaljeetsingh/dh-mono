@@ -52,7 +52,7 @@ As of 3 Dec 2026. `[x]` done, `[ ]` next; in-progress items are marked **In prog
 - [x] Devices API with validation and rate limits.
 - [x] Fixed "Illegal invocation": call `fetch` bare in the GitHub dispatch and Expo send (`deps.fetch()` throws on Workers).
 - [ ] Upload share PNGs to R2 at `share/<date>/{status,post,line}.png` _(found in code)_. Why: `AGENTS.md` says they belong there; align.yml keeps them only as a run artifact. Done when: today's three PNGs are in R2 each morning.
-- [ ] Sangrand and Gurpurab alerts. Why: `calendar_days` and the device flag exist; nothing fills or sends them.
+- [x] Sangrand and Gurpurab alerts. The morning alert's title names the day, from the Jantri in `@dh/core`.
 - [ ] Post the Hukamnama to Instagram and Facebook each morning through Buffer (#31). Waiting on the owner: accounts, Buffer, and the `BUFFER_API_KEY` secret; full steps in the issue. Facebook and Instagram first; WhatsApp maybe later.
 
 ## Store and brand

@@ -3,7 +3,7 @@
  * told. Change this file, then `pnpm exec void db generate` and commit the migration.
  */
 import { sql } from "void/db";
-import { integer, primaryKey, sqliteTable, text } from "void/schema-d1";
+import { integer, sqliteTable, text } from "void/schema-d1";
 
 const timestamps = {
   createdAt: text("created_at")
@@ -26,7 +26,7 @@ export const devices = sqliteTable("devices", {
   /** `HH:MM`, 24-hour, local to `timeZone`. Set only for `at_time`. */
   alertTime: text("alert_time"),
   kathaReady: integer("katha_ready", { mode: "boolean" }).notNull().default(true),
-  /** Sangrand and Gurpurab reminders (see calendar_days). */
+  /** Name the day's Sangrand or Gurpurab (SGPC's Jantri, in @dh/core) in the morning alert. */
   calendarDays: integer("calendar_days", { mode: "boolean" }).notNull().default(true),
   /**
    * The last day each alert went out for. Several producers can pick the same device (the
@@ -37,18 +37,6 @@ export const devices = sqliteTable("devices", {
   lastKathaDate: text("last_katha_date"),
   ...timestamps,
 });
-
-/** Sangrand, Gurpurab and the like, by Nanakshahi date as SGPC publishes them. */
-export const calendarDays = sqliteTable(
-  "calendar_days",
-  {
-    date: text("date").notNull(),
-    kind: text("kind", { enum: ["sangrand", "gurpurab", "other"] }).notNull(),
-    name: text("name").notNull(),
-  },
-  // Two observances can fall on one date.
-  (t) => [primaryKey({ columns: [t.date, t.name] })],
-);
 
 /**
  * Fixed-window request counters for the device API. Void has no rate limiter in
