@@ -20,6 +20,7 @@
 # drawn by Chromium). Needs, in the repo's Actions settings:
 #   secret   DH_ALIGNER_TOKEN  the web app's ALIGNER_TOKEN
 #   variable DH_WEB_ORIGIN     e.g. https://hukamnama.app
+#   secret   BUFFER_API_KEY    optional: posts today's image to Instagram and Facebook
 # Without them the run still aligns and keeps the artifact, and says it did
 # not upload.
 name: align
@@ -147,6 +148,19 @@ jobs:
               --data-binary "@share/$DATE/$format.png"
             echo
           done
+
+      # Instagram and Facebook, through Buffer.
+      # Past days run this workflow too (the archive, the nightly sweep), and so does the
+      # Katha hours later: only today's recitation posts. A failed post never fails the run.
+      - name: Post to Instagram and Facebook
+        continue-on-error: true
+        working-directory: tools/share-render
+        env:
+          BUFFER_API_KEY: ${{ secrets.BUFFER_API_KEY }}
+        run: |
+          if [ "$DATE" != "$(TZ=Asia/Kolkata date +%F)" ]; then exit 0; fi
+          case " $KINDS " in *" recitation "*) ;; *) exit 0 ;; esac
+          vpx post-social.ts --day "../aligner/day-$DATE.json" --image "../aligner/share/$DATE/post.png"
 
       - uses: actions/upload-artifact@v4
         if: always()

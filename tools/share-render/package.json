@@ -5,7 +5,8 @@
   "description": "Renders a Day's share images (status, post, line) to PNG with Chromium. Run by the morning align workflow.",
   "type": "module",
   "scripts": {
-    "render": "vpx render.ts"
+    "render": "vpx render.ts",
+    "test": "vp test"
   },
   "dependencies": {
     "@dh/core": "workspace:*",
