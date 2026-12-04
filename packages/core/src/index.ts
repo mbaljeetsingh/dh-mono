@@ -6,3 +6,4 @@ export * from "./rahao.ts";
 export * from "./sgpc.ts";
 export * from "./jantri.ts";
 export * from "./deep-link.ts";
+export * from "./socials.ts";

@@ -4,6 +4,7 @@
  * visraam, text size and appearance. Reset, in the header as on the web, puts the
  * reading choices back. Everything is kept on this phone; there is no account in v1.
  */
+import { SOCIALS } from "@dh/core";
 import { Stack } from "expo-router";
 import { useRef, useState } from "react";
 import { Linking, Pressable, ScrollView, Text, TextInput, View } from "react-native";
@@ -159,6 +160,19 @@ export function Settings() {
         <View className="px-3 py-3">
           <Segmented options={APPEARANCE} value={theme} onChange={setTheme} />
         </View>
+      </Section>
+
+      <Section title="Follow">
+        {SOCIALS.map((s, i) => (
+          <Pressable
+            key={s.name}
+            accessibilityRole="link"
+            onPress={() => void Linking.openURL(s.url)}
+            className={`px-4 py-3 active:opacity-60 ${i > 0 ? "border-t border-border" : ""}`}
+          >
+            <Text className="text-base text-foreground">{s.name}</Text>
+          </Pressable>
+        ))}
       </Section>
 
       {__DEV__ ? <DeveloperSection /> : null}
