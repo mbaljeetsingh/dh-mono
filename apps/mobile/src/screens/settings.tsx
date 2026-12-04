@@ -202,7 +202,7 @@ const PROBLEM: Record<Exclude<EnableResult, "on">, string> = {
   "no-token":
     // A simulator or a build without the push capability (iOS: "no valid aps-environment")
     // lands here too, so the message doesn't blame the connection alone.
-    "This phone couldn't get a push address. On a simulator or a local build that's expected; on an installed app, check the connection and try again.",
+    "This phone couldn't get a push address. On a simulator or a local build that's expected; on an installed app, check the connection, then close and reopen the app and try again.",
 };
 
 /** Blueprint screen 3's choices: when the daily alert comes, and whether Katha gets one. */
@@ -210,15 +210,24 @@ function AlertsSection() {
   const [prefs, update] = useAlertPrefs();
   const [problem, setProblem] = useState<string | null>(null);
 
+  // The switch moves when tapped; the choice is saved once the phone can receive alerts. Only
+  // the latest tap counts.
+  const [turningOn, setTurningOn] = useState(false);
+  const taps = useRef(0);
+
   const toggle = async (on: boolean) => {
+    const tap = ++taps.current;
     setProblem(null);
+    setTurningOn(on);
     if (!on) return update({ enabled: false });
     const result = await enableAlerts();
-    if (result !== "on") setProblem(PROBLEM[result]);
-    else
-      await syncNow().catch(() =>
-        setProblem("Couldn't reach hukamnama.app. It will try again next time the app opens."),
-      );
+    if (tap !== taps.current) return;
+    setTurningOn(false);
+    if (result !== "on") return setProblem(PROBLEM[result]);
+    update({ enabled: true });
+    await syncNow().catch(() =>
+      setProblem("Couldn't reach hukamnama.app. It will try again next time the app opens."),
+    );
   };
 
   return (
@@ -232,7 +241,7 @@ function AlertsSection() {
               : `Every day at ${formatTime(prefs.time)}, your time`
             : "Off"
         }
-        checked={prefs.enabled}
+        checked={prefs.enabled || turningOn}
         onChange={(on) => void toggle(on)}
       />
       {prefs.enabled ? (
