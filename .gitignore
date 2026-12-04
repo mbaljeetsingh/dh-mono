@@ -37,3 +37,6 @@ dist-ssr
 __pycache__/
 *.egg-info/
 tools/aligner/cache/
+
+# Pictures written by share-card's shaping test
+packages/share-card/samples/

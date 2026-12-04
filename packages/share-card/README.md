@@ -40,9 +40,8 @@ Each is drawn three ways:
 | Satori **0.64.3** (shapes with harfbuzzjs 0.10)       | **identical to Chromium**: 79 px differ on the page and 148 on the strip at 60% fuzz, all anti-aliasing | **No.** HarfBuzz's Emscripten loader reads `self.location.href`, which Workers lack, so it throws `TypeError … reading 'href'`. Given a `location` shim, it embeds `hb.wasm` as bytes and compiles it at runtime. Workers refuse that ("Wasm code generation disallowed by embedder"), and the request hangs until the runtime cancels it. Satori has no hook to pass the module in. |
 | Satori **0.32.0** (the last opentype.js-only release) | **wrong** (below)                                                                                       | Yes, with `satori/standalone` and `yoga.wasm` imported as a module. Its output is byte-identical to Node's.                                                                                                                                                                                                                                                                          |
 
-What opentype.js gets wrong in Satori 0.32. Ang 623 is in
-`samples/shaping/shabad-opentype-vs-chromium.png` and the strip is in
-`stress-opentype-vs-chromium.png`, Satori on the left in both.
+What opentype.js gets wrong in Satori 0.32. Run the test to see it: it writes its pictures to
+`samples/shaping/`, which git ignores.
 
 - **Sihari.** It's drawn after its consonant instead of before it, on every sihari on the page: ਵਿਚਿ, ਜਪਿ, ਹਰਿ, ਕਿਲਵਿਖ, ਸਲਾਮਤਿ, ਗਤਿ, ਬਿਚਾਰੁ, ਜਿਸੁ, ਮਿਟਾਈ, and on the strip ਸਤਿ and ਹਿਰਦੈ. ਹਰਿ reads as ਹਰ followed by a stray hook.
 - **Pairin ਰ.** It isn't formed. The virama shows and a full ਰ follows: ਪ੍ਰਭੂ, ਪ੍ਰਭ and ਬ੍ਰਹਮ on Ang 623, and ਕ੍ਰਿਪਾ, ਪ੍ਰਿਥਮੇ, ਦ੍ਰਿਸਟਿ and ਤ੍ਰਿਸਨਾ on the strip.
@@ -80,5 +79,3 @@ kept in `days/`:
 | 2026-12-01, the fixture | 623 | 18     | 49px with viakhya 29px        | 58px | 84px |
 | 2025-12-18, 8 shabads   | 952 | 62     | shabad alone, 37px            | 30px | 84px |
 | 2026-04-26, longest     | 766 | 54     | shabad alone, 32px            | 26px | 84px |
-
-Sample PNGs for every day and format are in `samples/<date>/`.
