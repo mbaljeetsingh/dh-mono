@@ -1,5 +1,5 @@
 /**
- * The image Share sends (`post`), for every day in a range: days from before align.yml drew
+ * The images of Share (`post`) and link previews, for every day in a range: days from before align.yml drew
  * them, or all of them again after the card's design changes.
  *
  *   TOKEN=... ORIGIN=https://hukamnama.app vpx backfill.ts --from 2002-01-01 --to 2026-12-04
@@ -10,7 +10,7 @@
 import { mkdir, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import { parseArgs } from "node:util";
-import { banidbUrlFor, dayFromBaniDb, dayImage, hukamnamaFrom } from "@dh/core";
+import { banidbUrlFor, dayFromBaniDb, hukamnamaFrom } from "@dh/core";
 import { openCards } from "./draw.ts";
 
 const { values } = parseArgs({
@@ -60,14 +60,17 @@ async function one(date: string): Promise<keyof typeof count> {
   if (!body.shabads?.length) return "none";
   const day = dayFromBaniDb(body);
   if (day.date !== date) return "none";
-  const png = await cards.draw(day, "post");
-  if (!png) throw new Error("text doesn't fit at any size");
-  const image = dayImage(date);
-  if (out) {
-    await writeFile(join(out, image.filename), png);
-    return "drawn";
+  for (const format of ["post", "preview"] as const) {
+    const png = await cards.draw(day, format);
+    if (!png) throw new Error(`${format}: text doesn't fit at any size`);
+    if (out) await writeFile(join(out, `${date}-${format}.png`), png);
+    else await upload(`/api/share/${date}/${format}`, png);
   }
-  const put = await request(ORIGIN + image.path, {
+  return "drawn";
+}
+
+async function upload(path: string, png: Buffer) {
+  const put = await request(ORIGIN + path, {
     method: "PUT",
     headers: { authorization: `Bearer ${TOKEN}`, "content-type": "image/png" },
     body: new Uint8Array(png),
@@ -78,7 +81,6 @@ async function one(date: string): Promise<keyof typeof count> {
     process.exit(1);
   }
   if (!put.ok) throw new Error(`upload ${put.status}`);
-  return "drawn";
 }
 
 const queue = dates.values();

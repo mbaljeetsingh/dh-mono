@@ -3,7 +3,7 @@
  *
  *   vpx render.ts --day day.json --out share/2026-12-01 [--verse N] [--at SEC] [--translation en|pa]
  *
- * Writes status.png (1080×1920), post.png (1080×1350) and line.png (1080×1080), which
+ * Writes status.png (1080×1920), post.png (1080×1350), line.png (1080×1080) and preview.png (1200×630), which
  * align.yml uploads to the site's /api/share/<date>/<format>, and the shabad explained in
  * Punjabi and English (pa.png, en.png), which post-social.ts posts after post.png.
  *
@@ -55,7 +55,7 @@ async function save(name: string, png: Buffer) {
 }
 
 try {
-  for (const format of ["status", "post", "line"] as const) {
+  for (const format of ["status", "post", "line", "preview"] as const) {
     const png = await cards.draw(day, format, options);
     // Never ship a card with Gurbani cut off by the frame.
     if (!png) throw new Error(`${day.date} ${format}: text doesn't fit at any size`);
