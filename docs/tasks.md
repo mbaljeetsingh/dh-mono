@@ -36,10 +36,10 @@ As of 3 Dec 2026. `[x]` done, `[ ]` next; in-progress items are marked **In prog
 - [ ] **Built (7729646), testing:** push alert sign-up: expo-notifications, Settings → Alerts (when published, or at my time in 15-minute steps; Katha is ready), registers with `PUT /api/devices`, tapping an alert opens Today or that day. Done when: a real phone receives a push.
 - [x] Ask the server to align a past day when opened (`POST /api/days/<date>/prepare`) and re-check for timings. Why: parity with web; today past days only light if someone else opened them.
 - [x] On this day (#9) and Reset in Settings (#10), as on the web.
-- [x] Open hukamnama.app links at the same place (#11). Left: the Android signing fingerprint in `apps/web/public/.well-known/assetlinks.json`, from Play after the first upload.
+- [x] Open hukamnama.app links at the same place (#11). `assetlinks.json` has the EAS keystore's SHA-256; add the Play App Signing key's once the app is on Play.
 - [x] Read-along in Page view: the lit verse keeps full ink, the rest step back (web too).
 - [x] A day loading shows a skeleton (web too).
-- [ ] First-run flow from the blueprint: welcome, reading preferences, alert time, then the system prompt.
+- [x] First-run flow from the blueprint: welcome, reading preferences, alert time, then the system prompt (#12).
 - [ ] Offline: last 30 days of text, today's audio on Wi-Fi. Why: in the blueprint's MVP; today only days already opened are kept.
 - [x] Expo 58.1.1 (#18); Oxlint's React hooks rules on (#16).
 
@@ -68,7 +68,7 @@ As of 3 Dec 2026. `[x]` done, `[ ]` next; in-progress items are marked **In prog
 ## Second wave
 
 - [ ] Katha chapters and "now explaining": the basics are built in both apps (current line, chapter list). Decide what, if anything, is left for the second wave. (Seek-bar tick marks were dropped on purpose: "they meant little to listeners".)
-- [ ] Sangrand and Gurpurab calendar alerts (see Pipeline).
+- [x] Sangrand and Gurpurab calendar alerts (see Pipeline).
 
 Dropped on 3 Dec 2026 as nice-to-haves: widgets, My days, the Gurdwara screen and embed, a Katha transcript in v1.
 
