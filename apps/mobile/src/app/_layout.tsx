@@ -76,6 +76,7 @@ export default function RootLayout() {
         <Stack.Screen name="(tabs)" options={{ headerShown: false, title: "Today" }} />
         <Stack.Screen
           name="line/[verse]"
+          dangerouslySingular={(_, params) => `${String(params.day)} ${String(params.verse)}`}
           options={{
             presentation: "formSheet",
             sheetAllowedDetents: [0.6, 1],
@@ -86,13 +87,25 @@ export default function RootLayout() {
         />
         <Stack.Screen
           name="welcome"
+          dangerouslySingular
           options={{ presentation: "fullScreenModal", headerShown: false, gestureEnabled: false }}
         />
-        <Stack.Screen name="settings" options={{ title: "Settings", presentation: "card" }} />
-        <Stack.Screen name="day/[date]" options={{ title: "", headerBackTitle: "Back" }} />
+        <Stack.Screen
+          name="settings"
+          dangerouslySingular
+          options={{ title: "Settings", presentation: "card" }}
+        />
+        {/* One screen per date: a second tap on a day while the first push is still
+            animating would otherwise stack the same day twice (two Backs to leave). */}
+        <Stack.Screen
+          name="day/[date]"
+          dangerouslySingular={(_, params) => String(params.date)}
+          options={{ title: "", headerBackTitle: "Back" }}
+        />
         {/* Always dark, whatever the app's theme (AGENTS.md). */}
         <Stack.Screen
           name="now-playing"
+          dangerouslySingular
           options={{
             presentation: "fullScreenModal",
             headerShown: false,
