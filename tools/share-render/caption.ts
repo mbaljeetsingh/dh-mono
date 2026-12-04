@@ -34,16 +34,14 @@ function featured({ verses }: Day): Verse[] {
 
 export function caption(day: Day, service: Service): string {
   const verses = featured(day);
-  // BaniDB's English ends a pada with its number and "Pause": ||1||Pause||
   const en = english(verses);
-  const meaning = en?.text.replace(/\s*\|\|(\s*(\d+|Pause)\s*\|\|)+/g, "");
   // Links in Instagram captions can't be tapped.
   const where = service === "instagram" ? "link in bio" : `https://hukamnama.app/${day.date}`;
   return [
     captionTitle(day),
     "",
     ...verses.map((v) => v.gurmukhi),
-    ...(en ? [`${meaning} (${sourceName(en.source, "en")})`] : []),
+    ...(en ? [`${en.text} (${sourceName(en.source, "en")})`] : []),
     "",
     `Read along with the recitation and Katha: ${where}`,
     "#hukamnama #darbarsahib #gurbani #waheguru",

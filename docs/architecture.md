@@ -239,7 +239,7 @@ Outcomes: `merged`, `current`, `waiting` (the day has no recording of that kind 
 
 ## Share images
 
-- Layout: `packages/share-card` builds one self-contained HTML page per format: `status` 1080×1920, `post` 1080×1350, `line` 1080×1080. The Darbar frame (amber outer rule, bel band drawn as whole tiles, blue inner rule, rosette corners, lotus divider) is our own SVG. Always light.
+- Layout: `packages/share-card` builds one self-contained HTML page per format: `status` 1080×1920, `post` 1080×1350, `line` 1080×1080. The Darbar frame (thin amber rule, small rosette corners, lotus divider) is our own SVG. Always light.
 - Rendering: `tools/share-render/render.ts` opens each page in Chromium (Playwright, `chromium-headless-shell`) and writes PNGs. It runs at the end of every align.yml run.
 - Why Chromium: Satori 0.32 (the last version that runs in a Worker) misplaces sihari and fails pairin; Satori 0.64 shapes correctly but its HarfBuzz cannot load in a Worker. Details in `packages/share-card/README.md`.
 - Today: the PNGs stay in the run artifact. They are not uploaded to R2, and neither app shows them yet.

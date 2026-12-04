@@ -1,15 +1,17 @@
 /**
- * Posts a Day's image to Instagram and Facebook through Buffer.
+ * Posts a Day's images to Instagram and Facebook through Buffer: the shabad, then what it means
+ * in Punjabi, Hindi and English (render.ts draws them into DIR).
  *
- *   BUFFER_API_KEY=... vpx post-social.ts --day day.json --image post.png [--draft]
+ *   BUFFER_API_KEY=... vpx post-social.ts --day day.json --images DIR [--draft]
  *   vpx post-social.ts --day day.json --dry-run
  *
  * --draft leaves the posts in Buffer as drafts; --dry-run only prints the captions.
  * align.yml runs it once the day's images are drawn. The key needs Buffer's assets:write scope:
- * the image is uploaded, since Buffer can't tell the format of /api/share's URL (no extension).
+ * the images are uploaded, since Buffer can't tell the format of /api/share's URL (no extension).
  * A channel that already has the day's post is skipped, so running it again is safe.
  */
-import { readFile } from "node:fs/promises";
+import { readdir, readFile } from "node:fs/promises";
+import { basename, join } from "node:path";
 import { parseArgs } from "node:util";
 import { parseDay } from "@dh/core";
 import { caption, captionTitle, type Service } from "./caption.ts";
@@ -17,13 +19,13 @@ import { caption, captionTitle, type Service } from "./caption.ts";
 const { values } = parseArgs({
   options: {
     day: { type: "string" },
-    image: { type: "string" },
+    images: { type: "string" },
     draft: { type: "boolean", default: false },
     "dry-run": { type: "boolean", default: false },
   },
 });
-if (!values.day || !(values.image || values["dry-run"])) {
-  console.error("usage: vpx post-social.ts --day day.json --image post.png [--draft | --dry-run]");
+if (!values.day || !(values.images || values["dry-run"])) {
+  console.error("usage: vpx post-social.ts --day day.json --images DIR [--draft | --dry-run]");
   process.exit(2);
 }
 const day = parseDay(JSON.parse(await readFile(values.day, "utf8")));
@@ -83,7 +85,7 @@ async function upload(path: string): Promise<string> {
       "tus-resumable": "1.0.0",
       "content-type": "application/offset+octet-stream",
       "upload-length": String(body.byteLength),
-      "upload-metadata": `filename ${base64(`hukamnama-${day.date}.png`)},organizationId ${base64(organizationId!)}`,
+      "upload-metadata": `filename ${base64(`hukamnama-${day.date}-${basename(path)}`)},organizationId ${base64(organizationId!)}`,
     },
     body,
   });
@@ -91,7 +93,18 @@ async function upload(path: string): Promise<string> {
   return ((await res.json()) as { id: string }).id;
 }
 
-let image: string | undefined;
+/** The shabad first, then each language in turn. */
+async function uploadAll(dir: string): Promise<string[]> {
+  const files = await readdir(dir);
+  const explanations = ["pa", "hi", "en"].flatMap((lang) =>
+    files.filter((f) => f.startsWith(`${lang}-`)).sort(),
+  );
+  const ids: string[] = [];
+  for (const f of ["post.png", ...explanations]) ids.push(await upload(join(dir, f)));
+  return ids;
+}
+
+let images: string[] | undefined;
 let failed = channels.every((c) => !isService(c.service));
 if (failed) console.log("::warning::Buffer has no Instagram or Facebook channel");
 
@@ -112,7 +125,7 @@ for (const { id, service } of channels) {
       console.log(`${service}: ${day.date} is already posted`);
       continue;
     }
-    image ??= await upload(values.image!);
+    images ??= await uploadAll(values.images!);
     const { createPost } = await buffer<{
       createPost: { post?: { id: string; status: string }; message?: string };
     }>(
@@ -128,7 +141,7 @@ for (const { id, service } of channels) {
           text: caption(day, service),
           schedulingType: "automatic",
           ...(values.draft ? { mode: "addToQueue", saveToDraft: true } : { mode: "shareNow" }),
-          assets: [{ image: { id: image } }],
+          assets: images.map((asset) => ({ image: { id: asset } })),
           metadata: METADATA[service],
         },
       },

@@ -3,7 +3,16 @@ import { describe, expect, it } from "vite-plus/test";
 import { parseDay } from "@dh/core";
 import { DARBAR, darbarFrame, lotusDivider, type SvgNode, toSvg } from "./frame.ts";
 import { cardHtml, defaultVerse, gurbaniHtml } from "./layout.ts";
-import { normalizeText, punjabiDate, shabadText, timestamp, viakhya } from "./text.ts";
+import {
+  english,
+  explanation,
+  normalizeText,
+  paginate,
+  punjabiDate,
+  shabadText,
+  timestamp,
+  viakhya,
+} from "./text.ts";
 
 const day = parseDay(
   JSON.parse(
@@ -46,6 +55,18 @@ describe("text", () => {
     expect(v.text).not.toContain("ਸਮੰੁਦਰ");
   });
 
+  it("drops BaniDB's pada marks from the English and spaces out its Hindi sentences", () => {
+    expect(english(day.verses)!.text).not.toContain("||");
+    expect(explanation(day.verses, "hi")!.parts.join(" ")).not.toMatch(/।[\u0905-\u0939]/);
+  });
+
+  it("spreads an explanation over pages without losing or splitting a verse", () => {
+    const parts = explanation(day.verses, "pa")!.parts;
+    const pages = paginate(parts, 3);
+    expect(pages.join(" ")).toBe(parts.join(" "));
+    expect(pages.every((p) => p.length > 0)).toBe(true);
+  });
+
   it("writes the date in Punjabi with Gurmukhi digits", () => {
     expect(punjabiDate("2026-12-01")).toBe("ਮੰਗਲਵਾਰ, ੧ ਦਸੰਬਰ ੨੦੨੬");
     expect(punjabiDate("2026-04-26")).toBe("ਐਤਵਾਰ, ੨੬ ਅਪ੍ਰੈਲ ੨੦੨੬");
@@ -58,43 +79,19 @@ describe("text", () => {
 });
 
 describe("frame", () => {
-  it("draws corners at a fixed size whatever the card's size", () => {
-    const corners = (w: number, h: number) =>
-      find(darbarFrame(w, h), (n) => n.tag === "rect" && n.attrs.fill === "#ffffff").map((n) => [
-        n.attrs.width,
-        n.attrs.height,
-      ]);
-    expect(corners(270, 480)).toEqual(corners(270, 270));
-    expect(corners(270, 480)).toHaveLength(4);
-    expect(corners(270, 480)[0]).toEqual([DARBAR.corner + 2, DARBAR.corner + 2]);
-  });
-
-  it("fills each side with whole vine tiles that end exactly at the corners", () => {
+  it("puts a rosette of one size on each corner of the rule, whatever the card's size", () => {
     for (const [w, h] of [
       [270, 480],
-      [270, 337.5],
       [270, 270],
     ] as const) {
-      const svg = darbarFrame(w, h, "t");
-      expect(find(svg, (n) => n.tag === "pattern")).toHaveLength(0);
-      const band = (name: string) => find(svg, (n) => n.attrs["data-band"] === `t-${name}`)[0]!;
-      const tiles = (name: string) => band(name).children;
-      // Bottom and right are mirrors of top and left, so all four sides match.
-      expect(tiles("bottom")).toBe(tiles("top"));
-      expect(tiles("right")).toBe(tiles("left"));
-      // Whole tiles, each within 10% of the drawn 22 units.
-      for (const side of ["top", "left"]) {
-        const scales = tiles(side).map((g) =>
-          Number(/scale\(([\d.]+) 1\)/.exec(String(g.attrs.transform))![1]),
-        );
-        expect(scales.every((s) => s > 0.9 && s < 1.1)).toBe(true);
-      }
-      // The last top tile ends where the right corner begins.
-      const top = tiles("top");
-      const last = /translate\(([\d.]+) /.exec(String(top.at(-1)!.attrs.transform))![1];
-      const scale = Number(/scale\(([\d.]+) 1\)/.exec(String(top.at(-1)!.attrs.transform))![1]);
-      const from = DARBAR.outer + DARBAR.corner + 1;
-      expect(Number(last) + 22 * scale).toBeCloseTo(w - from, 0);
+      const corners = find(darbarFrame(w, h), (n) => n.attrs.fill === "#ffffff");
+      expect(corners.map((n) => [n.attrs.cx, n.attrs.cy])).toEqual([
+        [DARBAR.outer, DARBAR.outer],
+        [DARBAR.outer, h - DARBAR.outer],
+        [w - DARBAR.outer, DARBAR.outer],
+        [w - DARBAR.outer, h - DARBAR.outer],
+      ]);
+      expect(new Set(corners.map((n) => n.attrs.r)).size).toBe(1);
     }
   });
 
@@ -124,9 +121,11 @@ describe("layout", () => {
     expect(html).toContain("width:1080px;height:1920px");
   });
 
-  it("adds English to a Post only when asked", () => {
-    expect(cardHtml(day, "post", { fonts })).not.toContain("Translation ·");
-    expect(cardHtml(day, "post", { fonts, english: true })).toContain("Translation · BaniDB");
+  it("explains the shabad in each language, naming whose words they are", () => {
+    expect(cardHtml(day, "pa", { fonts })).toContain("ਪ੍ਰੋ. ਸਾਹਿਬ ਸਿੰਘ");
+    expect(cardHtml(day, "hi", { fonts })).toContain("प्रो. साहिब सिंह");
+    const en = cardHtml(day, "en", { fonts, page: { index: 1, count: 2 } });
+    expect(en).toContain("BaniDB · 2/2");
   });
 
   it("shows the Rahao line by default on a Line card, with its timestamp", () => {

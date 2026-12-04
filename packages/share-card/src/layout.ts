@@ -8,13 +8,15 @@
  * shared `chooseFit` and marks `<html data-fit>` with the step it chose, or
  * "overflow" if none fits (the renderer refuses to save that).
  */
-import { type Day, toGurmukhiDigits } from "@dh/core";
+import { type Day, isHeading, toGurmukhiDigits } from "@dh/core";
 import { palettes } from "@dh/tokens/colors";
 import { chooseFit, type FitRange, type FitStep, fitSteps } from "./fit.ts";
-import { DARBAR, darbarFrame, lotusDivider, toSvg } from "./frame.ts";
+import { darbarFrame, lotusDivider, toSvg } from "./frame.ts";
 import {
-  english,
+  explanation,
+  type Meaning,
   normalizeText,
+  paginate,
   punjabiDate,
   shabadText,
   sourceName,
@@ -22,12 +24,16 @@ import {
   viakhya,
 } from "./text.ts";
 
-export type Format = "status" | "post" | "line";
+/** `pa`, `hi` and `en` explain the shabad in that language: the images after the post's first. */
+export type Format = "status" | "post" | "line" | Meaning;
 
 export const SIZES: Record<Format, { width: number; height: number }> = {
   status: { width: 1080, height: 1920 },
   post: { width: 1080, height: 1350 },
   line: { width: 1080, height: 1080 },
+  pa: { width: 1080, height: 1350 },
+  hi: { width: 1080, height: 1350 },
+  en: { width: 1080, height: 1350 },
 };
 
 /**
@@ -37,12 +43,15 @@ export const SIZES: Record<Format, { width: number; height: number }> = {
 export const HANDLE = "hukamnama.app";
 
 /** Font files for Mukta Mahee, by weight, as URLs the page can load (data: URLs work). */
-export type FontUrls = Record<500 | 600 | 700 | 800, string>;
+export type FontUrls = Record<500 | 600 | 700 | 800, string> & {
+  /** Mukta, Mukta Mahee's Devanagari sister, for the Hindi. */
+  hindi?: Record<500 | 700, string>;
+};
 
 export interface CardOptions {
   fonts: FontUrls;
-  /** Post: add the English translation under the shabad. */
-  english?: boolean;
+  /** Explanations: which image of how many, when one can't hold the text. */
+  page?: { index: number; count: number };
   /** Line: which verse (index into `day.verses`). Defaults to the first Rahao line. */
   verse?: number;
   /** Line: the translation shown under the verse. */
@@ -53,18 +62,22 @@ export interface CardOptions {
 
 /** The kit is drawn for a 270-wide card; a 1080 image shows it at 4×. */
 const SCALE = 4;
-/** Content starts clear of the corner rosettes, with air. */
-const INSET = (DARBAR.outer + DARBAR.corner + 8) * SCALE;
+/** An explanation that needs smaller text than this is spread over more images instead. */
+const EXPLANATION: FitRange = { max: 46, min: 28, step: 1, ratio: 1, minT: 28 };
+/** Most images one language may take: with three languages and the shabad, Instagram's 10. */
+export const MAX_PAGES = 3;
 
-const RANGES: Record<Format, FitRange> = {
-  status: { max: 56, min: 30, step: 2, ratio: 0.6, minT: 22 },
+const RANGES: Record<Exclude<Format, Meaning>, FitRange> = {
+  status: { max: 64, min: 30, step: 1, ratio: 0.6, minT: 22 },
   // The longest days (2,120 characters of Gurbani on 26 Apr 2026) only fit a
-  // 4:5 card near 20px: small, but Gurbani is never cut short.
-  post: { max: 76, min: 18, step: 2, ratio: 0.5, minT: 22 },
+  // 4:5 card near 26px: small, but Gurbani is never cut short.
+  post: { max: 84, min: 18, step: 1, ratio: 0.5, minT: 22 },
   line: { max: 84, min: 34, step: 2, ratio: 0.5, minT: 26 },
 };
 
 const c = palettes.light;
+/** The amber of the ornament, darkened to read as text. */
+const AMBER_TEXT = "#a85f0c";
 
 /** Drawn, not typed: Mukta Mahee has no ▶, and the morning run's Ubuntu would substitute another font's. */
 const PLAY = `<svg class="tri" viewBox="0 0 10 12" aria-label="▶"><path d="M0 0L10 6L0 12Z" fill="${c.verse}"/></svg>`;
@@ -93,17 +106,25 @@ interface Parts {
   steps: FitStep[];
 }
 
+const TITLE = `<div class="title">ਅੱਜ ਦਾ ਹੁਕਮਨਾਮਾ</div>
+      <div class="place">ਸ੍ਰੀ ਦਰਬਾਰ ਸਾਹਿਬ, ਸ੍ਰੀ ਅੰਮ੍ਰਿਤਸਰ</div>
+      <div class="divider">${toSvg(lotusDivider())}</div>`;
+
+/** The whole shabad, its Raag and Mahalla on a line of their own. */
+function shabadHtml({ verses }: Day): string {
+  const heading = isHeading(verses[0]!.gurmukhi) ? verses[0]! : null;
+  return `${heading ? `<p class="raag">${gurbaniHtml(heading.gurmukhi)}</p>` : ""}
+    <p class="gurbani">${gurbaniHtml(shabadText(heading ? verses.slice(1) : verses))}</p>`;
+}
+
 function statusParts(day: Day): Parts {
   const v = viakhya(day.verses);
   return {
-    header: `<div class="title">ਅੱਜ ਦਾ ਹੁਕਮਨਾਮਾ</div>
-      <div class="place">ਸ੍ਰੀ ਦਰਬਾਰ ਸਾਹਿਬ, ਸ੍ਰੀ ਅੰਮ੍ਰਿਤਸਰ</div>
-      <div class="divider">${toSvg(lotusDivider())}</div>`,
-    body: `<p class="gurbani">${gurbaniHtml(shabadText(day.verses))}</p>${
+    header: TITLE,
+    body: `${shabadHtml(day)}${
       v
-        ? `<div class="tr"><div class="divider small">${toSvg(lotusDivider())}</div>
-      <p class="label">ਵਿਆਖਿਆ · ${esc(sourceName(v.source, "pa"))}</p>
-      <p class="translation pa">${esc(v.text)}</p></div>`
+        ? `<div class="tr"><p class="label">ਵਿਆਖਿਆ · ${esc(sourceName(v.source, "pa"))}</p>
+      <p class="translation">${esc(v.text)}</p></div>`
         : ""
     }`,
     footer: footer(day),
@@ -113,20 +134,34 @@ function statusParts(day: Day): Parts {
   };
 }
 
-function postParts(day: Day, opts: CardOptions): Parts {
-  const en = opts.english ? english(day.verses) : null;
+function postParts(day: Day): Parts {
   return {
-    header: `<div class="place">ਅੱਜ ਦਾ ਹੁਕਮਨਾਮਾ · ਸ੍ਰੀ ਦਰਬਾਰ ਸਾਹਿਬ</div>
-      <div class="divider">${toSvg(lotusDivider())}</div>`,
-    body: `<p class="gurbani">${gurbaniHtml(shabadText(day.verses))}</p>${
-      en
-        ? `<div class="tr"><div class="divider small">${toSvg(lotusDivider())}</div>
-      <p class="translation en">${esc(en.text)}</p>
-      <p class="label en">Translation · ${esc(sourceName(en.source, "en"))}</p></div>`
-        : ""
-    }`,
+    header: TITLE,
+    body: shabadHtml(day),
     footer: footer(day),
-    steps: fitSteps(RANGES.post, { translation: !!en, dropMin: 18 }),
+    steps: fitSteps(RANGES.post, { translation: false }),
+  };
+}
+
+const EXPLANATION_TITLE: Record<Meaning, string> = {
+  pa: "ਵਿਆਖਿਆ",
+  hi: "व्याख्या",
+  en: "Meaning in English",
+};
+
+function explanationParts(day: Day, lang: Meaning, opts: CardOptions): Parts {
+  const e = explanation(day.verses, lang);
+  if (!e) throw new Error(`${day.date} has no ${lang} explanation`);
+  const { index, count } = opts.page ?? { index: 0, count: 1 };
+  // The last resort for the longest days is smaller text, never a missing verse.
+  const range = count === MAX_PAGES ? { ...EXPLANATION, min: 18 } : EXPLANATION;
+  return {
+    header: `<div class="title">${EXPLANATION_TITLE[lang]}</div>
+      <div class="place">${esc(sourceName(e.source, lang))}${count > 1 ? ` · ${index + 1}/${count}` : ""}</div>
+      <div class="divider">${toSvg(lotusDivider())}</div>`,
+    body: `<p class="explanation">${esc(paginate(e.parts, count)[index]!)}</p>`,
+    footer: footer(day),
+    steps: fitSteps(range, { translation: false }),
   };
 }
 
@@ -145,21 +180,18 @@ function lineParts(day: Day, opts: CardOptions): Parts {
       <p class="label ${lang}">${esc(sourceName(tr.source, lang))}</p></div>`
         : ""
     }`,
-    footer: `<div class="divider">${toSvg(lotusDivider())}</div>
-      <div class="foot three">${
-        opts.at !== undefined
-          ? `<span class="play">${PLAY}${timestamp(opts.at)}</span>`
-          : "<span></span>"
-      }<span>ਅੰਗ ${toGurmukhiDigits(day.shabad.ang)}</span><span class="site">${HANDLE}</span></div>`,
+    footer: `<div class="foot">${
+      opts.at !== undefined
+        ? `<span class="play">${PLAY}${timestamp(opts.at)}</span>`
+        : "<span></span>"
+    }<span>ਅੰਗ ${toGurmukhiDigits(day.shabad.ang)}</span><span class="site">${HANDLE}</span></div>`,
     // A single verse never needs to drop its translation at these sizes.
     steps: fitSteps(RANGES.line, { translation: !!tr }),
   };
 }
 
 function footer(day: Day): string {
-  return `<div class="divider">${toSvg(lotusDivider())}</div>
-    <div class="foot"><span>${esc(punjabiDate(day.date))}</span><span>ਅੰਗ ${toGurmukhiDigits(day.shabad.ang)}</span></div>
-    <div class="site">${HANDLE}</div>`;
+  return `<div class="foot"><span>${esc(punjabiDate(day.date))}</span><span class="site">${HANDLE}</span><span>ਅੰਗ ${toGurmukhiDigits(day.shabad.ang)}</span></div>`;
 }
 
 /** The card for one Day in one format, as a standalone HTML page. */
@@ -169,60 +201,66 @@ export function cardHtml(day: Day, format: Format, opts: CardOptions): string {
     format === "status"
       ? statusParts(day)
       : format === "post"
-        ? postParts(day, opts)
-        : lineParts(day, opts);
-  const faces = Object.entries(opts.fonts)
+        ? postParts(day)
+        : format === "line"
+          ? lineParts(day, opts)
+          : explanationParts(day, format, opts);
+  const { hindi, ...mahee } = opts.fonts;
+  const faces = [
+    ...Object.entries(mahee).map(([weight, url]) => ["Mukta Mahee", weight, url]),
+    ...Object.entries(hindi ?? {}).map(([weight, url]) => ["Mukta", weight, url]),
+  ]
     .map(
-      ([weight, url]) =>
-        `@font-face{font-family:"Mukta Mahee";font-weight:${weight};src:url("${url}")}`,
+      ([family, weight, url]) =>
+        `@font-face{font-family:"${family}";font-weight:${weight};src:url("${url}")}`,
     )
     .join("");
   const frame = toSvg(darbarFrame(width / SCALE, height / SCALE));
 
   return `<!doctype html>
-<html lang="pa" data-format="${format}"><head><meta charset="utf-8">
+<html lang="${format === "hi" || format === "en" ? format : "pa"}" data-format="${format}"><head><meta charset="utf-8">
 <style>
 ${faces}
 *{box-sizing:border-box;margin:0}
 html,body{width:${width}px;height:${height}px;background:${c.background};overflow:hidden}
-body{font-family:"Mukta Mahee",sans-serif;color:${c.foreground};-webkit-font-smoothing:antialiased}
-.card{position:relative;width:${width}px;height:${height}px;--g:48px;--t:28px}
-.frame{position:absolute;inset:0;width:100%;height:100%}
+body{font-family:"Mukta Mahee","Mukta",sans-serif;color:${c.foreground};-webkit-font-smoothing:antialiased}
+.card{position:relative;width:${width}px;height:${height}px;--g:48px;--t:28px;display:flex;flex-direction:column;text-align:center}
+.frame{position:absolute;inset:0}
 .frame svg{display:block;width:100%;height:100%}
-.content{position:absolute;inset:${INSET}px;display:flex;flex-direction:column;align-items:stretch;text-align:center}
-header,footer{flex:none}
-.title{font-size:58px;font-weight:700;line-height:1.25;color:${c.foreground}}
-.place{font-size:32px;font-weight:600;line-height:1.4;color:${c.mutedForeground}}
-.divider{display:flex;justify-content:center;margin:18px 0 10px}
-.divider svg{width:60%;height:auto}
-.divider.small{margin:calc(var(--g) * .45) 0 calc(var(--g) * .2)}
-.divider.small svg{width:60%}
-.body{flex:1;min-height:0;display:flex;flex-direction:column;padding:12px 0}
+header{flex:none;padding:48px 60px 0}
+.title{font-size:62px;font-weight:700;line-height:1.2;color:${c.verse}}
+.place{font-size:34px;font-weight:600;line-height:1.4;color:${c.mutedForeground}}
+.divider{display:flex;justify-content:center;margin-top:8px}
+.divider svg{width:46%;height:auto}
+.body{flex:1;min-height:0;display:flex;flex-direction:column;padding:8px 48px}
 .fit{margin:auto 0;width:100%}
-.gurbani{font-size:var(--g);font-weight:700;line-height:1.55;color:${c.verse};text-align:justify;text-align-last:center;overflow-wrap:anywhere}
+.raag{font-size:calc(var(--g) * .8);font-weight:700;line-height:1.5;color:${AMBER_TEXT}}
+.gurbani{font-size:var(--g);font-weight:700;line-height:1.5;color:${c.verse};text-align:justify;text-align-last:center;overflow-wrap:anywhere}
 .gurbani.line{text-align:center;font-weight:800;line-height:1.45}
-.label{font-size:max(20px,calc(var(--t) * .8));font-weight:600;color:${c.highlight};line-height:1.4;margin-bottom:6px}
-.label.en{margin:10px 0 0}
-.translation{font-size:var(--t);font-weight:500;line-height:1.6;color:${c.foreground};text-align:justify;text-align-last:center;overflow-wrap:anywhere}
-.translation.en{color:${c.mutedForeground}}
+.label{font-size:26px;font-weight:700;line-height:1.4;color:${AMBER_TEXT};margin:calc(var(--g) * .4) 0 4px;padding-top:calc(var(--g) * .3);border-top:2px solid #e8c9a0}
+.translation{font-size:var(--t);font-weight:500;line-height:1.5;text-align:justify;text-align-last:center;overflow-wrap:anywhere}
 .translation.line{text-align:center;margin-top:calc(var(--g) * .35)}
+.translation.line+.label{border:0;margin-top:0}
+.explanation{font-size:var(--g);font-weight:500;line-height:1.5;text-align:justify;text-align-last:center}
 .card[data-drop="1"] .tr{display:none}
-.foot{display:flex;justify-content:space-between;align-items:baseline;font-size:28px;font-weight:600;color:${c.mutedForeground};line-height:1.4}
-footer .site{font-size:24px;font-weight:600;color:${c.mutedForeground};letter-spacing:.02em;margin-top:2px}
-.foot .site{font-size:24px}
-.foot.three{display:grid;grid-template-columns:1fr auto 1fr}
-.foot.three>:first-child{text-align:left}.foot.three>:last-child{text-align:right}
+footer{flex:none;padding:4px 52px 40px}
+.foot{display:grid;grid-template-columns:1fr auto 1fr;align-items:baseline;font-size:30px;font-weight:700;line-height:1.4;color:${c.verse}}
+.foot>:first-child{text-align:left}.foot>:last-child{text-align:right}
+.site{color:${AMBER_TEXT}}
+/* Clear of WhatsApp's and Instagram's own controls at the top and bottom of a Status. */
+[data-format="status"] header{padding-top:100px}
+[data-format="status"] .title{font-size:72px}
+[data-format="status"] footer{padding-bottom:80px}
 .nb{white-space:nowrap}
 .play{color:${c.verse};font-weight:700}
 .tri{width:.62em;height:.74em;margin-right:.35em;vertical-align:-.02em}
 </style></head>
 <body><div class="card">
 <div class="frame">${frame}</div>
-<div class="content">
 <header>${parts.header}</header>
 <div class="body"><div class="fit">${parts.body}</div></div>
 <footer>${parts.footer}</footer>
-</div></div>
+</div>
 <script>
 const steps = ${JSON.stringify(parts.steps)};
 const chooseFit = ${chooseFit.toString()};

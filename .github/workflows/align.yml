@@ -160,7 +160,7 @@ jobs:
         run: |
           if [ "$DATE" != "$(TZ=Asia/Kolkata date +%F)" ]; then exit 0; fi
           case " $KINDS " in *" recitation "*) ;; *) exit 0 ;; esac
-          vpx post-social.ts --day "../aligner/day-$DATE.json" --image "../aligner/share/$DATE/post.png"
+          vpx post-social.ts --day "../aligner/day-$DATE.json" --images "../aligner/share/$DATE"
 
       - uses: actions/upload-artifact@v4
         if: always()
