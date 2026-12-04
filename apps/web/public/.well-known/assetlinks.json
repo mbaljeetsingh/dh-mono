@@ -4,7 +4,9 @@
     "target": {
       "namespace": "android_app",
       "package_name": "com.beejaysoft.hukamnama",
-      "sha256_cert_fingerprints": ["SHA256_FINGERPRINT"]
+      "sha256_cert_fingerprints": [
+        "8A:D7:A5:C9:71:4F:DA:72:AD:B3:BD:DE:E5:5D:D7:AC:29:A0:22:72:01:83:95:17:DA:4D:59:6F:C6:BD:19:9D"
+      ]
     }
   }
 ]

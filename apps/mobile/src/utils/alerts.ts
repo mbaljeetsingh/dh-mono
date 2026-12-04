@@ -15,6 +15,8 @@ export type AlertPrefs = {
   /** 24-hour HH:MM. */
   time: string;
   kathaReady: boolean;
+  /** Name the day's Sangrand or Gurpurab in the morning alert's title. */
+  calendarDays: boolean;
 };
 
 export const DEFAULT_ALERTS: AlertPrefs = {
@@ -22,6 +24,7 @@ export const DEFAULT_ALERTS: AlertPrefs = {
   mode: "published",
   time: "05:00",
   kathaReady: true,
+  calendarDays: true,
 };
 
 /** The alerts cron runs every 15 minutes, so a finer time would only look more precise. */
@@ -44,6 +47,8 @@ export function parseAlertPrefs(raw: string | undefined): AlertPrefs {
       typeof saved.time === "string" && TIME.test(saved.time) ? saved.time : DEFAULT_ALERTS.time,
     kathaReady:
       typeof saved.kathaReady === "boolean" ? saved.kathaReady : DEFAULT_ALERTS.kathaReady,
+    calendarDays:
+      typeof saved.calendarDays === "boolean" ? saved.calendarDays : DEFAULT_ALERTS.calendarDays,
   };
 }
 
@@ -84,7 +89,7 @@ export function registration(
     alertMode: prefs.mode,
     ...(prefs.mode === "at_time" ? { alertTime: prefs.time } : {}),
     kathaReady: prefs.kathaReady,
-    calendarDays: true,
+    calendarDays: prefs.calendarDays,
   };
 }
 

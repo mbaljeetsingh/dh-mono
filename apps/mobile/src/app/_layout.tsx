@@ -10,7 +10,7 @@ import {
   MuktaMahee_800ExtraBold,
 } from "@expo-google-fonts/mukta-mahee";
 import { useFonts } from "expo-font";
-import { DarkTheme, DefaultTheme, router, Stack, ThemeProvider } from "expo-router";
+import { DarkTheme, DefaultTheme, Stack, ThemeProvider } from "expo-router";
 import * as SplashScreen from "expo-splash-screen";
 import { StatusBar } from "expo-status-bar";
 import { useEffect } from "react";
@@ -18,7 +18,8 @@ import { useColorScheme } from "react-native";
 
 import { useAlertsRuntime } from "@/hooks/use-alerts";
 import { useColors } from "@/hooks/use-theme";
-import { hasBeenWelcomed } from "@/hooks/use-welcome";
+// Settles whether this is a first launch before anything this launch writes.
+import "@/hooks/use-welcome";
 
 // Held until the fonts are in, so Gurbani is never drawn in the system face
 // first and then swapped. They are bundled, so this is a few milliseconds.
@@ -50,13 +51,7 @@ export default function RootLayout() {
     if (fontsReady || fontError) void SplashScreen.hideAsync();
   }, [fontsReady, fontError]);
 
-  const ready = fontsReady || Boolean(fontError);
-  useEffect(() => {
-    // First launch only, over whatever the app opened on (Today, or a shared link's day).
-    if (ready && !hasBeenWelcomed()) router.push("/welcome");
-  }, [ready]);
-
-  if (!ready) return null;
+  if (!fontsReady && !fontError) return null;
 
   const navTheme = scheme === "dark" ? DarkTheme : DefaultTheme;
 

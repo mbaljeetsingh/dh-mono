@@ -177,13 +177,17 @@ export function sendMessages(
   day: Day,
   devices: readonly Pick<AlertDevice, "id" | "calendarDays">[],
 ): SendMessage[] {
+  // Split by the device's choice only on a day that has a Sangrand or Gurpurab to name.
+  const split = alert === "hukamnama" && calendarTitle(day.date) !== null;
+  const groups = split
+    ? [false, true].map((on) => ({
+        text: alertText(alert, day, on),
+        ids: devices.filter((d) => Boolean(d.calendarDays) === on).map((d) => d.id),
+      }))
+    : [{ text: alertText(alert, day), ids: devices.map((d) => d.id) }];
   const out: SendMessage[] = [];
-  for (const calendarDays of [false, true]) {
-    const ids = devices
-      .filter((d) => (alert === "hukamnama" && Boolean(d.calendarDays)) === calendarDays)
-      .map((d) => d.id);
-    const text = alertText(alert, day, calendarDays);
-    for (let i = 0; i < ids.length; i += EXPO_BATCH) {
+  for (const { text, ids } of groups)
+    for (let i = 0; i < ids.length; i += EXPO_BATCH)
       out.push({
         type: "send",
         alert,
@@ -191,7 +195,5 @@ export function sendMessages(
         ...text,
         deviceIds: ids.slice(i, i + EXPO_BATCH),
       });
-    }
-  }
   return out;
 }

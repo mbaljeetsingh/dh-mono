@@ -41,6 +41,7 @@ describe("parseAlertPrefs", () => {
       mode: "at_time",
       time: "05:00",
       kathaReady: false,
+      calendarDays: true,
     });
   });
 });

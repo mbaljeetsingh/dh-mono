@@ -5,8 +5,8 @@
  * the person picks "Turn on alerts", never at launch.
  */
 import { router } from "expo-router";
-import { useState } from "react";
-import { Image, Linking, Pressable, ScrollView, Text, View } from "react-native";
+import { useEffect, useState } from "react";
+import { BackHandler, Image, Linking, Pressable, ScrollView, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { VerseWords } from "@/components/gurbani";
@@ -15,7 +15,7 @@ import { enableAlerts, syncNow, useAlertPrefs } from "@/hooks/use-alerts";
 import { useToday } from "@/hooks/use-day";
 import { useReadingSettings } from "@/hooks/use-reading-settings";
 import { markWelcomed } from "@/hooks/use-welcome";
-import { PROBLEM, Row, Section, SizeButton, TOGGLES, WHEN } from "@/screens/settings";
+import { PROBLEM, Row, Section, SizeButton, TOGGLES, WHEN } from "@/components/settings-rows";
 import { formatTime, shiftTime, TIME_STEP_MIN } from "@/utils/alerts";
 import { clampTextSize, TEXT_SIZE } from "@/utils/reading-settings";
 import { rahaoVerses } from "@/utils/verse-roles";
@@ -34,6 +34,17 @@ export function Welcome() {
     else router.replace("/");
   };
   const next = () => (step < 2 ? setStep(step + 1) : finish());
+
+  useEffect(() => {
+    // Android's back: a step back, or on the first step the same as Skip, so the welcome is
+    // never closed without being marked seen (it would come back every launch).
+    const sub = BackHandler.addEventListener("hardwareBackPress", () => {
+      if (step > 0) setStep(step - 1);
+      else finish();
+      return true;
+    });
+    return () => sub.remove();
+  });
 
   return (
     <View
@@ -150,6 +161,7 @@ function Alerts({ onDone }: { onDone: () => void }) {
   const [problem, setProblem] = useState<string | null>(null);
 
   const turnOn = async () => {
+    if (prefs.enabled) return onDone();
     setBusy(true);
     setProblem(null);
     const result = await enableAlerts();
@@ -208,16 +220,18 @@ function Alerts({ onDone }: { onDone: () => void }) {
           className={`h-12 items-center justify-center rounded-xl bg-primary active:opacity-80 ${busy ? "opacity-60" : ""}`}
         >
           <Text className="text-base font-semibold text-primary-foreground">
-            {busy ? "Turning on…" : "Turn on alerts"}
+            {prefs.enabled ? "Done" : busy ? "Turning on…" : "Turn on alerts"}
           </Text>
         </Pressable>
-        <Pressable
-          accessibilityRole="button"
-          onPress={onDone}
-          className="h-12 items-center justify-center rounded-xl active:bg-muted"
-        >
-          <Text className="text-base text-muted-foreground">Not now</Text>
-        </Pressable>
+        {prefs.enabled ? null : (
+          <Pressable
+            accessibilityRole="button"
+            onPress={onDone}
+            className="h-12 items-center justify-center rounded-xl active:bg-muted"
+          >
+            <Text className="text-base text-muted-foreground">Not now</Text>
+          </Pressable>
+        )}
       </View>
     </>
   );
