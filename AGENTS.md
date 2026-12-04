@@ -111,7 +111,7 @@ The poll and the archive merge an upload only when its `url` and `lastModified` 
 **The morning, in order:**
 
 1. The poll writes a new day. If it is that Amritsar date's first write, it queues "Today's Hukamnama is here" (the Rahao line as the body) for `published` devices, and for `at my time` devices whose time came in the 3 hours before (`dueAtPublish`).
-2. For each of today's recordings with no timings, the poll starts `align.yml` (`workflow_dispatch`, inputs `date` and `kind`); a failed dispatch is retried next poll, and each file is aligned once.
+2. For each of today's recordings with no timings, the poll starts `align.yml` (`workflow_dispatch`, inputs `date` and `kind`); a failed dispatch is retried next poll. A run that leaves no timings is tried again an hour later, three times in all; a new recording or corrected text starts the count afresh.
 3. align.yml aligns that kind and PUTs the output to `/api/timings/<date>/<kind>` (bearer `ALIGNER_TOKEN`), which validates it and stores it under `timings/`.
 4. The next poll merges it. When Katha chapters first reach today's day, it queues "Katha is ready" for devices that asked for it.
 5. `crons/alerts-at-time.ts`, every 15 minutes, queues `at my time` devices whose local time (by their IANA zone, DST included) falls in that window after publication (`dueInWindow`).

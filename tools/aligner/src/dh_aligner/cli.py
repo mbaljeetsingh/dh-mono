@@ -6,6 +6,7 @@ or `day.audio.katha`): url, lastModified, durationSec, and lines or chapters.
 
 import argparse
 import json
+import os
 import sys
 import tempfile
 import time
@@ -60,7 +61,12 @@ def main(argv=None):
     if not found:
         # An empty result written out would look like a day with nothing to
         # follow; better that the job fails and someone looks.
-        log("nothing matched: is this the right day's audio?")
+        # "::error::" puts the reason at the top of the run's page on GitHub.
+        log(
+            ("::error::" if os.environ.get("GITHUB_ACTIONS") else "")
+            + f"The {a.kind} recording for {day['date']} doesn't match the day's text. "
+            + "BaniDB or SGPC may have another day's Hukamnama under this date."
+        )
         return 1
 
     out = {"url": src if src.startswith("http") else (a.url or dated)}

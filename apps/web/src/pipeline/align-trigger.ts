@@ -1,14 +1,31 @@
 /**
  * Starting the aligner. When the poll sees a recording of the day that has no timings yet,
  * it starts .github/workflows/align.yml for that date and kind through GitHub's
- * workflow_dispatch API. A marker, `timings/<date>/<kind>.requested` holding the file's
- * lastModified, is written only once GitHub accepts, so a failed dispatch is tried again on
- * the next poll, and a file SGPC replaces is aligned again, but each file only once.
+ * workflow_dispatch API. A marker, `timings/<date>/<kind>.requested`, is written only once
+ * GitHub accepts, so a failed dispatch is tried again on the next poll.
+ *
+ * A run that leaves no timings is tried again an hour later, `MAX_TRIES` times in all. A new
+ * file from SGPC or new text from BaniDB starts the count afresh: on every date checked from
+ * 25 Jan to 29 Jul 2019, BaniDB had the previous day's text, which nothing can align until
+ * it is corrected.
  */
 import type { Day } from "@dh/core";
 
 import type { DayStore } from "../poll-hukamnama.ts";
 import { hasTimings, KINDS, type Kind, requestedKey, timingsKey } from "./timings.ts";
+
+const MAX_TRIES = 3;
+/** Longer than any run takes (align.yml stops at 30 minutes). */
+const RETRY_AFTER_MS = 60 * 60 * 1000;
+
+/** What align.yml was last started for. */
+interface Requested {
+  lastModified: string;
+  /** The day's verse ids: which text it was matched against. */
+  text: string;
+  tries: number;
+  at: string;
+}
 
 export type Dispatch = (date: string, kind: Kind) => Promise<void>;
 
@@ -17,8 +34,10 @@ export async function requestAlignments(
   day: Day,
   store: DayStore,
   dispatch: Dispatch,
+  now: Date,
 ): Promise<Kind[]> {
   const started: Kind[] = [];
+  const text = day.verses.map((v) => v.id).join(",");
   for (const kind of KINDS) {
     const audio = day.audio[kind];
     if (!audio?.lastModified || hasTimings(audio)) continue;
@@ -27,13 +46,33 @@ export async function requestAlignments(
       store.get(requestedKey(day.date, kind)),
       store.get(timingsKey(day.date, kind)),
     ]);
-    if (requested && Date.parse(requested) === Date.parse(audio.lastModified)) continue;
+    const last = parseRequested(requested);
+    const same =
+      last?.text === text && Date.parse(last.lastModified) === Date.parse(audio.lastModified);
+    const tries = same ? last.tries : 0;
+    if (same && (tries >= MAX_TRIES || now.getTime() - Date.parse(last.at) < RETRY_AFTER_MS))
+      continue;
     if (upload && sameFile(upload, audio.lastModified)) continue;
     await dispatch(day.date, kind);
-    await store.put(requestedKey(day.date, kind), audio.lastModified);
+    const marker: Requested = {
+      lastModified: audio.lastModified,
+      text,
+      tries: tries + 1,
+      at: now.toISOString(),
+    };
+    await store.put(requestedKey(day.date, kind), JSON.stringify(marker));
     started.push(kind);
   }
   return started;
+}
+
+/** Null for no marker, and for the older kind that held only lastModified: those get a new try. */
+function parseRequested(raw: string | null): Requested | null {
+  try {
+    return raw ? (JSON.parse(raw) as Requested) : null;
+  } catch {
+    return null;
+  }
 }
 
 function sameFile(upload: string, lastModified: string): boolean {

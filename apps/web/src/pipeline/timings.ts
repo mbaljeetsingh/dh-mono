@@ -14,7 +14,7 @@ export const KINDS = AUDIO_KINDS;
 export type Kind = AudioKind;
 
 export const timingsKey = (date: string, kind: Kind) => `timings/${date}/${kind}.json`;
-/** Holds the `lastModified` align.yml was last started for, so each file is aligned once. */
+/** What align.yml was last started for, and how often (`requestAlignments`). */
 export const requestedKey = (date: string, kind: Kind) => `timings/${date}/${kind}.requested`;
 
 export const isKind = (value: string): value is Kind =>

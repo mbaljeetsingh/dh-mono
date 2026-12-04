@@ -33,7 +33,7 @@ export default defineScheduled(async () => {
       (Object.keys(result.timings).length ? `, timings ${JSON.stringify(result.timings)}` : ""),
   );
 
-  if (amritsarDate(now) === day.date) await startAligner(result.day);
+  if (amritsarDate(now) === day.date) await startAligner(result.day, now);
 
   if (result.firstPublished && day.publishedAt) {
     const due = dueAtPublish(await candidates("hukamnama", day.date), new Date(day.publishedAt));
@@ -60,7 +60,7 @@ export default defineScheduled(async () => {
 });
 
 /** Today's recordings go to the aligner from here; past days' from crons/archive.ts. */
-async function startAligner(day: Parameters<typeof requestAlignments>[0]) {
+async function startAligner(day: Parameters<typeof requestAlignments>[0], now: Date) {
   if (!env.GITHUB_DISPATCH_TOKEN || !env.GITHUB_REPOSITORY) {
     console.log(
       "poll-hukamnama: aligner not started (GITHUB_DISPATCH_TOKEN or GITHUB_REPOSITORY unset)",
@@ -73,7 +73,7 @@ async function startAligner(day: Parameters<typeof requestAlignments>[0]) {
     repository: env.GITHUB_REPOSITORY,
   });
   try {
-    const started = await requestAlignments(day, r2, dispatch);
+    const started = await requestAlignments(day, r2, dispatch, now);
     if (started.length)
       console.log(`poll-hukamnama: started align.yml for ${day.date} ${started.join(", ")}`);
   } catch (error) {
