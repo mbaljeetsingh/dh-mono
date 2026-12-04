@@ -35,7 +35,7 @@ import { rahaoVerses } from "@/utils/verse-roles";
 
 type Toggle = { key: keyof ReadingSettings; label: string; detail?: string };
 
-const TOGGLES: Toggle[] = [
+export const TOGGLES: Toggle[] = [
   { key: "englishTranslation", label: "English translation" },
   { key: "punjabiTranslation", label: "Punjabi translation", detail: "Prof. Sahib Singh" },
   { key: "hindiTransliteration", label: "Hindi transliteration" },
@@ -192,12 +192,12 @@ export function Settings() {
   );
 }
 
-const WHEN = [
+export const WHEN = [
   { value: "published", label: "When published" },
   { value: "at_time", label: "At my time" },
 ] as const satisfies readonly { value: AlertMode; label: string }[];
 
-const PROBLEM: Record<Exclude<EnableResult, "on">, string> = {
+export const PROBLEM: Record<Exclude<EnableResult, "on">, string> = {
   denied: "Notifications are off for Hukamnama. Turn them on in the phone's Settings.",
   "no-token":
     // A simulator or a build without the push capability (iOS: "no valid aps-environment")
@@ -295,7 +295,7 @@ function AlertsSection() {
   );
 }
 
-function Row({
+export function Row({
   label,
   detail,
   checked,
@@ -383,7 +383,7 @@ function DevField({
   );
 }
 
-function Section({ title, children }: { title: string; children: React.ReactNode }) {
+export function Section({ title, children }: { title: string; children: React.ReactNode }) {
   return (
     <View className="gap-2">
       <Text className="px-2 text-xs font-semibold uppercase tracking-wider text-subtle-foreground">
@@ -394,7 +394,7 @@ function Section({ title, children }: { title: string; children: React.ReactNode
   );
 }
 
-function SizeButton({
+export function SizeButton({
   label,
   glyph,
   disabled,

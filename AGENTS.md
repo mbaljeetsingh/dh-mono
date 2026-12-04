@@ -36,7 +36,7 @@ apps/
     void.config.ts    Void overrides only (caching, prerender); resources are inferred from code
     void.lock.json    written by Void, committed; .void/ and .cloudflare/ are generated and ignored
   mobile/           Expo SDK 58, per Expo's structure guide (Expo Router, NativeWind v5, MMKV, expo-audio):
-    src/app/          routes only: every file is a route ((tabs)/, day/[date], line/[verse] sheet, now-playing, settings)
+    src/app/          routes only: every file is a route ((tabs)/, day/[date], line/[verse] sheet, now-playing, settings, welcome)
     src/screens/      screen bodies the routes render; private parts colocated
     src/components/   reusable UI (mini player, lit-line wash); React Native Reusables copies in components/ui/
     src/audio/        the one player: expo-audio driver and the store instance, outside every screen
