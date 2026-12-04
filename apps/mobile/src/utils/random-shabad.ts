@@ -1,10 +1,10 @@
 /**
- * A Vaak: a shabad opened at random from Sri Guru Granth Sahib Ji, from
+ * A shabad opened at random from Sri Guru Granth Sahib Ji, from
  * BaniDB's `/v2/random` (blueprint screen 14).
  *
  * The response is one shabad (`shabadInfo` and `verses`) in the same shape as
  * a Hukamnama's shabads, so it goes through core's own `dayFromBaniDb` and
- * the Vaak tab can use the same Ang view as Today. It has no date of its own;
+ * the Random tab can use the same Ang view as Today. It has no date of its own;
  * it is given today's, and no audio. A core mapper for a single shabad,
  * returning something smaller than a Day, would be the proper home for this.
  */
@@ -15,7 +15,7 @@ export const RANDOM_URL = "https://api.banidb.com/v2/random";
 type Shabad = BaniDbHukamnama["shabads"][number];
 
 /** `isoDate` is today's date in Amritsar (see `amritsarDate`). */
-export function vaakDay(random: Shabad, isoDate: string): Day {
+export function randomDay(random: Shabad, isoDate: string): Day {
   const [year, month, date] = isoDate.split("-").map(Number) as [number, number, number];
   return dayFromBaniDb({
     date: { gregorian: { year, month, date } },

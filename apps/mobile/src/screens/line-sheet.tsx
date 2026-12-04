@@ -5,15 +5,15 @@
  * with a note, share it.
  */
 import { firstStartOf, type Day } from "@dh/core";
+import { Heart, type LucideIcon, Play, Share2 } from "lucide-react-native";
 import { useRef } from "react";
 import { Pressable, ScrollView, Text, TextInput, View } from "react-native";
 
 import { player, trackFor, usePlayer } from "@/audio/player";
 import { VerseWords } from "@/components/gurbani";
-import { Icon } from "@/components/icon";
 import { useReadingSettings } from "@/hooks/use-reading-settings";
 import { useSaved } from "@/hooks/use-saved";
-import { openShareMenu } from "@/hooks/use-share";
+import { share, shareShabad } from "@/hooks/use-share";
 import { useColors } from "@/hooks/use-theme";
 import { lineKey, NOTE_MAX } from "@/utils/saved";
 import { sourceName } from "@/utils/sources";
@@ -22,7 +22,7 @@ import { clock } from "@/utils/timeline";
 /** Transliterations carry no source key in the Day: BaniDB makes them all. */
 const TRANSLITERATION_SOURCE = "BaniDB";
 
-export function LineSheet({ day, index, vaak }: { day: Day; index: number; vaak: boolean }) {
+export function LineSheet({ day, index, random }: { day: Day; index: number; random: boolean }) {
   const verse = day.verses[index]!;
   const [settings] = useReadingSettings();
   const colors = useColors();
@@ -84,11 +84,10 @@ export function LineSheet({ day, index, vaak }: { day: Day; index: number; vaak:
 
       <View className="flex-row flex-wrap justify-center gap-2">
         {/* Where this line is read, and where the Katha takes it up. */}
-        {start !== null && !vaak ? (
+        {start !== null ? (
           <Action
             label={`Hukamnama ${clock(start)}`}
-            sf="play.fill"
-            md="play_arrow"
+            icon={Play}
             disabled={!playable}
             onPress={() => {
               const track = trackFor(day, "recitation");
@@ -96,11 +95,10 @@ export function LineSheet({ day, index, vaak }: { day: Day; index: number; vaak:
             }}
           />
         ) : null}
-        {kathaStart !== null && !vaak ? (
+        {kathaStart !== null ? (
           <Action
             label={`Katha ${clock(kathaStart)}`}
-            sf="play.fill"
-            md="play_arrow"
+            icon={Play}
             disabled={!kathaPlayable}
             onPress={() => {
               const track = trackFor(day, "katha");
@@ -110,16 +108,16 @@ export function LineSheet({ day, index, vaak }: { day: Day; index: number; vaak:
         ) : null}
         <Action
           label={isSaved ? "Saved" : "Save"}
-          sf={isSaved ? "heart.fill" : "heart"}
-          md="favorite"
+          icon={Heart}
           tint={isSaved ? colors.primary : undefined}
-          onPress={() => saved.toggleLine(day, index, vaak)}
+          onPress={() => saved.toggleLine(day, index, random)}
         />
         <Action
           label="Share"
-          sf="square.and.arrow.up"
-          md="share"
-          onPress={() => openShareMenu(day, { verse: index, vaak })}
+          icon={Share2}
+          onPress={() =>
+            random ? shareShabad(day, index) : share(day, { line: index + 1 }, index)
+          }
         />
       </View>
 
@@ -154,15 +152,13 @@ export function LineSheet({ day, index, vaak }: { day: Day; index: number; vaak:
 
 function Action({
   label,
-  sf,
-  md,
+  icon: Icon,
   tint,
   disabled,
   onPress,
 }: {
   label: string;
-  sf: Parameters<typeof Icon>[0]["sf"];
-  md: string;
+  icon: LucideIcon;
   tint?: string;
   disabled?: boolean;
   onPress: () => void;
@@ -177,7 +173,7 @@ function Action({
       className="h-10 flex-row items-center gap-2 rounded-full bg-muted px-4 active:bg-secondary"
       style={disabled ? { opacity: 0.45 } : undefined}
     >
-      <Icon sf={sf} md={md} size={15} color={tint ?? colors.foreground} />
+      <Icon size={16} color={tint ?? colors.foreground} fill={tint ?? "none"} />
       <Text className="text-sm font-semibold text-foreground">{label}</Text>
     </Pressable>
   );

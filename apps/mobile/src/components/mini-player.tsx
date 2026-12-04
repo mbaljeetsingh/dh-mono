@@ -8,6 +8,7 @@
  * MiniPlayer.tsx, where a TestFlight tester on iOS 18 had no transport at all).
  */
 import { useRouter } from "expo-router";
+import { Pause, Play } from "lucide-react-native";
 import { useEffect, useState } from "react";
 import { Keyboard, Platform, Pressable, Text, View } from "react-native";
 
@@ -16,16 +17,11 @@ import { useToday } from "@/hooks/use-day";
 import { useColors } from "@/hooks/use-theme";
 import { longDate, shortDate } from "@/utils/format-date";
 
-import { Icon } from "./icon";
-
 /** iOS 26 and later: the tab bar has a bottom accessory to hold the player. */
 export const HAS_TAB_ACCESSORY =
   Platform.OS === "ios" && Number.parseInt(String(Platform.Version), 10) >= 26;
 
-/** Room a tab's scroll view leaves under its content when the player floats. */
-export const FLOATING_PLAYER_SPACE = HAS_TAB_ACCESSORY ? 0 : 88;
-
-export function MiniPlayer() {
+export function MiniPlayer({ floating = false }: { floating?: boolean }) {
   const colors = useColors();
   const router = useRouter();
   const today = useToday();
@@ -43,7 +39,7 @@ export function MiniPlayer() {
   };
 
   return (
-    <View className={HAS_TAB_ACCESSORY ? "flex-1 justify-center" : "h-14 justify-center"}>
+    <View className={floating ? "h-14 justify-center" : "flex-1 justify-center"}>
       <View className="flex-row items-center gap-3 pl-4 pr-2">
         <Pressable
           accessibilityRole="button"
@@ -64,15 +60,17 @@ export function MiniPlayer() {
           </Text>
           <Text numberOfLines={1} className="text-xs text-muted-foreground">
             {/* Which day's recording: it keeps playing while other days are opened. */}
-            {track
-              ? `${what} · ${
-                  track.day.date === today.date
-                    ? "Today"
-                    : track.day.date.slice(0, 4) === today.date.slice(0, 4)
-                      ? shortDate(track.day.date)
-                      : longDate(track.day.date)
-                }`
-              : "Listen to the recitation from Darbar Sahib"}
+            {track && !line
+              ? "Sri Darbar Sahib, Amritsar"
+              : track
+                ? `${what} · ${
+                    track.day.date === today.date
+                      ? "Today"
+                      : track.day.date.slice(0, 4) === today.date.slice(0, 4)
+                        ? shortDate(track.day.date)
+                        : longDate(track.day.date)
+                  }`
+                : "Listen to the recitation from Darbar Sahib"}
           </Text>
         </Pressable>
         <Pressable
@@ -82,11 +80,11 @@ export function MiniPlayer() {
           hitSlop={6}
           className="size-10 items-center justify-center rounded-full active:bg-muted"
         >
-          <Icon
-            sf={playing ? "pause.fill" : "play.fill"}
-            md={playing ? "pause" : "play_arrow"}
-            color={colors.foreground}
-          />
+          {playing ? (
+            <Pause size={22} color={colors.foreground} />
+          ) : (
+            <Play size={22} color={colors.foreground} />
+          )}
         </Pressable>
       </View>
       {track ? <Progress /> : null}
@@ -107,8 +105,8 @@ function Progress() {
 }
 
 /**
- * A card floating `bottom` points above the foot of the window, just clear of
- * the tab bar. Hidden while the keyboard is up, so it never covers a field.
+ * A card floating `bottom` points above the foot of the window: over the tabs where
+ * there is no slot, and on a day opened over them, which covers their player. Hidden while the keyboard is up, so it never covers a field.
  */
 export function FloatingMiniPlayer({ bottom }: { bottom: number }) {
   const [keyboardOpen, setKeyboardOpen] = useState(false);
@@ -120,11 +118,11 @@ export function FloatingMiniPlayer({ bottom }: { bottom: number }) {
       hidden.remove();
     };
   }, []);
-  if (HAS_TAB_ACCESSORY || keyboardOpen) return null;
+  if (keyboardOpen) return null;
   return (
     <View pointerEvents="box-none" style={{ position: "absolute", left: 8, right: 8, bottom }}>
       <View className="overflow-hidden rounded-2xl border border-border bg-card">
-        <MiniPlayer />
+        <MiniPlayer floating />
       </View>
     </View>
   );

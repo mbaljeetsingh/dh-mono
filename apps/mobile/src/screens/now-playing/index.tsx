@@ -15,12 +15,23 @@ import { palettes } from "@dh/tokens/colors";
 import { useRouter } from "expo-router";
 import { StatusBar } from "expo-status-bar";
 import { useMMKVString } from "react-native-mmkv";
+import {
+  ChevronDown,
+  ChevronRight,
+  Pause,
+  Play,
+  RotateCcw,
+  RotateCw,
+  Share2,
+  SkipBack,
+  SkipForward,
+} from "lucide-react-native";
 import { Pressable, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { player, playerStore, usePlayer } from "@/audio/player";
-import { Icon } from "@/components/icon";
-import { openShareMenu } from "@/hooks/use-share";
+import { useTodayDate } from "@/hooks/use-day";
+import { share } from "@/hooks/use-share";
 import { longDate } from "@/utils/format-date";
 import { nextLineStart, previousLineStart } from "@/utils/timeline";
 import { mmkv } from "@/utils/storage";
@@ -79,7 +90,7 @@ export function NowPlaying() {
           hitSlop={10}
           className="size-10 items-center justify-center"
         >
-          <Icon sf="chevron.down" md="keyboard_arrow_down" color={c.foreground} />
+          <ChevronDown size={24} color={c.foreground} />
         </Pressable>
         <View className="flex-1 items-center">
           {katha ? (
@@ -91,12 +102,18 @@ export function NowPlaying() {
           )}
         </View>
         <Pressable
-          accessibilityLabel={verse === null ? "Share the Hukamnama" : "Share this line"}
-          onPress={() => openShareMenu(day, { verse: verse ?? undefined })}
+          accessibilityLabel="Share this moment"
+          onPress={() =>
+            share(
+              day,
+              { t: playerStore.getState().position, audio: katha ? "katha" : undefined },
+              verse ?? undefined,
+            )
+          }
           hitSlop={10}
           className="size-10 items-center justify-center"
         >
-          <Icon sf="square.and.arrow.up" md="share" color={c.foreground} />
+          <Share2 size={22} color={c.foreground} />
         </Pressable>
       </View>
 
@@ -153,19 +170,34 @@ function ModeToggle({ mode, onChange }: { mode: StageMode; onChange: (m: StageMo
   );
 }
 
-/** "Hukamnama · 2 December 2026" and "Line 6 of 11 · Ang 671". */
+/** "Hukamnama · 2 December 2026" and "Line 6 of 11 · Ang 671". Tap for that day's page. */
 function Caption({ day, katha }: { day: Day; katha: boolean }) {
   const verse = usePlayer((s) => s.verse);
+  const router = useRouter();
+  const today = useTodayDate();
   return (
-    <View className="gap-0.5">
-      <Text style={{ color: c.foreground }} className="text-base font-semibold">
-        {katha ? "Katha" : "Hukamnama"} · {longDate(day.date)}
-      </Text>
+    <Pressable
+      accessibilityRole="link"
+      accessibilityHint="Opens this day's Hukamnama"
+      onPress={() => {
+        // Back to the tabs first, so the day never stacks on another copy of itself.
+        router.dismissAll();
+        if (day.date === today) router.navigate("/");
+        else router.push({ pathname: "/day/[date]", params: { date: day.date } });
+      }}
+      className="gap-0.5 active:opacity-70"
+    >
+      <View className="flex-row items-center gap-1">
+        <Text style={{ color: c.foreground }} className="text-base font-semibold">
+          {katha ? "Katha" : "Hukamnama"} · {longDate(day.date)}
+        </Text>
+        <ChevronRight size={18} color={c.mutedForeground} />
+      </View>
       <Text style={{ color: c.mutedForeground }} className="text-xs">
         {verse === null ? "" : `Line ${verse + 1} of ${day.verses.length} · `}Ang {day.shabad.ang} ·{" "}
         {day.shabad.raag.english}
       </Text>
-    </View>
+    </Pressable>
   );
 }
 
@@ -176,6 +208,9 @@ function Caption({ day, katha }: { day: Day; katha: boolean }) {
 function Transport({ katha, trusted }: { katha: boolean; trusted: boolean }) {
   const playing = usePlayer((s) => s.playing);
   const byLine = !katha && trusted;
+  const Back = byLine ? SkipBack : RotateCcw;
+  const Toggle = playing ? Pause : Play;
+  const Forward = byLine ? SkipForward : RotateCw;
 
   const back = () => {
     const s = playerStore.getState();
@@ -203,12 +238,7 @@ function Transport({ katha, trusted }: { katha: boolean; trusted: boolean }) {
         onPress={back}
         hitSlop={12}
       >
-        <Icon
-          sf={byLine ? "backward.end.fill" : "gobackward.15"}
-          md={byLine ? "skip_previous" : "replay"}
-          size={28}
-          color={c.foreground}
-        />
+        <Back size={26} color={c.foreground} />
       </Pressable>
       <Pressable
         accessibilityLabel={playing ? "Pause" : "Play"}
@@ -216,24 +246,14 @@ function Transport({ katha, trusted }: { katha: boolean; trusted: boolean }) {
         className="size-16 items-center justify-center rounded-full"
         style={{ backgroundColor: c.foreground }}
       >
-        <Icon
-          sf={playing ? "pause.fill" : "play.fill"}
-          md={playing ? "pause" : "play_arrow"}
-          size={28}
-          color={c.background}
-        />
+        <Toggle size={26} color={c.background} />
       </Pressable>
       <Pressable
         accessibilityLabel={byLine ? "Next line" : "Forward 30 seconds"}
         onPress={on}
         hitSlop={12}
       >
-        <Icon
-          sf={byLine ? "forward.end.fill" : "goforward.30"}
-          md={byLine ? "skip_next" : "forward_30"}
-          size={28}
-          color={c.foreground}
-        />
+        <Forward size={26} color={c.foreground} />
       </Pressable>
     </View>
   );

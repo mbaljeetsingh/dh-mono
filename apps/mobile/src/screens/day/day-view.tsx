@@ -1,18 +1,17 @@
 /**
  * A Hukamnama on its Ang page, as Lines (verse by verse, with translations)
- * or as one justified Page: Today, any day from the Calendar or Saved, and a
- * Vaak all read through this.
+ * or as one justified Page: Today, and any day from the Calendar, Random or Saved.
  *
  * While its audio plays, the verse being read lights and is kept in view,
- * unless the reader has just scrolled themselves. Below a dated day, "On this day" lists
+ * unless the reader has just scrolled themselves. Below it, "On this day" lists
  * the same date in earlier years.
  *
  * Opened from a hukamnama.app link, it does what the web page does with the link's
  * `?line=` and `?t=`: scrolls to and marks the line, and cues the recording there.
  */
 import { cueFor, type Day, type DaySearch } from "@dh/core";
-import { useEffect, useRef, useState, type ComponentRef, type ReactNode } from "react";
-import { ScrollView, Text, View, useWindowDimensions } from "react-native";
+import { useEffect, useRef, useState, type ComponentRef } from "react";
+import { ScrollView, Text, View, useWindowDimensions, type ScrollViewProps } from "react-native";
 
 import { cueLink, useLitVerse, usePlayer } from "@/audio/player";
 import { AngMeta, AngPage } from "@/components/ang-page";
@@ -24,7 +23,7 @@ import { linkKey } from "@/utils/deep-link";
 import { istTime } from "@/utils/format-date";
 import { isHeading, rahaoVerses } from "@/utils/verse-roles";
 
-import { ListenRow } from "./listen-row";
+import { DayActions, ListenRow } from "./listen-row";
 import { OnThisDay } from "./on-this-day";
 import { PageText } from "./page-text";
 import { VerseLine } from "./verse-line";
@@ -39,16 +38,17 @@ export function DayView({
   day,
   dayRef,
   mode,
-  vaak = false,
-  above,
+  random = false,
+  refreshControl,
   link = {},
 }: {
   day: Day;
   dayRef: DayRef;
   mode: PageMode;
-  vaak?: boolean;
-  /** Anything to set above the page (the Vaak's "Take another"). */
-  above?: ReactNode;
+  /** A random shabad, not a day's Hukamnama: no date, no recordings. */
+  random?: boolean;
+  /** Pull to refresh: another random shabad. */
+  refreshControl?: ScrollViewProps["refreshControl"];
   /** A link's `?line=`, `?t=` and `audio=`, acted on once per link. */
   link?: DaySearch;
 }) {
@@ -120,24 +120,21 @@ export function DayView({
   return (
     <ScrollView
       ref={scroll}
+      refreshControl={refreshControl}
       contentInsetAdjustmentBehavior="automatic"
       onScrollBeginDrag={() => (touchedAt.current = Date.now())}
       onMomentumScrollEnd={() => (touchedAt.current = Date.now())}
     >
-      <View ref={content} className="gap-3 px-4 pb-8">
-        {above}
-        {vaak ? null : (
-          <View className="flex-row justify-between">
-            <Text className="text-xs text-subtle-foreground">{day.place.name}</Text>
-            {day.publishedAt ? (
-              <Text className="text-xs text-subtle-foreground">
-                Published {istTime(day.publishedAt)}
-              </Text>
-            ) : null}
-          </View>
-        )}
+      <View ref={content} className="gap-3 px-4 pb-28">
+        <View className="flex-row items-center">
+          <Text numberOfLines={1} className="flex-1 text-xs text-subtle-foreground">
+            {random ? "" : day.place.name}
+            {!random && day.publishedAt ? ` · ${istTime(day.publishedAt)}` : ""}
+          </Text>
+          <DayActions day={day} random={random} />
+        </View>
 
-        <ListenRow day={day} vaak={vaak} />
+        {random ? null : <ListenRow day={day} />}
 
         <AngPage>
           {settings.shabadInfo ? <AngMeta shabad={day.shabad} /> : null}
@@ -187,7 +184,7 @@ export function DayView({
         </AngPage>
 
         {/* Keyed by date, so "Show all" starts folded again when Today moves on. */}
-        {vaak ? null : <OnThisDay key={day.date} date={day.date} />}
+        {random ? null : <OnThisDay key={day.date} date={day.date} />}
       </View>
     </ScrollView>
   );

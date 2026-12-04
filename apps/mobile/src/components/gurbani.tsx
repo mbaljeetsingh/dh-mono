@@ -11,8 +11,8 @@ import { Text } from "react-native";
 import { verseRuns } from "@/utils/verse-text";
 
 const VISRAAM_CLASS = {
-  main: "text-highlight",
-  secondary: "text-success",
+  main: "text-visraam-main",
+  secondary: "text-visraam-secondary",
 } as const;
 
 export function VerseWords({

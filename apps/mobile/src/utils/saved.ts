@@ -3,7 +3,7 @@
  * optional short note (blueprint screen 15). Stored on this phone only.
  *
  * Each item carries a snapshot of its text, so the Saved tab can show it
- * without loading anything, and so a line saved from a Vaak (which has no
+ * without loading anything, and so a line saved from a random shabad (which has no
  * date to load again) still reads in full.
  */
 import type { Day } from "@dh/core";
@@ -18,7 +18,7 @@ export const NOTE_MAX = 140;
 interface Base {
   /** Stable identity: see `dayKey` and `lineKey`. */
   key: string;
-  /** The Day's date; absent for a Vaak, which isn't a dated Hukamnama. */
+  /** The Day's date; absent for a random shabad, which isn't a dated Hukamnama. */
   date?: string;
   ang: number;
   raag: string;
@@ -30,9 +30,9 @@ interface Base {
 
 export type SavedItem = (Base & { kind: "day" }) | (Base & { kind: "line"; verse: number });
 
-/** Keyed by shabad as well as date, so a Vaak saved today never collides with today's Hukamnama. */
-export const dayKey = (day: Day, fromVaak = false) =>
-  `day:${fromVaak ? "vaak" : day.date}:${day.shabad.id}`;
+/** Keyed by shabad as well as date, so a random shabad saved today never collides with today's Hukamnama. */
+export const dayKey = (day: Day, fromRandom = false) =>
+  `day:${fromRandom ? "random" : day.date}:${day.shabad.id}`;
 
 export const lineKey = (day: Day, verse: number) =>
   `line:${day.shabad.id}:${day.verses[verse]?.id ?? verse}`;
@@ -59,15 +59,20 @@ export function isSaved(items: readonly SavedItem[], key: string): boolean {
 }
 
 /** Save the whole Hukamnama, or unsave it if it was kept. Newest first. */
-export function toggleDay(items: SavedItem[], day: Day, now: Date, fromVaak = false): SavedItem[] {
-  const key = dayKey(day, fromVaak);
+export function toggleDay(
+  items: SavedItem[],
+  day: Day,
+  now: Date,
+  fromRandom = false,
+): SavedItem[] {
+  const key = dayKey(day, fromRandom);
   if (isSaved(items, key)) return items.filter((i) => i.key !== key);
   const verse = day.verses[featuredVerse(day.verses)]!;
   return [
     {
       kind: "day",
       key,
-      date: fromVaak ? undefined : day.date,
+      date: fromRandom ? undefined : day.date,
       ang: day.shabad.ang,
       raag: day.shabad.raag.english,
       gurmukhi: verse.gurmukhi,
@@ -84,7 +89,7 @@ export function toggleLine(
   day: Day,
   verse: number,
   now: Date,
-  fromVaak = false,
+  fromRandom = false,
 ): SavedItem[] {
   const key = lineKey(day, verse);
   if (isSaved(items, key)) return items.filter((i) => i.key !== key);
@@ -95,7 +100,7 @@ export function toggleLine(
       kind: "line",
       key,
       verse,
-      date: fromVaak ? undefined : day.date,
+      date: fromRandom ? undefined : day.date,
       ang: day.shabad.ang,
       raag: day.shabad.raag.english,
       gurmukhi: v.gurmukhi,

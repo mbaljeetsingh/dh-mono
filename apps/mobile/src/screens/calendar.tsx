@@ -6,10 +6,10 @@
  * The marks are SGPC's Jantri (`@dh/core`), Darbar Sahib's own calendar.
  */
 import { useRouter } from "expo-router";
+import { ChevronLeft, ChevronRight } from "lucide-react-native";
 import { useState } from "react";
 import { Pressable, ScrollView, Text, View } from "react-native";
 
-import { Icon } from "@/components/icon";
 import { useColors } from "@/hooks/use-theme";
 import {
   addMonths,
@@ -62,9 +62,20 @@ export function Calendar() {
       contentInsetAdjustmentBehavior="automatic"
       contentContainerClassName="gap-5 px-4 pb-28 pt-2"
     >
-      <Text className="text-2xl font-bold text-foreground" accessibilityRole="header">
-        Calendar
-      </Text>
+      <View className="flex-row items-center justify-between">
+        <Text className="text-2xl font-bold text-foreground" accessibilityRole="header">
+          Calendar
+        </Text>
+        <Pressable
+          accessibilityLabel="Go to today"
+          disabled={atLast}
+          onPress={() => setMonth(last)}
+          className="rounded-full border border-border px-3 py-1"
+          style={{ opacity: atLast ? 0.4 : 1 }}
+        >
+          <Text className="text-sm font-semibold text-foreground">Today</Text>
+        </Pressable>
+      </View>
       <View className="flex-row items-center">
         <Pressable
           accessibilityLabel="Previous month"
@@ -74,7 +85,7 @@ export function Calendar() {
           className="p-2"
           style={{ opacity: atFirst ? 0.3 : 1 }}
         >
-          <Icon sf="chevron.left" md="chevron_left" size={18} color={colors.foreground} />
+          <ChevronLeft size={20} color={colors.foreground} />
         </Pressable>
         <Text className="flex-1 text-center text-lg font-semibold text-foreground">
           {monthTitle(month)}
@@ -87,16 +98,7 @@ export function Calendar() {
           className="p-2"
           style={{ opacity: atLast ? 0.3 : 1 }}
         >
-          <Icon sf="chevron.right" md="chevron_right" size={18} color={colors.foreground} />
-        </Pressable>
-        <Pressable
-          accessibilityLabel="Go to today"
-          disabled={atLast}
-          onPress={() => setMonth(last)}
-          className="ml-1 rounded-full border border-border px-3 py-1"
-          style={{ opacity: atLast ? 0.4 : 1 }}
-        >
-          <Text className="text-sm font-semibold text-foreground">Today</Text>
+          <ChevronRight size={20} color={colors.foreground} />
         </Pressable>
       </View>
 
@@ -129,6 +131,8 @@ export function Calendar() {
                   accessibilityLabel={`${shortDate(date)}${has ? ", Hukamnama held" : ""}${marks.map((m) => `, ${m.en}`).join("")}`}
                   onPress={() => router.push({ pathname: "/day/[date]", params: { date } })}
                   className="h-12 flex-1 items-center justify-center gap-0.5"
+                  style={{ opacity: open ? 1 : 0.35 }}
+                  accessibilityState={{ disabled: !open }}
                 >
                   <View
                     className="size-8 items-center justify-center rounded-full"

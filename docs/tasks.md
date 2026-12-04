@@ -21,13 +21,12 @@ As of 3 Dec 2026. `[x]` done, `[ ]` next; in-progress items are marked **In prog
 - [x] Player with read-along, Now Playing, line sheet, settings (Lines/Page, Reset), share menu, On this day, Important days from the Jantri.
 - [x] Past-day read-along: `POST /api/days/<date>/prepare` on open, 30-second re-check, lines light without a reload.
 - [x] Store badges ready, greyed out until the listings are live.
-- [ ] Wire share images _(found in code)_: `makeShareImage` returns null and `shareImagesReady = false` in `apps/web/src/lib/share-image.ts`. Done when: Status image and Download image serve the day's PNGs from R2.
 - [ ] Enable the store badges. Done when: `STORE_URLS` in `src/lib/stores.ts` holds both listing URLs.
 - [x] Fix stale comments _(found in code)_: `day.ts` header (single writer, immutable, CLI/MCP), align.yml's `date` input ("Must be today"), "once R2 exists" in align.yml and `render.ts`.
 
 ## Mobile
 
-- [x] Four tabs, mini player, Now Playing (recitation and Katha with chapters), line sheet, Calendar from the Jantri, Vaak, Saved.
+- [x] Four tabs, mini player, Now Playing (recitation and Katha with chapters), line sheet, Calendar from the Jantri, Random, Saved.
 - [x] Days from hukamnama.app, kept in MMKV.
 - [x] `com.beejaysoft.hukamnama`, scheme `hukamnama`.
 - [x] EAS project `@beejaysoft/hukamnama` with `eas.json` (development, preview, production).
@@ -35,7 +34,6 @@ As of 3 Dec 2026. `[x]` done, `[ ]` next; in-progress items are marked **In prog
 - [x] Lines/Page moved into Settings (Layout), as on the web.
 - [x] Hermes `toSorted` crash fixed (`sort()` instead).
 - [ ] **Built (7729646), testing:** push alert sign-up: expo-notifications, Settings → Alerts (when published, or at my time in 15-minute steps; Katha is ready), registers with `PUT /api/devices`, tapping an alert opens Today or that day. Done when: a real phone receives a push.
-- [ ] Wire the Status image _(found in code)_: `statusImage` returns null and `STATUS_IMAGE_READY = false` in `src/utils/share-image.ts`. Done when: the share menu offers the day's PNG from R2.
 - [x] Ask the server to align a past day when opened (`POST /api/days/<date>/prepare`) and re-check for timings. Why: parity with web; today past days only light if someone else opened them.
 - [x] On this day (#9) and Reset in Settings (#10), as on the web.
 - [x] Open hukamnama.app links at the same place (#11). Left: the Android signing fingerprint in `apps/web/public/.well-known/assetlinks.json`, from Play after the first upload.

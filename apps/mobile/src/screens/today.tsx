@@ -1,10 +1,10 @@
 /** Today (blueprint screens 4 and 4b): the newest Hukamnama, with the date as its title. */
 import type { DaySearch } from "@dh/core";
 import { Link } from "expo-router";
+import { Settings2 } from "lucide-react-native";
 import { Pressable, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
-import { Icon } from "@/components/icon";
 import { useToday } from "@/hooks/use-day";
 import { usePageMode } from "@/hooks/use-page-mode";
 import { useColors } from "@/hooks/use-theme";
@@ -29,7 +29,7 @@ export function Today({ link }: { link?: DaySearch }) {
         </View>
         <Link href="/settings" asChild>
           <Pressable accessibilityLabel="Settings" hitSlop={10} className="p-1">
-            <Icon sf="gearshape" md="settings" color={colors.mutedForeground} />
+            <Settings2 size={22} color={colors.mutedForeground} />
           </Pressable>
         </Link>
       </View>

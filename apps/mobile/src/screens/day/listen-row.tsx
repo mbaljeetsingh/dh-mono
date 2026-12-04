@@ -1,59 +1,62 @@
 /**
- * Above the Ang page: play the day's recitation or Katha, save the day, share.
+ * Above the Ang page: play the day's recitation or Katha, save the day, share. The buttons
+ * look as they do on the website (apps/web/src/components/listen.tsx).
  *
  * Playing stays on this page, so the lines light where they are read; the
  * mini player above the tabs opens Now Playing.
  */
 import { recordingFor, type Day } from "@dh/core";
+import { Heart, Pause, Play, Share2 } from "lucide-react-native";
 import { useEffect } from "react";
 import { ActivityIndicator, Pressable, Text, View } from "react-native";
 
 import { player, trackFor, usePlayer } from "@/audio/player";
-import { Icon } from "@/components/icon";
 import { useSaved } from "@/hooks/use-saved";
-import { openShareMenu } from "@/hooks/use-share";
+import { share, shareShabad } from "@/hooks/use-share";
 import { useRecordingAvailable } from "@/hooks/use-recording-available";
 import { askForTimings } from "@/hooks/use-day";
 import { useColors } from "@/hooks/use-theme";
 import { cn } from "@/utils/cn";
 import type { TrackKind } from "@/utils/player-store";
-import { clock } from "@/utils/timeline";
 
-export function ListenRow({ day, vaak = false }: { day: Day; vaak?: boolean }) {
-  const colors = useColors();
-  const saved = useSaved();
-  const daySaved = saved.isDaySaved(day, vaak);
-
+export function ListenRow({ day }: { day: Day }) {
   return (
     <View className="gap-2">
-      <View className="flex-row items-center gap-2">
-        {/* Every Hukamnama day has its dated recordings at SGPC; a Vaak is not a day's
-            Hukamnama, so it has none. */}
-        {vaak ? null : <ListenButton day={day} kind="recitation" />}
-        {vaak ? null : <ListenButton day={day} kind="katha" />}
-        <View className="flex-1" />
-        <Pressable
-          accessibilityLabel={daySaved ? "Remove from Saved" : "Save this Hukamnama"}
-          hitSlop={8}
-          onPress={() => saved.toggleDay(day, vaak)}
-          className="size-10 items-center justify-center rounded-full active:bg-muted"
-        >
-          <Icon
-            sf={daySaved ? "heart.fill" : "heart"}
-            md="favorite"
-            color={daySaved ? colors.primary : colors.mutedForeground}
-          />
-        </Pressable>
-        <Pressable
-          accessibilityLabel="Share"
-          hitSlop={8}
-          onPress={() => openShareMenu(day, { vaak })}
-          className="size-10 items-center justify-center rounded-full active:bg-muted"
-        >
-          <Icon sf="square.and.arrow.up" md="share" color={colors.mutedForeground} />
-        </Pressable>
+      <View className="flex-row gap-2">
+        <ListenButton day={day} kind="recitation" />
+        <ListenButton day={day} kind="katha" />
       </View>
       <TimingsNote day={day} />
+    </View>
+  );
+}
+
+export function DayActions({ day, random }: { day: Day; random: boolean }) {
+  const colors = useColors();
+  const saved = useSaved();
+  const daySaved = saved.isDaySaved(day, random);
+  return (
+    <View className="-mr-2 flex-row">
+      <Pressable
+        accessibilityRole="button"
+        accessibilityLabel={daySaved ? "Remove from Saved" : "Save"}
+        onPress={() => saved.toggleDay(day, random)}
+        className="size-10 items-center justify-center rounded-full active:bg-muted"
+      >
+        <Heart
+          size={20}
+          color={daySaved ? colors.primary : colors.foreground}
+          fill={daySaved ? colors.primary : "none"}
+        />
+      </Pressable>
+      <Pressable
+        accessibilityRole="button"
+        accessibilityLabel="Share"
+        onPress={() => (random ? shareShabad(day) : share(day))}
+        className="size-10 items-center justify-center rounded-full active:bg-muted"
+      >
+        <Share2 size={20} color={colors.foreground} />
+      </Pressable>
     </View>
   );
 }
@@ -81,6 +84,7 @@ function ListenButton({ day, kind }: { day: Day; kind: TrackKind }) {
   };
 
   const on = active && playing;
+  const PlayIcon = on ? Pause : Play;
   return (
     <Pressable
       accessibilityRole="button"
@@ -92,41 +96,31 @@ function ListenButton({ day, kind }: { day: Day; kind: TrackKind }) {
       disabled={missing}
       onPress={onPress}
       className={cn(
-        "h-10 flex-row items-center gap-2 rounded-full px-4",
-        active ? "bg-primary" : "bg-muted active:bg-secondary",
+        "min-w-0 flex-1 flex-row items-center gap-2 rounded-full border bg-background p-1 pr-3 active:bg-muted",
+        active ? "border-primary" : "border-border",
         missing && "opacity-50",
       )}
     >
-      {on && starting ? (
-        <ActivityIndicator size="small" color={colors.primaryForeground} />
-      ) : (
-        <Icon
-          sf={on ? "pause.fill" : "play.fill"}
-          md={on ? "pause" : "play_arrow"}
-          size={14}
-          color={active ? colors.primaryForeground : colors.foreground}
-        />
-      )}
-      <Text
+      <View
         className={cn(
-          "text-sm font-semibold",
-          active ? "text-primary-foreground" : "text-foreground",
+          "size-9 items-center justify-center rounded-full",
+          missing ? "bg-muted" : "bg-primary",
         )}
       >
-        {label}
-      </Text>
-      {missing ? (
-        <Text className="text-xs text-muted-foreground">Not available yet</Text>
-      ) : audio.durationSec ? (
-        <Text
-          className={cn(
-            "text-xs tabular-nums",
-            active ? "text-primary-foreground" : "text-muted-foreground",
-          )}
-        >
-          {clock(audio.durationSec)}
-        </Text>
-      ) : null}
+        {on && starting ? (
+          <ActivityIndicator size="small" color={colors.primaryForeground} />
+        ) : (
+          <PlayIcon size={16} color={missing ? colors.mutedForeground : colors.primaryForeground} />
+        )}
+      </View>
+      <View className="min-w-0 flex-1">
+        <Text className="text-sm font-semibold text-foreground">{label}</Text>
+        {missing || audio.durationSec ? (
+          <Text numberOfLines={1} className="text-xs text-muted-foreground">
+            {missing ? "Not available yet" : `${Math.round(audio.durationSec! / 60)} min`}
+          </Text>
+        ) : null}
+      </View>
     </Pressable>
   );
 }

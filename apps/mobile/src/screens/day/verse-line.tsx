@@ -60,17 +60,17 @@ export function VerseLine({
             <VerseWords verse={verse} visraam={settings.visraam} larivaar={settings.larivaar} />
           </Text>
           {!heading && settings.englishTransliteration && tr.en ? (
-            <SubLine className="italic text-verse-translation" size={small}>
+            <SubLine className="italic text-muted-foreground" size={small}>
               {tr.en}
             </SubLine>
           ) : null}
           {!heading && settings.hindiTransliteration && tr.hi ? (
-            <SubLine className="text-verse-translation" size={small}>
+            <SubLine className="text-muted-foreground" size={small}>
               {tr.hi}
             </SubLine>
           ) : null}
           {!heading && settings.englishTranslation && en ? (
-            <SubLine className="text-verse-translation" size={small}>
+            <SubLine className="text-muted-foreground" size={small}>
               {en.text}
             </SubLine>
           ) : null}

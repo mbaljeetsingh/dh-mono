@@ -1,5 +1,6 @@
+import { shareContent } from "@dh/core";
 import { Link, useRouterState } from "@tanstack/react-router";
-import { ChevronLeft, ChevronRight, Share2 } from "lucide-react";
+import { ChevronLeft, ChevronRight } from "lucide-react";
 import { useEffect, useState } from "react";
 
 import { AngPage } from "@/components/ang-page";
@@ -12,18 +13,16 @@ import { MonthCalendar } from "@/components/month-calendar";
 import { NowPlaying } from "@/components/now-playing";
 import { OnThisDay } from "@/components/on-this-day";
 import { SettingsSheet } from "@/components/settings-sheet";
-import { ShareMenu } from "@/components/share-menu";
+import { ShareButton } from "@/components/share-button";
 import { ThemeToggle } from "@/components/theme-toggle";
 import { Button } from "@/components/ui/button";
 
 import type { DayPage } from "@/days";
-import { cueFor, dayUrl, type DaySearch } from "@/lib/deep-link";
-import { getPlayerState, litVerse, player, usePlayer } from "@/lib/player";
+import { cueFor, type DaySearch } from "@/lib/deep-link";
+import { getPlayerState, player, usePlayer } from "@/lib/player";
 import { longDate, shortDate } from "@/lib/shabad";
-import { dayShare, shabadText } from "@/lib/share";
-import { formatTime } from "@/lib/timeline";
 import { playable, trackFor, useRecordings } from "@/lib/use-recordings";
-import { useSettings, useSettingsSync } from "@/lib/use-settings";
+import { useSettingsSync } from "@/lib/use-settings";
 
 /** Desktop: calendar on the left, the Ang page in the centre, listening on the right. */
 export function DayView({ page, search }: { page: DayPage; search: DaySearch }) {
@@ -98,7 +97,12 @@ export function DayView({ page, search }: { page: DayPage; search: DaySearch }) 
           {/* Floats over the page's top corner, so the shabad still starts level with the
               side columns' labels. */}
           <div className="absolute top-3 right-2 sm:top-5 sm:right-5">
-            <PageShare page={page} />
+            <ShareButton
+              variant="ghost"
+              size="icon"
+              content={shareContent(day)}
+              label="Share this Hukamnama"
+            />
           </div>
           <AngPage day={day} onOpenLine={setSheetVerse} pointedLine={cue?.verse ?? null} />
           {/* Covers the old day while the next loads. It fades in after 150 ms (styles.css),
@@ -189,37 +193,4 @@ function useLoadingAnotherDay(): boolean {
 
 function shiftDate(date: string, days: number): string {
   return new Date(Date.parse(`${date}T00:00:00Z`) + days * 86_400_000).toISOString().slice(0, 10);
-}
-
-/** Share the page, with a link to the moment playing when there is one. */
-function PageShare({ page }: { page: DayPage }) {
-  const { day } = page;
-  const settings = useSettings();
-  const kind = usePlayer((s) => (s.track?.date === day.date ? s.track.kind : null));
-  const at = usePlayer((s) => Math.floor(s.position));
-  const moment =
-    kind && at > 0
-      ? {
-          label: `Link at ${formatTime(at)}`,
-          url: dayUrl(day.date, {
-            t: at,
-            ...(kind === "katha" ? { audio: "katha" as const } : {}),
-          }),
-        }
-      : null;
-  const verse = usePlayer((s) => litVerse(s, day.date));
-  const content = dayShare(day, dayUrl(day.date));
-  return (
-    <ShareMenu
-      content={content}
-      copyText={`${shabadText(day, settings)}\n\n${content.url}`}
-      moment={moment}
-      image={{ day, format: "status", verse: verse ?? undefined }}
-      trigger={
-        <Button variant="ghost" size="icon" aria-label="Share this Hukamnama">
-          <Share2 />
-        </Button>
-      }
-    />
-  );
 }

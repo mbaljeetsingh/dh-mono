@@ -28,7 +28,6 @@ export function MonthCalendar({ date, range }: { date: string; range: DateRange 
   const first = toDate(range.first);
   const last = toDate(range.last);
 
-  const onToday = date === range.last;
   const observances = observancesInMonth(month);
   const dots = dotsByKind(observances);
   const monthLabel = month.toLocaleDateString("en-GB", { month: "long", year: "numeric" });
@@ -42,20 +41,19 @@ export function MonthCalendar({ date, range }: { date: string; range: DateRange 
         >
           Calendar
         </h2>
-        {/* Nothing after today, so "Today" is the way back after browsing the years. */}
-        {!onToday && (
-          <Button
-            variant="ghost"
-            size="xs"
-            className="-my-1 -mr-1.5"
-            onClick={() => {
-              setMonth(last);
-              void navigate({ to: "/$date", params: { date: range.last } });
-            }}
-          >
-            Today
-          </Button>
-        )}
+        {/* The way back after browsing the years; dimmed when already there, as in the app. */}
+        <Button
+          variant="ghost"
+          size="xs"
+          className="-my-1 -mr-1.5"
+          disabled={date === range.last && toIso(month).slice(0, 7) === range.last.slice(0, 7)}
+          onClick={() => {
+            setMonth(last);
+            void navigate({ to: "/$date", params: { date: range.last } });
+          }}
+        >
+          Today
+        </Button>
       </div>
       <Calendar
         mode="single"
@@ -73,7 +71,7 @@ export function MonthCalendar({ date, range }: { date: string; range: DateRange 
         today={last}
         weekStartsOn={1}
         showOutsideDays={false}
-        className="w-full bg-transparent p-0 [--cell-size:--spacing(7)]"
+        className="w-full bg-transparent p-0 [--cell-size:--spacing(6.5)]"
         // A dot under each date with a Gurpurab, Sangrand, Masya, Puranmashi or Bhagat's day.
         modifiers={dots}
         modifiersClassNames={DAY_DOT_CLASS}

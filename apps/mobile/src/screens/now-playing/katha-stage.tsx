@@ -22,7 +22,7 @@ const isFullReading = (ch: Chapter | undefined) =>
   !!ch?.label && ch.verse === undefined && /in full/i.test(ch.label);
 
 export function KathaStage({ day }: { day: Day }) {
-  const chapters = usePlayer((s) => s.track?.audio.chapters ?? []);
+  const chapters = usePlayer((s) => s.track?.audio.chapters) ?? [];
   const current = usePlayer((s) => s.chapter);
 
   const chapter = current === null ? undefined : chapters[current];

@@ -33,7 +33,7 @@ describe("saving", () => {
     expect(isSaved(toggleLine(saved, day, 2, now), lineKey(day, 2))).toBe(false);
   });
 
-  it("keeps a Vaak apart from the day's Hukamnama, and undated", () => {
+  it("keeps a random shabad apart from the day's Hukamnama, and undated", () => {
     const saved = toggleDay(toggleDay([], day, now), day, now, true);
     expect(saved).toHaveLength(2);
     expect(dayKey(day, true)).not.toBe(dayKey(day));

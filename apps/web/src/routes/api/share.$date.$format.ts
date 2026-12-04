@@ -1,6 +1,6 @@
 /**
  * A day's share images: align.yml draws them with Chromium each morning and PUTs them here
- * (bearer ALIGNER_TOKEN); the Share menus on the web and in the app fetch them.
+ * (bearer ALIGNER_TOKEN).
  */
 import { createFileRoute } from "@tanstack/react-router";
 import { storage } from "void/storage";

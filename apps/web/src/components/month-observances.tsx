@@ -90,7 +90,7 @@ export function MonthObservances({
     <section
       aria-labelledby="this-month"
       aria-description={monthLabel}
-      className="flex flex-col gap-2"
+      className="mt-5 flex flex-col gap-2"
     >
       <h2
         id="this-month"

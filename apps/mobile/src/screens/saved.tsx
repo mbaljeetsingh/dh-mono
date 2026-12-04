@@ -4,10 +4,10 @@
  * account in v1. "Moments" and downloads from the mockup come later.
  */
 import { useRouter } from "expo-router";
+import { Heart } from "lucide-react-native";
 import { useRef, useState } from "react";
 import { Pressable, ScrollView, Text, TextInput, View } from "react-native";
 
-import { Icon } from "@/components/icon";
 import { Segmented } from "@/components/segmented";
 import { useSaved } from "@/hooks/use-saved";
 import { useColors } from "@/hooks/use-theme";
@@ -79,7 +79,7 @@ function SavedRow({
   const text = useRef(item.note ?? "");
 
   const open = () => {
-    if (!item.date) return; // a Vaak has no day to open again
+    if (!item.date) return;
     if (item.kind === "day") router.push({ pathname: "/day/[date]", params: { date: item.date } });
     else
       router.push({
@@ -89,7 +89,7 @@ function SavedRow({
   };
 
   const where = [
-    item.date ? shortDate(item.date) : "Vaak",
+    item.date ? shortDate(item.date) : "Shabad",
     `Ang ${item.ang}`,
     item.raag.replace(/^Raag /, ""),
   ].join(" · ");
@@ -100,12 +100,12 @@ function SavedRow({
         <Pressable onPress={open} className="flex-1 gap-1" accessibilityRole="button">
           <Text className="font-gurmukhi-bold text-lg leading-7 text-verse">{item.gurmukhi}</Text>
           {item.english ? (
-            <Text className="text-sm text-verse-translation">{item.english}</Text>
+            <Text className="text-sm text-muted-foreground">{item.english}</Text>
           ) : null}
           <Text className="text-xs text-subtle-foreground">{where}</Text>
         </Pressable>
         <Pressable accessibilityLabel="Remove from Saved" hitSlop={8} onPress={onRemove}>
-          <Icon sf="heart.fill" md="favorite" size={20} color={colors.primary} />
+          <Heart size={20} color={colors.primary} fill={colors.primary} />
         </Pressable>
       </View>
       {editing ? (

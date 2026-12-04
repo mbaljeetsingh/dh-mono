@@ -16,7 +16,7 @@ import { entryIndexAt } from "@/utils/timeline";
 const c = palettes.dark;
 
 export function LineStage({ day }: { day: Day }) {
-  const lines = usePlayer((s) => s.track?.audio.lines ?? []);
+  const lines = usePlayer((s) => s.track?.audio.lines) ?? [];
   const entry = usePlayer((s) =>
     s.track?.audio.lines ? entryIndexAt(s.track.audio.lines, s.position) : -1,
   );
