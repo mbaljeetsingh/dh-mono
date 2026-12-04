@@ -1,0 +1,39 @@
+# The image Share sends, for past days (tools/share-render/backfill.ts). Run by hand from
+# Actions: once for the archive, and again when the share card's design changes.
+# Uses the same secret and variable as align.yml.
+name: backfill-images
+on:
+  workflow_dispatch:
+    inputs:
+      from:
+        description: "First day, YYYY-MM-DD"
+        default: "2002-01-01"
+        required: true
+      to:
+        description: "Last day, YYYY-MM-DD"
+        required: true
+
+permissions:
+  contents: read
+
+jobs:
+  backfill:
+    runs-on: ubuntu-latest
+    timeout-minutes: 350
+    concurrency: backfill-images
+    defaults:
+      run:
+        working-directory: tools/share-render
+    steps:
+      - uses: actions/checkout@v5
+      - uses: voidzero-dev/setup-vp@v1.21.2
+        with:
+          node-version-file: .nvmrc
+          cache: true
+      - run: vp exec playwright install --with-deps chromium-headless-shell
+      - run: vpx backfill.ts --from "$FROM" --to "$TO"
+        env:
+          FROM: ${{ inputs.from }}
+          TO: ${{ inputs.to }}
+          TOKEN: ${{ secrets.DH_ALIGNER_TOKEN }}
+          ORIGIN: ${{ vars.DH_WEB_ORIGIN }}

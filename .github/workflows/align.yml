@@ -149,6 +149,18 @@ jobs:
             echo
           done
 
+      # Yesterday's image says "Today's Hukamnama": drawn again, it doesn't.
+      - name: Redraw yesterday's share image
+        continue-on-error: true
+        working-directory: tools/share-render
+        env:
+          TOKEN: ${{ secrets.DH_ALIGNER_TOKEN }}
+          ORIGIN: ${{ vars.DH_WEB_ORIGIN }}
+        run: |
+          if [ "$DATE" != "$(TZ=Asia/Kolkata date +%F)" ]; then exit 0; fi
+          yesterday=$(date -d "$DATE -1 day" +%F)
+          vpx backfill.ts --from "$yesterday" --to "$yesterday"
+
       # Instagram and Facebook, through Buffer.
       # Past days run this workflow too (the archive, the nightly sweep), and so does the
       # Katha hours later: only today's recitation posts. A failed post never fails the run.

@@ -9,7 +9,7 @@
 - **Light by default**, with Dark and System to choose. Share images are always light. Now Playing always uses the dark palette.
 - **Ornament lives on share images only.** The "Darbar" frame (a thin amber rule, small rosette corners, lotus divider; `packages/share-card/src/frame.ts`) is drawn on the WhatsApp Status and other share images. The web and the app show no border at all, just the Gurbani on the background. The frame stays thin: the Gurbani needs the room. All ornament is our own SVG, never stock art.
 - **Share images are drawn by Chromium, not Satori in the Worker.** Satori's Worker-capable build mis-shapes Gurmukhi (sihari, pairin), and the build that shapes it right can't load its HarfBuzz in a Worker. The test is in `packages/share-card/README.md`. The PNGs are made in the morning GitHub Action (`tools/share-render`) and belong in R2 at `share/YYYY-MM-DD/{status,post,line}.png`.
-- **One file per day is the contract.** Every surface reads `Day` (`packages/core/src/day.ts`) and nothing else. Only the poll cron (`apps/web/crons/`) talks to BaniDB, except the app's Random tab, which fetches `/v2/random` itself until an API serves it.
+- **One file per day is the contract.** Every surface reads `Day` (`packages/core/src/day.ts`) and nothing else. Only the poll cron (`apps/web/crons/`) talks to BaniDB, except the app's Random tab, which fetches `/v2/random` itself until an API serves it, and the GitHub Actions tools (`tools/`), through `@dh/core`'s `banidbUrlFor`.
 
 ## Layout
 
@@ -52,7 +52,8 @@ packages/
 tools/
   aligner/          Python read-along job (uv), run by GitHub Actions; see its README
   share-render/     renders a Day's share images to PNG with Chromium, in the morning align run,
-                    and posts today's to Instagram and Facebook through Buffer (post-social.ts)
+                    posts today's to Instagram and Facebook through Buffer (post-social.ts), and draws
+                    past days' (backfill.ts, run by hand from backfill-images.yml)
 ```
 
 Rules that come with it:
@@ -143,7 +144,7 @@ The poll and the archive merge an upload only when its `url` and `lastModified` 
 
 ## Looking alike
 
-The website and the app are one product: the same Lucide icons (`lucide-react`, `lucide-react-native`; the tab bar uses the system's), the same play buttons, and the same share text, links and Follow icons from `@dh/core` (`share.ts`, `socials.ts`). Share is one tap to the system share sheet, with no menu. Change one, change the other.
+The website and the app are one product: the same Lucide icons (`lucide-react`, `lucide-react-native`; the tab bar uses the system's), the same play buttons, and the same share text, links and Follow icons from `@dh/core` (`share.ts`, `socials.ts`). Share is one tap to the system share sheet, with no menu: a whole day goes as its Page image (`post`), a line or moment as text and a link. The website has a Download button beside it. Change one, change the other.
 
 ## Deploying
 

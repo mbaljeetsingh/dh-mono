@@ -1,11 +1,58 @@
-/** Share: the phone's own share sheet, with the Gurbani and a link, as on the website. */
-import { shareContent, SITE, type Day, type DaySearch } from "@dh/core";
+/** Share: the phone's own share sheet, sending what the website sends. */
+import { dayImage, shareContent, SITE, type Day, type DaySearch } from "@dh/core";
+import { requireOptionalNativeModule } from "expo";
+import { File, Paths } from "expo-file-system";
 import { Share } from "react-native";
 
-/** A day, or one line of it when `verse` is given; `search` is what the link opens at. */
+import { apiOrigin } from "./use-day";
+
+/** One line or moment of a day as text; `search` is what the link opens at. */
 export function share(day: Day, search?: DaySearch, verse?: number) {
   const { text, url } = shareContent(day, search, verse);
   void Share.share({ message: `${text}\n\n${url}` });
+}
+
+/** A slower download than this gives way to sharing the text and link. */
+const WAIT_MS = 4000;
+
+let sharing = false;
+
+/** A whole day, as its image; as text and a link when there is no image to be had. */
+export async function shareDay(day: Day) {
+  // A second tap while the image downloads would open a second sheet.
+  if (sharing) return;
+  sharing = true;
+  try {
+    const uri = await downloadImage(day.date);
+    if (!uri) return share(day);
+    const { shareAsync } = await import("expo-sharing");
+    await shareAsync(uri, { mimeType: "image/png", UTI: "public.png" });
+  } catch {
+    // The sheet couldn't open: nothing to do.
+  } finally {
+    sharing = false;
+  }
+}
+
+async function downloadImage(date: string): Promise<string | null> {
+  // Builds from before expo-sharing get this code as an update, and importing it there crashes.
+  if (!requireOptionalNativeModule("ExpoSharing")) return null;
+  const { path, filename } = dayImage(date);
+  const abort = new AbortController();
+  const timer = setTimeout(() => abort.abort(), WAIT_MS);
+  try {
+    // Fetched each time: the image is drawn again when the day's text is corrected.
+    const file = await File.downloadFileAsync(apiOrigin() + path, new File(Paths.cache, filename), {
+      idempotent: true,
+      signal: abort.signal,
+    });
+    return file.uri;
+  } catch {
+    // Not drawn yet, no connection, or a slow one.
+    return null;
+  } finally {
+    clearTimeout(timer);
+  }
 }
 
 /** A random shabad, which has no date and no page of its own to link to. */
