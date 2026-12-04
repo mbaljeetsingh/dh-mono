@@ -1,7 +1,10 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vite-plus/test";
 import {
+  banidbUrlFor,
   dayFromBaniDb,
+  hasWrongShabad,
+  hukamnamaFrom,
   firstStartOf,
   larivaarClusters,
   parseDay,
@@ -19,6 +22,29 @@ const read = (name: string) =>
   JSON.parse(readFileSync(new URL(`../fixtures/${name}`, import.meta.url), "utf8"));
 const banidb = read("banidb-2026-12-01.json") as BaniDbHukamnama;
 const fixture = parseDay(read("day-2026-12-01.json"));
+
+describe("banidbUrlFor", () => {
+  it("asks for a date BaniDB has wrong by its shabads", () => {
+    expect(banidbUrlFor("2025-06-15")).toBe("https://api.banidb.com/v2/hukamnamas/2025/6/15");
+    expect(banidbUrlFor("2019-03-12")).toBe("https://api.banidb.com/v2/shabads/3015");
+    // Right in BaniDB, though the days around it are not.
+    expect(banidbUrlFor("2019-04-20")).toBe("https://api.banidb.com/v2/hukamnamas/2019/4/20");
+  });
+
+  it("knows a day stored before its fix", () => {
+    const day = dayFromBaniDb(hukamnamaFrom("2019-03-12", banidb.shabads[0]!));
+    expect(hasWrongShabad(day)).toBe(true);
+    expect(hasWrongShabad({ ...day, shabad: { ...day.shabad, id: 3015 } })).toBe(false);
+    expect(hasWrongShabad({ ...day, date: "2025-06-15" })).toBe(false);
+  });
+
+  it("reads one shabad or several as that date's Hukamnama", () => {
+    const shabad = banidb.shabads[0]!;
+    expect(dayFromBaniDb(hukamnamaFrom("2019-03-12", shabad)).date).toBe("2019-03-12");
+    const two = dayFromBaniDb(hukamnamaFrom("2019-03-23", { shabads: [shabad, shabad] }));
+    expect(two.verses).toHaveLength(shabad.verses.length * 2);
+  });
+});
 
 describe("dayFromBaniDb", () => {
   const day = dayFromBaniDb(banidb);

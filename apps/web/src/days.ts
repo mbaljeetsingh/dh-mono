@@ -8,7 +8,7 @@
  * be opened. Until R2 holds anything (a fresh local setup), the two recorded fixture days
  * stand in.
  */
-import { type Day, parseDay, recordingFor } from "@dh/core";
+import { hasWrongShabad, type Day, parseDay, recordingFor } from "@dh/core";
 import fixture20261201 from "@dh/core/fixtures/day-2026-12-01.json";
 import { createServerFn } from "@tanstack/react-start";
 
@@ -36,13 +36,11 @@ const fixtureDays: Day[] = [
   parseDay({ ...day20261202, audio: { recitation: recitation20261202, katha: katha20261202 } }),
 ];
 
-/** A day we already hold, without building anything. */
+/** A day we already hold, without building anything. One with the wrong shabad is built again. */
 async function storedDay(date: string): Promise<Day | null> {
-  return (
-    (await readDay(r2, dayKey(date)).catch(() => null)) ??
-    fixtureDays.find((d) => d.date === date) ??
-    null
-  );
+  const held = await readDay(r2, dayKey(date)).catch(() => null);
+  if (held && !hasWrongShabad(held)) return held;
+  return fixtureDays.find((d) => d.date === date) ?? null;
 }
 
 /** A day, built on first view if it's a past day nobody has opened yet. */

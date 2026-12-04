@@ -1,8 +1,8 @@
-import { type Day, parseDay, sgpcAudioUrl } from "@dh/core";
+import { banidbUrlFor, type Day, parseDay, sgpcAudioUrl } from "@dh/core";
 import banidb from "@dh/core/fixtures/banidb-2026-12-01.json";
 import { describe, expect, it, vi } from "vite-plus/test";
 
-import { banidbUrlFor, dayKey, TODAY_KEY } from "../poll-hukamnama.ts";
+import { dayKey, TODAY_KEY } from "../poll-hukamnama.ts";
 import {
   ARCHIVE_START,
   handlePrepare,
@@ -93,6 +93,24 @@ describe("processPending", () => {
     expect(await processPending({ fetch: fakeFetch(), store, now: NOW })).toEqual([]);
     expect(files.has(pendingKey("merge", DATE))).toBe(true);
     expect(files.has(dayKey(DATE))).toBe(false);
+  });
+
+  it("drops a day's timings when its text is corrected", async () => {
+    const { store, files, read } = memory({ [TODAY_KEY]: today("2026-12-03") });
+    await markPending(store, "text", DATE, NOW);
+    await processPending({ fetch: fakeFetch(), store, now: NOW });
+    const right = read(dayKey(DATE));
+    const recitation = { ...right.audio.recitation!, lines: [{ verse: 0, start: 2, end: 6 }] };
+    files.set(
+      dayKey(DATE),
+      JSON.stringify({ ...right, verses: right.verses.slice(1), audio: { recitation } }),
+    );
+    files.set(timingsKey(DATE, "recitation"), JSON.stringify(recitation));
+
+    await markPending(store, "text", DATE, NOW);
+    await processPending({ fetch: fakeFetch(), store, now: NOW });
+    expect(read(dayKey(DATE))).toEqual(right);
+    expect(files.has(timingsKey(DATE, "recitation"))).toBe(false);
   });
 
   it("drops a date BaniDB has no Hukamnama for", async () => {

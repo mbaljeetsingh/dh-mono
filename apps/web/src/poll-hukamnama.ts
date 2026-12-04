@@ -10,7 +10,16 @@
  * timings) leaves it beside the day in R2 for these to fold in. Most runs find nothing new,
  * so they write only when the Day they build differs from what is stored.
  */
-import { Audio, Day, dayFromBaniDb, parseDay, sgpcAudioUrl, type BaniDbHukamnama } from "@dh/core";
+import {
+  Audio,
+  banidbUrlFor,
+  Day,
+  dayFromBaniDb,
+  hukamnamaFrom,
+  parseDay,
+  sgpcAudioUrl,
+  type BaniDbHukamnama,
+} from "@dh/core";
 
 import { amritsarDate } from "./lib/amritsar-date.ts";
 import {
@@ -24,12 +33,6 @@ import {
 } from "./pipeline/timings.ts";
 
 export const BANIDB_TODAY = "https://api.banidb.com/v2/hukamnamas/today";
-
-/** BaniDB's Hukamnama for a past date, e.g. /v2/hukamnamas/2025/6/15. */
-export function banidbUrlFor(date: string): string {
-  const [y, m, d] = date.split("-").map(Number);
-  return `https://api.banidb.com/v2/hukamnamas/${y}/${m}/${d}`;
-}
 
 export interface DayStore {
   get(key: string): Promise<string | null>;
@@ -110,8 +113,8 @@ export async function refreshDay(date: string, deps: PollDeps): Promise<RefreshR
   const res = await fetch(banidbUrlFor(date), { headers: { accept: "application/json" } });
   if (res.status === 404) return { date, missing: true };
   if (!res.ok) throw new Error(`BaniDB answered ${res.status} for ${date}`);
-  const body = (await res.json()) as BaniDbHukamnama & { error?: boolean };
-  if (body.error || !body.shabads?.length) return { date, missing: true };
+  const body = hukamnamaFrom(date, await res.json());
+  if (!body.shabads?.length) return { date, missing: true };
 
   const { day, outcomes } = await build(dayFromBaniDb(body), stored, deps);
   const changed = !stored || JSON.stringify(stored) !== JSON.stringify(day);
@@ -128,6 +131,15 @@ async function build(
   const [recitation, katha] = await Promise.all(
     KINDS.map((kind) => lastModified(fetch, sgpcAudioUrl(fresh.date, kind))),
   );
+  // Timings name verses by their place in the text, so they go when BaniDB's text changes.
+  const ids = (day: Day) => day.verses.map((v) => v.id).join(",");
+  const corrected = stored !== null && ids(stored) !== ids(fresh);
+  if (corrected)
+    await Promise.all(KINDS.map((kind) => store.delete?.(timingsKey(fresh.date, kind))));
+  const storedAudio = (kind: Kind): Audio | undefined => {
+    const audio = stored?.audio[kind];
+    return audio && corrected ? { url: audio.url, lastModified: audio.lastModified } : audio;
+  };
   const built = Day.parse({
     ...fresh,
     // When we first saw it. Kept from the stored day so a re-poll is not a change; only
@@ -142,9 +154,9 @@ async function build(
       recitation: audioFor(
         sgpcAudioUrl(fresh.date, "recitation"),
         recitation ?? null,
-        stored?.audio.recitation,
+        storedAudio("recitation"),
       ),
-      katha: audioFor(sgpcAudioUrl(fresh.date, "katha"), katha ?? null, stored?.audio.katha),
+      katha: audioFor(sgpcAudioUrl(fresh.date, "katha"), katha ?? null, storedAudio("katha")),
     },
   });
   return mergeTimings(built, await readTimings(store, built.date));

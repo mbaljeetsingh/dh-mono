@@ -5,9 +5,8 @@
  * GitHub accepts, so a failed dispatch is tried again on the next poll.
  *
  * A run that leaves no timings is tried again an hour later, `MAX_TRIES` times in all. A new
- * file from SGPC or new text from BaniDB starts the count afresh: on every date checked from
- * 25 Jan to 29 Jul 2019, BaniDB had the previous day's text, which nothing can align until
- * it is corrected.
+ * file from SGPC or corrected text starts the count afresh: a recording can't be aligned to
+ * another day's text, which BaniDB had for much of 2019 (`banidb-fixes.json` in @dh/core).
  */
 import type { Day } from "@dh/core";
 
