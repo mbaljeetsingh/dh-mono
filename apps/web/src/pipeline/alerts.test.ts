@@ -7,6 +7,7 @@ import {
   alertInWindow,
   dueAtPublish,
   dueInWindow,
+  calendarTitle,
   rahaoLine,
   sendMessages,
   windowStart,
@@ -131,7 +132,11 @@ describe("messages", () => {
 
   it("batches devices 100 to a message", () => {
     const ids = Array.from({ length: 250 }, (_, i) => i + 1);
-    const messages = sendMessages("hukamnama", day, ids);
+    const messages = sendMessages(
+      "hukamnama",
+      day,
+      ids.map((id) => ({ id })),
+    );
     expect(messages.map((m) => m.deviceIds.length)).toEqual([100, 100, 50]);
     expect(messages.flatMap((m) => m.deviceIds)).toEqual(ids);
     expect(messages[0]).toMatchObject({
@@ -142,5 +147,27 @@ describe("messages", () => {
       body: "ਸੰਤਹੁ ਰਾਮਦਾਸ ਸਰੋਵਰੁ ਨੀਕਾ ॥",
     });
     expect(sendMessages("katha", day, [])).toEqual([]);
+  });
+
+  it("names a Sangrand or Gurpurab from SGPC's Jantri, and nothing else", () => {
+    expect(calendarTitle("2026-12-16")).toBe("Poh Sangrand");
+    expect(calendarTitle("2026-04-07")).toBe("Parkash Gurpurab of Sri Guru Tegh Bahadur Sahib Ji");
+    expect(calendarTitle("2026-12-01")).toBeNull();
+    // Masya alone is not named.
+    expect(calendarTitle("2027-01-07")).toBeNull();
+  });
+
+  it("puts the day's name in the title only for devices that asked for it", () => {
+    const sangrand = { ...day, date: "2026-12-16" };
+    const messages = sendMessages("hukamnama", sangrand, [
+      { id: 1, calendarDays: true },
+      { id: 2, calendarDays: false },
+      { id: 3, calendarDays: true },
+    ]);
+    expect(messages.map((m) => [m.title, m.deviceIds])).toEqual([
+      ["Today's Hukamnama is here", [2]],
+      ["Poh Sangrand · Today's Hukamnama is here", [1, 3]],
+    ]);
+    expect(messages[1]!.body).toBe("ਸੰਤਹੁ ਰਾਮਦਾਸ ਸਰੋਵਰੁ ਨੀਕਾ ॥");
   });
 });

@@ -31,12 +31,12 @@ apps/
     crons/            scheduled jobs, thin wrappers over src/: the morning poll, the 15-minute alerts,
                       the archive (past days, and the nightly sweep)
     queues/           queue consumers: push.ts sends through Expo
-    db/               schema.ts + migrations/ (D1: devices, calendar days, rate limits)
+    db/               schema.ts + migrations/ (D1: devices, rate limits)
     env.ts            validated server values (`void/env`); all optional, see "The pipeline"
     void.config.ts    Void overrides only (caching, prerender); resources are inferred from code
     void.lock.json    written by Void, committed; .void/ and .cloudflare/ are generated and ignored
   mobile/           Expo SDK 58, per Expo's structure guide (Expo Router, NativeWind v5, MMKV, expo-audio):
-    src/app/          routes only: every file is a route ((tabs)/, day/[date], line/[verse] sheet, now-playing, settings)
+    src/app/          routes only: every file is a route ((tabs)/, day/[date], line/[verse] sheet, now-playing, settings, welcome)
     src/screens/      screen bodies the routes render; private parts colocated
     src/components/   reusable UI (mini player, lit-line wash); React Native Reusables copies in components/ui/
     src/audio/        the one player: expo-audio driver and the store instance, outside every screen
@@ -127,7 +127,7 @@ The poll and the archive merge an upload only when its `url` and `lastModified` 
 - The nightly sweep (19:00 UTC, 00:30 in Amritsar) queues the next 8 days for aligning and 200 for text, walking back from yesterday to 2002-01-01, and remembers where it stopped.
 - A date BaniDB has no Hukamnama for is dropped.
 
-**Devices** (`/api/devices`, no accounts): `PUT` registers or updates by Expo push token (`token`, `platform`, `timeZone`, `alertMode` `published`|`at_time`, `alertTime` `HH:MM`, `kathaReady`, `calendarDays`); `DELETE` with `{ token }` unregisters. Zod validation, 2 KB bodies, 30 writes an hour per IP (hashed) in D1. `calendar_days` (date, kind, name) exists for Sangrand/Gurpurab; nothing fills or sends it yet.
+**Devices** (`/api/devices`, no accounts): `PUT` registers or updates by Expo push token (`token`, `platform`, `timeZone`, `alertMode` `published`|`at_time`, `alertTime` `HH:MM`, `kathaReady`, `calendarDays`); `DELETE` with `{ token }` unregisters. Zod validation, 2 KB bodies, 30 writes an hour per IP (hashed) in D1. With `calendarDays` on (the default), the morning alert's title names the day's Sangrand or Gurpurab from SGPC's Jantri (`calendarTitle` in `src/pipeline/alerts.ts`): one notification, not a second one.
 
 **Secrets.** All optional in `env.ts`; without one its feature logs that it is off. Set with `void secret put NAME`; never commit them.
 

@@ -9,7 +9,7 @@
  *   `LATE_GRACE_MIN`, say a 4:00 alert in Amritsar on a morning it came out at 4:30), the
  *   device is told at publication instead of waiting almost a day.
  */
-import type { Day } from "@dh/core";
+import { type Day, observancesOn } from "@dh/core";
 
 import { rahaoVerses } from "../lib/shabad.ts";
 
@@ -28,6 +28,8 @@ export interface AlertDevice {
   timeZone: string;
   alertMode: "published" | "at_time";
   alertTime: string | null;
+  /** Wants Sangrand and Gurpurab named in the morning alert. */
+  calendarDays?: boolean;
 }
 
 const DAY_MIN = 24 * 60;
@@ -136,35 +138,62 @@ export function rahaoLine(day: Day): string | null {
   return first === undefined ? null : day.verses[first]!.gurmukhi;
 }
 
-export function alertText(alert: AlertKind, day: Day): { title: string; body: string } {
+/**
+ * The Sangrand or Gurpurab the day falls on, for the morning alert's title. `day.date` is the
+ * Amritsar date, which is the date SGPC's Jantri gives, wherever the phone is. Only these two
+ * kinds: Masya, Puranmashi and the historical days come round too often for an alert.
+ */
+export function calendarTitle(date: string): string | null {
+  const today = observancesOn(date).filter((o) => o.date === date);
+  const pick = today.find((o) => o.kind === "sangrand") ?? today.find((o) => o.kind === "gurpurab");
+  return pick ? pick.en : null;
+}
+
+export function alertText(
+  alert: AlertKind,
+  day: Day,
+  calendarDays = false,
+): { title: string; body: string } {
   if (alert === "katha") {
     return {
       title: "Katha is ready",
       body: `Follow today's Katha verse by verse: ${day.shabad.raag.english}, Ang ${day.shabad.ang}.`,
     };
   }
+  // One notification, not two: on a Sangrand or Gurpurab the usual alert names the day.
+  const occasion = calendarDays ? calendarTitle(day.date) : null;
   return {
-    title: "Today's Hukamnama is here",
+    title: occasion ? `${occasion} · Today's Hukamnama is here` : "Today's Hukamnama is here",
     body: rahaoLine(day) ?? `${day.shabad.raag.english}, Ang ${day.shabad.ang}`,
   };
 }
 
-/** One queue message per Expo request's worth of devices. */
+/**
+ * One queue message per Expo request's worth of devices. Devices that asked for calendar
+ * days and those that didn't get separate messages, since their titles differ.
+ */
 export function sendMessages(
   alert: AlertKind,
   day: Day,
-  deviceIds: readonly number[],
+  devices: readonly Pick<AlertDevice, "id" | "calendarDays">[],
 ): SendMessage[] {
-  const text = alertText(alert, day);
+  // Split by the device's choice only on a day that has a Sangrand or Gurpurab to name.
+  const split = alert === "hukamnama" && calendarTitle(day.date) !== null;
+  const groups = split
+    ? [false, true].map((on) => ({
+        text: alertText(alert, day, on),
+        ids: devices.filter((d) => Boolean(d.calendarDays) === on).map((d) => d.id),
+      }))
+    : [{ text: alertText(alert, day), ids: devices.map((d) => d.id) }];
   const out: SendMessage[] = [];
-  for (let i = 0; i < deviceIds.length; i += EXPO_BATCH) {
-    out.push({
-      type: "send",
-      alert,
-      date: day.date,
-      ...text,
-      deviceIds: deviceIds.slice(i, i + EXPO_BATCH),
-    });
-  }
+  for (const { text, ids } of groups)
+    for (let i = 0; i < ids.length; i += EXPO_BATCH)
+      out.push({
+        type: "send",
+        alert,
+        date: day.date,
+        ...text,
+        deviceIds: ids.slice(i, i + EXPO_BATCH),
+      });
   return out;
 }

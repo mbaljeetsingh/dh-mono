@@ -74,7 +74,7 @@ Status as of 3 Dec 2026: **built** means in the code on `main`; **in progress** 
 | Feature                         | Done means                                                                                                                                                                  |
 | ------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Widgets (iOS and Android)       | The Rahao line on the home screen, refreshed when the Hukamnama arrives                                                                                                     |
-| Sangrand and Gurpurab alerts    | A note on the morning of each Jantri date, for devices with `calendarDays` on. The D1 table `calendar_days` and the device flag exist; nothing fills or sends them          |
+| Sangrand and Gurpurab alerts    | On each Sangrand and Gurpurab in SGPC's Jantri, the morning alert's title names the day, for devices with `calendarDays` on                                                 |
 | My days                         | A reader's own dates (wedding, birthday, remembrance), with that day's Hukamnama each year                                                                                  |
 | Sangrand page                   | The month's Barah Maha pauri beside the day's Hukamnama                                                                                                                     |
 | Gurdwara TV screen              | The single-line view, sized for a hall screen. The blueprint marked this "skip", since Gurdwaras have screens; it is listed here as the owner asked. Decide before building |

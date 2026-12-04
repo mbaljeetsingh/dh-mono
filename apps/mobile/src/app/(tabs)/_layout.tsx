@@ -3,12 +3,15 @@
  * with the one player above them. It lives here, outside every screen, so
  * changing tab never stops playback (kp-mono's apps/mobile does the same).
  */
+import { router } from "expo-router";
 import { NativeTabs } from "expo-router/native-tabs";
+import { useEffect } from "react";
 import { Platform, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { FloatingMiniPlayer, HAS_TAB_ACCESSORY, MiniPlayer } from "@/components/mini-player";
 import { useColors } from "@/hooks/use-theme";
+import { hasBeenWelcomed } from "@/hooks/use-welcome";
 
 const TABS = [
   { name: "index", label: "Today", sf: "book.pages", md: "menu_book" },
@@ -23,6 +26,10 @@ const TAB_BAR_HEIGHT = Platform.OS === "android" ? 80 : 49;
 export default function TabLayout() {
   const colors = useColors();
   const insets = useSafeAreaInsets();
+  useEffect(() => {
+    // First launch only. From here, not the root layout: the navigator is mounted by now.
+    if (!hasBeenWelcomed()) router.push("/welcome");
+  }, []);
   return (
     <View className="flex-1">
       <NativeTabs

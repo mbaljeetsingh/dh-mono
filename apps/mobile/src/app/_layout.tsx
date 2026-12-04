@@ -18,6 +18,8 @@ import { useColorScheme } from "react-native";
 
 import { useAlertsRuntime } from "@/hooks/use-alerts";
 import { useColors } from "@/hooks/use-theme";
+// Settles whether this is a first launch before anything this launch writes.
+import "@/hooks/use-welcome";
 
 // Held until the fonts are in, so Gurbani is never drawn in the system face
 // first and then swapped. They are bundled, so this is a few milliseconds.
@@ -81,6 +83,10 @@ export default function RootLayout() {
             headerShown: false,
             contentStyle: { backgroundColor: colors.background },
           }}
+        />
+        <Stack.Screen
+          name="welcome"
+          options={{ presentation: "fullScreenModal", headerShown: false, gestureEnabled: false }}
         />
         <Stack.Screen name="settings" options={{ title: "Settings", presentation: "card" }} />
         <Stack.Screen name="day/[date]" options={{ title: "", headerBackTitle: "Back" }} />

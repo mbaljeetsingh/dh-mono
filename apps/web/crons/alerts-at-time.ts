@@ -25,12 +25,6 @@ export default defineScheduled(async (controller) => {
     controller.scheduledTime,
   );
   if (!due.length) return;
-  await enqueuePush(
-    sendMessages(
-      "hukamnama",
-      day,
-      due.map((d) => d.id),
-    ),
-  );
+  await enqueuePush(sendMessages("hukamnama", day, due));
   console.log(`alerts-at-time: queued ${day.date} for ${due.length} device(s)`);
 });
