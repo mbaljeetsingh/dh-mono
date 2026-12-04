@@ -104,9 +104,9 @@ describe("layout", () => {
     expect(html).toContain("width:1080px;height:1920px");
   });
 
-  it("explains the shabad in each language, naming whose words they are", () => {
+  it("explains the shabad in each language, naming Prof. Sahib Singh on the Punjabi", () => {
     expect(cardHtml(day, "pa", { fonts })).toContain("ਪ੍ਰੋ. ਸਾਹਿਬ ਸਿੰਘ");
-    expect(cardHtml(day, "en", { fonts })).toContain("Translation: BaniDB");
+    expect(cardHtml(day, "en", { fonts })).not.toContain("BaniDB");
   });
 
   it("writes the date and Ang in English on the English card", () => {

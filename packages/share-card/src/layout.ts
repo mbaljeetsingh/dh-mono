@@ -137,19 +137,20 @@ function postParts(day: Day): Parts {
   };
 }
 
-const EXPLANATION_TEXT: Record<Meaning, { title: string; credit: string; more: string }> = {
-  pa: { title: "ਵਿਆਖਿਆ", credit: "", more: "ਪੂਰੀ ਵਿਆਖਿਆ" },
-  en: { title: "Meaning in English", credit: "Translation: ", more: "Full meaning" },
+const EXPLANATION_TEXT: Record<Meaning, { title: string; more: string }> = {
+  pa: { title: "ਵਿਆਖਿਆ", more: "ਪੂਰੀ ਵਿਆਖਿਆ" },
+  en: { title: "Meaning in English", more: "Full meaning" },
 };
 
 function explanationParts(day: Day, lang: Meaning, short: boolean): Parts {
   const verses = short ? featuredVerses(day.verses) : day.verses;
   const e = explanation(verses, lang);
   if (!e) throw new Error(`${day.date} has no ${lang} explanation`);
-  const { title, credit, more } = EXPLANATION_TEXT[lang];
+  const { title, more } = EXPLANATION_TEXT[lang];
   return {
+    // The English is credited in the post's caption instead (tools/share-render/caption.ts).
     header: `<div class="title">${title}</div>
-      <div class="place">${credit}${esc(sourceName(e.source, lang))}</div>
+      ${lang === "pa" ? `<div class="place">${esc(sourceName(e.source, lang))}</div>` : ""}
       <div class="divider">${toSvg(lotusDivider())}</div>`,
     // Alone, the Rahao's meaning needs the Rahao above it.
     body: `${short ? `<p class="gurbani line">${gurbaniHtml(shabadText(verses))}</p>` : ""}
