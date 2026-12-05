@@ -8,8 +8,8 @@
 import Constants from "expo-constants";
 import * as Notifications from "expo-notifications";
 import { router } from "expo-router";
-import { useEffect } from "react";
-import { Platform } from "react-native";
+import { useEffect, useState } from "react";
+import { AppState, Platform } from "react-native";
 import { useMMKVString } from "react-native-mmkv";
 
 import { apiOrigin, refreshDay, todayDate } from "@/hooks/use-day";
@@ -46,6 +46,32 @@ export function useAlertPrefs(): [AlertPrefs, (patch: Partial<AlertPrefs>) => vo
 function writePrefs(patch: Partial<AlertPrefs>) {
   const prefs = parseAlertPrefs(mmkv.getString(PREFS_KEY));
   mmkv.set(PREFS_KEY, JSON.stringify({ ...prefs, ...patch }));
+}
+
+/**
+ * Whether the phone itself blocks this app's notifications (turned off in its Settings after
+ * alerts were turned on). The server keeps the phone, so turning them back on there is enough;
+ * this is only so the switch doesn't say "on" while nothing shows. Asked again on coming back
+ * to the front, which is how the person returns from the phone's Settings.
+ */
+export function useNotificationsBlocked(): boolean {
+  const [blocked, setBlocked] = useState(false);
+  useEffect(() => {
+    let live = true;
+    const check = () =>
+      void Notifications.getPermissionsAsync()
+        .then((p) => live && setBlocked(!p.granted))
+        .catch(() => {});
+    check();
+    const sub = AppState.addEventListener("change", (state) => {
+      if (state === "active") check();
+    });
+    return () => {
+      live = false;
+      sub.remove();
+    };
+  }, []);
+  return blocked;
 }
 
 export type EnableResult = "on" | "denied" | "no-token";
