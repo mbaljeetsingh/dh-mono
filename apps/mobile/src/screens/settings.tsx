@@ -15,13 +15,14 @@ import Svg, { Path } from "react-native-svg";
 import { DEV_AUDIO_BASE_KEY } from "@/audio/player";
 
 import { VerseWords } from "@/components/gurbani";
+import { LayoutPicker } from "@/components/layout-picker";
 import { Segmented } from "@/components/segmented";
 import { PROBLEM, Row, Section, SizeButton, TOGGLES, WHEN } from "@/components/settings-rows";
 import { Switch } from "@/components/ui/switch";
 import { enableAlerts, syncNow, useAlertPrefs, useNotificationsBlocked } from "@/hooks/use-alerts";
 import { DEV_API_ORIGIN_KEY, useToday } from "@/hooks/use-day";
 import { useReadingSettings } from "@/hooks/use-reading-settings";
-import { PAGE_MODES, usePageMode } from "@/hooks/use-page-mode";
+import { usePageMode } from "@/hooks/use-page-mode";
 import { useColors, useThemeChoice, type ThemeChoice } from "@/hooks/use-theme";
 import { formatTime, shiftTime, TIME_STEP_MIN } from "@/utils/alerts";
 import {
@@ -80,11 +81,8 @@ export function Settings() {
         }}
       />
       <Section title="Layout">
-        <View className="gap-2 px-3 py-3">
-          <Segmented options={PAGE_MODES} value={mode} onChange={setMode} />
-          <Text className="px-1 text-xs text-subtle-foreground">
-            Lines: each line with its translation. Page: the shabad as it sits on the Ang.
-          </Text>
+        <View className="px-3 py-3">
+          <LayoutPicker value={mode} onChange={setMode} />
         </View>
       </Section>
 
