@@ -11,7 +11,7 @@ import { Button } from "@/components/ui/button";
 import { Popover, PopoverContent, PopoverTitle, PopoverTrigger } from "@/components/ui/popover";
 import { getPlayerState, litVerse, player, usePlayer } from "@/lib/player";
 import { longDate } from "@/lib/shabad";
-import { chapterAt, formatTime, timingIndexAt } from "@/lib/timeline";
+import { chapterAt, formatTime, timingIndexAt } from "@dh/core";
 import { useSettings } from "@/lib/use-settings";
 import { cn } from "@/lib/utils";
 

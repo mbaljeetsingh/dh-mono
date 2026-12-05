@@ -4,6 +4,7 @@
  * line: play it where it is first read or where the Katha explains it, save it
  * with a note, share it.
  */
+import { formatTime } from "@dh/core";
 import { firstStartOf, sourceName, type Day } from "@dh/core";
 import { Heart, type LucideIcon, Play, Share2 } from "lucide-react-native";
 import { useRef } from "react";
@@ -16,7 +17,6 @@ import { useSaved } from "@/hooks/use-saved";
 import { share, shareShabad } from "@/hooks/use-share";
 import { useColors } from "@/hooks/use-theme";
 import { lineKey, NOTE_MAX } from "@/utils/saved";
-import { clock } from "@/utils/timeline";
 
 /** Transliterations carry no source key in the Day: BaniDB makes them all. */
 const TRANSLITERATION_SOURCE = "BaniDB";
@@ -85,7 +85,7 @@ export function LineSheet({ day, index, random }: { day: Day; index: number; ran
         {/* Where this line is read, and where the Katha takes it up. */}
         {start !== null ? (
           <Action
-            label={`Hukamnama ${clock(start)}`}
+            label={`Hukamnama ${formatTime(start)}`}
             icon={Play}
             disabled={!playable}
             onPress={() => {
@@ -96,7 +96,7 @@ export function LineSheet({ day, index, random }: { day: Day; index: number; ran
         ) : null}
         {kathaStart !== null ? (
           <Action
-            label={`Katha ${clock(kathaStart)}`}
+            label={`Katha ${formatTime(kathaStart)}`}
             icon={Play}
             disabled={!kathaPlayable}
             onPress={() => {

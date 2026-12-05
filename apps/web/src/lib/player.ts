@@ -9,10 +9,17 @@
  * The `<audio>` element is created on first use in the browser, never on the server
  * (Workers have no Audio), and nothing can unmount it.
  */
-import type { Chapter, Day, LineTiming } from "@dh/core";
+import {
+  type Chapter,
+  type Day,
+  type LineTiming,
+  chapterAt,
+  heldVerseAt,
+  NUDGE_SECONDS,
+  skipStops,
+  skipTarget,
+} from "@dh/core";
 import { useSyncExternalStore } from "react";
-
-import { heldVerseAt, chapterAt, skipTarget, stops } from "@/lib/timeline";
 
 /**
  * How often to report position. The browser's `timeupdate` fires around 4 Hz and at its
@@ -197,12 +204,6 @@ function sameTrack(a: Track | null, b: Track) {
   return a?.date === b.date && a.kind === b.kind && a.url === b.url;
 }
 
-function skipStops(track: Track): number[] {
-  if (track.lines?.length) return stops(track.lines);
-  if (track.chapters?.length) return stops(track.chapters);
-  return [];
-}
-
 export const player = {
   /**
    * Load a track (or keep it, if it's already loaded) at `at` seconds. `play: false` cues
@@ -257,12 +258,12 @@ export const player = {
   nudge(by: number) {
     this.seek(state.position + by);
   },
-  /** Next or previous line (recitation) or chapter (Katha); ±15 s when there are neither. */
+  /** Next or previous line (recitation) or chapter (Katha); ±15 s when there are neither (@dh/core's rule). */
   skip(direction: 1 | -1) {
     const track = state.track;
     if (!track) return;
     const starts = skipStops(track);
-    if (!starts.length) return this.nudge(direction * 15);
+    if (!starts.length) return this.nudge(direction * NUDGE_SECONDS);
     const to = skipTarget(starts, state.position, direction);
     if (to !== null) this.seek(to);
   },

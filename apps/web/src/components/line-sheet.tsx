@@ -14,7 +14,7 @@ import {
   SheetTitle,
 } from "@/components/ui/sheet";
 import { translatorName } from "@/lib/sources";
-import { explanationsOf, formatTime, readingsOf } from "@/lib/timeline";
+import { explanationsOf, formatTime, readingsOf } from "@dh/core";
 import type { Recording, Recordings } from "@/lib/use-recordings";
 
 const TRANSLATIONS = [

@@ -6,6 +6,7 @@ import {
   formatTime,
   heldVerseAt,
   readingsOf,
+  skipStops,
   skipTarget,
   stops,
   timingIndexAt,
@@ -26,6 +27,7 @@ it("formats minutes and hours", () => {
   expect(formatTime(65.9)).toBe("1:05");
   expect(formatTime(3723)).toBe("1:02:03");
   expect(formatTime(-3)).toBe("0:00");
+  expect(formatTime(Number.NaN)).toBe("0:00");
 });
 
 it("holds the last line through a pause, and shows nothing before the first", () => {
@@ -46,6 +48,14 @@ it("skips by time, so a repeated verse is visited again", () => {
   expect(skipTarget(s, 70, -1)).toBe(61.95);
   expect(skipTarget(s, 62.5, -1)).toBe(41);
   expect(skipTarget(s, 5, -1)).toBe(0);
+  // Back from just into the first line: the very start, the opening announcement.
+  expect(skipTarget(s, 23.5, -1)).toBe(0);
+});
+
+it("stops at lines, else chapters, else nowhere", () => {
+  expect(skipStops({ lines })[0]).toBe(22.95);
+  expect(skipStops({ chapters: [{ start: 400 }, { start: 9 }] })).toEqual([9, 400]);
+  expect(skipStops({})).toEqual([]);
 });
 
 it("dedupes and sorts stops", () => {

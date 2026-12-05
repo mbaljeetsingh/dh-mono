@@ -1,5 +1,5 @@
 import { player, usePlayer } from "@/lib/player";
-import { formatTime } from "@/lib/timeline";
+import { formatTime } from "@dh/core";
 import { cn } from "@/lib/utils";
 
 /**

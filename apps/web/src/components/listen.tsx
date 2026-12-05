@@ -15,7 +15,7 @@ import { SeekBar } from "@/components/seek-bar";
 import { Button } from "@/components/ui/button";
 import { getPlayerState, litVerse, player, type TrackKind, usePlayer } from "@/lib/player";
 import { shortDate } from "@/lib/shabad";
-import { formatTime } from "@/lib/timeline";
+import { formatTime } from "@dh/core";
 import { playable, type Recording, type Recordings, trackFor } from "@/lib/use-recordings";
 import { cn } from "@/lib/utils";
 

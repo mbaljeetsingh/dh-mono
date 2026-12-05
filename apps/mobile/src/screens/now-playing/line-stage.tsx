@@ -11,14 +11,14 @@ import { Text, View } from "react-native";
 
 import { usePlayer } from "@/audio/player";
 import { LitWash } from "@/components/lit-wash";
-import { entryIndexAt } from "@/utils/timeline";
+import { timingIndexAt } from "@dh/core";
 
 const c = palettes.dark;
 
 export function LineStage({ day }: { day: Day }) {
   const lines = usePlayer((s) => s.track?.audio.lines) ?? [];
   const entry = usePlayer((s) =>
-    s.track?.audio.lines ? entryIndexAt(s.track.audio.lines, s.position) : -1,
+    s.track?.audio.lines ? timingIndexAt(s.track.audio.lines, s.position) : -1,
   );
   const lit = usePlayer((s) => s.verse !== null);
 
