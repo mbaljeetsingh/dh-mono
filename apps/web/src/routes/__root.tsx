@@ -8,10 +8,10 @@ export const Route = createRootRoute({
     meta: [
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
-      // The page's own background in each scheme (tokens.css --background), now that
-      // System is the default and a dark phone gets the dark page.
-      { name: "theme-color", content: "#ffffff", media: "(prefers-color-scheme: light)" },
-      { name: "theme-color", content: "#121720", media: "(prefers-color-scheme: dark)" },
+      // No theme-color: the page is light or dark by the reader's choice (System by
+      // default), which a fixed colour can't follow, and TanStack keeps only one meta per
+      // name, so a light/dark pair served the dark one to everyone (#73). Without it the
+      // browser tints its bar from the page or the system.
       { title: "Hukamnama" },
     ],
     links: [
