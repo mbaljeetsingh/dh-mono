@@ -4,7 +4,7 @@
  * visraam, text size and appearance. Reset, in the header as on the web, puts the
  * reading choices back. Everything is kept on this phone; there is no account in v1.
  */
-import { SOCIALS } from "@dh/core";
+import { CREDIT, SOCIALS } from "@dh/core";
 import { Stack } from "expo-router";
 import { RotateCcw } from "lucide-react-native";
 import { useRef, useState } from "react";
@@ -36,7 +36,7 @@ import { rahaoVerses } from "@/utils/verse-roles";
 const APPEARANCE = [
   { value: "light", label: "Light" },
   { value: "dark", label: "Dark" },
-  { value: "system", label: "Follow phone" },
+  { value: "system", label: "System" },
 ] as const satisfies readonly { value: ThemeChoice; label: string }[];
 
 export function Settings() {
@@ -172,10 +172,7 @@ export function Settings() {
 
       {__DEV__ ? <DeveloperSection /> : null}
 
-      <Text className="px-2 text-xs leading-5 text-subtle-foreground">
-        The Hukamnama is from Sri Darbar Sahib, Amritsar, through BaniDB. Translations name their
-        source wherever they appear. Your settings stay on this phone.
-      </Text>
+      <Text className="px-2 text-xs leading-5 text-subtle-foreground">{CREDIT}</Text>
     </ScrollView>
   );
 }

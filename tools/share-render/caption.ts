@@ -15,8 +15,12 @@ export function captionTitle(day: Day): string {
 export function caption(day: Day, service: Service): string {
   const verses = featuredVerses(day.verses);
   const en = explanation(verses, "en");
-  // Links in Instagram captions can't be tapped.
-  const where = service === "instagram" ? "link in bio" : `https://hukamnama.app/${day.date}`;
+  // Links in Instagram captions can't be tapped, but can be copied: the address short, to
+  // read and copy, and the bio's link to tap.
+  const where =
+    service === "instagram"
+      ? `hukamnama.app/${day.date} (link in bio)`
+      : `https://hukamnama.app/${day.date}`;
   return [
     captionTitle(day),
     "",

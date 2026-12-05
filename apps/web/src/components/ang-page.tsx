@@ -1,4 +1,5 @@
 import {
+  CREDIT,
   type Day,
   type Translation,
   type Verse,
@@ -166,7 +167,7 @@ export function AngPage({
             : {sourceName(sources.pa)}
           </p>
         )}
-        <p>Gurbani and translations from BaniDB</p>
+        <p>{CREDIT}</p>
       </footer>
     </article>
   );

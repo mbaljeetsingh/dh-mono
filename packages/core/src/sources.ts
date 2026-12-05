@@ -16,3 +16,11 @@ const SOURCES: Record<string, string> = {
 export function sourceName(key: string): string {
   return SOURCES[key] ?? key;
 }
+
+/**
+ * The one credit line, the same on the website and in the app: who the Hukamnama and its
+ * recordings come from, and who the text and translations come from. Each translation's
+ * own translator is named beside it as well.
+ */
+export const CREDIT =
+  "Hukamnama and recordings from SGPC, Sri Darbar Sahib · Gurbani and translations from BaniDB";

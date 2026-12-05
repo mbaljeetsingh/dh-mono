@@ -1,4 +1,4 @@
-/** A small row of mutually exclusive choices: Lines/Page, Light/Dark/Follow phone. */
+/** A small row of mutually exclusive choices: Lines/Page, Light/Dark/System. */
 import { Pressable, Text, View } from "react-native";
 
 import { cn } from "@/utils/cn";

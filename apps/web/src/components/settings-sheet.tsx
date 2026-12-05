@@ -1,3 +1,4 @@
+import { CREDIT } from "@dh/core";
 import { Settings2, RotateCcw } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
@@ -127,9 +128,7 @@ export function SettingsSheet() {
             </ToggleGroup>
           </Group>
 
-          <p className="text-xs text-subtle-foreground">
-            Kept on this device only. Gurbani, translations and transliterations from BaniDB.
-          </p>
+          <p className="text-xs text-subtle-foreground">{CREDIT}</p>
         </SheetBody>
       </SheetContent>
     </Sheet>
