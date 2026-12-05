@@ -8,7 +8,7 @@
 import { useEffect, useState } from "react";
 import { AppState } from "react-native";
 
-const known = new Map<string, boolean>();
+const answered = new Map<string, boolean>();
 /** One request per URL at a time, however many buttons ask (Today and an open day both may). */
 const asking = new Map<string, Promise<boolean>>();
 
@@ -20,7 +20,7 @@ function ask(url: string): Promise<boolean> {
       .catch(() => true)
       .then((ok) => {
         // Only a definite answer is remembered; "not there yet" is asked again later.
-        if (ok) known.set(url, true);
+        if (ok) answered.set(url, true);
         return ok;
       })
       .finally(() => asking.delete(url));
@@ -29,14 +29,16 @@ function ask(url: string): Promise<boolean> {
   return pending;
 }
 
-export function useRecordingAvailable(url: string): boolean | undefined {
+/** `isKnown`: the day carries the recording (the poll saw it), so there's nothing to ask. */
+export function useRecordingAvailable(url: string, isKnown = false): boolean | undefined {
   // Kept with the URL it answers, so another URL's answer never stands for this one.
   const [answer, setAnswer] = useState<{ url: string; ok: boolean }>();
   useEffect(() => {
     let live = true;
     let latest = 0;
+    if (isKnown) return;
     const check = () => {
-      if (known.has(url)) return;
+      if (answered.has(url)) return;
       const mine = ++latest;
       void ask(url).then((ok) => {
         if (live && mine === latest) setAnswer({ url, ok });
@@ -52,6 +54,7 @@ export function useRecordingAvailable(url: string): boolean | undefined {
       live = false;
       sub.remove();
     };
-  }, [url]);
-  return known.get(url) ?? (answer?.url === url ? answer.ok : undefined);
+  }, [url, isKnown]);
+  if (isKnown) return true;
+  return answered.get(url) ?? (answer?.url === url ? answer.ok : undefined);
 }

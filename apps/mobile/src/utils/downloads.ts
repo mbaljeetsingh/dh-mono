@@ -1,0 +1,384 @@
+/**
+ * Recordings kept on this phone, to listen to without a connection: which are here, which
+ * are on their way, and the rules around them.
+ *
+ * A recording is kept only for a saved day (the ♥): saving a day offers its Hukamnama and
+ * Katha for download, and un-saving it deletes them. Each kind is downloaded on its own.
+ * The day's text and timings are already on the phone (every day the app fetches is kept),
+ * so a kept recording plays offline with its lines lit: the Last-Modified SGPC gave when
+ * it was downloaded is kept with it, and the timings are checked against that, as they are
+ * against a HEAD request for a streamed file.
+ *
+ * Like the player (player-store.ts), a Zustand store that never imports the native file
+ * system: whatever moves bytes sits behind `Downloader` (src/audio/downloads.ts), so these
+ * rules are tested with a fake.
+ *
+ * Files are named by date and kind, never stored as full paths: iOS moves the app's folder
+ * when the app updates, and a stored `file://` path would then point at nothing.
+ */
+import { createStore } from "zustand/vanilla";
+
+import type { TrackKind } from "./player-store.ts";
+
+export const DOWNLOADS_KEY = "dh:downloads";
+
+/** A recording on the phone. */
+export interface Kept {
+  date: string;
+  kind: TrackKind;
+  /** SGPC's URL it was downloaded from. */
+  url: string;
+  /** Its file in the downloads folder. */
+  name: string;
+  /** SGPC's Last-Modified at the time: what the timings are checked against, offline too. */
+  lastModified: string | null;
+  bytes: number;
+}
+
+/** A download not finished: on its way, or stopped (the app was closed, the signal went). */
+export interface Unfinished {
+  date: string;
+  kind: TrackKind;
+  url: string;
+  state: "loading" | "stopped";
+  /** How far it got, 0 to 1; null while the size isn't known. */
+  fraction: number | null;
+  lastModified: string | null;
+  bytes: number | null;
+  /** The file system's saved state of a paused download, to carry on where it stopped. */
+  resume?: string;
+}
+
+export type DownloadView =
+  | { state: "none" }
+  | { state: "loading" | "stopped"; fraction: number | null }
+  | { state: "kept"; bytes: number };
+
+export interface Transfer {
+  /** True once the file is complete, false if it was paused. Rejects when it fails. */
+  done: Promise<boolean>;
+  /** Pause, and give back what it takes to carry on later (undefined if it can't). */
+  pause(): Promise<string | undefined>;
+  cancel(): void;
+}
+
+export interface Downloader {
+  /** SGPC's answer for the file; null when it couldn't be reached. */
+  head(
+    url: string,
+  ): Promise<{ ok: boolean; lastModified: string | null; bytes: number | null } | null>;
+  /** Download to `name`'s part file, or carry on a paused one from `resume`. */
+  start(
+    url: string,
+    name: string,
+    onProgress: (written: number, total: number) => void,
+    resume?: string,
+  ): Transfer;
+  /** Move the finished part file into place as `name`. */
+  finish(name: string): void;
+  exists(name: string): boolean;
+  /** Delete `name` and its part file, whichever are there. */
+  remove(name: string): void;
+  /** Every file in the downloads folder. */
+  list(): string[];
+}
+
+export interface DownloadsDeps {
+  downloader: Downloader;
+  storage: { get(): string | undefined; set(value: string): void };
+  /** The dates of saved days: a recording is kept only for one of them. */
+  savedDates(): Set<string>;
+}
+
+export interface DownloadsState {
+  kept: Record<string, Kept>;
+  unfinished: Record<string, Unfinished>;
+  download(date: string, kind: TrackKind, url: string): Promise<void>;
+  stop(date: string, kind: TrackKind): Promise<void>;
+  resume(date: string, kind: TrackKind): Promise<void>;
+  remove(date: string, kind: TrackKind): void;
+  removeDay(date: string): void;
+  /** The app is going to the background: pause what's downloading, so it can carry on. */
+  suspend(): Promise<void>;
+  /** Back at the front: carry on what `suspend` paused. */
+  wake(): Promise<void>;
+}
+
+const KINDS: readonly TrackKind[] = ["recitation", "katha"];
+
+export const downloadKey = (date: string, kind: TrackKind) => `${date}/${kind}`;
+export const fileName = (date: string, kind: TrackKind) => `${date}-${kind}.mp3`;
+export const PART = ".part";
+
+export function viewOf(
+  state: Pick<DownloadsState, "kept" | "unfinished">,
+  date: string,
+  kind: TrackKind,
+): DownloadView {
+  const key = downloadKey(date, kind);
+  const kept = state.kept[key];
+  if (kept) return { state: "kept", bytes: kept.bytes };
+  const u = state.unfinished[key];
+  return u ? { state: u.state, fraction: u.fraction } : { state: "none" };
+}
+
+/** What a saved day's recordings take on the phone, and whether it has any (kept or coming). */
+export function dayUsage(state: Pick<DownloadsState, "kept" | "unfinished">, date: string) {
+  let bytes = 0;
+  let any = false;
+  for (const kind of KINDS) {
+    const key = downloadKey(date, kind);
+    if (state.kept[key]) bytes += state.kept[key].bytes;
+    if (state.kept[key] || state.unfinished[key]) any = true;
+  }
+  return { bytes, any };
+}
+
+/** "5.5 MB", "36 MB": a size as people read it in a dialog. */
+export function formatBytes(bytes: number): string {
+  const mb = bytes / 1_000_000;
+  if (mb < 1) return `${Math.max(1, Math.round(bytes / 1000))} KB`;
+  return `${mb < 10 ? mb.toFixed(1).replace(/\.0$/, "") : Math.round(mb)} MB`;
+}
+
+function parse(raw: string | undefined) {
+  try {
+    const value = raw
+      ? (JSON.parse(raw) as Partial<Pick<DownloadsState, "kept" | "unfinished">>)
+      : {};
+    return {
+      kept: value.kept && typeof value.kept === "object" ? value.kept : {},
+      unfinished: value.unfinished && typeof value.unfinished === "object" ? value.unfinished : {},
+    };
+  } catch {
+    return { kept: {}, unfinished: {} };
+  }
+}
+
+export function createDownloads(deps: DownloadsDeps) {
+  const { downloader } = deps;
+  /** Transfers running in this session; a stored "loading" with none was cut off. */
+  const live = new Map<string, Transfer>();
+  /** Paused because the app left the front, to carry on when it's back. */
+  const suspended = new Set<string>();
+
+  // Square what was stored with what's on disk: a file the phone cleared (the downloads
+  // folder is a cache, so it may) goes back to ↓, and anything for a day no longer saved,
+  // or left from a download that never finished, is deleted.
+  const stored = parse(deps.storage.get());
+  const saved = deps.savedDates();
+  const kept: Record<string, Kept> = {};
+  const unfinished: Record<string, Unfinished> = {};
+  for (const [key, k] of Object.entries(stored.kept)) {
+    if (saved.has(k.date) && downloader.exists(k.name)) kept[key] = k;
+    else downloader.remove(k.name);
+  }
+  for (const [key, u] of Object.entries(stored.unfinished)) {
+    if (kept[key]) continue;
+    if (saved.has(u.date)) unfinished[key] = { ...u, state: "stopped" };
+    else downloader.remove(fileName(u.date, u.kind));
+  }
+  const wanted = new Set<string>();
+  for (const k of Object.values(kept)) wanted.add(k.name);
+  for (const u of Object.values(unfinished)) wanted.add(fileName(u.date, u.kind) + PART);
+  for (const name of downloader.list()) if (!wanted.has(name)) downloader.remove(name);
+
+  return createStore<DownloadsState>()((set, get) => {
+    const persist = () => {
+      const { kept, unfinished } = get();
+      // Progress is not worth a write every few kilobytes; it's saved with each change of state.
+      deps.storage.set(JSON.stringify({ kept, unfinished }));
+    };
+    const patchUnfinished = (key: string, patch: Partial<Unfinished> | null) =>
+      set((s) => {
+        const { [key]: current, ...rest } = s.unfinished;
+        if (!patch) return { unfinished: rest };
+        if (!current) return {};
+        return { unfinished: { ...rest, [key]: { ...current, ...patch } } };
+      });
+
+    /** Ask SGPC for the file's date and size, then fetch it from the start. */
+    async function begin(date: string, kind: TrackKind, url: string) {
+      const key = downloadKey(date, kind);
+      set((s) => ({
+        unfinished: {
+          ...s.unfinished,
+          [key]: {
+            date,
+            kind,
+            url,
+            state: "loading",
+            fraction: 0,
+            lastModified: null,
+            bytes: null,
+          },
+        },
+      }));
+      persist();
+      const head = await downloader.head(url);
+      if (!get().unfinished[key]) return; // removed while asking
+      if (head && !head.ok) {
+        // SGPC hasn't got it (any more): nothing to keep.
+        patchUnfinished(key, null);
+        persist();
+        return;
+      }
+      if (!head) {
+        patchUnfinished(key, { state: "stopped" });
+        persist();
+        return;
+      }
+      patchUnfinished(key, { lastModified: head.lastModified, bytes: head.bytes });
+      await run(key);
+    }
+
+    async function run(key: string, resume?: string) {
+      const u = get().unfinished[key];
+      if (!u) return;
+      const name = fileName(u.date, u.kind);
+      let shown = -1;
+      const transfer = downloader.start(
+        u.url,
+        name,
+        (written, total) => {
+          const size = total > 0 ? total : (get().unfinished[key]?.bytes ?? 0);
+          const fraction = size > 0 ? Math.min(1, written / size) : null;
+          // A change of a whole percent is enough to redraw the ring.
+          const step = fraction === null ? -1 : Math.floor(fraction * 100);
+          if (step === shown) return;
+          shown = step;
+          patchUnfinished(key, { fraction });
+        },
+        resume,
+      );
+      live.set(key, transfer);
+      try {
+        const complete = await transfer.done;
+        if (live.get(key) === transfer) live.delete(key);
+        if (!complete) return; // paused: stop() or suspend() has said so
+        const now = get().unfinished[key];
+        // Removed, or the day un-saved, while it came in: not kept.
+        if (!now || !deps.savedDates().has(now.date)) {
+          downloader.remove(name);
+          patchUnfinished(key, null);
+          persist();
+          return;
+        }
+        downloader.finish(name);
+        set((s) => {
+          const { [key]: _, ...rest } = s.unfinished;
+          return {
+            unfinished: rest,
+            kept: {
+              ...s.kept,
+              [key]: {
+                date: now.date,
+                kind: now.kind,
+                url: now.url,
+                name,
+                lastModified: now.lastModified,
+                bytes: now.bytes ?? 0,
+              },
+            },
+          };
+        });
+        persist();
+      } catch {
+        if (live.get(key) === transfer) live.delete(key);
+        // Cancelled by remove(), or failed (no signal): a failure waits for ↻, which starts again.
+        if (get().unfinished[key]) {
+          patchUnfinished(key, { state: "stopped", resume: undefined });
+          persist();
+        }
+      }
+    }
+
+    async function pause(key: string): Promise<boolean> {
+      const transfer = live.get(key);
+      if (!transfer) return false;
+      live.delete(key);
+      const resume = await transfer.pause();
+      if (!get().unfinished[key]) return false;
+      patchUnfinished(key, { state: "stopped", resume });
+      persist();
+      return true;
+    }
+
+    return {
+      kept,
+      unfinished,
+
+      async download(date, kind, url) {
+        const key = downloadKey(date, kind);
+        if (get().kept[key] || live.has(key)) return;
+        if (!deps.savedDates().has(date)) return;
+        await begin(date, kind, url);
+      },
+
+      async stop(date, kind) {
+        await pause(downloadKey(date, kind));
+      },
+
+      async resume(date, kind) {
+        const key = downloadKey(date, kind);
+        const u = get().unfinished[key];
+        if (!u || u.state !== "stopped" || live.has(key)) return;
+        if (!u.resume) return begin(u.date, u.kind, u.url);
+        patchUnfinished(key, { state: "loading", resume: undefined });
+        persist();
+        await run(key, u.resume);
+      },
+
+      remove(date, kind) {
+        const key = downloadKey(date, kind);
+        suspended.delete(key);
+        const transfer = live.get(key);
+        live.delete(key);
+        set((s) => {
+          const { [key]: _k, ...kept } = s.kept;
+          const { [key]: _u, ...unfinished } = s.unfinished;
+          return { kept, unfinished };
+        });
+        transfer?.cancel();
+        downloader.remove(fileName(date, kind));
+        persist();
+      },
+
+      removeDay(date) {
+        for (const kind of KINDS) get().remove(date, kind);
+      },
+
+      async suspend() {
+        // A copy: pausing takes each one out of `live`.
+        const keys = Array.from(live.keys());
+        for (const key of keys) if (await pause(key)) suspended.add(key);
+      },
+
+      async wake() {
+        const keys = [...suspended];
+        suspended.clear();
+        await Promise.all(
+          keys.map((key) => {
+            const u = get().unfinished[key];
+            return u ? get().resume(u.date, u.kind) : Promise.resolve();
+          }),
+        );
+      },
+    };
+  });
+}
+
+export type DownloadsStore = ReturnType<typeof createDownloads>;
+
+/**
+ * The Last-Modified to check a track's timings against when it plays from the phone: the
+ * one kept with the file. Undefined when the URL isn't a kept file (ask SGPC instead).
+ */
+export function keptLastModified(
+  kept: Record<string, Kept>,
+  url: string,
+  uriOf: (name: string) => string,
+): string | null | undefined {
+  for (const k of Object.values(kept)) if (uriOf(k.name) === url) return k.lastModified;
+  return undefined;
+}

@@ -1,0 +1,265 @@
+import { beforeEach, describe, expect, it } from "vite-plus/test";
+
+import {
+  createDownloads,
+  dayUsage,
+  downloadKey,
+  fileName,
+  formatBytes,
+  keptLastModified,
+  PART,
+  viewOf,
+  type Downloader,
+  type DownloadsStore,
+} from "./downloads.ts";
+
+const DATE = "2026-12-05";
+const URL_R = "https://hs.sgpc.net/hukamnamaaudio/SGPCNET051226.mp3";
+const URL_K = "https://hs.sgpc.net/kathaaudio/katha051226.mp3";
+const LM = "Sat, 05 Dec 2026 03:46:09 GMT";
+
+/** A transfer the test finishes, fails or watches being paused. */
+function fakeTransfer() {
+  let settle!: (complete: boolean) => void;
+  let fail!: (error: Error) => void;
+  const done = new Promise<boolean>((res, rej) => {
+    settle = res;
+    fail = rej;
+  });
+  const t = {
+    done,
+    paused: false,
+    cancelled: false,
+    pause: async () => {
+      t.paused = true;
+      settle(false);
+      return "resume-data";
+    },
+    cancel: () => {
+      t.cancelled = true;
+      fail(new Error("cancelled"));
+    },
+    finish: () => settle(true),
+    fail: () => fail(new Error("no signal")),
+  };
+  return t;
+}
+
+let files: Set<string>;
+let heads: Record<
+  string,
+  { ok: boolean; lastModified: string | null; bytes: number | null } | null
+>;
+let transfers: {
+  url: string;
+  resume?: string;
+  t: ReturnType<typeof fakeTransfer>;
+  progress: (w: number, total: number) => void;
+}[];
+let stored: string | undefined;
+let saved: Set<string>;
+
+function fakeDownloader(): Downloader {
+  return {
+    head: async (url) => (url in heads ? heads[url]! : null),
+    start: (url, name, onProgress, resume) => {
+      const t = fakeTransfer();
+      files.add(name + PART);
+      transfers.push({ url, resume, t, progress: onProgress });
+      return t;
+    },
+    finish: (name) => {
+      files.delete(name + PART);
+      files.add(name);
+    },
+    exists: (name) => files.has(name),
+    remove: (name) => {
+      files.delete(name);
+      files.delete(name + PART);
+    },
+    list: () => [...files],
+  };
+}
+
+const make = () =>
+  createDownloads({
+    downloader: fakeDownloader(),
+    storage: { get: () => stored, set: (v) => (stored = v) },
+    savedDates: () => saved,
+  });
+
+const flush = () => new Promise((r) => setTimeout(r, 0));
+let store: DownloadsStore;
+
+beforeEach(() => {
+  files = new Set();
+  heads = {
+    [URL_R]: { ok: true, lastModified: "Sat, 05 Dec 2026 01:35:35 GMT", bytes: 5_469_414 },
+    [URL_K]: { ok: true, lastModified: LM, bytes: 36_160_000 },
+  };
+  transfers = [];
+  stored = undefined;
+  saved = new Set([DATE]);
+  store = make();
+});
+
+describe("downloading a recording", () => {
+  it("asks SGPC for the file's date, shows progress, and keeps the file with it", async () => {
+    const pending = store.getState().download(DATE, "katha", URL_K);
+    expect(viewOf(store.getState(), DATE, "katha")).toEqual({ state: "loading", fraction: 0 });
+    await flush();
+    transfers[0]!.progress(14_464_000, 36_160_000);
+    expect(viewOf(store.getState(), DATE, "katha")).toEqual({ state: "loading", fraction: 0.4 });
+    transfers[0]!.t.finish();
+    await pending;
+    expect(viewOf(store.getState(), DATE, "katha")).toEqual({ state: "kept", bytes: 36_160_000 });
+    expect(store.getState().kept[downloadKey(DATE, "katha")]!.lastModified).toBe(LM);
+    expect(files).toEqual(new Set([fileName(DATE, "katha")]));
+    // The Hukamnama is its own choice.
+    expect(viewOf(store.getState(), DATE, "recitation")).toEqual({ state: "none" });
+  });
+
+  it("works out progress from SGPC's size when the download doesn't give one", async () => {
+    void store.getState().download(DATE, "recitation", URL_R);
+    await flush();
+    transfers[0]!.progress(2_734_707, -1);
+    expect(viewOf(store.getState(), DATE, "recitation")).toMatchObject({ fraction: 0.5 });
+  });
+
+  it("only for a saved day", async () => {
+    await store.getState().download("2026-12-04", "katha", URL_K);
+    expect(transfers).toHaveLength(0);
+  });
+
+  it("keeps nothing when SGPC hasn't got the file, and stops when SGPC can't be reached", async () => {
+    heads[URL_K] = { ok: false, lastModified: null, bytes: null };
+    await store.getState().download(DATE, "katha", URL_K);
+    expect(viewOf(store.getState(), DATE, "katha")).toEqual({ state: "none" });
+    heads[URL_K] = null;
+    await store.getState().download(DATE, "katha", URL_K);
+    expect(viewOf(store.getState(), DATE, "katha")).toMatchObject({ state: "stopped" });
+    expect(transfers).toHaveLength(0);
+  });
+});
+
+describe("stopping and carrying on", () => {
+  it("a stopped download carries on from where it was", async () => {
+    const first = store.getState().download(DATE, "katha", URL_K);
+    await flush();
+    transfers[0]!.progress(14_464_000, 36_160_000);
+    await store.getState().stop(DATE, "katha");
+    await first;
+    expect(viewOf(store.getState(), DATE, "katha")).toEqual({ state: "stopped", fraction: 0.4 });
+    const again = store.getState().resume(DATE, "katha");
+    expect(transfers[1]!.resume).toBe("resume-data");
+    transfers[1]!.t.finish();
+    await again;
+    expect(viewOf(store.getState(), DATE, "katha").state).toBe("kept");
+  });
+
+  it("a failed download waits for ↻, which starts it again", async () => {
+    const first = store.getState().download(DATE, "katha", URL_K);
+    await flush();
+    transfers[0]!.t.fail();
+    await first;
+    expect(viewOf(store.getState(), DATE, "katha").state).toBe("stopped");
+    void store.getState().resume(DATE, "katha");
+    await flush();
+    expect(transfers[1]!.resume).toBeUndefined();
+  });
+
+  it("pauses while the app is away and carries on when it's back", async () => {
+    void store.getState().download(DATE, "katha", URL_K);
+    await flush();
+    await store.getState().suspend();
+    expect(transfers[0]!.t.paused).toBe(true);
+    void store.getState().wake();
+    await flush();
+    expect(transfers[1]!.resume).toBe("resume-data");
+  });
+});
+
+describe("removing", () => {
+  it("one recording, and the other stays", async () => {
+    for (const [kind, url] of [
+      ["recitation", URL_R],
+      ["katha", URL_K],
+    ] as const) {
+      const p = store.getState().download(DATE, kind, url);
+      await flush();
+      transfers.at(-1)!.t.finish();
+      await p;
+    }
+    store.getState().remove(DATE, "katha");
+    expect(viewOf(store.getState(), DATE, "katha")).toEqual({ state: "none" });
+    expect(viewOf(store.getState(), DATE, "recitation").state).toBe("kept");
+    expect(files).toEqual(new Set([fileName(DATE, "recitation")]));
+    expect(dayUsage(store.getState(), DATE)).toEqual({ bytes: 5_469_414, any: true });
+  });
+
+  it("a whole day, cancelling what's on its way", async () => {
+    const p = store.getState().download(DATE, "katha", URL_K);
+    await flush();
+    store.getState().removeDay(DATE);
+    await p;
+    expect(transfers[0]!.t.cancelled).toBe(true);
+    expect(dayUsage(store.getState(), DATE)).toEqual({ bytes: 0, any: false });
+    expect(files.size).toBe(0);
+  });
+
+  it("a download that lands after its day was un-saved isn't kept", async () => {
+    const p = store.getState().download(DATE, "katha", URL_K);
+    await flush();
+    saved = new Set();
+    transfers[0]!.t.finish();
+    await p;
+    expect(viewOf(store.getState(), DATE, "katha")).toEqual({ state: "none" });
+    expect(files.size).toBe(0);
+  });
+});
+
+describe("opening the app again", () => {
+  it("squares what was stored with what's on the phone", async () => {
+    const p = store.getState().download(DATE, "katha", URL_K);
+    await flush();
+    transfers[0]!.t.finish();
+    await p;
+    void store.getState().download(DATE, "recitation", URL_R);
+    await flush();
+    files.add("2026-11-01-katha.mp3"); // a stray, from a day no longer saved
+
+    // Relaunched: the download that was running was cut off.
+    const after = make();
+    expect(viewOf(after.getState(), DATE, "katha").state).toBe("kept");
+    expect(viewOf(after.getState(), DATE, "recitation").state).toBe("stopped");
+    expect(files.has("2026-11-01-katha.mp3")).toBe(false);
+
+    // The phone cleared the cache: back to ↓.
+    files.delete(fileName(DATE, "katha"));
+    expect(viewOf(make().getState(), DATE, "katha")).toEqual({ state: "none" });
+
+    // The day was un-saved while the app was closed: its recordings go.
+    saved = new Set();
+    const unsaved = make();
+    expect(dayUsage(unsaved.getState(), DATE).any).toBe(false);
+    expect(files.size).toBe(0);
+  });
+});
+
+it("finds the Last-Modified kept with a file, so lines light offline", async () => {
+  const p = store.getState().download(DATE, "katha", URL_K);
+  await flush();
+  transfers[0]!.t.finish();
+  await p;
+  const uriOf = (name: string) => `file:///cache/recordings/${name}`;
+  const { kept } = store.getState();
+  expect(keptLastModified(kept, uriOf(fileName(DATE, "katha")), uriOf)).toBe(LM);
+  expect(keptLastModified(kept, URL_K, uriOf)).toBeUndefined();
+});
+
+it("writes sizes as people read them", () => {
+  expect(formatBytes(5_469_414)).toBe("5.5 MB");
+  expect(formatBytes(36_160_000)).toBe("36 MB");
+  expect(formatBytes(2_000_000)).toBe("2 MB");
+  expect(formatBytes(400_000)).toBe("400 KB");
+});

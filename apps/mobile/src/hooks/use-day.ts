@@ -139,6 +139,18 @@ export function useTodayDate(): string {
   return useStore(daysStore, (s) => s.today);
 }
 
+/**
+ * A day for a list (a Saved card's play and download buttons): the one on the phone, or
+ * fetched once if it isn't. Never asked for again just for timings, as opening it would be.
+ */
+export function useHeldDay(date: string | undefined): Day | null {
+  const day = useStore(daysStore, (s) => (date ? (s.days[date] ?? null) : null));
+  useEffect(() => {
+    if (date) void daysStore.getState().ensure(date);
+  }, [date]);
+  return day;
+}
+
 /** Whether a date is already on the phone (bold in the Calendar). */
 export function useHeldDates(): Set<string> {
   const days = useStore(daysStore, (s) => s.days);

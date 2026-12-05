@@ -4,28 +4,42 @@
  *
  * Playing stays on this page, so the lines light where they are read; the
  * mini player above the tabs opens Now Playing.
+ *
+ * On a saved day each button also carries its download (DownloadControl): ↓ to keep that
+ * recording on the phone, ✓ once it's here. A Saved card shows the same buttons, smaller.
  */
 import { recordingFor, type Day } from "@dh/core";
 import { Heart, Pause, Play, Share2 } from "lucide-react-native";
 import { useEffect } from "react";
+import { useMMKVBoolean } from "react-native-mmkv";
 import { ActivityIndicator, Pressable, Text, View } from "react-native";
 
 import { player, trackFor, usePlayer } from "@/audio/player";
+import { DownloadControl, downloadNote } from "@/components/download-control";
+import { DOWNLOAD_TIP_KEY, useDownloadView } from "@/hooks/use-downloads";
 import { useSaved } from "@/hooks/use-saved";
 import { shareDay, shareShabad } from "@/hooks/use-share";
 import { useRecordingAvailable } from "@/hooks/use-recording-available";
 import { askForTimings } from "@/hooks/use-day";
 import { useColors } from "@/hooks/use-theme";
 import { cn } from "@/utils/cn";
+import { mmkv } from "@/utils/storage";
 import type { TrackKind } from "@/utils/player-store";
 
 export function ListenRow({ day }: { day: Day }) {
+  const saved = useSaved().isDaySaved(day);
+  const [tipSeen] = useMMKVBoolean(DOWNLOAD_TIP_KEY, mmkv);
   return (
     <View className="gap-2">
       <View className="flex-row gap-2">
-        <ListenButton day={day} kind="recitation" />
-        <ListenButton day={day} kind="katha" />
+        <ListenButton day={day} kind="recitation" saved={saved} />
+        <ListenButton day={day} kind="katha" saved={saved} />
       </View>
+      {saved && !tipSeen ? (
+        <Text className="text-xs text-subtle-foreground">
+          Saved. Tap ↓ on a recording to keep it on this phone.
+        </Text>
+      ) : null}
       <TimingsNote day={day} />
     </View>
   );
@@ -61,7 +75,19 @@ export function DayActions({ day, random }: { day: Day; random: boolean }) {
   );
 }
 
-function ListenButton({ day, kind }: { day: Day; kind: TrackKind }) {
+export function ListenButton({
+  day,
+  kind,
+  saved,
+  compact = false,
+}: {
+  day: Day;
+  kind: TrackKind;
+  /** The day is saved, so its recording may be downloaded. */
+  saved: boolean;
+  /** Smaller, for a Saved card. */
+  compact?: boolean;
+}) {
   const colors = useColors();
   const active = usePlayer(
     (s) =>
@@ -75,8 +101,13 @@ function ListenButton({ day, kind }: { day: Day; kind: TrackKind }) {
   const label = kind === "recitation" ? "Hukamnama" : "Katha";
   // Disabled, saying so, when SGPC doesn't have this day's file (yet). A recording the day
   // carries was seen at SGPC by the poll, so it's there whatever an earlier check said.
-  const available = useRecordingAvailable(audio.url);
+  const available = useRecordingAvailable(audio.url, !!day.audio[kind]);
   const missing = !day.audio[kind] && available === false && !active;
+  const view = useDownloadView(day.date, kind);
+  // ↓ only for a recording SGPC is known to have; one already on its way or here, always.
+  const offer =
+    saved && !missing && (!!day.audio[kind] || available === true || view.state !== "none");
+  const note = offer ? downloadNote(view) : null;
 
   const onPress = () => {
     if (active) return player.toggle();
@@ -86,43 +117,65 @@ function ListenButton({ day, kind }: { day: Day; kind: TrackKind }) {
 
   const on = active && playing;
   const PlayIcon = on ? Pause : Play;
+  const second = missing
+    ? "Not available yet"
+    : (note ?? (audio.durationSec ? `${Math.round(audio.durationSec / 60)} min` : null));
   return (
-    <Pressable
-      accessibilityRole="button"
-      accessibilityLabel={`${on ? "Pause" : "Play"} ${label}`}
-      accessibilityHint={
-        missing ? `Darbar Sahib hasn't put up the ${label} recording yet` : undefined
-      }
-      accessibilityState={{ disabled: missing }}
-      disabled={missing}
-      onPress={onPress}
+    <View
       className={cn(
-        "min-w-0 flex-1 flex-row items-center gap-2 rounded-full border bg-background p-1 pr-3 active:bg-muted",
+        "min-w-0 flex-1 flex-row items-center rounded-full border bg-background",
         active ? "border-primary" : "border-border",
         missing && "opacity-50",
       )}
     >
-      <View
+      <Pressable
+        accessibilityRole="button"
+        accessibilityLabel={`${on ? "Pause" : "Play"} ${label}`}
+        accessibilityHint={
+          missing ? `Darbar Sahib hasn't put up the ${label} recording yet` : undefined
+        }
+        accessibilityState={{ disabled: missing }}
+        disabled={missing}
+        onPress={onPress}
         className={cn(
-          "size-9 items-center justify-center rounded-full",
-          missing ? "bg-muted" : "bg-primary",
+          "min-w-0 flex-1 flex-row items-center gap-2 rounded-full p-1 active:bg-muted",
+          offer ? "pr-0" : "pr-3",
         )}
       >
-        {on && starting ? (
-          <ActivityIndicator size="small" color={colors.primaryForeground} />
-        ) : (
-          <PlayIcon size={16} color={missing ? colors.mutedForeground : colors.primaryForeground} />
-        )}
-      </View>
-      <View className="min-w-0 flex-1">
-        <Text className="text-sm font-semibold text-foreground">{label}</Text>
-        {missing || audio.durationSec ? (
-          <Text numberOfLines={1} className="text-xs text-muted-foreground">
-            {missing ? "Not available yet" : `${Math.round(audio.durationSec! / 60)} min`}
+        <View
+          className={cn(
+            "items-center justify-center rounded-full",
+            compact ? "size-8" : "size-9",
+            missing ? "bg-muted" : "bg-primary",
+          )}
+        >
+          {on && starting ? (
+            <ActivityIndicator size="small" color={colors.primaryForeground} />
+          ) : (
+            <PlayIcon
+              size={compact ? 14 : 16}
+              color={missing ? colors.mutedForeground : colors.primaryForeground}
+            />
+          )}
+        </View>
+        <View className="min-w-0 flex-1">
+          <Text
+            numberOfLines={1}
+            className={cn("font-semibold text-foreground", compact ? "text-[13px]" : "text-sm")}
+          >
+            {label}
           </Text>
-        ) : null}
-      </View>
-    </Pressable>
+          {second ? (
+            <Text numberOfLines={1} className="text-xs text-muted-foreground">
+              {second}
+            </Text>
+          ) : null}
+        </View>
+      </Pressable>
+      {offer ? (
+        <DownloadControl day={day} kind={kind} view={view} size={compact ? 20 : 22} />
+      ) : null}
+    </View>
   );
 }
 
