@@ -11,7 +11,7 @@ const CHOICES = {
   system: { label: "System", icon: Monitor, next: "light" },
 } as const satisfies Record<Appearance, { label: string; icon: typeof Sun; next: Appearance }>;
 
-/** Light by default. The icon is the choice in use; a tap moves to the next. */
+/** System by default. The icon is the choice in use; a tap moves to the next. */
 export function ThemeToggle() {
   const { label, icon: Icon, next } = CHOICES[useSettings().appearance];
   return (

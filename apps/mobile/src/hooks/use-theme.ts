@@ -1,8 +1,8 @@
 /**
  * Light, Dark, or whatever the phone says, remembered on this phone.
  *
- * Daily Hukamnama is light by default (AGENTS.md), so anything unrecognised, including
- * a first launch, reads as Light rather than following the phone.
+ * Hukamnama follows the phone by default (AGENTS.md), so anything unrecognised, including
+ * a first launch, reads as System.
  *
  * The choice goes to React Native's Appearance, not only to NativeWind:
  * react-native-css follows Appearance, so every class flips either way, but
@@ -27,7 +27,7 @@ function apply(choice: ThemeChoice) {
 try {
   apply(parseThemeChoice(mmkv.getString(THEME_KEY)));
 } catch {
-  apply("light");
+  apply("system");
 }
 
 export function useThemeChoice(): [ThemeChoice, (choice: ThemeChoice) => void] {

@@ -21,7 +21,7 @@ function fakeRoot() {
 }
 
 describe("parseSettings", () => {
-  it("defaults to light, Lines, English and Punjabi", () => {
+  it("defaults to System, Lines, English and Punjabi", () => {
     expect(parseSettings(null)).toEqual(DEFAULT_SETTINGS);
     expect(parseSettings("not json")).toEqual(DEFAULT_SETTINGS);
   });
@@ -39,7 +39,7 @@ describe("parseSettings", () => {
     expect(s.view).toBe("page");
     expect(s.larivaar).toBe(true);
     expect(s.textSize).toBe(1);
-    expect(s.appearance).toBe("light");
+    expect(s.appearance).toBe("system");
     expect(s.english).toBe(true);
   });
 });
@@ -54,12 +54,18 @@ describe("applySettings", () => {
       larivaar: "off",
       visraam: "on",
     });
-    // Light by default even when the system is dark.
+    // System by default: dark when the system is.
+    expect(root.classes.has("dark")).toBe(true);
+    applySettings(root as unknown as HTMLElement, null, false);
     expect(root.classes.has("dark")).toBe(false);
   });
 
-  it("follows the system only when asked to", () => {
+  it("follows the system unless Light or Dark was chosen", () => {
     const root = fakeRoot();
+    applySettings(root as unknown as HTMLElement, '{"appearance":"light"}', true);
+    expect(root.classes.has("dark")).toBe(false);
+    applySettings(root as unknown as HTMLElement, '{"appearance":"dark"}', false);
+    expect(root.classes.has("dark")).toBe(true);
     applySettings(root as unknown as HTMLElement, '{"appearance":"system"}', true);
     expect(root.classes.has("dark")).toBe(true);
     applySettings(root as unknown as HTMLElement, '{"appearance":"system"}', false);

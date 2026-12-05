@@ -5,7 +5,7 @@
  * Dates are YYYY-MM-DD strings throughout and built from their parts, never
  * through the phone's time zone (see format-date.ts).
  */
-import { type Observance, OBSERVANCES, observancesOn as coreObservancesOn } from "@dh/core";
+import { type Observance, observancesBetween, observancesOn as coreObservancesOn } from "@dh/core";
 
 export type { Observance, ObservanceKind } from "@dh/core";
 
@@ -55,14 +55,12 @@ export function observancesOn(date: string): Observance[] {
 }
 
 /**
- * The next Gurpurabs, Sangrand, Masya, Puranmashi and Bhagats' days from `from`, soonest
- * first, for "Coming up". Historical days are left to the month view.
+ * A month's days from SGPC's Jantri, in date order, for the list under the calendar (the
+ * website's "Important days"). A span that starts in the month before still shows.
  */
-export function comingUp(from: string, count: number): Observance[] {
-  return OBSERVANCES.filter((o) => o.kind !== "historical" && (o.until ?? o.date) >= from).slice(
-    0,
-    count,
-  );
+export function observancesInMonth({ year, month }: Month): Observance[] {
+  const last = new Date(Date.UTC(year, month, 0)).getUTCDate();
+  return observancesBetween(isoDate(year, month, 1), isoDate(year, month, last));
 }
 
 const MONTHS_LONG = [
