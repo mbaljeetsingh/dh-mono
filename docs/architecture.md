@@ -4,45 +4,9 @@ How it is built as of 3 Dec 2026, checked against the code. `AGENTS.md` is the s
 
 ## System context
 
-```mermaid
-flowchart LR
-  subgraph Sources
-    BANIDB[("BaniDB API")]
-    SGPC[("SGPC dated MP3s")]
-  end
-  subgraph CF["Cloudflare: one Worker, deployed with Void"]
-    WEB["TanStack Start pages and /api routes"]
-    CRONS["crons: poll, archive, alerts-at-time"]
-    QUEUE["queue: push"]
-    R2[("R2: days, today.json, timings, markers")]
-    D1[("D1: devices, rate_limits")]
-    KV[("KV: Void ISR cache")]
-  end
-  GHA["GitHub Actions: align.yml (aligner and share-render)"]
-  EXPO["Expo Push"]
-  APP["iOS and Android app (Expo)"]
-  BROWSER["Browser"]
+![Architecture: people, the Cloudflare Worker, GitHub Actions and the sources](architecture.drawio.png)
 
-  CRONS -->|"today and past days"| BANIDB
-  WEB -->|"past day on first view"| BANIDB
-  CRONS -->|"HEAD for Last-Modified"| SGPC
-  CRONS --> R2
-  CRONS -->|"workflow_dispatch"| GHA
-  GHA -->|"download MP3"| SGPC
-  GHA -->|"PUT /api/timings/date/kind"| WEB
-  WEB --> R2
-  WEB --> D1
-  WEB --- KV
-  CRONS --> QUEUE
-  QUEUE --> D1
-  QUEUE --> EXPO
-  EXPO --> APP
-  APP -->|"GET /api/days, PUT /api/devices"| WEB
-  APP -->|"stream audio"| SGPC
-  APP -->|"/v2/random (Random)"| BANIDB
-  BROWSER --> WEB
-  BROWSER -->|"stream audio"| SGPC
-```
+The PNG carries its draw.io diagram: open `architecture.drawio.png` in draw.io (desktop or app.diagrams.net) to edit it, then export it again as PNG with "Include a copy of my diagram" on.
 
 ## Monorepo
 
