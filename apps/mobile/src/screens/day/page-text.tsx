@@ -54,14 +54,14 @@ export function PageText({
                   ? { color: `${colors.verse}66` }
                   : undefined
             }
-            onPress={() =>
+            onPress={() => {
               // Not a lift at the end of a swipe to another day.
-              !justSwiped() &&
+              if (justSwiped()) return;
               router.push({
                 pathname: "/line/[verse]",
                 params: { verse: String(index), day: dayRef },
-              })
-            }
+              });
+            }}
           >
             <VerseWords
               verse={verse}
