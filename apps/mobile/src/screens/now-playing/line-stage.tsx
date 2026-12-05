@@ -3,22 +3,21 @@
  *
  * Neighbours come from the timing entries, not verse order: after the second
  * reading of verse 4 comes the Rahao, as the reader reads it. Between lines
- * the line just read stays up, unlit, rather than blanking the stage.
+ * the line just read stays up and lit (@dh/core's heldVerseAt, as on the web).
  */
-import type { Day } from "@dh/core";
+import { timingIndexAt, type Day } from "@dh/core";
 import { palettes } from "@dh/tokens/colors";
 import { Text, View } from "react-native";
 
 import { usePlayer } from "@/audio/player";
 import { LitWash } from "@/components/lit-wash";
-import { entryIndexAt } from "@/utils/timeline";
 
 const c = palettes.dark;
 
 export function LineStage({ day }: { day: Day }) {
   const lines = usePlayer((s) => s.track?.audio.lines) ?? [];
   const entry = usePlayer((s) =>
-    s.track?.audio.lines ? entryIndexAt(s.track.audio.lines, s.position) : -1,
+    s.track?.audio.lines ? timingIndexAt(s.track.audio.lines, s.position) : -1,
   );
   const lit = usePlayer((s) => s.verse !== null);
 

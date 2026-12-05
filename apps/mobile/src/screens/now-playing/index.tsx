@@ -10,7 +10,7 @@
  * NativeWind classes follow Appearance, so colours here come from
  * `palettes.dark` as style props; classes are used for layout and type only.
  */
-import type { Day } from "@dh/core";
+import { skipPosition, skipStops, type Day } from "@dh/core";
 import { palettes } from "@dh/tokens/colors";
 import { useRouter } from "expo-router";
 import { StatusBar } from "expo-status-bar";
@@ -33,7 +33,6 @@ import { player, playerStore, usePlayer } from "@/audio/player";
 import { useTodayDate } from "@/hooks/use-day";
 import { share } from "@/hooks/use-share";
 import { longDate } from "@/utils/format-date";
-import { nextLineStart, previousLineStart } from "@/utils/timeline";
 import { mmkv } from "@/utils/storage";
 
 import { KathaStage } from "./katha-stage";
@@ -134,7 +133,7 @@ export function NowPlaying() {
         <SeekBar colors={c} />
         <View className="flex-row items-center justify-between">
           <StopListButton day={day} katha={katha} />
-          <Transport katha={katha} trusted={trusted} />
+          <Transport trusted={trusted} />
           <View className="size-11" />
         </View>
       </View>
@@ -202,39 +201,32 @@ function Caption({ day, katha }: { day: Day; katha: boolean }) {
 }
 
 /**
- * Recitation: skip a line either way. Katha, or a recitation whose timings
- * don't fit the file: 15 s back, 30 s on, as podcasts do.
+ * The web's rule (@dh/core's skipTarget): a line either way in the recitation, a chapter in
+ * the Katha; "previous" from the first line goes to the very start, "next" from the last
+ * moves 15 s on. A recording whose timings don't fit the file, or that has none: 15 s
+ * either way.
  */
-function Transport({ katha, trusted }: { katha: boolean; trusted: boolean }) {
+function Transport({ trusted }: { trusted: boolean }) {
   const playing = usePlayer((s) => s.playing);
-  const byLine = !katha && trusted;
+  const track = usePlayer((s) => s.track);
+  const starts = trusted && track ? skipStops(track.audio) : [];
+  const byLine = starts.length > 0;
+  const katha = track?.kind === "katha";
   const Back = byLine ? SkipBack : RotateCcw;
   const Toggle = playing ? Pause : Play;
   const Forward = byLine ? SkipForward : RotateCw;
 
-  const back = () => {
-    const s = playerStore.getState();
-    const lines = s.track?.audio.lines;
-    if (byLine && lines) {
-      const t = previousLineStart(lines, s.position);
-      if (t !== null) return player.seek(t);
-    }
-    player.seek(s.position - 15);
-  };
-  const on = () => {
-    const s = playerStore.getState();
-    const lines = s.track?.audio.lines;
-    if (byLine && lines) {
-      const t = nextLineStart(lines, s.position);
-      if (t !== null) return player.seek(t);
-    }
-    player.seek(s.position + 30);
-  };
+  const skip = (direction: 1 | -1) =>
+    player.seek(skipPosition(starts, playerStore.getState().position, direction));
+  const back = () => skip(-1);
+  const on = () => skip(1);
 
   return (
     <View className="flex-row items-center justify-center gap-8 pt-1">
       <Pressable
-        accessibilityLabel={byLine ? "Previous line" : "Back 15 seconds"}
+        accessibilityLabel={
+          byLine ? (katha ? "Previous chapter" : "Previous line") : "Back 15 seconds"
+        }
         onPress={back}
         hitSlop={12}
       >
@@ -249,7 +241,7 @@ function Transport({ katha, trusted }: { katha: boolean; trusted: boolean }) {
         <Toggle size={26} color={c.background} />
       </Pressable>
       <Pressable
-        accessibilityLabel={byLine ? "Next line" : "Forward 30 seconds"}
+        accessibilityLabel={byLine ? (katha ? "Next chapter" : "Next line") : "Forward 15 seconds"}
         onPress={on}
         hitSlop={12}
       >

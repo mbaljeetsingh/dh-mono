@@ -123,7 +123,10 @@ describe("following the recitation", () => {
     store.getState().onStatus({ position: 85, duration: 417, playing: true });
     // 80–90 is the second reading of verse 1.
     expect(store.getState().verse).toBe(1);
+    // In the pause after a line, that line stays lit (the web's rule); before the first, none.
     store.getState().onStatus({ position: 57, duration: 417, playing: true });
+    expect(store.getState().verse).toBe(2);
+    store.getState().onStatus({ position: 5, duration: 417, playing: true });
     expect(store.getState().verse).toBeNull();
   });
 
@@ -132,7 +135,10 @@ describe("following the recitation", () => {
       store.getState().onStatus({ position, duration: 417, playing: true });
     }
     expect(fake.announced.map((a) => a.title)).toEqual([day.verses[0]!.gurmukhi]);
+    // The pause after it keeps the line, so no retitle; going back before the first does.
     store.getState().onStatus({ position: 30, duration: 417, playing: true });
+    expect(fake.announced).toHaveLength(1);
+    store.getState().onStatus({ position: 5, duration: 417, playing: true });
     expect(fake.announced.at(-1)?.title).toBe("Hukamnama 2026-12-01");
   });
 

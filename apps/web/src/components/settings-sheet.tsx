@@ -1,5 +1,7 @@
+import { CREDIT } from "@dh/core";
 import { Settings2, RotateCcw } from "lucide-react";
 
+import { LayoutPicker } from "@/components/layout-picker";
 import { Button } from "@/components/ui/button";
 import {
   Sheet,
@@ -11,7 +13,7 @@ import {
 } from "@/components/ui/sheet";
 import { Switch } from "@/components/ui/switch";
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
-import { DEFAULT_SETTINGS, type Settings, TEXT_SIZES, type View } from "@/lib/settings";
+import { DEFAULT_SETTINGS, type Settings, TEXT_SIZES } from "@/lib/settings";
 import { updateSettings, useSettings } from "@/lib/use-settings";
 
 /** The reading toggles, in this order. */
@@ -60,28 +62,7 @@ export function SettingsSheet() {
         </SheetHeader>
         <SheetBody className="flex flex-col gap-6">
           <Group title="Layout">
-            <ToggleGroup
-              aria-label="Layout"
-              variant="outline"
-              size="sm"
-              spacing={0}
-              value={[s.view]}
-              onValueChange={(v) => {
-                const view = v[0] as View | undefined;
-                if (view) updateSettings({ view });
-              }}
-              className="w-full"
-            >
-              <ToggleGroupItem value="lines" className="flex-1">
-                Lines
-              </ToggleGroupItem>
-              <ToggleGroupItem value="page" className="flex-1">
-                Page
-              </ToggleGroupItem>
-            </ToggleGroup>
-            <p className="text-xs text-muted-foreground">
-              Lines: each line with its translation. Page: the shabad as it sits on the Ang.
-            </p>
+            <LayoutPicker value={s.view} onChange={(view) => updateSettings({ view })} />
           </Group>
 
           <Group title="Reading">
@@ -127,9 +108,7 @@ export function SettingsSheet() {
             </ToggleGroup>
           </Group>
 
-          <p className="text-xs text-subtle-foreground">
-            Kept on this device only. Gurbani, translations and transliterations from BaniDB.
-          </p>
+          <p className="text-xs text-subtle-foreground">{CREDIT}</p>
         </SheetBody>
       </SheetContent>
     </Sheet>

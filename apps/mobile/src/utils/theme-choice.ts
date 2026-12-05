@@ -3,7 +3,7 @@ export type ThemeChoice = "light" | "dark" | "system";
 
 export const THEME_KEY = "dh:theme";
 
-/** Light unless Dark or Follow phone was chosen: Hukamnama is light by default. */
+/** Light unless Dark or System was chosen: Hukamnama is light by default. */
 export function parseThemeChoice(raw: string | undefined | null): ThemeChoice {
   return raw === "dark" || raw === "system" ? raw : "light";
 }

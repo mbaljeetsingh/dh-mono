@@ -4,7 +4,7 @@
  * visraam, text size and appearance. Reset, in the header as on the web, puts the
  * reading choices back. Everything is kept on this phone; there is no account in v1.
  */
-import { SOCIALS } from "@dh/core";
+import { CREDIT, SOCIALS } from "@dh/core";
 import { Stack } from "expo-router";
 import { RotateCcw } from "lucide-react-native";
 import { useRef, useState } from "react";
@@ -15,13 +15,14 @@ import Svg, { Path } from "react-native-svg";
 import { DEV_AUDIO_BASE_KEY } from "@/audio/player";
 
 import { VerseWords } from "@/components/gurbani";
+import { LayoutPicker } from "@/components/layout-picker";
 import { Segmented } from "@/components/segmented";
 import { PROBLEM, Row, Section, SizeButton, TOGGLES, WHEN } from "@/components/settings-rows";
 import { Switch } from "@/components/ui/switch";
 import { enableAlerts, syncNow, useAlertPrefs, useNotificationsBlocked } from "@/hooks/use-alerts";
 import { DEV_API_ORIGIN_KEY, useToday } from "@/hooks/use-day";
 import { useReadingSettings } from "@/hooks/use-reading-settings";
-import { PAGE_MODES, usePageMode } from "@/hooks/use-page-mode";
+import { usePageMode } from "@/hooks/use-page-mode";
 import { useColors, useThemeChoice, type ThemeChoice } from "@/hooks/use-theme";
 import { formatTime, shiftTime, TIME_STEP_MIN } from "@/utils/alerts";
 import {
@@ -36,7 +37,7 @@ import { rahaoVerses } from "@/utils/verse-roles";
 const APPEARANCE = [
   { value: "light", label: "Light" },
   { value: "dark", label: "Dark" },
-  { value: "system", label: "Follow phone" },
+  { value: "system", label: "System" },
 ] as const satisfies readonly { value: ThemeChoice; label: string }[];
 
 export function Settings() {
@@ -80,11 +81,8 @@ export function Settings() {
         }}
       />
       <Section title="Layout">
-        <View className="gap-2 px-3 py-3">
-          <Segmented options={PAGE_MODES} value={mode} onChange={setMode} />
-          <Text className="px-1 text-xs text-subtle-foreground">
-            Lines: each line with its translation. Page: the shabad as it sits on the Ang.
-          </Text>
+        <View className="px-3 py-3">
+          <LayoutPicker value={mode} onChange={setMode} />
         </View>
       </Section>
 
@@ -172,10 +170,7 @@ export function Settings() {
 
       {__DEV__ ? <DeveloperSection /> : null}
 
-      <Text className="px-2 text-xs leading-5 text-subtle-foreground">
-        The Hukamnama is from Sri Darbar Sahib, Amritsar, through BaniDB. Translations name their
-        source wherever they appear. Your settings stay on this phone.
-      </Text>
+      <Text className="px-2 text-xs leading-5 text-subtle-foreground">{CREDIT}</Text>
     </ScrollView>
   );
 }

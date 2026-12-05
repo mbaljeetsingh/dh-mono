@@ -3,6 +3,7 @@
  * (Katha) with their times, in a sheet opened from the button beside the
  * transport: for jumping, kept out of the way of listening.
  */
+import { formatTime } from "@dh/core";
 import type { Day } from "@dh/core";
 import { palettes } from "@dh/tokens/colors";
 import { ListOrdered, X } from "lucide-react-native";
@@ -11,7 +12,6 @@ import { Modal, Pressable, ScrollView, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { player, usePlayer } from "@/audio/player";
-import { clock } from "@/utils/timeline";
 
 const c = palettes.dark;
 
@@ -93,7 +93,7 @@ function StopSheet({
                   style={{ color: c.mutedForeground }}
                   className="w-14 text-right text-xs tabular-nums"
                 >
-                  {clock(s.start)}
+                  {formatTime(s.start)}
                 </Text>
                 <Text
                   numberOfLines={1}

@@ -18,9 +18,9 @@ it("gives the date, the Ang, and the whole Rahao with its credited translation",
   );
 });
 
-it("links the day on Facebook, and the bio on Instagram", () => {
+it("links the day on Facebook, and gives it to copy on Instagram", () => {
   expect(caption(day, "facebook")).toContain("https://hukamnama.app/2026-12-01");
-  expect(caption(day, "instagram")).toContain("link in bio");
+  expect(caption(day, "instagram")).toContain("hukamnama.app/2026-12-01 (link in bio)");
   expect(caption(day, "instagram")).not.toContain("https://");
 });
 

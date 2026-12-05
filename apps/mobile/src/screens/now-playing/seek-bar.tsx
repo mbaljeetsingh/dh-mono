@@ -5,12 +5,12 @@
  * While dragging, the thumb follows the finger and playback is left alone;
  * the seek happens once, on release.
  */
+import { formatTime } from "@dh/core";
 import type { Palette } from "@dh/tokens/colors";
 import { useState } from "react";
 import { Text, View, type GestureResponderEvent } from "react-native";
 
 import { player, usePlayer } from "@/audio/player";
-import { clock } from "@/utils/timeline";
 
 const THUMB = 14;
 
@@ -29,7 +29,7 @@ export function SeekBar({ colors }: { colors: Palette }) {
       <View
         accessibilityRole="adjustable"
         accessibilityLabel="Position"
-        accessibilityValue={{ text: `${clock(position)} of ${clock(duration)}` }}
+        accessibilityValue={{ text: `${formatTime(position)} of ${formatTime(duration)}` }}
         accessibilityActions={[{ name: "increment" }, { name: "decrement" }]}
         onAccessibilityAction={(e) =>
           player.seek(position + (e.nativeEvent.actionName === "increment" ? 15 : -15))
@@ -71,10 +71,10 @@ export function SeekBar({ colors }: { colors: Palette }) {
       </View>
       <View className="flex-row justify-between">
         <Text style={{ color: colors.mutedForeground }} className="text-xs tabular-nums">
-          {clock(drag !== null ? drag * duration : position)}
+          {formatTime(drag !== null ? drag * duration : position)}
         </Text>
         <Text style={{ color: colors.mutedForeground }} className="text-xs tabular-nums">
-          −{clock(Math.max(0, duration - (drag !== null ? drag * duration : position)))}
+          −{formatTime(Math.max(0, duration - (drag !== null ? drag * duration : position)))}
         </Text>
       </View>
     </View>

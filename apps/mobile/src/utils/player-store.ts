@@ -11,10 +11,8 @@
  * costs one render per line, not ten a second.
  */
 import type { Audio, Day } from "@dh/core";
-import { timingsMatch, verseAt } from "@dh/core";
+import { heldVerseAt, timingIndexAt, timingsMatch } from "@dh/core";
 import { createStore } from "zustand/vanilla";
-
-import { entryIndexAt } from "./timeline.ts";
 
 export type TrackKind = "recitation" | "katha";
 
@@ -95,9 +93,10 @@ export function litAt(
   if (!track || !trusted) return { verse: null, chapter: null };
   const { lines, chapters } = track.audio;
   if (track.kind === "recitation" || lines?.length) {
-    return { verse: lines ? verseAt(lines, t) : null, chapter: null };
+    // Held through the pause between two lines, as on the web, so the lit line doesn't flicker.
+    return { verse: lines ? heldVerseAt(lines, t) : null, chapter: null };
   }
-  const i = chapters ? entryIndexAt(chapters, t) : -1;
+  const i = chapters ? timingIndexAt(chapters, t) : -1;
   return { verse: i < 0 ? null : (chapters![i]!.verse ?? null), chapter: i < 0 ? null : i };
 }
 
