@@ -55,7 +55,7 @@ export default function RootLayout() {
   const navTheme = scheme === "dark" ? DarkTheme : DefaultTheme;
 
   return (
-    // The root Gesture Handler needs, for the day swipe (hooks/use-day-swipe.ts).
+    // Gesture Handler needs a root view for the day swipe (hooks/use-day-swipe.ts).
     <GestureHandlerRootView style={{ flex: 1 }}>
       <ThemeProvider
         value={{

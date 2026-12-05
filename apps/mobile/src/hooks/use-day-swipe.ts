@@ -40,22 +40,20 @@ export function useDaySwipe({
   });
 
   // A page sliding out or in: a second flick waits for it, so it turns from the new day.
-  const busy = useRef(false);
-
-  // Where the finger came down: a drag from the left edge is iOS's swipe back.
-  const startX = useRef(0);
+  // State, so the pan is off meanwhile and a drag scrolls the page as usual.
+  const [busy, setBusy] = useState(false);
 
   const settle = () => Animated.spring(x, { toValue: 0, useNativeDriver: true }).start();
 
   const gesture = usePanGesture({
     runOnJS: true,
+    enabled: !busy,
+    // Not from the left edge, which is iOS's swipe back on a day opened from the Calendar.
+    hitSlop: { left: -EDGE_PX },
+    // Sideways: 20 points across before 24 up or down.
     activeOffsetX: [-20, 20],
-    failOffsetY: [-14, 14],
-    onBegin: (e) => {
-      startX.current = e.absoluteX;
-    },
+    failOffsetY: [-24, 24],
     onUpdate: (e) => {
-      if (busy.current || startX.current < EDGE_PX) return;
       const ends = latest.current;
       // Resist at the ends: there's no day to turn to.
       const dx = e.translationX;
@@ -63,13 +61,12 @@ export function useDaySwipe({
       x.setValue(blocked ? dx / 5 : dx);
     },
     onDeactivate: (e) => {
-      if (busy.current || startX.current < EDGE_PX) return;
       const ends = latest.current;
       const dx = e.canceled ? 0 : e.translationX;
       const turn = dx > TURN_PX ? ends.onPrevious : dx < -TURN_PX ? ends.onNext : null;
       if (!turn) return settle();
       const side = dx > 0 ? 1 : -1;
-      busy.current = true;
+      setBusy(true);
       Animated.timing(x, {
         toValue: side * ends.width,
         duration: 160,
@@ -83,7 +80,7 @@ export function useDaySwipe({
           duration: 200,
           easing: EASE_OUT,
           useNativeDriver: true,
-        }).start(() => (busy.current = false));
+        }).start(() => setBusy(false));
       });
     },
   });
