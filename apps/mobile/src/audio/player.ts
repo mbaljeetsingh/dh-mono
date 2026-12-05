@@ -18,7 +18,7 @@ import {
 } from "@/utils/player-store";
 import { mmkv } from "@/utils/storage";
 
-import { keptUri, localLastModified } from "./downloads";
+import { isLocal, keptUri, localLastModified } from "./downloads";
 import { createNativeAudioDriver } from "./driver";
 
 /**
@@ -40,10 +40,25 @@ const FILE_PREFIX: Record<TrackKind, string> = { recitation: "hukamnama", katha:
 export function trackFor(day: Day, kind: TrackKind): Track | null {
   const audio = recordingFor(day, kind);
   const devBase = __DEV__ ? mmkv.getString(DEV_AUDIO_BASE_KEY)?.trim() : undefined;
-  const url = devBase
-    ? `${devBase.replace(/\/$/, "")}/${FILE_PREFIX[kind]}-${day.date}.mp3`
-    : (keptUri(day.date, kind, audio.url) ?? audio.url);
-  return { day, kind, audio, url };
+  if (devBase) {
+    return {
+      day,
+      kind,
+      audio,
+      url: `${devBase.replace(/\/$/, "")}/${FILE_PREFIX[kind]}-${day.date}.mp3`,
+    };
+  }
+  // The recording already in the player stays as loaded, streamed or from the phone, so a
+  // download finishing mid-play doesn't make the next tap reload it (and dim the lines).
+  const current = playerStore.getState().track;
+  if (
+    current?.day.date === day.date &&
+    current.kind === kind &&
+    (current.url === audio.url || isLocal(current.url))
+  ) {
+    return { day, kind, audio, url: current.url };
+  }
+  return { day, kind, audio, url: keptUri(day.date, kind, audio) ?? audio.url };
 }
 
 /**

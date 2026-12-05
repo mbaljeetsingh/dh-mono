@@ -10,16 +10,20 @@
  * background, so they carry on from where they were when it comes back; a download the
  * phone cut off with no chance to pause starts again on ↻.
  */
+import type { Audio } from "@dh/core";
 import { Directory, DownloadTask, File, Paths } from "expo-file-system";
 import { AppState } from "react-native";
 
 import {
   createDownloads,
+  downloadKey,
   DOWNLOADS_KEY,
+  isCurrent,
   keptLastModified,
   PART,
   type Downloader,
 } from "@/utils/downloads";
+import type { TrackKind } from "@/utils/player-store";
 import { parseSaved, SAVED_KEY } from "@/utils/saved";
 import { mmkv } from "@/utils/storage";
 
@@ -76,6 +80,12 @@ const downloader: Downloader = {
           await task.pauseAsync();
           return JSON.stringify(task.savable());
         } catch {
+          // Not paused: stop it outright, so a fresh start on ↻ doesn't share its part file.
+          try {
+            task.cancel();
+          } catch {
+            // Already finished or gone.
+          }
           return undefined;
         }
       },
@@ -120,10 +130,20 @@ AppState.addEventListener("change", (state) => {
   else if (state === "active") void downloadsStore.getState().wake();
 });
 
-/** The local file for a day's recording, if it's kept and was downloaded from `url`. */
-export function keptUri(date: string, kind: "recitation" | "katha", url: string): string | null {
-  const kept = downloadsStore.getState().kept[`${date}/${kind}`];
-  if (!kept || kept.url !== url) return null;
+/**
+ * The local file for a day's recording: kept, still the recording at SGPC (not an earlier
+ * upload of it), and still on the phone. A file the phone cleared while the app was open is
+ * forgotten, so the recording streams and ↓ shows again.
+ */
+export function keptUri(date: string, kind: TrackKind, audio: Audio): string | null {
+  const key = downloadKey(date, kind);
+  const kept = downloadsStore.getState().kept[key];
+  if (!kept || !isCurrent(kept, audio.url, audio.lastModified)) return null;
+  if (!downloader.exists(kept.name)) {
+    // Not now: this may run while a screen renders.
+    setTimeout(() => downloadsStore.getState().remove(date, kind), 0);
+    return null;
+  }
   return uriOf(kept.name);
 }
 

@@ -18,17 +18,20 @@ export const DOWNLOAD_TIP_KEY = "dh:download-tip-seen";
 
 export const KIND_LABEL: Record<TrackKind, string> = { recitation: "Hukamnama", katha: "Katha" };
 
-export function useDownloadView(date: string, kind: TrackKind): DownloadView {
+/** What a recording's download control shows; an earlier upload of the file shows ↓. */
+export function useDownloadView(day: Day, kind: TrackKind): DownloadView {
+  const audio = recordingFor(day, kind);
   return useStore(
     downloadsStore,
-    useShallow((s) => viewOf(s, date, kind)),
+    useShallow((s) => viewOf(s, day.date, kind, audio)),
   );
 }
 
 export const downloads = {
   start(day: Day, kind: TrackKind) {
     mmkv.set(DOWNLOAD_TIP_KEY, true);
-    void downloadsStore.getState().download(day.date, kind, recordingFor(day, kind).url);
+    const audio = recordingFor(day, kind);
+    void downloadsStore.getState().download(day.date, kind, audio.url, audio.lastModified);
   },
   stop: (date: string, kind: TrackKind) => void downloadsStore.getState().stop(date, kind),
   resume: (date: string, kind: TrackKind) => void downloadsStore.getState().resume(date, kind),

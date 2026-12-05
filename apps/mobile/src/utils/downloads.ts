@@ -93,7 +93,8 @@ export interface DownloadsDeps {
 export interface DownloadsState {
   kept: Record<string, Kept>;
   unfinished: Record<string, Unfinished>;
-  download(date: string, kind: TrackKind, url: string): Promise<void>;
+  /** `lastModified`: the Day's, when known; a kept file older than it is downloaded again. */
+  download(date: string, kind: TrackKind, url: string, lastModified?: string | null): Promise<void>;
   stop(date: string, kind: TrackKind): Promise<void>;
   resume(date: string, kind: TrackKind): Promise<void>;
   remove(date: string, kind: TrackKind): void;
@@ -110,16 +111,29 @@ export const downloadKey = (date: string, kind: TrackKind) => `${date}/${kind}`;
 export const fileName = (date: string, kind: TrackKind) => `${date}-${kind}.mp3`;
 export const PART = ".part";
 
+/**
+ * Whether a kept file is still the day's recording. SGPC sometimes uploads a day's file again
+ * under the same URL (15 Jun 2025's carries 19 Jun): once the Day has the new file's
+ * Last-Modified, the copy on the phone is an old upload, so it isn't played and ↓ comes back.
+ */
+export function isCurrent(kept: Kept, url: string, lastModified?: string | null): boolean {
+  return kept.url === url && (!lastModified || kept.lastModified === lastModified);
+}
+
 export function viewOf(
   state: Pick<DownloadsState, "kept" | "unfinished">,
   date: string,
   kind: TrackKind,
+  audio?: { url: string; lastModified?: string | null },
 ): DownloadView {
   const key = downloadKey(date, kind);
-  const kept = state.kept[key];
-  if (kept) return { state: "kept", bytes: kept.bytes };
   const u = state.unfinished[key];
-  return u ? { state: u.state, fraction: u.fraction } : { state: "none" };
+  if (u) return { state: u.state, fraction: u.fraction };
+  const kept = state.kept[key];
+  if (kept && (!audio || isCurrent(kept, audio.url, audio.lastModified))) {
+    return { state: "kept", bytes: kept.bytes };
+  }
+  return { state: "none" };
 }
 
 /** What a saved day's recordings take on the phone, and whether it has any (kept or coming). */
@@ -185,6 +199,8 @@ export function createDownloads(deps: DownloadsDeps) {
   const live = new Map<string, Transfer>();
   /** Paused because the app left the front, to carry on when it's back. */
   const suspended = new Set<string>();
+  /** Pauses still under way: carrying on waits for them. */
+  const pausing = new Map<string, Promise<unknown>>();
 
   // Square what was stored with what's on disk: a file the phone cleared (the downloads
   // folder is a cache, so it may) goes back to ↓, and anything for a day no longer saved,
@@ -246,7 +262,8 @@ export function createDownloads(deps: DownloadsDeps) {
       }));
       persist();
       const head = await downloader.head(url);
-      if (!get().unfinished[key]) return; // removed while asking
+      // Removed, or stopped (the ring tapped, the app sent away) while asking: go no further.
+      if (get().unfinished[key]?.state !== "loading") return;
       if (head && !head.ok) {
         // SGPC hasn't got it (any more): nothing to keep.
         patchUnfinished(key, null);
@@ -267,20 +284,30 @@ export function createDownloads(deps: DownloadsDeps) {
       if (!u) return;
       const name = fileName(u.date, u.kind);
       let shown = -1;
-      const transfer = downloader.start(
-        u.url,
-        name,
-        (written, total) => {
-          const size = total > 0 ? total : (get().unfinished[key]?.bytes ?? 0);
-          const fraction = size > 0 ? Math.min(1, written / size) : null;
-          // A change of a whole percent is enough to redraw the ring.
-          const step = fraction === null ? -1 : Math.floor(fraction * 100);
-          if (step === shown) return;
-          shown = step;
-          patchUnfinished(key, { fraction });
-        },
-        resume,
-      );
+      let transfer: Transfer;
+      try {
+        transfer = downloader.start(
+          u.url,
+          name,
+          (written, total) => {
+            const size = total > 0 ? total : (get().unfinished[key]?.bytes ?? 0);
+            const fraction = size > 0 ? Math.min(1, written / size) : null;
+            // A change of a whole percent is enough to redraw the ring.
+            const step = fraction === null ? -1 : Math.floor(fraction * 100);
+            if (step === shown) return;
+            shown = step;
+            patchUnfinished(key, { fraction });
+          },
+          resume,
+        );
+      } catch {
+        // Couldn't even start (resume data from an older session the phone won't take, a
+        // part file it can't clear): stopped, so ↻ starts it afresh rather than the ring
+        // spinning on nothing.
+        patchUnfinished(key, { state: "stopped", resume: undefined });
+        persist();
+        return;
+      }
       live.set(key, transfer);
       try {
         const complete = await transfer.done;
@@ -325,9 +352,18 @@ export function createDownloads(deps: DownloadsDeps) {
 
     async function pause(key: string): Promise<boolean> {
       const transfer = live.get(key);
-      if (!transfer) return false;
+      if (!transfer) {
+        // Still asking SGPC about the file (begin): stopped now, and begin goes no further.
+        if (get().unfinished[key]?.state !== "loading") return false;
+        patchUnfinished(key, { state: "stopped", resume: undefined });
+        persist();
+        return true;
+      }
       live.delete(key);
-      const resume = await transfer.pause();
+      const pausing_ = transfer.pause();
+      pausing.set(key, pausing_);
+      const resume = await pausing_;
+      if (pausing.get(key) === pausing_) pausing.delete(key);
       if (!get().unfinished[key]) return false;
       patchUnfinished(key, { state: "stopped", resume });
       persist();
@@ -338,9 +374,10 @@ export function createDownloads(deps: DownloadsDeps) {
       kept,
       unfinished,
 
-      async download(date, kind, url) {
+      async download(date, kind, url, lastModified) {
         const key = downloadKey(date, kind);
-        if (get().kept[key] || live.has(key)) return;
+        const kept = get().kept[key];
+        if ((kept && isCurrent(kept, url, lastModified)) || get().unfinished[key]) return;
         if (!deps.savedDates().has(date)) return;
         await begin(date, kind, url);
       },
@@ -379,12 +416,17 @@ export function createDownloads(deps: DownloadsDeps) {
       },
 
       async suspend() {
-        // A copy: pausing takes each one out of `live`.
-        const keys = Array.from(live.keys());
-        for (const key of keys) if (await pause(key)) suspended.add(key);
+        // Everything on its way, including one still asking SGPC. Marked before pausing, so
+        // a quick return to the app (before the pause has finished) still carries them on.
+        const keys = Object.keys(get().unfinished).filter(
+          (key) => get().unfinished[key]!.state === "loading",
+        );
+        for (const key of keys) suspended.add(key);
+        await Promise.all(keys.map(pause));
       },
 
       async wake() {
+        await Promise.all(pausing.values());
         const keys = [...suspended];
         suspended.clear();
         await Promise.all(

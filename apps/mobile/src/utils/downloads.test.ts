@@ -218,6 +218,81 @@ describe("removing", () => {
   });
 });
 
+describe("what the review found", () => {
+  it("a tap on the ring while SGPC is still being asked stops it there", async () => {
+    let answer!: () => void;
+    const slow = fakeDownloader();
+    const asked = fakeDownloader();
+    slow.head = (url) => new Promise((r) => (answer = () => r(asked.head(url))));
+    store = createDownloads({
+      downloader: slow,
+      storage: { get: () => stored, set: (v) => (stored = v) },
+      savedDates: () => saved,
+    });
+    const p = store.getState().download(DATE, "katha", URL_K);
+    await store.getState().stop(DATE, "katha");
+    expect(viewOf(store.getState(), DATE, "katha").state).toBe("stopped");
+    answer();
+    await p;
+    expect(transfers).toHaveLength(0);
+    expect(viewOf(store.getState(), DATE, "katha").state).toBe("stopped");
+  });
+
+  it("a download that can't start stops, ready for ↻, rather than spinning", async () => {
+    const broken = fakeDownloader();
+    broken.start = () => {
+      throw new Error("bad resume data");
+    };
+    store = createDownloads({
+      downloader: broken,
+      storage: { get: () => stored, set: (v) => (stored = v) },
+      savedDates: () => saved,
+    });
+    await store.getState().download(DATE, "katha", URL_K);
+    expect(viewOf(store.getState(), DATE, "katha").state).toBe("stopped");
+  });
+
+  it("back in the app before the pause finished: it still carries on", async () => {
+    void store.getState().download(DATE, "katha", URL_K);
+    await flush();
+    let release!: () => void;
+    transfers[0]!.t.pause = () =>
+      new Promise((r) => {
+        transfers[0]!.t.paused = true;
+        release = () => r("resume-data");
+      });
+    const away = store.getState().suspend();
+    // wake() runs the download to its end, so it isn't awaited here.
+    void store.getState().wake();
+    release();
+    await away;
+    await flush();
+    await flush();
+    expect(transfers[1]?.resume).toBe("resume-data");
+    expect(viewOf(store.getState(), DATE, "katha").state).toBe("loading");
+  });
+
+  it("a copy of an earlier upload of the file isn't the recording: ↓ again, and downloads afresh", async () => {
+    const p = store.getState().download(DATE, "katha", URL_K);
+    await flush();
+    transfers[0]!.t.finish();
+    await p;
+    const newer = "Sat, 19 Dec 2026 03:46:09 GMT";
+    expect(viewOf(store.getState(), DATE, "katha", { url: URL_K, lastModified: LM }).state).toBe(
+      "kept",
+    );
+    expect(viewOf(store.getState(), DATE, "katha", { url: URL_K, lastModified: newer })).toEqual({
+      state: "none",
+    });
+    heads[URL_K] = { ok: true, lastModified: newer, bytes: 36_000_000 };
+    const again = store.getState().download(DATE, "katha", URL_K, newer);
+    await flush();
+    transfers[1]!.t.finish();
+    await again;
+    expect(store.getState().kept[downloadKey(DATE, "katha")]!.lastModified).toBe(newer);
+  });
+});
+
 describe("opening the app again", () => {
   it("squares what was stored with what's on the phone", async () => {
     const p = store.getState().download(DATE, "katha", URL_K);

@@ -19,7 +19,7 @@ import { useColors } from "@/hooks/use-theme";
 import { shortDate } from "@/utils/format-date";
 import { NOTE_MAX, type SavedItem } from "@/utils/saved";
 
-import { ListenButton } from "./day/listen-row";
+import { ListenButton } from "@/components/listen-button";
 
 type Filter = "day" | "line";
 
