@@ -94,11 +94,8 @@ export function NowPlaying() {
         >
           <ChevronDown size={24} color={c.foreground} />
         </Pressable>
-        <View className="flex-1 items-center">
-          <Text style={{ color: c.foreground }} className="text-base font-semibold">
-            {katha ? "Katha" : "Hukamnama"} · Sri Darbar Sahib
-          </Text>
-        </View>
+        {/* No title: the caption above the seek bar names the recording and its day. */}
+        <View className="flex-1" />
         <Pressable
           accessibilityLabel="Share this moment"
           onPress={() =>
