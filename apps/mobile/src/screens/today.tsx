@@ -7,7 +7,7 @@
  * is there for jumping further.
  */
 import { amritsarDate, ARCHIVE_START, shiftDate, type DaySearch } from "@dh/core";
-import { Link, useNavigation } from "expo-router";
+import { Link, useIsFocused, useNavigation } from "expo-router";
 import { Settings2 } from "lucide-react-native";
 import { useEffect, useState } from "react";
 import { Animated, Pressable, Text, View } from "react-native";
@@ -15,7 +15,7 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { AngSkeleton } from "@/components/ang-skeleton";
 import { BrandMark } from "@/components/brand-mark";
-import { useDayLookup, useToday } from "@/hooks/use-day";
+import { turnedDayStore, useDayLookup, useToday } from "@/hooks/use-day";
 import { useDaySwipe } from "@/hooks/use-day-swipe";
 import { usePageMode } from "@/hooks/use-page-mode";
 import { useColors } from "@/hooks/use-theme";
@@ -41,6 +41,13 @@ export function Today({ link }: { link?: DaySearch }) {
   const shown = picked ?? today.date;
   const other = useDayLookup(picked ?? undefined);
   const day = picked ? other.day : today;
+
+  // Tell the idle player which day is on screen, while Today is.
+  const focused = useIsFocused();
+  useEffect(() => {
+    turnedDayStore.setState({ date: focused ? picked : null });
+  }, [focused, picked]);
+  useEffect(() => () => turnedDayStore.setState({ date: null }), []);
 
   const go = (date: string) => setTurned(date >= today.date ? null : { date, under });
   const back = () => setTurned(null);

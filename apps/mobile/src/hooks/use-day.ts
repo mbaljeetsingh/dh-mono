@@ -10,6 +10,7 @@ import { SITE, type Day } from "@dh/core";
 import { useEffect } from "react";
 import { AppState } from "react-native";
 import { useStore } from "zustand";
+import { createStore } from "zustand/vanilla";
 
 import { createDays, type DayStatus } from "@/utils/days";
 import { mmkv } from "@/utils/storage";
@@ -155,4 +156,14 @@ export function useHeldDay(date: string | undefined): Day | null {
 export function useHeldDates(): Set<string> {
   const days = useStore(daysStore, (s) => s.days);
   return new Set(Object.keys(days));
+}
+
+/**
+ * The day Today shows while it's in front and swiped away from the newest: the idle player
+ * offers that day's recording, so its "play" plays the page on screen. Null otherwise.
+ */
+export const turnedDayStore = createStore<{ date: string | null }>(() => ({ date: null }));
+
+export function useTurnedDate(): string | null {
+  return useStore(turnedDayStore, (s) => s.date);
 }
