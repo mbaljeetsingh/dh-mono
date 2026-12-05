@@ -12,17 +12,17 @@ The PNG carries its draw.io diagram: open `architecture.drawio.png` in draw.io (
 
 Vite+ monorepo (`vp`), pnpm workspaces with a catalog (`pnpm-workspace.yaml`). One lint and format config at the root (`vite.config.ts`). Packages export TypeScript source; there is no build step for them.
 
-| Path                                     | What it is                                                                                                                                            |
-| ---------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `apps/web` (`@dh/web`)                   | TanStack Start site and everything server-side: pages, `/api` routes, crons, the push queue, D1 schema. One Cloudflare deployment through Void 1.13.0 |
-| `apps/mobile` (`@dh/mobile`)             | Expo SDK 58 app (Expo Router, NativeWind v5, MMKV, expo-audio, expo-notifications), React Native 0.88.1, React 19.3.0                                 |
-| `packages/core` (`@dh/core`)             | The `Day` contract (Zod), BaniDB to `Day` mapping, read-along, Gurmukhi helpers, SGPC URLs, the Jantri. No framework                                  |
-| `packages/tokens` (`@dh/tokens`)         | kp-mono's palette, copied; generates `colors.ts` and `tokens-native.css`                                                                              |
-| `packages/share-card` (`@dh/share-card`) | Share-image layout (HTML), the Darbar frame (SVG builders), auto-fit                                                                                  |
-| `tools/aligner`                          | Python (uv): read-along timings from SGPC audio, run in GitHub Actions                                                                                |
-| `tools/share-render`                     | Renders a `Day`'s share images to PNG with Playwright/Chromium                                                                                        |
-| `.github/workflows/align.yml`            | The only workflow: align one date and kind, upload, render share images                                                                               |
-| `docs/`                                  | PRD, BRD, this architecture and the task list (Markdown); the original blueprint is the link in AGENTS.md                                             |
+| Path                                     | What it is                                                                                                                                              |
+| ---------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `apps/web` (`@dh/web`)                   | TanStack Start site and everything server-side: pages, `/api` routes, crons, the push queue, D1 schema. One Cloudflare deployment through Void 1.13.1   |
+| `apps/mobile` (`@dh/mobile`)             | Expo SDK 58 app (Expo Router, NativeWind v5, MMKV, expo-audio, expo-notifications), React Native 0.88.1, React 19.3.0                                   |
+| `packages/core` (`@dh/core`)             | The `Day` contract (Zod), BaniDB to `Day` mapping, read-along, Gurmukhi helpers, SGPC URLs, the Jantri. No framework                                    |
+| `packages/tokens` (`@dh/tokens`)         | kp-mono's palette, copied; generates `colors.ts` and `tokens-native.css`                                                                                |
+| `packages/share-card` (`@dh/share-card`) | Share-image layout (HTML), the Darbar frame (SVG builders), auto-fit                                                                                    |
+| `tools/aligner`                          | Python (uv): read-along timings from SGPC audio, run in GitHub Actions                                                                                  |
+| `tools/share-render`                     | Renders a `Day`'s share images to PNG with Playwright/Chromium                                                                                          |
+| `.github/workflows/`                     | `align.yml` (align one date and kind, upload, render and upload share images, post to social), `deploy.yml` (every push to main), `backfill-images.yml` |
+| `docs/`                                  | PRD, BRD, this architecture and the task list (Markdown); the original blueprint is the link in AGENTS.md                                               |
 
 React is pinned to one version for both apps (`react: 19.3.0` in the catalog), because React Native needs the React it was built against.
 
@@ -137,8 +137,8 @@ Outcomes: `merged`, `current`, `waiting` (the day has no recording of that kind 
 
 ### 5. Alerts (`src/pipeline/alerts.ts`)
 
-- `published` devices are told the moment the poll first writes the day (`dueAtPublish`). So are `at_time` devices whose time came in the 3 hours before publication (`LATE_GRACE_MIN = 180`).
-- `crons/alerts-at-time.ts` runs every 15 minutes (`*/15 * * * *`): reads `today.json` and queues `at_time` devices whose local time falls in the window, at or after publication, within a day of it (`dueInWindow`). DST is handled by the zone's own rules. It also clears old rate-limit rows.
+- `published` devices are told when the poll publishes the day (`dueAtPublish`), retried each poll until `alerts/<date>/hukamnama` records it was queued. So are `at_time` devices whose time came in the 3 hours before publication (`LATE_GRACE_MIN = 180`), or is still to come in the publication's 15-minute window (that window's cron ran before the day was out).
+- `crons/alerts-at-time.ts` runs every 15 minutes (`*/15 * * * *`): reads `today.json` and queues `at_time` devices whose local time falls in the window, at or after publication, within 23 hours of it (`dueInWindow`), so yesterday's day is never sent as today's. DST is handled by the zone's own rules. It also clears old rate-limit rows.
 - Body: the Rahao line, or Raag and Ang when there is none. Katha: "Follow today's Katha verse by verse: <Raag>, Ang <n>."
 - One queue message holds up to 100 device ids (Expo's per-request limit).
 
@@ -155,7 +155,7 @@ Outcomes: `merged`, `current`, `waiting` (the day has no recording of that kind 
 `src/pipeline/archive.ts`, run by `crons/archive.ts` every 10 minutes.
 
 - Any date from 2002-01-01 (`ARCHIVE_START`) to the newest day opens. A page view or `GET /api/days/<date>` builds a past day nobody has opened with `refreshDay` (BaniDB, two HEADs, R2), so its audio plays from SGPC at once.
-- Markers under `pending/` are worked in the order `align`, `merge`, `text`, newest dates first, 20 days a run.
+- Markers under `pending/` are worked in the order `align` (at most 8 a run), `merge`, `text`, newest dates first, 20 days a run. A date that fails is logged and skipped; its marker goes after a day. Asking again keeps a marker's first time.
   - `align`: build the day and start align.yml for recordings without timings, at most 4 days a run. The marker stays until all the day's recordings are timed, or 24 hours pass.
   - `merge`: fold an upload into the past day.
   - `text`: write the day's text and recordings.
@@ -186,7 +186,7 @@ Outcomes: `merged`, `current`, `waiting` (the day has no recording of that kind 
 - Caching (`void.config.ts`): `revalidate` 60 s for `/`, an hour for everything else. `/2026-12-01` is prerendered.
 - `src/days.ts` is the only way pages and `/api/days` get a `Day`: R2, then a past day built on first view, then the fixtures while R2 is empty. It also HEADs SGPC's files (`checkRecordings`), since SGPC sends no CORS headers.
 - Reading settings never touch a cookie (a cookie would bypass Void's cache). The server renders every view and translation; a `<head>` script writes the reader's choices from localStorage onto `<html>` before first paint (`src/lib/settings.ts`).
-- `src/lib/`: `player.ts` (one `<audio>`, Media Session), `recording.ts` (play and light only when Last-Modified matches), `timeline.ts`, `deep-link.ts` (`?t=`, `?line=`, `audio=katha`), `stores.ts` (store URLs, empty until listings are live).
+- `src/lib/`: `player.ts` (one `<audio>`, Media Session), `recording.ts` (play and light only when Last-Modified matches), `timeline.ts` (deep links, `?t=`, `?line=`, `audio=katha`, are `@dh/core`'s), `stores.ts` (store URLs, empty until listings are live).
 - Dev: `pnpm dev` serves https://hukamnama.localhost through portless. Crons are triggered by a printed `curl` to `/__void/scheduled`. In dev, Void gives a framework-mode server no queue producer, so sends are logged; POST them to `/__void/queue` to run the consumer.
 
 ## Mobile app (`apps/mobile`)
@@ -197,7 +197,7 @@ Outcomes: `merged`, `current`, `waiting` (the day has no recording of that kind 
 - Days: `src/utils/days.ts` fetches `/api/days/<date>` and `/api/days/today` from https://hukamnama.app, or `EXPO_PUBLIC_API_ORIGIN`, or in a dev build the Developer setting. Every day fetched is kept in MMKV; until then the fixtures stand in.
 - Audio: `src/audio/` holds the one player (expo-audio driver and the store instance). Lines light only when `timingsMatch`. `scripts/serve-audio.ts` serves saved copies for testing past days.
 - Random calls BaniDB `/v2/random` directly and maps it through `dayFromBaniDb`.
-- Alerts (uncommitted, in progress): `src/hooks/use-alerts.ts` and `src/utils/alerts.ts` add expo-notifications, a Settings → Alerts section (when published, or at a time in 15-minute steps; Katha is ready), registration with `PUT /api/devices` whenever choices, token or time zone change, and a tap handler that opens Today or that day. The system prompt appears only when the person turns alerts on.
+- Alerts: `src/hooks/use-alerts.ts` and `src/utils/alerts.ts` add expo-notifications, a Settings → Alerts section (when published, or at a time in 15-minute steps; Katha is ready), registration with `PUT /api/devices` whenever choices, token or time zone change, and a tap handler that opens Today or that day. The system prompt appears only when the person turns alerts on.
 - Builds: `eas.json` has `development` (dev client, simulator), `preview` (internal) and `production` (store, auto-increment, Android submit to the internal track as a draft). The app needs a dev build: MMKV is native, so Expo Go cannot run it.
 
 ## Share images
@@ -205,7 +205,7 @@ Outcomes: `merged`, `current`, `waiting` (the day has no recording of that kind 
 - Layout: `packages/share-card` builds one self-contained HTML page per format: `status` 1080×1920, `post` 1080×1350, `line` 1080×1080. The Darbar frame (thin amber rule, small rosette corners, lotus divider) is our own SVG. Always light.
 - Rendering: `tools/share-render/render.ts` opens each page in Chromium (Playwright, `chromium-headless-shell`) and writes PNGs. It runs at the end of every align.yml run.
 - Why Chromium: Satori 0.32 (the last version that runs in a Worker) misplaces sihari and fails pairin; Satori 0.64 shapes correctly but its HarfBuzz cannot load in a Worker. Details in `packages/share-card/README.md`.
-- Today: the PNGs stay in the run artifact. They are not uploaded to R2, and neither app shows them yet.
+- align.yml PUTs today's PNGs to `/api/share/<date>/<format>` (R2 `share/<date>/`) and posts the day to Instagram and Facebook through Buffer (`post-social.ts`).
 
 ## Secrets and settings
 
@@ -215,21 +215,15 @@ All server values are optional (`apps/web/env.ts`); without one, its feature log
 | -------------- | --------------------------------------------------- | ------------------------------------------------------- | ----------------------------- |
 | Void           | `ALIGNER_TOKEN`                                     | Accepting align.yml's uploads (503 otherwise)           | Yes                           |
 | Void           | `GITHUB_DISPATCH_TOKEN`, `GITHUB_REPOSITORY`        | Starting align.yml (fine-grained token, Actions: write) | Yes (`mbaljeetsingh/dh-mono`) |
-| Void           | `PUSH_DRY_RUN`                                      | Defaults to on; set `false` in production               | Not yet false                 |
+| Void           | `PUSH_DRY_RUN`                                      | Defaults to on; set `false` in production               | `false`                       |
 | Void           | `EXPO_ACCESS_TOKEN`                                 | Only if Expo's enhanced push security is on             | Not set                       |
 | GitHub Actions | secret `DH_ALIGNER_TOKEN`, variable `DH_WEB_ORIGIN` | align.yml's upload                                      | Yes                           |
 
 ## Deployment
 
 - `void deploy` from `apps/web` to the owner's Cloudflare account. Void infers D1, R2, KV and the queue from the code and records them in `void.lock.json` (committed): Worker `dh-web`, D1 `dh-web-db`, R2 `dh-web-storage`, KV `ISR_CACHE`, queue `dh-web-push`, custom domains `hukamnama.app` and `www.hukamnama.app`, compatibility date 2026-02-24.
-- Known issue: deploy works only with `--skip-migrations`, because Void's D1 migration step removes `.wrangler/deploy/config.json`. To be reported to Void.
+- Every push to `main` deploys from `.github/workflows/deploy.yml`, D1 migrations included (the `--skip-migrations` problem was fixed in Void 1.13.1).
 - Node `^24.22.0 || >=26.12.0` for Void; `.nvmrc` pins 24.22.3.
-- Phone apps: Expo EAS (project `@beejaysoft/hukamnama`). Not yet built for a phone or submitted.
-- Aligner: GitHub Actions in the private repo `mbaljeetsingh/dh-mono`.
+- Phone apps: Expo EAS (project `@beejaysoft/hukamnama`). iOS on TestFlight; not yet submitted to the stores.
+- Aligner: GitHub Actions in the public repo `mbaljeetsingh/dh-mono` (Actions minutes are free).
 - Before every push: `vp run ready` (check and test).
-
-## Where code comments are out of date
-
-- `packages/core/src/day.ts` header: says only the poll cron writes day files, that a day is immutable once over, and that a CLI and MCP server read it. `refreshDay` also writes past days, past days change when timings arrive, and there is no CLI or MCP server.
-- `.github/workflows/align.yml`: the `date` input says "Must be today: SGPC keeps only today's audio". Every day has a dated file; past days are aligned through it daily. The share-image step says "once R2 exists": R2 exists, and the upload is still not written.
-- `tools/share-render/render.ts`: "until R2 exists". Same.

@@ -4,7 +4,7 @@
  *
  * Plain TypeScript, so it's tested with `vp test`.
  */
-import { ARCHIVE_START } from "./days.ts";
+import { ARCHIVE_START } from "@dh/core";
 
 /** The same month and day in each earlier year back to the archive's start, newest first. */
 export function onThisDayDates(date: string): string[] {

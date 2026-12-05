@@ -2,6 +2,9 @@ import {
   type Day,
   type Translation,
   type Verse,
+  isHeading,
+  rahaoVerses,
+  sourceName,
   toGurmukhiDigits,
   wordsWithVisraam,
 } from "@dh/core";
@@ -9,8 +12,7 @@ import { Ellipsis } from "lucide-react";
 import { Fragment, useEffect, useRef } from "react";
 
 import { litVerse, usePlayer } from "@/lib/player";
-import { isHeading, rahaoVerses } from "@/lib/shabad";
-import { sourceName, translatorName } from "@/lib/sources";
+import { translatorName } from "@/lib/sources";
 import { cn } from "@/lib/utils";
 
 /**

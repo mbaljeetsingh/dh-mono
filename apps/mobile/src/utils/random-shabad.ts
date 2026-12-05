@@ -14,7 +14,7 @@ export const RANDOM_URL = "https://api.banidb.com/v2/random";
 
 type Shabad = BaniDbHukamnama["shabads"][number];
 
-/** `isoDate` is today's date in Amritsar (see `amritsarDate`). */
+/** `isoDate` is today's date in Amritsar (`@dh/core`'s `amritsarDate`). */
 export function randomDay(random: Shabad, isoDate: string): Day {
   const [year, month, date] = isoDate.split("-").map(Number) as [number, number, number];
   return dayFromBaniDb({
@@ -30,11 +30,4 @@ export function randomDay(random: Shabad, isoDate: string): Day {
       },
     ],
   });
-}
-
-const IST_OFFSET_MS = (5 * 60 + 30) * 60_000;
-
-/** Today in Amritsar, YYYY-MM-DD: the calendar the Hukamnama keeps. */
-export function amritsarDate(now: Date): string {
-  return new Date(now.getTime() + IST_OFFSET_MS).toISOString().slice(0, 10);
 }

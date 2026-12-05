@@ -1,4 +1,4 @@
-import { type Day, shareContent } from "@dh/core";
+import { type Day, rahaoVerses, shareContent } from "@dh/core";
 import { Play } from "lucide-react";
 
 import { Gurbani } from "@/components/ang-page";
@@ -13,7 +13,6 @@ import {
   SheetHeader,
   SheetTitle,
 } from "@/components/ui/sheet";
-import { rahaoVerses } from "@/lib/shabad";
 import { translatorName } from "@/lib/sources";
 import { explanationsOf, formatTime, readingsOf } from "@/lib/timeline";
 import type { Recording, Recordings } from "@/lib/use-recordings";

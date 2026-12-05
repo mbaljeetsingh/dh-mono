@@ -1,6 +1,4 @@
-import type { Day } from "@dh/core";
-
-import { rahaoVerses } from "@/lib/shabad";
+import { type Day, rahaoVerses } from "@dh/core";
 
 /** Opening lines that aren't Gurbani's text: the Raag/Mahalla heading (ਧਨਾਸਰੀ ਛੰਤ ਮਹਲਾ ੪ ਘਰੁ ੧) and ੴ. */
 const OPENING = /ਮਹਲਾ|ਮਃ|ੴ|ਸਲੋਕੁ|ਸਲੋਕ/;

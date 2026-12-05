@@ -1,9 +1,8 @@
+import { amritsarDate, parseDaySearch } from "@dh/core";
 import { createFileRoute, notFound } from "@tanstack/react-router";
 
 import { DayView } from "@/components/day-view";
 import { getDay } from "@/days";
-import { amritsarDate } from "@/lib/amritsar-date";
-import { parseDaySearch } from "@/lib/deep-link";
 import { dayHead } from "@/lib/head";
 
 export const Route = createFileRoute("/$date")({

@@ -11,6 +11,7 @@
  * so they write only when the Day they build differs from what is stored.
  */
 import {
+  amritsarDate,
   Audio,
   banidbUrlFor,
   Day,
@@ -21,7 +22,6 @@ import {
   type BaniDbHukamnama,
 } from "@dh/core";
 
-import { amritsarDate } from "./lib/amritsar-date.ts";
 import {
   hasTimings,
   KINDS,

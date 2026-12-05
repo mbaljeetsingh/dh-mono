@@ -8,7 +8,15 @@
  * be opened. Until R2 holds anything (a fresh local setup), the two recorded fixture days
  * stand in.
  */
-import { hasWrongShabad, type Day, parseDay, recordingFor } from "@dh/core";
+import {
+  amritsarDate,
+  ARCHIVE_START,
+  hasWrongShabad,
+  isCalendarDate,
+  type Day,
+  parseDay,
+  recordingFor,
+} from "@dh/core";
 import fixture20261201 from "@dh/core/fixtures/day-2026-12-01.json";
 import { createServerFn } from "@tanstack/react-start";
 
@@ -18,9 +26,8 @@ import { createServerFn } from "@tanstack/react-start";
 import day20261202 from "../../../tools/aligner/fixtures/day-2026-12-02.json";
 import katha20261202 from "../../../tools/aligner/fixtures/katha-2026-12-02.json";
 import recitation20261202 from "../../../tools/aligner/fixtures/recitation-2026-12-02.json";
-import { amritsarDate } from "@/lib/amritsar-date";
 import { type DaySummary, summary } from "@/lib/day-summary";
-import { ARCHIVE_START, isCalendarDate, isPastDate } from "@/pipeline/archive";
+import { isPastDate } from "@/pipeline/archive";
 import { r2 } from "@/pipeline/r2";
 import { dayKey, readDay, refreshDay, TODAY_KEY } from "@/poll-hukamnama";
 

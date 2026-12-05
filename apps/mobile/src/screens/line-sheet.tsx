@@ -4,7 +4,7 @@
  * line: play it where it is first read or where the Katha explains it, save it
  * with a note, share it.
  */
-import { firstStartOf, type Day } from "@dh/core";
+import { firstStartOf, sourceName, type Day } from "@dh/core";
 import { Heart, type LucideIcon, Play, Share2 } from "lucide-react-native";
 import { useRef } from "react";
 import { Pressable, ScrollView, Text, TextInput, View } from "react-native";
@@ -16,7 +16,6 @@ import { useSaved } from "@/hooks/use-saved";
 import { share, shareShabad } from "@/hooks/use-share";
 import { useColors } from "@/hooks/use-theme";
 import { lineKey, NOTE_MAX } from "@/utils/saved";
-import { sourceName } from "@/utils/sources";
 import { clock } from "@/utils/timeline";
 
 /** Transliterations carry no source key in the Day: BaniDB makes them all. */

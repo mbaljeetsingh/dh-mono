@@ -5,7 +5,7 @@
  * new recording and queues the alerts a new day or new Katha chapters call for. The logic
  * lives in src/poll-hukamnama.ts and src/pipeline/, where it is tested.
  */
-import { amritsarDate } from "../src/lib/amritsar-date.ts";
+import { amritsarDate } from "@dh/core";
 import { defineScheduled } from "void";
 
 import env from "../env.ts";

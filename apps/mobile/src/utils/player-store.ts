@@ -11,10 +11,10 @@
  * costs one render per line, not ten a second.
  */
 import type { Audio, Day } from "@dh/core";
-import { verseAt } from "@dh/core";
+import { timingsMatch, verseAt } from "@dh/core";
 import { createStore } from "zustand/vanilla";
 
-import { audioTimingsMatch, entryIndexAt } from "./timeline.ts";
+import { entryIndexAt } from "./timeline.ts";
 
 export type TrackKind = "recitation" | "katha";
 
@@ -131,7 +131,7 @@ export function createPlayerStore(deps: PlayerDeps) {
           const { lastModified } = get();
           set({
             track,
-            trusted: lastModified !== undefined && audioTimingsMatch(track.audio, lastModified),
+            trusted: lastModified !== undefined && timingsMatch(track.audio, lastModified),
           });
           get().seek(startAt);
           if (play) get().play();
@@ -155,7 +155,7 @@ export function createPlayerStore(deps: PlayerDeps) {
             // A different track may have been opened while this was in flight.
             const current = get().track;
             if (!current || !sameTrack(current, track)) return;
-            const trusted = audioTimingsMatch(current.audio, lastModified);
+            const trusted = timingsMatch(current.audio, lastModified);
             relight(get().position, { lastModified, trusted });
           },
           () => {

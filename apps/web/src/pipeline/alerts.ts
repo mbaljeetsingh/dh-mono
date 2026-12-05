@@ -9,9 +9,7 @@
  *   `LATE_GRACE_MIN`, say a 4:00 alert in Amritsar on a morning it came out at 4:30), the
  *   device is told at publication instead of waiting almost a day.
  */
-import { type Day, observancesOn } from "@dh/core";
-
-import { rahaoVerses } from "../lib/shabad.ts";
+import { type Day, observancesOn, rahaoVerses } from "@dh/core";
 
 export const WINDOW_MIN = 15;
 /** How long an `at_time` alert that came before publication waits for it. */

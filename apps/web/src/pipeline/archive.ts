@@ -16,15 +16,11 @@
  * never the end of the run. It writes days only through `refreshDay`, and never the day
  * `today.json` is on: that day belongs to the morning poll.
  */
-import type { Day } from "@dh/core";
+import { amritsarDate, ARCHIVE_START, type Day, isCalendarDate } from "@dh/core";
 
-import { amritsarDate } from "../lib/amritsar-date.ts";
 import { type DayStore, type PollDeps, readDay, refreshDay, TODAY_KEY } from "../poll-hukamnama.ts";
 import { type Dispatch, requestAlignments } from "./align-trigger.ts";
 import { hasTimings, KINDS } from "./timings.ts";
-
-/** BaniDB's archive of Hukamnamas begins here. */
-export const ARCHIVE_START = "2002-01-01";
 
 export const REASONS = ["align", "merge", "text"] as const;
 export type Reason = (typeof REASONS)[number];
@@ -65,16 +61,6 @@ export async function markPending(
   const key = pendingKey(reason, date);
   if ((await store.get(key)) !== null) return;
   await store.put(key, now.toISOString());
-}
-
-/**
- * A real calendar date as YYYY-MM-DD. The pattern alone lets 2026-02-30 and 2026-12-00
- * through (and `Date.parse` takes the first), and BaniDB answers 500 for them.
- */
-export function isCalendarDate(date: string): boolean {
-  if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) return false;
-  const t = new Date(`${date}T00:00:00Z`);
-  return !Number.isNaN(t.getTime()) && t.toISOString().startsWith(date);
 }
 
 /** Whether a date can be asked for: inside BaniDB's archive and before today in Amritsar. */

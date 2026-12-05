@@ -1,0 +1,22 @@
+/** BaniDB's archive of Hukamnamas begins here: the first date any surface opens. */
+export const ARCHIVE_START = "2002-01-01";
+
+const IST_OFFSET_MS = 5.5 * 3600_000;
+
+/**
+ * The calendar date in Amritsar (IST, UTC+5:30, no daylight saving) at an instant: the
+ * calendar the Hukamnama keeps, wherever the reader is.
+ */
+export function amritsarDate(at: Date): string {
+  return new Date(at.getTime() + IST_OFFSET_MS).toISOString().slice(0, 10);
+}
+
+/**
+ * A real calendar date as YYYY-MM-DD. The pattern alone lets 2026-02-30 and 2026-12-00
+ * through (and `Date.parse` takes the first), and BaniDB answers 500 for them.
+ */
+export function isCalendarDate(date: string): boolean {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) return false;
+  const t = new Date(`${date}T00:00:00Z`);
+  return !Number.isNaN(t.getTime()) && t.toISOString().startsWith(date);
+}

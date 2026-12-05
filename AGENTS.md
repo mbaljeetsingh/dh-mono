@@ -25,7 +25,7 @@ apps/
                       and `checkRecordings`, the HEAD of SGPC's files (no CORS, so not from the browser)
     src/lib/          the page's rules, each with its test: player.ts (one <audio>, Media Session),
                       settings.ts (localStorage → attributes on <html>), recording.ts (play/light gate),
-                      timeline.ts, deep-link.ts (`?t=`, `?line=`, `audio=katha`)
+                      timeline.ts (deep links, `?t=`, `?line=`, `audio=katha`, are @dh/core's)
     src/poll-hukamnama.ts  the poll's logic and its tests, kept out of crons/ (every file there is a job)
     src/pipeline/     timings merge, aligner trigger, alert timing, Expo sending, device API (tested)
     crons/            scheduled jobs, thin wrappers over src/: the morning poll, the 15-minute alerts,

@@ -1,4 +1,4 @@
-import { shareContent } from "@dh/core";
+import { cueFor, type DaySearch, shareContent } from "@dh/core";
 import { Link, useRouterState } from "@tanstack/react-router";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { useEffect, useState } from "react";
@@ -19,7 +19,6 @@ import { ThemeToggle } from "@/components/theme-toggle";
 import { Button } from "@/components/ui/button";
 
 import type { DayPage } from "@/days";
-import { cueFor, type DaySearch } from "@/lib/deep-link";
 import { getPlayerState, player, usePlayer } from "@/lib/player";
 import { longDate, shortDate } from "@/lib/shabad";
 import { playable, trackFor, useRecordings } from "@/lib/use-recordings";

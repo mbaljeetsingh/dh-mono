@@ -1,8 +1,6 @@
 /** How a shabad's verses are set on the Ang page. */
 import { type Day, isHeading } from "@dh/core";
 
-export { isHeading, rahaoVerses } from "@dh/core";
-
 /** "Wed 2 Dec", "2 Dec", or with the year, "2 Dec 2025". Formatted in UTC as a plain date. */
 export function shortDate(date: string, weekday = false, year = false): string {
   return new Date(`${date}T00:00:00Z`).toLocaleDateString("en-GB", {
