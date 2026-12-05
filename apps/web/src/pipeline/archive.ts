@@ -126,8 +126,11 @@ export async function processPending(deps: ArchiveDeps): Promise<Processed[]> {
       return "gave up waiting for timings";
     }
     if (!deps.dispatch || aligned >= ALIGN_PER_RUN) return "waiting";
+    // Counted before dispatching: if one kind starts and the next throws, the date still
+    // used its share of the budget.
+    aligned++;
     const started = await requestAlignments(result.day, store, deps.dispatch, now);
-    if (started.length) aligned++;
+    if (!started.length) aligned--;
     return started.length ? `aligning ${started.join(", ")}` : "waiting";
   }
 }
