@@ -6,24 +6,34 @@
  * player can try and say what went wrong.
  */
 import { useEffect, useState } from "react";
+import { AppState } from "react-native";
 
 const known = new Map<string, boolean>();
 
 export function useRecordingAvailable(url: string): boolean | undefined {
   const [available, setAvailable] = useState(() => known.get(url));
   useEffect(() => {
-    if (known.has(url)) return setAvailable(known.get(url));
     let live = true;
-    void fetch(url, { method: "HEAD" })
-      .then((res) => res.ok)
-      .catch(() => true)
-      .then((ok) => {
-        // Only a definite answer is remembered; "not there yet" is asked again later.
-        if (ok) known.set(url, true);
-        if (live) setAvailable(ok);
-      });
+    const check = () => {
+      if (known.has(url)) return setAvailable(known.get(url));
+      void fetch(url, { method: "HEAD" })
+        .then((res) => res.ok)
+        .catch(() => true)
+        .then((ok) => {
+          // Only a definite answer is remembered; "not there yet" is asked again later.
+          if (ok) known.set(url, true);
+          if (live) setAvailable(ok);
+        });
+    };
+    check();
+    // The Katha lands hours after the Hukamnama: a "not there yet" is asked again each time
+    // the app comes back to the front, rather than standing until the screen is rebuilt.
+    const sub = AppState.addEventListener("change", (state) => {
+      if (state === "active") check();
+    });
     return () => {
       live = false;
+      sub.remove();
     };
   }, [url]);
   return available;

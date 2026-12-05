@@ -12,7 +12,7 @@ import { useEffect } from "react";
 import { Platform } from "react-native";
 import { useMMKVString } from "react-native-mmkv";
 
-import { apiOrigin, todayDate } from "@/hooks/use-day";
+import { apiOrigin, refreshDay, todayDate } from "@/hooks/use-day";
 import {
   alertRoute,
   parseAlertPrefs,
@@ -154,14 +154,21 @@ export function useAlertsRuntime() {
     const open = (response: Notifications.NotificationResponse | null) => {
       if (!response) return;
       const date = response.notification.request.content.data?.date;
+      refreshDay(date);
       router.navigate(alertRoute(date, todayDate()));
     };
     // An alert tapped while the app was closed launched it: that one comes back here.
     open(Notifications.getLastNotificationResponse());
     const taps = Notifications.addNotificationResponseReceivedListener(open);
+    // An alert that arrives with the app open means the day changed on the server (a new day,
+    // or its Katha): fetch it now, so it's there before anyone taps.
+    const arrivals = Notifications.addNotificationReceivedListener((notification) =>
+      refreshDay(notification.request.content.data?.date),
+    );
     return () => {
       tokens.remove();
       taps.remove();
+      arrivals.remove();
     };
   }, []);
 }

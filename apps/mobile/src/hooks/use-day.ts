@@ -116,6 +116,18 @@ export function askForTimings(date: string): void {
   void fetch(`${apiOrigin()}/api/days/${date}/prepare`, { method: "POST" }).catch(() => {});
 }
 
+/**
+ * Ask the server again for the day an alert is about, outside React. A "Katha is ready" alert
+ * arrives while Today still holds the day from before the Katha (the app may never have left
+ * the front, so the AppState refresh in useToday doesn't fire): without this, tapping it
+ * showed Katha "Not available yet".
+ */
+export function refreshDay(date: unknown): void {
+  const state = daysStore.getState();
+  const past = typeof date === "string" && /^\d{4}-\d{2}-\d{2}$/.test(date) && date < state.today;
+  void state.load(past ? date : "today");
+}
+
 /** The date Today is on, outside React (where an alert's tap is handled). */
 export function todayDate(): string {
   return daysStore.getState().today;
