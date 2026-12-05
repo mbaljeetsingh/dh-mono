@@ -57,10 +57,23 @@ app; check it against the code before a release.
 
 ## Screenshots
 
-Capture from the Simulator / emulator on a real day, light mode throughout:
+Captured from Release builds (no dev menu, no Developer settings) on a real day
+with its timings, status bar set to 9:41 and full:
 
-1. Today, Lines view, a line lit while the recitation plays
-2. Page view
-3. Now Playing with the Katha chapter
-4. Calendar with the Jantri days
-5. Settings → Alerts
+1. Today, Lines view, a line lit (the recitation paused there)
+2. Today, Page view
+3. A line's sheet: its translations, the moment in the audio, share
+4. Calendar on a full month, with the Jantri's important days
+5. Settings: layout and reading choices
+
+All in light mode (Now Playing is always dark, so it isn't in the set).
+
+Apple: iPhone at 1206×2622 (iPhone 17 Pro, native; one of the 6.9"/6.3" sizes
+App Store Connect accepts) and iPad 13" at 2064×2752, needed while
+`supportsTablet` is on. No alpha channel in either: Apple rejects it. Play: at
+least two phone screenshots, 9:16 at 1080×1920 (the emulator is set to that
+size with `adb shell wm size 1080x1920`, so nothing is padded or cropped).
+
+The set is in `store/screenshots/` (`ios-iphone`, `ios-ipad`,
+`android-phone`), numbered in the order above. Play's icon and feature graphic
+are in the same folder (`play-icon.png`, `play-feature-graphic.png`).

@@ -1,0 +1,37 @@
+{
+  "configVersion": 0,
+  "apple": {
+    "copyright": "2026 Baljeet Singh",
+    "categories": ["LIFESTYLE", "BOOKS"],
+    "info": {
+      "en-US": {
+        "title": "Hukamnama App",
+        "subtitle": "Daily from Darbar Sahib",
+        "description": "The daily Hukamnama from Sri Darbar Sahib, Amritsar, read the way it sits on the Ang and heard with its own recitation and Katha.\n\nREAD ALONG\nPlay the morning's recitation and each line lights as it is read. The Katha follows line by line too, so you always know which line is being explained.\n\nAN ALERT THE MOMENT IT'S OUT\nBe told as soon as the Hukamnama is published at Darbar Sahib, or every day at a time you choose. Another alert when the Katha is ready, if you like.\n\nREAD IT YOUR WAY\nLine by line with English and Punjabi translations (Prof. Sahib Singh), or as one page the way it sits on the Ang. Larivaar, visraam colours and text size are yours to set, in light or dark.\n\nANY DAY SINCE 2002\nOpen any date from the calendar, with Sangrand, Gurpurabs and Masya from SGPC's Jantri, and see the same date's Hukamnama in earlier years.\n\nSHARE IT\nSend the Hukamnama, a single line or a link to the moment in the audio.\n\nNO ACCOUNT, NOTHING TRACKED\nNo sign-in, no ads, no analytics. What you save stays on your phone.\n\nHukamnama is an independent app and is not affiliated with the Shiromani Gurdwara Parbandhak Committee. Recordings stream from SGPC's public archive at sgpc.net; Gurbani and translations come from BaniDB.",
+        "keywords": [
+          "hukamnama",
+          "gurbani",
+          "darbar sahib",
+          "golden temple",
+          "sikh",
+          "katha",
+          "sgpc",
+          "amritsar",
+          "mukhwak",
+          "gurmukhi",
+          "vaak"
+        ],
+        "marketingUrl": "https://hukamnama.app",
+        "supportUrl": "https://hukamnama.app",
+        "privacyPolicyUrl": "https://hukamnama.app/privacy/"
+      }
+    },
+    "review": {
+      "firstName": "Baljeet",
+      "lastName": "Singh",
+      "email": "hukamnama@beejaysoft.com",
+      "demoRequired": false,
+      "notes": "Hukamnama shows the daily Hukamnama (the day's reading from the Guru Granth Sahib) published at Sri Darbar Sahib, Amritsar, with its recitation and Katha (explanation) audio.\n\nNo sign-in is needed: the app has no accounts at all. Everything is available on first launch.\n\n- Read-along: on Today, play the Hukamnama recording. Each line lights as it is recited.\n- Background audio: playback continues with the screen locked (UIBackgroundModes audio), which is the point of a listening app.\n- Notifications are optional (Settings > Alerts). They need no account: the app registers only its push token, time zone and the chosen alert time, and turning alerts off deletes them.\n- Photos (add only): sharing a day hands its image to the system share sheet, whose Save Image needs it. The app never reads the photo library.\n- Content: the audio is the Shiromani Gurdwara Parbandhak Committee's own public archive, streamed from sgpc.net; the app hosts none. Gurbani text and translations come from BaniDB. The app is independent and not affiliated with SGPC. There are no purchases and no ads."
+    }
+  }
+}
