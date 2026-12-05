@@ -4,12 +4,12 @@ Everything needed to fill in App Store Connect and Play Console without
 rediscovering it on submission day. Modelled on kp-mono's, minus the demo
 account: Hukamnama has no sign-in.
 
-| File                                       | What it answers                                                      |
-| ------------------------------------------ | -------------------------------------------------------------------- |
-| [listing.md](./listing.md)                 | Name, subtitle, descriptions, keywords, categories, screenshots      |
-| [privacy-answers.md](./privacy-answers.md) | Apple App Privacy + Play Data safety, derived from code              |
-| [review-notes.md](./review-notes.md)       | App Review / Play "App access" notes and the one-time declarations   |
-| `../store.config.json`                     | The App Store listing as EAS Metadata (pushed, not typed; see below) |
+| File                                         | What it answers                                                      |
+| -------------------------------------------- | -------------------------------------------------------------------- |
+| [listing.md](./listing.md)                   | Name, subtitle, descriptions, keywords, categories, screenshots      |
+| [privacy-answers.md](./privacy-answers.md)   | Apple App Privacy + Play Data safety, derived from code              |
+| [review-notes.md](./review-notes.md)         | App Review / Play "App access" notes and the one-time declarations   |
+| `../store.config.json`, `../store.config.js` | The App Store listing as EAS Metadata (pushed, not typed; see below) |
 
 ## Public URLs
 
@@ -87,8 +87,12 @@ in `listing.md` together, then push it from `apps/mobile`:
 DH_REVIEW_PHONE="+91 …" pnpm dlx eas-cli metadata:push
 ```
 
-`store.config.js` adds the App Store version (read from `app.json`) and the
-review contact's phone (Apple requires one; the repo is public). Screenshots,
+`store.config.js` is what EAS reads (`metadataPath` in `eas.json`): it adds the
+App Store version (`app.json`'s, or `DH_STORE_VERSION` when App Store Connect is
+already on the next one) and the review contact's phone (Apple requires one; the
+repo is public, so it comes from the environment and only a push needs it).
+**Never run `metadata:pull`**: it writes into `store.config.json`, phone
+included, and that file is committed. Screenshots,
 App Privacy and the age rating are not covered by EAS Metadata: set them in
 App Store Connect. kp-mono found eas-cli can't send Apple's 2026 age-rating
 questions, so the rating is left out of the JSON. For a later version, add
