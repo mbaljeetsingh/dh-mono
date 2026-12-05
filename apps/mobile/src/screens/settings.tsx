@@ -18,7 +18,7 @@ import { VerseWords } from "@/components/gurbani";
 import { Segmented } from "@/components/segmented";
 import { PROBLEM, Row, Section, SizeButton, TOGGLES, WHEN } from "@/components/settings-rows";
 import { Switch } from "@/components/ui/switch";
-import { enableAlerts, syncNow, useAlertPrefs } from "@/hooks/use-alerts";
+import { enableAlerts, syncNow, useAlertPrefs, useNotificationsBlocked } from "@/hooks/use-alerts";
 import { DEV_API_ORIGIN_KEY, useToday } from "@/hooks/use-day";
 import { useReadingSettings } from "@/hooks/use-reading-settings";
 import { PAGE_MODES, usePageMode } from "@/hooks/use-page-mode";
@@ -187,6 +187,12 @@ let latestTap = 0;
 function AlertsSection() {
   const [prefs, update] = useAlertPrefs();
   const [problem, setProblem] = useState<string | null>(null);
+  const blocked = useNotificationsBlocked();
+  const note =
+    problem ??
+    (prefs.enabled && blocked
+      ? "Notifications are off for Hukamnama in the phone's Settings, so no alert will show. Tap to open Settings."
+      : null);
 
   // The switch moves when tapped; the choice is saved once the phone can receive alerts. Only
   // the latest tap counts.
@@ -263,13 +269,13 @@ function AlertsSection() {
           />
         </>
       ) : null}
-      {problem ? (
+      {note ? (
         <Pressable
           onPress={() => void Linking.openSettings()}
           className="px-4 py-3"
           accessibilityRole="button"
         >
-          <Text className="text-sm text-destructive">{problem}</Text>
+          <Text className="text-sm text-destructive">{note}</Text>
         </Pressable>
       ) : null}
     </Section>
