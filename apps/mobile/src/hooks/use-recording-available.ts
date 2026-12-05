@@ -9,21 +9,38 @@ import { useEffect, useState } from "react";
 import { AppState } from "react-native";
 
 const known = new Map<string, boolean>();
+/** One request per URL at a time, however many buttons ask (Today and an open day both may). */
+const asking = new Map<string, Promise<boolean>>();
+
+function ask(url: string): Promise<boolean> {
+  let pending = asking.get(url);
+  if (!pending) {
+    pending = fetch(url, { method: "HEAD" })
+      .then((res) => res.ok)
+      .catch(() => true)
+      .then((ok) => {
+        // Only a definite answer is remembered; "not there yet" is asked again later.
+        if (ok) known.set(url, true);
+        return ok;
+      })
+      .finally(() => asking.delete(url));
+    asking.set(url, pending);
+  }
+  return pending;
+}
 
 export function useRecordingAvailable(url: string): boolean | undefined {
-  const [available, setAvailable] = useState(() => known.get(url));
+  // Kept with the URL it answers, so another URL's answer never stands for this one.
+  const [answer, setAnswer] = useState<{ url: string; ok: boolean }>();
   useEffect(() => {
     let live = true;
+    let latest = 0;
     const check = () => {
-      if (known.has(url)) return setAvailable(known.get(url));
-      void fetch(url, { method: "HEAD" })
-        .then((res) => res.ok)
-        .catch(() => true)
-        .then((ok) => {
-          // Only a definite answer is remembered; "not there yet" is asked again later.
-          if (ok) known.set(url, true);
-          if (live) setAvailable(ok);
-        });
+      if (known.has(url)) return;
+      const mine = ++latest;
+      void ask(url).then((ok) => {
+        if (live && mine === latest) setAnswer({ url, ok });
+      });
     };
     check();
     // The Katha lands hours after the Hukamnama: a "not there yet" is asked again each time
@@ -36,5 +53,5 @@ export function useRecordingAvailable(url: string): boolean | undefined {
       sub.remove();
     };
   }, [url]);
-  return available;
+  return known.get(url) ?? (answer?.url === url ? answer.ok : undefined);
 }

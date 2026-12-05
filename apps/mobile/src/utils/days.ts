@@ -40,8 +40,13 @@ export interface DaysState {
   /** The date Today shows: the newest day the server has given us. */
   today: string;
   status: Record<string, DayStatus>;
-  /** Fetch a date, or "today". Keeps what's held if the network fails. */
-  load(ref: string): Promise<void>;
+  /**
+   * Fetch a date, or "today". Keeps what's held if the network fails. `fresh` (an alert
+   * said the day changed on the server) skips the phone's HTTP cache, and if a fetch of the
+   * day is already on its way, asks once more after it: that one may have left before the
+   * change.
+   */
+  load(ref: string, options?: { fresh?: boolean }): Promise<void>;
   /**
    * A past day for a list ("On this day"): what's held, in memory or on the phone, as it
    * is, else fetched. A list needs no timings, so a held day isn't asked for again.
@@ -51,6 +56,8 @@ export interface DaysState {
 
 const dayKey = (date: string) => `dh:day:${date}`;
 const TODAY_KEY = "dh:today";
+/** A stalled request would leave the day "loading", and every later load of it would wait on it. */
+const WAIT_MS = 15_000;
 
 export function createDays(deps: {
   fetch: typeof fetch;
@@ -74,22 +81,34 @@ export function createDays(deps: {
     .sort()
     .at(-1)!;
   const todayDay = cachedToday ? cachedDay(cachedToday) : undefined;
+  const askAgain = new Set<string>();
 
   return createStore<DaysState>()((set, get) => ({
     days: { ...fixtures, ...(todayDay ? { [todayDay.date]: todayDay } : {}) },
     today: todayDay?.date ?? newestFixture,
     status: {},
-    async load(ref) {
+    async load(ref, options) {
       const origin = deps.origin();
       // A past day already on the phone; today is always asked again (timings arrive).
       if (ref !== "today" && !get().days[ref]) {
         const held = cachedDay(ref);
         if (held) set((s) => ({ days: { ...s.days, [ref]: held } }));
       }
-      if (!origin || get().status[ref] === "loading") return;
+      if (!origin) return;
+      if (get().status[ref] === "loading") {
+        if (options?.fresh) askAgain.add(ref);
+        return;
+      }
       set((s) => ({ status: { ...s.status, [ref]: "loading" } }));
+      const abort = new AbortController();
+      const timer = setTimeout(() => abort.abort(), WAIT_MS);
       try {
-        const res = await deps.fetch(`${origin}/api/days/${ref}`);
+        const url = `${origin}/api/days/${ref}`;
+        // /api/days/today is sent with max-age=60, so the phone may answer from its own cache.
+        const res = await deps.fetch(
+          url,
+          options?.fresh ? { cache: "no-store", signal: abort.signal } : { signal: abort.signal },
+        );
         if (res.status === 404) {
           set((s) => ({ status: { ...s.status, [ref]: "missing" } }));
           return;
@@ -108,6 +127,9 @@ export function createDays(deps: {
         });
       } catch {
         set((s) => ({ status: { ...s.status, [ref]: "error" } }));
+      } finally {
+        clearTimeout(timer);
+        if (askAgain.delete(ref)) await get().load(ref, { fresh: true });
       }
     },
     async ensure(date) {

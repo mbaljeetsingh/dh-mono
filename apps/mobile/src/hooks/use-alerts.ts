@@ -154,8 +154,11 @@ export function useAlertsRuntime() {
     const open = (response: Notifications.NotificationResponse | null) => {
       if (!response) return;
       const date = response.notification.request.content.data?.date;
+      // The tap opens the day it's about with what the server has now; nothing playing is touched.
       refreshDay(date);
       router.navigate(alertRoute(date, todayDate()));
+      // Otherwise the phone hands back the same tap at every later launch, reopening an old day.
+      Notifications.clearLastNotificationResponse();
     };
     // An alert tapped while the app was closed launched it: that one comes back here.
     open(Notifications.getLastNotificationResponse());

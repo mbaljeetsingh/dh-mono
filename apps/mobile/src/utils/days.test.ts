@@ -71,3 +71,28 @@ it("ensure takes a day held on the phone as it is, and fetches only one it hasn'
   expect(asked).toEqual(["https://x.test/api/days/2024-12-01"]);
   expect(store.getState().days["2024-12-01"]).toBeDefined();
 });
+
+it("a fresh load skips the HTTP cache, and asks again after a load already on its way", async () => {
+  const asked: { url: string; cache?: RequestCache }[] = [];
+  let release!: () => void;
+  const first = new Promise<void>((r) => (release = r));
+  let katha = false;
+  const fake = (async (url: string, init?: RequestInit) => {
+    asked.push({ url, cache: init?.cache });
+    if (asked.length === 1) await first;
+    return Response.json({
+      ...dec01,
+      date: "2026-12-03",
+      audio: katha ? dec01.audio : { recitation: dec01.audio.recitation },
+    });
+  }) as typeof fetch;
+  const store = createDays({ fetch: fake, origin: () => "https://x.test", cache: memoryCache() });
+  const before = store.getState().load("today");
+  // The Katha lands on the server while the first request is out; its alert arrives.
+  katha = true;
+  const alert = store.getState().load("today", { fresh: true });
+  release();
+  await Promise.all([before, alert]);
+  expect(asked.map((a) => a.cache)).toEqual([undefined, "no-store"]);
+  expect(store.getState().days["2026-12-03"]?.audio.katha).toBeDefined();
+});
