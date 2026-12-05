@@ -17,6 +17,7 @@ import { useEffect } from "react";
 import { useColorScheme } from "react-native";
 import { GestureHandlerRootView } from "react-native-gesture-handler";
 
+import { SplashHandoff } from "@/components/splash-handoff";
 import { useAlertsRuntime } from "@/hooks/use-alerts";
 import { useColors } from "@/hooks/use-theme";
 
@@ -116,6 +117,8 @@ export default function RootLayout() {
             }}
           />
         </Stack>
+        {/* Over everything, for its moment: the native splash, carried on. */}
+        <SplashHandoff />
       </ThemeProvider>
     </GestureHandlerRootView>
   );
