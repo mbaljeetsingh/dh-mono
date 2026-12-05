@@ -13,7 +13,9 @@ export const Route = createFileRoute("/")({
     if (!page) throw notFound();
     return page;
   },
-  head: ({ loaderData }) => dayHead(loaderData?.day, `/${loaderData?.day.date ?? ""}`),
+  // Its own address: the home page is a page of its own for search, not today's date page
+  // (which changes daily). Each date page is canonical for itself.
+  head: ({ loaderData }) => dayHead(loaderData?.day, "/"),
   component: TodayPage,
 });
 

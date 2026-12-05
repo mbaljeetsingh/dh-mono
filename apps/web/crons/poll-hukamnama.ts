@@ -20,9 +20,12 @@ import { markAlerted, pollHukamnama } from "../src/poll-hukamnama.ts";
  * Every two minutes from 22:00 to 01:58 UTC (3:30 to 7:28 AM in Amritsar), when the
  * Hukamnama is taken and SGPC uploads the recitation; then every five minutes to 07:55 UTC
  * (1:25 PM), because the Katha recording comes hours later (03:47 UTC on 2 Dec 2026) and
- * the aligner's timings for each recording arrive some minutes after it.
+ * the aligner's timings for each recording arrive some minutes after it. Then every 15
+ * minutes to 12:45 UTC (6:15 PM), so timings that come late (a slow aligner run, its hourly
+ * retry, a late Katha) still reach the day that afternoon, with their "Katha is ready" alert,
+ * rather than the next morning.
  */
-export const cron = ["*/2 22,23,0,1 * * *", "*/5 2-7 * * *"];
+export const cron = ["*/2 22,23,0,1 * * *", "*/5 2-7 * * *", "*/15 8-12 * * *"];
 
 export default defineScheduled(async () => {
   const now = new Date();

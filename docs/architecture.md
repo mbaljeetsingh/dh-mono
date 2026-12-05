@@ -112,7 +112,7 @@ sequenceDiagram
 
 ### 1. Poll (`crons/poll-hukamnama.ts`, logic in `src/poll-hukamnama.ts`)
 
-- Schedule: `*/2 22,23,0,1 * * *` and `*/5 2-7 * * *` (UTC). That is every 2 minutes from 3:30 to 7:28 AM in Amritsar, then every 5 minutes to 1:25 PM, because the Katha lands hours after the recitation (03:47 UTC on 2 Dec 2026). About 192 runs a day.
+- Schedule: `*/2 22,23,0,1 * * *`, `*/5 2-7 * * *` and `*/15 8-12 * * *` (UTC). That is every 2 minutes from 3:30 to 7:28 AM in Amritsar, then every 5 minutes to 1:25 PM, because the Katha lands hours after the recitation (03:47 UTC on 2 Dec 2026), then every 15 minutes to 6:15 PM as a safety net for timings that come late. About 212 runs a day.
 - Each run: one BaniDB request, two HEADs to SGPC, reads any uploaded timings, builds the `Day`, and writes `days/<date>.json` and `today.json` only when something changed. An unreachable recording never stops the text being published.
 - `publishedAt` is set the first time the day is seen on its own Amritsar date, and kept after that.
 - `firstPublished` (no stored day before this run) queues "Today's Hukamnama is here". `kathaReady` (Katha chapters arrived this run, on the day's own date) queues "Katha is ready".
