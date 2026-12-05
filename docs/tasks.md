@@ -1,6 +1,6 @@
 # Hukamnama: tasks
 
-As of 3 Dec 2026. `[x]` done, `[ ]` next; in-progress items are marked **In progress**. Items marked _(found in code)_ were not on the owner's list but the code shows them.
+As of 5 Dec 2026. `[x]` done, `[ ]` next; in-progress items are marked **In progress**. Items marked _(found in code)_ were not on the owner's list but the code shows them.
 
 ## Launch
 
@@ -8,12 +8,14 @@ As of 3 Dec 2026. `[x]` done, `[ ]` next; in-progress items are marked **In prog
 - [x] D1, R2, the push queue and 3 crons (poll, archive, alerts-at-time) created by Void.
 - [x] Secrets `ALIGNER_TOKEN`, `GITHUB_DISPATCH_TOKEN`, `GITHUB_REPOSITORY` set in Void.
 - [x] GitHub repo `mbaljeetsingh/dh-mono` (public) with secret `DH_ALIGNER_TOKEN` and variable `DH_WEB_ORIGIN`.
-- [ ] Watch the first real morning poll (22:00 UTC). Done when: today's day is written with `publishedAt`, align.yml runs for both kinds, and both timings are merged.
-- [ ] Turn `PUSH_DRY_RUN` to `false`. Why: until then every alert is only logged. Do it after one morning's dry-run alert looks right in the logs.
-- [ ] Report the Void bug: deploy works only with `--skip-migrations`, because the D1 migration step removes `.wrangler/deploy/config.json`. Done when: an issue is filed and D1 migrations have a known way to run.
-- [ ] Decide the Workers plan: Free or Paid ($5/month). Why: check whether SSR fits the free plan's CPU limit.
+- [ ] **Nearly done:** watch the first real morning poll. 5 Dec: the day was written at 02:30 UTC with `publishedAt`, push alerts reach phones, and the recitation's timings were merged. Done when: that morning's Katha timings are merged too (its recording lands around 03:45 UTC).
+- [x] `PUSH_DRY_RUN` is `false` in production; alerts reach real phones (#2).
+- [x] Void bug reported (voidzero-dev/void#1024) and fixed in 1.13.1: `void deploy` runs D1 migrations again, no `--skip-migrations`.
+- [x] Workers plan decided (#17): Paid until about 4 Jan 2027, then Free with page caching and AI crawlers blocked.
+- [ ] Check Workers Free holds (#35): `exceededResources` near zero about 7 Dec, and again in the first week on Free (5–11 Jan 2027).
+- [ ] Scale push alerts (#53): fan the alert crons out over queue jobs. Not yet: act at a third of the CPU limit, ~10k devices or ~50k requests a day, or before launch if Paid lapses.
 - [x] GitHub Actions cost: settled, the repo is public, so Actions minutes are free.
-- [ ] Deploy on every push to main (#27). Parked: deploying by hand for now.
+- [x] Deploy on every push to main (#27): `.github/workflows/deploy.yml`, D1 migrations included.
 
 ## Web
 
@@ -33,7 +35,7 @@ As of 3 Dec 2026. `[x]` done, `[ ]` next; in-progress items are marked **In prog
 - [x] App icons (iPhone, Android adaptive and themed), splash, favicon.
 - [x] Lines/Page moved into Settings (Layout), as on the web.
 - [x] Hermes `toSorted` crash fixed (`sort()` instead).
-- [ ] **Built (7729646), testing:** push alert sign-up: expo-notifications, Settings → Alerts (when published, or at my time in 15-minute steps; Katha is ready), registers with `PUT /api/devices`, tapping an alert opens Today or that day. Done when: a real phone receives a push.
+- [x] Push alert sign-up (#4): Settings → Alerts (when published, or at my time in 15-minute steps; Katha is ready), registers with `PUT /api/devices`, tapping an alert opens Today or that day. A TestFlight iPhone receives them.
 - [x] Ask the server to align a past day when opened (`POST /api/days/<date>/prepare`) and re-check for timings. Why: parity with web; today past days only light if someone else opened them.
 - [x] On this day (#9) and Reset in Settings (#10), as on the web.
 - [x] Open hukamnama.app links at the same place (#11). `assetlinks.json` has the EAS keystore's SHA-256; add the Play App Signing key's once the app is on Play.
@@ -51,16 +53,17 @@ As of 3 Dec 2026. `[x]` done, `[ ]` next; in-progress items are marked **In prog
 - [x] Alerts-at-time cron and push queue (Expo, receipts, dead-token removal).
 - [x] Devices API with validation and rate limits.
 - [x] Fixed "Illegal invocation": call `fetch` bare in the GitHub dispatch and Expo send (`deps.fetch()` throws on Workers).
-- [ ] Upload share PNGs to R2 at `share/<date>/{status,post,line}.png` _(found in code)_. Why: `AGENTS.md` says they belong there; align.yml keeps them only as a run artifact. Done when: today's three PNGs are in R2 each morning.
+- [x] Share PNGs uploaded to R2 each morning through `PUT /api/share/<date>/<format>` (#26).
 - [x] Sangrand and Gurpurab alerts. The morning alert's title names the day, from the Jantri in `@dh/core`.
 - [ ] Delete `packages/core/src/banidb-fixes.json` and the code that reads it once BaniDB fixes its dates (#40). Why: BaniDB has the wrong Hukamnama, or none, on 216 days we know of, nearly all 25 Jan–30 Jul 2019, where each date has the previous day's (24 and 25 Jan both have 2325), plus most of 1–23 Jan 2019 missing and 10 days in 2004–06 that answer 500; the file holds the right shabads from SGPC's own text and recordings. Reported on BaniDB's Slack on 4 Dec 2026; Uttamdeep Kaur is looking into it. Not a timezone shift: one shabad sits on two days, some days in the middle are right, and the API looks up a date with no time. Still open: 2005-06-25, 2005-08-30, 2017-07-13 (shabad uncertain), and years other than 2019 were only sampled. Done when: BaniDB's API matches the file on every date in it.
-- [ ] Post the Hukamnama to Instagram and Facebook each morning through Buffer (#31). Waiting on the owner: accounts, Buffer, and the `BUFFER_API_KEY` secret; full steps in the issue. Facebook and Instagram first; WhatsApp maybe later.
+- [x] Post the Hukamnama to Instagram and Facebook each morning through Buffer (#31): `post-social.ts` in align.yml, `BUFFER_API_KEY` set. WhatsApp maybe later.
+- [ ] Get the Hukamnama earlier, from SGPC's page (#37): about 6 AM IST instead of 8. Worth doing before the apps launch, so the alert comes when the Hukamnama is out.
 
 ## Store and brand
 
 - [x] The mark: ਹ across an open book; site icon and app icons.
-- [ ] APNs and FCM credentials through EAS. Done when: a production-signed build receives a push.
-- [ ] EAS preview build on a phone (APK built; install it).
+- [x] APNs and FCM credentials in EAS (#3): a TestFlight build receives pushes.
+- [ ] Builds on real phones (#5): iPhone build 6 is on TestFlight. Left: background audio and lock screen controls on the iPhone, and install the Android APK.
 - [x] App Store Connect and Play Console records (Play: "Hukamnama App"; iOS build 3 sent to TestFlight).
 - [x] Privacy policy at https://hukamnama.app/privacy/; store form answers in `apps/mobile/store/privacy-answers.md`.
 - [ ] Store listings (text, screenshots), then submit.
