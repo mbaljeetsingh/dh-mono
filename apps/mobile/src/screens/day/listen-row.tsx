@@ -8,42 +8,29 @@
 import type { Day } from "@dh/core";
 import { Heart, Share2 } from "lucide-react-native";
 import { useEffect } from "react";
-import { useMMKVBoolean } from "react-native-mmkv";
 import { Pressable, Text, View } from "react-native";
 
 import { usePlayer } from "@/audio/player";
 import { ListenButton } from "@/components/listen-button";
-import { DOWNLOAD_TIP_KEY } from "@/hooks/use-downloads";
+import { savedByDownload } from "@/hooks/use-downloads";
 import { useSaved } from "@/hooks/use-saved";
 import { shareDay, shareShabad } from "@/hooks/use-share";
 import { askForTimings } from "@/hooks/use-day";
 import { useColors } from "@/hooks/use-theme";
-import { mmkv } from "@/utils/storage";
-
-/** Days the download tip was shown on this session, so it stays put once marked seen. */
-const tipDays = new Set<string>();
 
 export function ListenRow({ day }: { day: Day }) {
   const saved = useSaved().isDaySaved(day);
-  const [tipSeen] = useMMKVBoolean(DOWNLOAD_TIP_KEY, mmkv);
-  // Shown once, the first time a day is saved with a recording to download: marked seen at
-  // once, and kept on screen for that day while the app is open.
-  const downloadable = !!(day.audio.recitation || day.audio.katha);
-  const tip = saved && downloadable && (!tipSeen || tipDays.has(day.date));
-  useEffect(() => {
-    if (!saved || !downloadable || tipSeen) return;
-    tipDays.add(day.date);
-    mmkv.set(DOWNLOAD_TIP_KEY, true);
-  }, [saved, downloadable, tipSeen, day.date]);
+  // ↓ saved the day as well: said once, so the filled heart isn't a surprise.
+  const note = saved && savedByDownload.has(day.date);
   return (
     <View className="gap-2">
       <View className="flex-row gap-2">
-        <ListenButton day={day} kind="recitation" saved={saved} />
-        <ListenButton day={day} kind="katha" saved={saved} />
+        <ListenButton day={day} kind="recitation" />
+        <ListenButton day={day} kind="katha" />
       </View>
-      {tip ? (
+      {note ? (
         <Text className="text-xs text-subtle-foreground">
-          Saved. Tap ↓ on a recording to keep it on this phone.
+          Saved, so it stays on this phone. Un-saving the day removes its downloads.
         </Text>
       ) : null}
       <TimingsNote day={day} />

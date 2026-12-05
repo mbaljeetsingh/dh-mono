@@ -148,8 +148,8 @@ function SavedRecordings({ date }: { date: string }) {
   if (!day) return null;
   return (
     <View className="flex-row gap-2">
-      <ListenButton day={day} kind="recitation" saved compact />
-      <ListenButton day={day} kind="katha" saved compact />
+      <ListenButton day={day} kind="recitation" compact />
+      <ListenButton day={day} kind="katha" compact />
     </View>
   );
 }

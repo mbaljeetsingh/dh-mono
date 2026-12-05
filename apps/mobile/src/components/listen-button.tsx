@@ -2,8 +2,8 @@
  * Play a day's recitation or Katha: the round button above the Ang page, and smaller on a
  * Saved card. The buttons look as they do on the website (apps/web/src/components/listen.tsx).
  *
- * On a saved day the button also carries its download (DownloadControl): ↓ to keep that
- * recording on the phone, ✓ once it's here.
+ * Every recording SGPC has also carries its download (DownloadControl): ↓ to keep it on the
+ * phone (saving the day, if it isn't yet), ✓ once it's here, to remove it.
  */
 import { recordingFor, type Day } from "@dh/core";
 import { Pause, Play } from "lucide-react-native";
@@ -20,13 +20,10 @@ import type { TrackKind } from "@/utils/player-store";
 export function ListenButton({
   day,
   kind,
-  saved,
   compact = false,
 }: {
   day: Day;
   kind: TrackKind;
-  /** The day is saved, so its recording may be downloaded. */
-  saved: boolean;
   /** Smaller, for a Saved card. */
   compact?: boolean;
 }) {
@@ -47,8 +44,7 @@ export function ListenButton({
   const missing = !day.audio[kind] && available === false && !active;
   const view = useDownloadView(day, kind);
   // ↓ only for a recording SGPC is known to have; one already on its way or here, always.
-  const offer =
-    saved && !missing && (!!day.audio[kind] || available === true || view.state !== "none");
+  const offer = !missing && (!!day.audio[kind] || available === true || view.state !== "none");
   const note = offer ? downloadNote(view) : null;
 
   const onPress = () => {

@@ -11,10 +11,14 @@ import { downloadsStore, isLocal } from "@/audio/downloads";
 import { playerStore } from "@/audio/player";
 import { dayUsage, formatBytes, viewOf, type DownloadView } from "@/utils/downloads";
 import type { TrackKind } from "@/utils/player-store";
+import { dayKey, isSaved, parseSaved, SAVED_KEY, toggleDay } from "@/utils/saved";
 import { mmkv } from "@/utils/storage";
 
-/** Set once someone has downloaded anything: the "Tap ↓" tip is for the first time only. */
-export const DOWNLOAD_TIP_KEY = "dh:download-tip-seen";
+/**
+ * Days saved by tapping ↓ in this session: the page says so once ("Saved, so it stays on
+ * this phone"), since the heart filled without being tapped.
+ */
+export const savedByDownload = new Set<string>();
 
 export const KIND_LABEL: Record<TrackKind, string> = { recitation: "Hukamnama", katha: "Katha" };
 
@@ -28,8 +32,16 @@ export function useDownloadView(day: Day, kind: TrackKind): DownloadView {
 }
 
 export const downloads = {
+  /**
+   * ↓ tapped. Recordings are kept only for saved days (un-saving deletes them), so a day not
+   * yet saved is saved first: the heart fills and the day joins Saved.
+   */
   start(day: Day, kind: TrackKind) {
-    mmkv.set(DOWNLOAD_TIP_KEY, true);
+    const items = parseSaved(mmkv.getString(SAVED_KEY));
+    if (!isSaved(items, dayKey(day))) {
+      mmkv.set(SAVED_KEY, JSON.stringify(toggleDay(items, day, new Date())));
+      savedByDownload.add(day.date);
+    }
     const audio = recordingFor(day, kind);
     void downloadsStore.getState().download(day.date, kind, audio.url, audio.lastModified);
   },
