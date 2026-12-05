@@ -13,7 +13,7 @@ import { useEffect, useState } from "react";
 import { Keyboard, Platform, Pressable, Text, View } from "react-native";
 
 import { player, trackFor, usePlayer } from "@/audio/player";
-import { useToday } from "@/hooks/use-day";
+import { useHeldDay, useToday, useTurnedDate } from "@/hooks/use-day";
 import { useColors } from "@/hooks/use-theme";
 import { longDate, shortDate } from "@/utils/format-date";
 
@@ -25,6 +25,12 @@ export function MiniPlayer({ floating = false }: { floating?: boolean }) {
   const colors = useColors();
   const router = useRouter();
   const today = useToday();
+  // With nothing playing it offers the day on screen: Today's, or the one swiped to there
+  // (and nothing else while that one loads, so play never starts a day not on screen).
+  const turnedDate = useTurnedDate();
+  const turned = useHeldDay(turnedDate ?? undefined);
+  const offered = turnedDate ? turned : today;
+  const offer = offered ? trackFor(offered, "recitation") : null;
   const track = usePlayer((s) => s.track);
   const playing = usePlayer((s) => s.playing);
   const verse = usePlayer((s) => s.verse);
@@ -34,8 +40,7 @@ export function MiniPlayer({ floating = false }: { floating?: boolean }) {
 
   const onPlay = () => {
     if (track) return player.toggle();
-    const today_ = trackFor(today, "recitation");
-    if (today_) player.open(today_);
+    if (offer) player.open(offer);
   };
 
   return (
@@ -56,7 +61,12 @@ export function MiniPlayer({ floating = false }: { floating?: boolean }) {
                 : "text-sm font-semibold text-foreground"
             }
           >
-            {line ?? (track ? `${what} · ${shortDate(track.day.date)}` : "Today's Hukamnama")}
+            {line ??
+              (track
+                ? `${what} · ${shortDate(track.day.date)}`
+                : turned
+                  ? `Hukamnama · ${shortDate(turned.date)}`
+                  : "Today's Hukamnama")}
           </Text>
           <Text numberOfLines={1} className="text-xs text-muted-foreground">
             {/* Which day's recording: it keeps playing while other days are opened. */}
@@ -77,6 +87,7 @@ export function MiniPlayer({ floating = false }: { floating?: boolean }) {
           accessibilityRole="button"
           accessibilityLabel={playing ? "Pause" : "Play"}
           onPress={onPlay}
+          disabled={!track && !offer}
           hitSlop={6}
           className="size-10 items-center justify-center rounded-full active:bg-muted"
         >

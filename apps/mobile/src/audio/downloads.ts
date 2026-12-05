@@ -127,6 +127,8 @@ export const downloadsStore = createDownloads({
 
 // The first-time "Tap ↓" tip is gone (↓ shows on every day now): drop its flag.
 mmkv.remove("dh:download-tip-seen");
+// Now Playing's Line/Shabad choice, gone with the Shabad view.
+mmkv.remove("dh:now-playing-mode");
 
 AppState.addEventListener("change", (state) => {
   if (state === "background") void downloadsStore.getState().suspend();

@@ -92,7 +92,7 @@ Lines light only when the file at the audio URL is the one the timings were made
 
 The app gets its days from https://hukamnama.app, or `EXPO_PUBLIC_API_ORIGIN` if set (a staging build), or in a dev build from Settings → Developer → Day server (for example the local `pnpm dev`). Until a day is fetched it has the fixtures. Every day it fetches is kept in MMKV.
 
-Offline: any day's recordings can be downloaded, each on its own (the ↓ at the end of its button, on the day's page and its Saved card); downloading saves the day, since recordings are kept only for saved days. They go to the app's cache folder (not backed up; the phone may clear it, and the app then shows ↓ again), and play from there with the Last-Modified SGPC gave at download, so lines light offline. Un-saving a day asks, then deletes them. A download pauses when the app goes to the background and carries on when it's back; one cut off without a pause starts again on ↻.
+Offline: any day's recordings can be downloaded, each on its own (the ↓ at the end of its button, on the day's page and its Saved card); downloading saves the day, since recordings are kept only for saved days. They go to the app's cache folder (not backed up; the phone may clear it, and the app then shows ↓ again), and play from there with the Last-Modified SGPC gave at download, so lines light offline. Un-saving a day asks, then deletes them. A download pauses when the app goes to the background and carries on when it's back; one cut off without a pause starts again on ↻. Tapping ↻ asks: resume, or delete what came.
 
 ## The pipeline
 

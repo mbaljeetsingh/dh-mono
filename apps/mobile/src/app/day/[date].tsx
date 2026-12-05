@@ -1,15 +1,18 @@
 /**
  * Any day, opened from the Calendar, Saved or a hukamnama.app/YYYY-MM-DD link (with its
- * `?line=` and `?t=`): fetched on first open, then kept on the phone.
+ * `?line=` and `?t=`): fetched on first open, then kept on the phone. A sideways swipe
+ * turns to the day before or after, as on Today.
  */
-import { Stack, useLocalSearchParams } from "expo-router";
-import { ScrollView, Text, View } from "react-native";
+import { ARCHIVE_START, shiftDate } from "@dh/core";
+import { Stack, useLocalSearchParams, useRouter } from "expo-router";
+import { Animated, ScrollView, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { usePlayer } from "@/audio/player";
 import { AngSkeleton } from "@/components/ang-skeleton";
 import { FloatingMiniPlayer } from "@/components/mini-player";
-import { useDayLookup } from "@/hooks/use-day";
+import { useDayLookup, useTodayDate } from "@/hooks/use-day";
+import { useDaySwipe } from "@/hooks/use-day-swipe";
 import { usePageMode } from "@/hooks/use-page-mode";
 import { DayView } from "@/screens/day/day-view";
 import { searchFromParams } from "@/utils/deep-link";
@@ -22,38 +25,59 @@ export default function DayRoute() {
   const [mode] = usePageMode();
   const insets = useSafeAreaInsets();
   const playing = usePlayer((s) => s.track !== null);
+  const router = useRouter();
+  const today = useTodayDate();
+  const turn = (to: string) =>
+    router.setParams({ date: to, line: undefined, t: undefined, audio: undefined });
+  const swipe = useDaySwipe({
+    onPrevious: date && date > ARCHIVE_START ? () => turn(shiftDate(date, -1)) : null,
+    onNext: date && date < today ? () => turn(shiftDate(date, 1)) : null,
+  });
 
   if (!day && status === "loading") {
-    // The ScrollView is the screen's root, so iOS insets it below the large header.
+    // Swipeable while it loads, so a slow day can be passed by.
     return (
-      <ScrollView
-        className="flex-1 bg-background"
-        contentInsetAdjustmentBehavior="automatic"
-        scrollEnabled={false}
-      >
+      <View className="flex-1 bg-background">
         <Stack.Screen options={{ title: date ? shortDate(date) : "" }} />
-        <AngSkeleton />
-      </ScrollView>
+        <Animated.View className="flex-1" style={swipe.style} {...swipe.panHandlers}>
+          <ScrollView contentInsetAdjustmentBehavior="automatic" scrollEnabled={false}>
+            <AngSkeleton />
+          </ScrollView>
+        </Animated.View>
+      </View>
     );
   }
 
   if (!day) {
     return (
-      <View className="flex-1 items-center justify-center bg-background px-8">
+      // Swipeable too, so a day with no Hukamnama isn't a dead end.
+      <Animated.View
+        className="flex-1 items-center justify-center bg-background px-8"
+        style={swipe.style}
+        {...swipe.panHandlers}
+      >
         <Stack.Screen options={{ title: date ? shortDate(date) : "" }} />
         <Text className="text-center text-base text-muted-foreground">
           {status === "missing"
             ? "There's no Hukamnama recorded for this day."
             : "Couldn't load this day. Check the connection and try again."}
         </Text>
-      </View>
+      </Animated.View>
     );
   }
 
   return (
     <View className="flex-1 bg-background">
       <Stack.Screen options={{ title: shortDate(day.date) }} />
-      <DayView day={day} dayRef={day.date} mode={mode} link={searchFromParams(params)} />
+      <Animated.View className="flex-1" style={swipe.style} {...swipe.panHandlers}>
+        <DayView
+          key={day.date}
+          day={day}
+          dayRef={day.date}
+          mode={mode}
+          link={searchFromParams(params)}
+        />
+      </Animated.View>
       {playing ? <FloatingMiniPlayer bottom={insets.bottom + 8} /> : null}
     </View>
   );

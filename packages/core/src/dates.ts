@@ -20,3 +20,10 @@ export function isCalendarDate(date: string): boolean {
   const t = new Date(`${date}T00:00:00Z`);
   return !Number.isNaN(t.getTime()) && t.toISOString().startsWith(date);
 }
+
+/** The date `days` after (or before, when negative) an ISO date: "2026-12-01", -1 → "2026-11-30". */
+export function shiftDate(date: string, days: number): string {
+  const d = new Date(`${date}T00:00:00Z`);
+  d.setUTCDate(d.getUTCDate() + days);
+  return d.toISOString().slice(0, 10);
+}

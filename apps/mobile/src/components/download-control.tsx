@@ -1,6 +1,7 @@
 /**
  * The download end of a recording's button: ↓ to keep it on the phone, a ring while it
- * comes (tap to stop), ↻ to carry on one that stopped, ✓ once it's here (tap to remove).
+ * comes (tap to stop), ↻ for one that stopped (tap to resume or delete it), ✓ once it's here
+ * (tap to remove).
  * The same control on a day's page and on a Saved card.
  */
 import type { Day } from "@dh/core";
@@ -8,7 +9,12 @@ import { ArrowDownToLine, RotateCw } from "lucide-react-native";
 import { Pressable } from "react-native";
 import Svg, { Circle, Path, Rect } from "react-native-svg";
 
-import { confirmRemoveRecording, downloads, KIND_LABEL } from "@/hooks/use-downloads";
+import {
+  chooseStopped,
+  confirmRemoveRecording,
+  downloads,
+  KIND_LABEL,
+} from "@/hooks/use-downloads";
 import { useSaved } from "@/hooks/use-saved";
 import { useColors } from "@/hooks/use-theme";
 import type { DownloadView } from "@/utils/downloads";
@@ -57,8 +63,8 @@ export function DownloadControl({
         };
       case "stopped":
         return {
-          onPress: () => downloads.resume(day.date, kind),
-          a11y: `Carry on downloading ${label}`,
+          onPress: () => chooseStopped(day.date, kind, view.fraction),
+          a11y: `${label} download stopped. Resume or delete it`,
           icon: <RotateCw size={size - 2} color={colors.primary} />,
         };
       case "kept":
