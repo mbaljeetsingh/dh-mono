@@ -11,6 +11,7 @@ import { Text } from "react-native";
 
 import { VerseWords } from "@/components/gurbani";
 import type { DayRef } from "@/hooks/use-day";
+import { justSwiped } from "@/hooks/use-day-swipe";
 import { useColors } from "@/hooks/use-theme";
 import type { ReadingSettings } from "@/utils/reading-settings";
 
@@ -54,6 +55,8 @@ export function PageText({
                   : undefined
             }
             onPress={() =>
+              // Not a lift at the end of a swipe to another day.
+              !justSwiped() &&
               router.push({
                 pathname: "/line/[verse]",
                 params: { verse: String(index), day: dayRef },

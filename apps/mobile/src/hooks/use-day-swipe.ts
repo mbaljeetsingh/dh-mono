@@ -22,6 +22,17 @@ const EDGE_PX = 30;
 /** Ease-out (quadratic), as a curve: `Easing.out(Easing.quad)`. */
 const EASE_OUT = Easing.bezier(0.25, 0.46, 0.45, 0.94);
 
+/** When a drag last became, or stopped being, a swipe. */
+let swipedAt = 0;
+
+/**
+ * A swipe just ended: the line under the finger reads its lift as a tap too (the swipe and
+ * the line each see the touch), so a line opens only if this is false.
+ */
+export function justSwiped(): boolean {
+  return Date.now() - swipedAt < 400;
+}
+
 export function useDaySwipe({
   onPrevious,
   onNext,
@@ -53,6 +64,9 @@ export function useDaySwipe({
     // Sideways: 20 points across before 24 up or down.
     activeOffsetX: [-20, 20],
     failOffsetY: [-24, 24],
+    onActivate: () => {
+      swipedAt = Date.now();
+    },
     onUpdate: (e) => {
       const ends = latest.current;
       // Resist at the ends: there's no day to turn to.
@@ -61,6 +75,7 @@ export function useDaySwipe({
       x.setValue(blocked ? dx / 5 : dx);
     },
     onDeactivate: (e) => {
+      swipedAt = Date.now();
       const ends = latest.current;
       const dx = e.canceled ? 0 : e.translationX;
       const turn = dx > TURN_PX ? ends.onPrevious : dx < -TURN_PX ? ends.onNext : null;
