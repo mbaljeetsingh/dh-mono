@@ -1,9 +1,10 @@
 /**
  * Now Playing (blueprint screens 6 and 7): full screen, always dark.
  *
- * Recitation: one big line at a time, the previous and next dimmed, or the
- * whole shabad with the lit line ("Line" / "Shabad"). Katha: the same stage,
- * with the line being explained. The line or chapter list is a sheet opened
+ * Recitation: one big line at a time, the previous and next dimmed. The whole
+ * shabad, lit as it's read, is the day's own page, so the player doesn't show it
+ * again (it once had a "Shabad" view; the website never did). Katha: the same
+ * stage, with the line being explained. The line or chapter list is a sheet opened
  * from the button beside the transport; the seek bar has no tick marks.
  *
  * Always the dark palette, whatever the phone or the app is set to (AGENTS.md).
@@ -14,7 +15,6 @@ import { skipPosition, skipStops, type Day } from "@dh/core";
 import { palettes } from "@dh/tokens/colors";
 import { useRouter } from "expo-router";
 import { StatusBar } from "expo-status-bar";
-import { useMMKVString } from "react-native-mmkv";
 import {
   ChevronDown,
   ChevronRight,
@@ -33,20 +33,13 @@ import { player, playerStore, usePlayer } from "@/audio/player";
 import { useTodayDate } from "@/hooks/use-day";
 import { share } from "@/hooks/use-share";
 import { longDate } from "@/utils/format-date";
-import { mmkv } from "@/utils/storage";
 
 import { KathaStage } from "./katha-stage";
 import { LineStage } from "./line-stage";
 import { SeekBar } from "./seek-bar";
-import { ShabadStage } from "./shabad-stage";
 import { StopListButton } from "./stop-list";
 
 const c = palettes.dark;
-
-/** Line or Shabad, as last left (blueprint screen 16: "Now Playing opens on"). */
-const MODE_KEY = "dh:now-playing-mode";
-
-export type StageMode = "line" | "shabad";
 
 export function NowPlaying() {
   const router = useRouter();
@@ -54,17 +47,27 @@ export function NowPlaying() {
   const track = usePlayer((s) => s.track);
   const trusted = usePlayer((s) => s.trusted);
   const verse = usePlayer((s) => s.verse);
-  const [rawMode, setMode] = useMMKVString(MODE_KEY, mmkv);
-  const mode: StageMode = rawMode === "shabad" ? "shabad" : "line";
 
   if (!track) {
     return (
       <View
         style={{ flex: 1, backgroundColor: c.background }}
-        className="items-center justify-center"
+        className="items-center justify-center gap-4"
       >
         <StatusBar style="light" />
         <Text style={{ color: c.mutedForeground }}>Nothing is playing.</Text>
+        {/* Reached when the player lost its track (the app reloaded under it): a way out. */}
+        <Pressable
+          accessibilityRole="button"
+          onPress={() => router.back()}
+          hitSlop={10}
+          className="rounded-full px-5 py-2"
+          style={{ backgroundColor: c.secondary }}
+        >
+          <Text style={{ color: c.foreground }} className="text-sm font-semibold">
+            Close
+          </Text>
+        </Pressable>
       </View>
     );
   }
@@ -92,13 +95,9 @@ export function NowPlaying() {
           <ChevronDown size={24} color={c.foreground} />
         </Pressable>
         <View className="flex-1 items-center">
-          {katha ? (
-            <Text style={{ color: c.foreground }} className="text-base font-semibold">
-              Katha · Sri Darbar Sahib
-            </Text>
-          ) : (
-            <ModeToggle mode={mode} onChange={setMode} />
-          )}
+          <Text style={{ color: c.foreground }} className="text-base font-semibold">
+            {katha ? "Katha" : "Hukamnama"} · Sri Darbar Sahib
+          </Text>
         </View>
         <Pressable
           accessibilityLabel="Share this moment"
@@ -121,10 +120,8 @@ export function NowPlaying() {
           <Untimed day={day} katha={katha} />
         ) : katha ? (
           <KathaStage day={day} />
-        ) : mode === "line" ? (
-          <LineStage day={day} />
         ) : (
-          <ShabadStage day={day} />
+          <LineStage day={day} />
         )}
       </View>
 
@@ -137,34 +134,6 @@ export function NowPlaying() {
           <View className="size-11" />
         </View>
       </View>
-    </View>
-  );
-}
-
-function ModeToggle({ mode, onChange }: { mode: StageMode; onChange: (m: StageMode) => void }) {
-  return (
-    <View
-      className="flex-row rounded-full p-0.5"
-      style={{ backgroundColor: c.muted }}
-      accessibilityRole="tablist"
-    >
-      {(["line", "shabad"] as const).map((m) => (
-        <Pressable
-          key={m}
-          accessibilityRole="tab"
-          accessibilityState={{ selected: m === mode }}
-          onPress={() => onChange(m)}
-          className="rounded-full px-4 py-1.5"
-          style={m === mode ? { backgroundColor: c.secondary } : undefined}
-        >
-          <Text
-            style={{ color: m === mode ? c.foreground : c.mutedForeground }}
-            className="text-sm font-semibold"
-          >
-            {m === "line" ? "Line" : "Shabad"}
-          </Text>
-        </Pressable>
-      ))}
     </View>
   );
 }

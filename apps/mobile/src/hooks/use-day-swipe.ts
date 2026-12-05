@@ -13,6 +13,9 @@ import { Animated, Easing, PanResponder, useWindowDimensions } from "react-nativ
 /** How far a drag must go to turn the day. */
 const TURN_PX = 70;
 
+/** A drag from this close to the left edge is iOS's swipe back, not a turn. */
+const EDGE_PX = 30;
+
 /** Ease-out (quadratic), as a curve: `Easing.out(Easing.quad)`. */
 const EASE_OUT = Easing.bezier(0.25, 0.46, 0.45, 0.94);
 
@@ -33,10 +36,16 @@ export function useDaySwipe({
     latest.current = { onPrevious, onNext, width };
   });
 
+  // A page sliding out or in: a second flick waits for it, so it turns from the new day.
+  const busy = useRef(false);
+
   const [responder] = useState(() =>
     PanResponder.create({
       onMoveShouldSetPanResponderCapture: (_e, g) =>
-        Math.abs(g.dx) > 18 && Math.abs(g.dx) > Math.abs(g.dy) * 2,
+        !busy.current &&
+        g.x0 > EDGE_PX &&
+        Math.abs(g.dx) > 18 &&
+        Math.abs(g.dx) > Math.abs(g.dy) * 2,
       // Once the page is turning, the shabad's scroll can't take the touch back.
       onPanResponderTerminationRequest: () => false,
       onPanResponderMove: (_e, g) => {
@@ -53,6 +62,7 @@ export function useDaySwipe({
           return;
         }
         const side = g.dx > 0 ? 1 : -1;
+        busy.current = true;
         Animated.timing(x, {
           toValue: side * ends.width,
           duration: 160,
@@ -66,7 +76,7 @@ export function useDaySwipe({
             duration: 200,
             easing: EASE_OUT,
             useNativeDriver: true,
-          }).start();
+          }).start(() => (busy.current = false));
         });
       },
       onPanResponderTerminate: () =>

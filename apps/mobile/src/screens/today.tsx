@@ -34,22 +34,29 @@ export function Today({ link }: { link?: DaySearch }) {
   const colors = useColors();
   const insets = useSafeAreaInsets();
   // The day turned to, or none for the newest. Each turn is kept with the link it was made
-  // under, so a new link (which always means the newest day) brings Today back.
+  // under, so a new link with a line or a moment (which means the newest day) brings Today
+  // back. A plain hukamnama.app/ link carries nothing to tell it from the last one.
   const under = link ? linkKey(today.date, link) : null;
   const [turned, setTurned] = useState<{ date: string; under: string | null } | null>(null);
   const picked = turned && turned.under === under ? turned.date : null;
+  // A link is acted on once: the page for today mounts again after a turn and back, and
+  // must not cue the link's moment again over what is playing by then.
+  const [used, setUsed] = useState<string | null>(null);
   const shown = picked ?? today.date;
+  const focused = useIsFocused();
   const other = useDayLookup(picked ?? undefined);
   const day = picked ? other.day : today;
 
   // Tell the idle player which day is on screen, while Today is.
-  const focused = useIsFocused();
   useEffect(() => {
     turnedDayStore.setState({ date: focused ? picked : null });
   }, [focused, picked]);
   useEffect(() => () => turnedDayStore.setState({ date: null }), []);
 
-  const go = (date: string) => setTurned(date >= today.date ? null : { date, under });
+  const go = (date: string) => {
+    if (under) setUsed(under);
+    setTurned(date >= today.date ? null : { date, under });
+  };
   const back = () => setTurned(null);
 
   // Tapping the Today tab while on it: back to today, as a tab tapped again goes to its top.
@@ -68,9 +75,10 @@ export function Today({ link }: { link?: DaySearch }) {
   });
 
   // Once, the first time: slide a little and say so.
+  // Only once Today is in front: on first launch the welcome screen covers it.
   const [hint, setHint] = useState(() => !mmkv.getBoolean(SWIPE_HINT_KEY));
   useEffect(() => {
-    if (!hint) return;
+    if (!hint || !focused) return;
     mmkv.set(SWIPE_HINT_KEY, true);
     const nudge = setTimeout(swipe.nudge, 900);
     const done = setTimeout(() => setHint(false), 6000);
@@ -79,7 +87,7 @@ export function Today({ link }: { link?: DaySearch }) {
       clearTimeout(done);
     };
     // oxlint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
+  }, [focused]);
 
   const isToday = !picked;
 
@@ -93,7 +101,7 @@ export function Today({ link }: { link?: DaySearch }) {
           </Text>
           {isToday ? (
             <Text className="text-xs text-subtle-foreground">
-              {hint
+              {hint && focused
                 ? "Swipe for other days"
                 : // Until the new day is out, Today still shows yesterday's: then its full date.
                   today.date === amritsarDate(new Date())
@@ -119,7 +127,7 @@ export function Today({ link }: { link?: DaySearch }) {
             day={day}
             dayRef={day.date}
             mode={mode}
-            link={isToday ? link : undefined}
+            link={isToday && under !== used ? link : undefined}
           />
         ) : other.status === "loading" ? (
           <AngSkeleton />

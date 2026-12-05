@@ -105,6 +105,8 @@ export interface DownloadsState {
   stop(date: string, kind: TrackKind): Promise<void>;
   resume(date: string, kind: TrackKind): Promise<void>;
   remove(date: string, kind: TrackKind): void;
+  /** Throw away a stopped download's part file; a copy already kept stays. */
+  discard(date: string, kind: TrackKind): void;
   removeDay(date: string): void;
   /** The app is going to the background: pause what's downloading, so it can carry on. */
   suspend(): Promise<void>;
@@ -468,6 +470,24 @@ export function createDownloads(deps: DownloadsDeps) {
         transfer?.cancel();
         if (k) downloader.remove(k.name);
         if (u) downloader.remove(u.name);
+        persist();
+      },
+
+      discard(date, kind) {
+        const key = downloadKey(date, kind);
+        const u = get().unfinished[key];
+        if (!u) return;
+        attempts.delete(key);
+        suspended.delete(key);
+        const transfer = live.get(key);
+        live.delete(key);
+        set((s) => {
+          const { [key]: _u, ...unfinished } = s.unfinished;
+          return { unfinished };
+        });
+        transfer?.cancel();
+        // Each attempt has its own file name, so the kept copy's file is not this one.
+        if (get().kept[key]?.name !== u.name) downloader.remove(u.name);
         persist();
       },
 

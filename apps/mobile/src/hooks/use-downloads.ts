@@ -95,14 +95,19 @@ export function confirmRemoveRecording(date: string, kind: TrackKind) {
 /**
  * ↻ tapped on a download that stopped part-way: carry on, or throw away what came. Without
  * the choice a part-download could only be resumed, and sat on the phone until the day was
- * un-saved. A day saved only for this download goes back to not saved (`downloads.start`).
+ * un-saved. Only the part file goes: a copy of an earlier upload, if one is kept, stays. A day
+ * saved for this download in this session goes back to not saved (`downloads.start`).
  */
 export function chooseStopped(date: string, kind: TrackKind, fraction: number | null) {
   const label = KIND_LABEL[kind];
   const at = fraction !== null ? ` at ${Math.round(fraction * 100)}%` : "";
   Alert.alert(`${label} download stopped${at}`, undefined, [
     { text: "Resume download", onPress: () => downloads.resume(date, kind) },
-    { text: "Delete download", style: "destructive", onPress: () => removeRecording(date, kind) },
+    {
+      text: "Delete download",
+      style: "destructive",
+      onPress: () => downloadsStore.getState().discard(date, kind),
+    },
     { text: "Cancel", style: "cancel" },
   ]);
 }

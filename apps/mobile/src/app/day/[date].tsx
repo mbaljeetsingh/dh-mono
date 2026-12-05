@@ -35,16 +35,16 @@ export default function DayRoute() {
   });
 
   if (!day && status === "loading") {
-    // The ScrollView is the screen's root, so iOS insets it below the large header.
+    // Swipeable while it loads, so a slow day can be passed by.
     return (
-      <ScrollView
-        className="flex-1 bg-background"
-        contentInsetAdjustmentBehavior="automatic"
-        scrollEnabled={false}
-      >
+      <View className="flex-1 bg-background">
         <Stack.Screen options={{ title: date ? shortDate(date) : "" }} />
-        <AngSkeleton />
-      </ScrollView>
+        <Animated.View className="flex-1" style={swipe.style} {...swipe.panHandlers}>
+          <ScrollView contentInsetAdjustmentBehavior="automatic" scrollEnabled={false}>
+            <AngSkeleton />
+          </ScrollView>
+        </Animated.View>
+      </View>
     );
   }
 

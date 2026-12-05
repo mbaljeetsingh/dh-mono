@@ -299,6 +299,30 @@ describe("what the review found", () => {
   });
 });
 
+describe("deleting a stopped download", () => {
+  it("throws away the part file, and keeps a copy of an earlier upload", async () => {
+    store = make(true);
+    const p = store.getState().download(DATE, "katha", URL_K);
+    await flush();
+    transfers[0]!.t.finish();
+    await p;
+    const kept = store.getState().kept[downloadKey(DATE, "katha")]!;
+    const newer = "Sat, 19 Dec 2026 03:46:09 GMT";
+    heads[URL_K] = { ok: true, lastModified: newer, bytes: 36_000_000 };
+    const again = store.getState().download(DATE, "katha", URL_K, newer);
+    await flush();
+    transfers[1]!.progress(14_400_000, 36_000_000);
+    await store.getState().stop(DATE, "katha");
+    await again;
+    const part = store.getState().unfinished[downloadKey(DATE, "katha")]!;
+    store.getState().discard(DATE, "katha");
+    expect(store.getState().unfinished).toEqual({});
+    expect(store.getState().kept[downloadKey(DATE, "katha")]).toEqual(kept);
+    expect(files.has(kept.name)).toBe(true);
+    expect([...files].some((f) => f.startsWith(part.name))).toBe(false);
+  });
+});
+
 describe("downloads that overlap", () => {
   it("a stop while SGPC is asked, then ↻: one transfer, and its file is the one kept", async () => {
     store = make(true);
