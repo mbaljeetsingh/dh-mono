@@ -11,6 +11,7 @@ import { Link, useIsFocused, useNavigation } from "expo-router";
 import { Settings2 } from "lucide-react-native";
 import { useEffect, useState } from "react";
 import { Animated, Pressable, Text, View } from "react-native";
+import { GestureDetector } from "react-native-gesture-handler";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { AngSkeleton } from "@/components/ang-skeleton";
@@ -120,27 +121,29 @@ export function Today({ link }: { link?: DaySearch }) {
           </Pressable>
         </Link>
       </View>
-      <Animated.View className="flex-1" style={swipe.style} {...swipe.panHandlers}>
-        {day ? (
-          <DayView
-            key={day.date}
-            day={day}
-            dayRef={day.date}
-            mode={mode}
-            link={isToday && under !== used ? link : undefined}
-          />
-        ) : other.status === "loading" ? (
-          <AngSkeleton />
-        ) : (
-          <View className="flex-1 items-center justify-center px-8">
-            <Text className="text-center text-base text-muted-foreground">
-              {other.status === "missing"
-                ? "There's no Hukamnama recorded for this day."
-                : "Couldn't load this day. Check the connection and try again."}
-            </Text>
-          </View>
-        )}
-      </Animated.View>
+      <GestureDetector gesture={swipe.gesture}>
+        <Animated.View className="flex-1" style={swipe.style}>
+          {day ? (
+            <DayView
+              key={day.date}
+              day={day}
+              dayRef={day.date}
+              mode={mode}
+              link={isToday && under !== used ? link : undefined}
+            />
+          ) : other.status === "loading" ? (
+            <AngSkeleton />
+          ) : (
+            <View className="flex-1 items-center justify-center px-8">
+              <Text className="text-center text-base text-muted-foreground">
+                {other.status === "missing"
+                  ? "There's no Hukamnama recorded for this day."
+                  : "Couldn't load this day. Check the connection and try again."}
+              </Text>
+            </View>
+          )}
+        </Animated.View>
+      </GestureDetector>
     </View>
   );
 }

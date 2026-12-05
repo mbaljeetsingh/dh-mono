@@ -15,6 +15,7 @@ import * as SplashScreen from "expo-splash-screen";
 import { StatusBar } from "expo-status-bar";
 import { useEffect } from "react";
 import { useColorScheme } from "react-native";
+import { GestureHandlerRootView } from "react-native-gesture-handler";
 
 import { useAlertsRuntime } from "@/hooks/use-alerts";
 import { useColors } from "@/hooks/use-theme";
@@ -54,65 +55,68 @@ export default function RootLayout() {
   const navTheme = scheme === "dark" ? DarkTheme : DefaultTheme;
 
   return (
-    <ThemeProvider
-      value={{
-        ...navTheme,
-        colors: {
-          ...navTheme.colors,
-          primary: colors.primary,
-          background: colors.background,
-          card: colors.background,
-          text: colors.foreground,
-          border: colors.border,
-        },
-      }}
-    >
-      {/* `auto` follows Appearance, which the theme choice sets. */}
-      <StatusBar style="auto" />
-      <Stack screenOptions={{ contentStyle: { backgroundColor: colors.background } }}>
-        {/* The title is what the back button on Settings reads. */}
-        <Stack.Screen name="(tabs)" options={{ headerShown: false, title: "Today" }} />
-        <Stack.Screen
-          name="line/[verse]"
-          dangerouslySingular={(_, params) => `${String(params.day)} ${String(params.verse)}`}
-          options={{
-            presentation: "formSheet",
-            sheetAllowedDetents: [0.6, 1],
-            sheetGrabberVisible: true,
-            headerShown: false,
-            contentStyle: { backgroundColor: colors.background },
-          }}
-        />
-        <Stack.Screen
-          name="welcome"
-          dangerouslySingular
-          options={{ presentation: "fullScreenModal", headerShown: false, gestureEnabled: false }}
-        />
-        <Stack.Screen
-          name="settings"
-          dangerouslySingular
-          options={{ title: "Settings", presentation: "card" }}
-        />
-        {/* One screen per date: a second tap on a day while the first push is still
+    // Gesture Handler needs a root view for the day swipe (hooks/use-day-swipe.ts).
+    <GestureHandlerRootView style={{ flex: 1 }}>
+      <ThemeProvider
+        value={{
+          ...navTheme,
+          colors: {
+            ...navTheme.colors,
+            primary: colors.primary,
+            background: colors.background,
+            card: colors.background,
+            text: colors.foreground,
+            border: colors.border,
+          },
+        }}
+      >
+        {/* `auto` follows Appearance, which the theme choice sets. */}
+        <StatusBar style="auto" />
+        <Stack screenOptions={{ contentStyle: { backgroundColor: colors.background } }}>
+          {/* The title is what the back button on Settings reads. */}
+          <Stack.Screen name="(tabs)" options={{ headerShown: false, title: "Today" }} />
+          <Stack.Screen
+            name="line/[verse]"
+            dangerouslySingular={(_, params) => `${String(params.day)} ${String(params.verse)}`}
+            options={{
+              presentation: "formSheet",
+              sheetAllowedDetents: [0.6, 1],
+              sheetGrabberVisible: true,
+              headerShown: false,
+              contentStyle: { backgroundColor: colors.background },
+            }}
+          />
+          <Stack.Screen
+            name="welcome"
+            dangerouslySingular
+            options={{ presentation: "fullScreenModal", headerShown: false, gestureEnabled: false }}
+          />
+          <Stack.Screen
+            name="settings"
+            dangerouslySingular
+            options={{ title: "Settings", presentation: "card" }}
+          />
+          {/* One screen per date: a second tap on a day while the first push is still
             animating would otherwise stack the same day twice (two Backs to leave). */}
-        <Stack.Screen
-          name="day/[date]"
-          dangerouslySingular={(_, params) => String(params.date)}
-          options={{ title: "", headerBackTitle: "Back" }}
-        />
-        {/* Always dark, whatever the app's theme (AGENTS.md). */}
-        <Stack.Screen
-          name="now-playing"
-          dangerouslySingular
-          options={{
-            presentation: "fullScreenModal",
-            headerShown: false,
-            animation: "slide_from_bottom",
-            statusBarStyle: "light",
-            contentStyle: { backgroundColor: "#121720" },
-          }}
-        />
-      </Stack>
-    </ThemeProvider>
+          <Stack.Screen
+            name="day/[date]"
+            dangerouslySingular={(_, params) => String(params.date)}
+            options={{ title: "", headerBackTitle: "Back" }}
+          />
+          {/* Always dark, whatever the app's theme (AGENTS.md). */}
+          <Stack.Screen
+            name="now-playing"
+            dangerouslySingular
+            options={{
+              presentation: "fullScreenModal",
+              headerShown: false,
+              animation: "slide_from_bottom",
+              statusBarStyle: "light",
+              contentStyle: { backgroundColor: "#121720" },
+            }}
+          />
+        </Stack>
+      </ThemeProvider>
+    </GestureHandlerRootView>
   );
 }

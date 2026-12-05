@@ -4,11 +4,14 @@
  * down is never taken for a swipe. The page follows the finger and slides out, and the new
  * day slides in from the other side.
  *
- * React Native's PanResponder rather than Gesture Handler: the app has no gesture root, and
- * this is the only gesture it needs.
+ * Gesture Handler's pan, not React Native's PanResponder: on iOS the page's ScrollView takes
+ * every drag for itself, so a PanResponder over it never saw a sideways one (the first build
+ * of this showed the hint and turned nothing). A native pan runs beside the scroll: it starts
+ * on a sideways drag and gives way to an up-and-down one.
  */
 import { useEffect, useRef, useState } from "react";
-import { Animated, Easing, PanResponder, useWindowDimensions } from "react-native";
+import { Animated, Easing, useWindowDimensions } from "react-native";
+import { usePanGesture } from "react-native-gesture-handler";
 
 /** How far a drag must go to turn the day. */
 const TURN_PX = 70;
@@ -37,52 +40,50 @@ export function useDaySwipe({
   });
 
   // A page sliding out or in: a second flick waits for it, so it turns from the new day.
-  const busy = useRef(false);
+  // State, so the pan is off meanwhile and a drag scrolls the page as usual.
+  const [busy, setBusy] = useState(false);
 
-  const [responder] = useState(() =>
-    PanResponder.create({
-      onMoveShouldSetPanResponderCapture: (_e, g) =>
-        !busy.current &&
-        g.x0 > EDGE_PX &&
-        Math.abs(g.dx) > 18 &&
-        Math.abs(g.dx) > Math.abs(g.dy) * 2,
-      // Once the page is turning, the shabad's scroll can't take the touch back.
-      onPanResponderTerminationRequest: () => false,
-      onPanResponderMove: (_e, g) => {
-        const ends = latest.current;
-        // Resist at the ends: there's no day to turn to.
-        const blocked = (g.dx > 0 && !ends.onPrevious) || (g.dx < 0 && !ends.onNext);
-        x.setValue(blocked ? g.dx / 5 : g.dx);
-      },
-      onPanResponderRelease: (_e, g) => {
-        const ends = latest.current;
-        const turn = g.dx > TURN_PX ? ends.onPrevious : g.dx < -TURN_PX ? ends.onNext : null;
-        if (!turn) {
-          Animated.spring(x, { toValue: 0, useNativeDriver: true }).start();
-          return;
-        }
-        const side = g.dx > 0 ? 1 : -1;
-        busy.current = true;
+  const settle = () => Animated.spring(x, { toValue: 0, useNativeDriver: true }).start();
+
+  const gesture = usePanGesture({
+    runOnJS: true,
+    enabled: !busy,
+    // Not from the left edge, which is iOS's swipe back on a day opened from the Calendar.
+    hitSlop: { left: -EDGE_PX },
+    // Sideways: 20 points across before 24 up or down.
+    activeOffsetX: [-20, 20],
+    failOffsetY: [-24, 24],
+    onUpdate: (e) => {
+      const ends = latest.current;
+      // Resist at the ends: there's no day to turn to.
+      const dx = e.translationX;
+      const blocked = (dx > 0 && !ends.onPrevious) || (dx < 0 && !ends.onNext);
+      x.setValue(blocked ? dx / 5 : dx);
+    },
+    onDeactivate: (e) => {
+      const ends = latest.current;
+      const dx = e.canceled ? 0 : e.translationX;
+      const turn = dx > TURN_PX ? ends.onPrevious : dx < -TURN_PX ? ends.onNext : null;
+      if (!turn) return settle();
+      const side = dx > 0 ? 1 : -1;
+      setBusy(true);
+      Animated.timing(x, {
+        toValue: side * ends.width,
+        duration: 160,
+        easing: EASE_OUT,
+        useNativeDriver: true,
+      }).start(() => {
+        turn();
+        x.setValue(-side * ends.width * 0.35);
         Animated.timing(x, {
-          toValue: side * ends.width,
-          duration: 160,
+          toValue: 0,
+          duration: 200,
           easing: EASE_OUT,
           useNativeDriver: true,
-        }).start(() => {
-          turn();
-          x.setValue(-side * ends.width * 0.35);
-          Animated.timing(x, {
-            toValue: 0,
-            duration: 200,
-            easing: EASE_OUT,
-            useNativeDriver: true,
-          }).start(() => (busy.current = false));
-        });
-      },
-      onPanResponderTerminate: () =>
-        Animated.spring(x, { toValue: 0, useNativeDriver: true }).start(),
-    }),
-  );
+        }).start(() => setBusy(false));
+      });
+    },
+  });
 
   /** A small slide to one side and back: shows, once, that the page can be swiped. */
   const nudge = () =>
@@ -91,5 +92,5 @@ export function useDaySwipe({
       Animated.spring(x, { toValue: 0, useNativeDriver: true }),
     ]).start();
 
-  return { panHandlers: responder.panHandlers, style: { transform: [{ translateX: x }] }, nudge };
+  return { gesture, style: { transform: [{ translateX: x }] }, nudge };
 }
