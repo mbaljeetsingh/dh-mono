@@ -7,9 +7,10 @@
 @import "tw-animate-css";
 
 /*
- * `dark:` follows the `.dark` class on <html>, not the operating system: light is the
- * default and dark is the reader's one switch. Tailwind's built-in variant would follow
- * prefers-color-scheme instead, and the two would disagree exactly when they differ.
+ * `dark:` follows the `.dark` class on <html>, not the operating system directly: the
+ * settings script sets it from the reader's choice, which is System until they pick Light
+ * or Dark. Tailwind's built-in variant would follow prefers-color-scheme alone, and the
+ * two would disagree whenever a reader's choice differs from their system.
  */
 @custom-variant dark (&:where(.dark, .dark *));
 

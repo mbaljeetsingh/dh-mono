@@ -8,7 +8,10 @@ export const Route = createRootRoute({
     meta: [
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
-      { name: "theme-color", content: "#ffffff" },
+      // The page's own background in each scheme (tokens.css --background), now that
+      // System is the default and a dark phone gets the dark page.
+      { name: "theme-color", content: "#ffffff", media: "(prefers-color-scheme: light)" },
+      { name: "theme-color", content: "#121720", media: "(prefers-color-scheme: dark)" },
       { title: "Hukamnama" },
     ],
     links: [

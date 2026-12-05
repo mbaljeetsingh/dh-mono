@@ -45,7 +45,7 @@ export const DEFAULT_SETTINGS: Settings = {
   larivaar: false,
   visraam: true,
   textSize: 1,
-  appearance: "light",
+  appearance: "system",
 };
 
 /** Stored JSON to settings. Anything missing or malformed falls back to its default. */
@@ -64,7 +64,8 @@ export function parseSettings(raw: string | null): Settings {
       (out as Record<string, unknown>)[key] = value;
   }
   if (out.view !== "lines" && out.view !== "page") out.view = DEFAULT_SETTINGS.view;
-  if (!["light", "dark", "system"].includes(out.appearance)) out.appearance = "light";
+  if (!["light", "dark", "system"].includes(out.appearance))
+    out.appearance = DEFAULT_SETTINGS.appearance;
   if (!Number.isInteger(out.textSize) || !TEXT_SIZES[out.textSize]) out.textSize = 1;
   return out;
 }
@@ -94,4 +95,4 @@ export function applySettings(root: HTMLElement, raw: string | null, prefersDark
  * rather than generated with `toString()`, which the server and client builds compile
  * differently (a hydration mismatch). settings.test.ts checks the two agree.
  */
-export const settingsScript = `try{(function(r,raw,dark){var s={};try{s=JSON.parse(raw||"{}")||{}}catch(e){}if(typeof s!=="object")s={};function o(k,f){return typeof s[k]==="boolean"?s[k]:f}var h=[];if(!o("english",true))h.push("en");if(!o("punjabi",true))h.push("pa");if(!o("hindiTranslit",false))h.push("tr-hi");if(!o("englishTranslit",false))h.push("tr-en");if(!o("shabadInfo",true))h.push("info");r.dataset.hide=h.join(" ");r.dataset.view=s.view==="page"?"page":"lines";r.dataset.larivaar=o("larivaar",false)?"on":"off";r.dataset.visraam=o("visraam",true)?"on":"off";var z=${JSON.stringify(TEXT_SIZES.map((t) => t.scale))}[s.textSize];r.style.setProperty("--gurbani-scale",String(typeof s.textSize==="number"&&z?z:1));r.classList.toggle("dark",s.appearance==="dark"||(s.appearance==="system"&&dark))})(document.documentElement,localStorage.getItem(${JSON.stringify(SETTINGS_KEY)}),matchMedia("(prefers-color-scheme: dark)").matches)}catch(e){}`;
+export const settingsScript = `try{(function(r,raw,dark){var s={};try{s=JSON.parse(raw||"{}")||{}}catch(e){}if(typeof s!=="object")s={};function o(k,f){return typeof s[k]==="boolean"?s[k]:f}var h=[];if(!o("english",true))h.push("en");if(!o("punjabi",true))h.push("pa");if(!o("hindiTranslit",false))h.push("tr-hi");if(!o("englishTranslit",false))h.push("tr-en");if(!o("shabadInfo",true))h.push("info");r.dataset.hide=h.join(" ");r.dataset.view=s.view==="page"?"page":"lines";r.dataset.larivaar=o("larivaar",false)?"on":"off";r.dataset.visraam=o("visraam",true)?"on":"off";var z=${JSON.stringify(TEXT_SIZES.map((t) => t.scale))}[s.textSize];r.style.setProperty("--gurbani-scale",String(typeof s.textSize==="number"&&z?z:1));r.classList.toggle("dark",s.appearance==="dark"||(s.appearance!=="light"&&dark))})(document.documentElement,localStorage.getItem(${JSON.stringify(SETTINGS_KEY)}),matchMedia("(prefers-color-scheme: dark)").matches)}catch(e){}`;
