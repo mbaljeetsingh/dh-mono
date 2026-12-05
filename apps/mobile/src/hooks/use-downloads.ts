@@ -38,12 +38,27 @@ export const downloads = {
    */
   start(day: Day, kind: TrackKind) {
     const items = parseSaved(mmkv.getString(SAVED_KEY));
-    if (!isSaved(items, dayKey(day))) {
+    const savingNow = !isSaved(items, dayKey(day));
+    if (savingNow) {
       mmkv.set(SAVED_KEY, JSON.stringify(toggleDay(items, day, new Date())));
       savedByDownload.add(day.date);
     }
     const audio = recordingFor(day, kind);
     void downloadsStore.getState().download(day.date, kind, audio.url, audio.lastModified);
+    if (!savingNow) return;
+    // Saved only for this download: if nothing comes of it (SGPC hasn't the file), the
+    // day goes back to not saved, rather than staying in Saved with nothing kept.
+    const key = `${day.date}/${kind}`;
+    const unsubscribe = downloadsStore.subscribe((s) => {
+      if (s.kept[key]) return unsubscribe();
+      if (s.unfinished[key]) return;
+      unsubscribe();
+      if (!savedByDownload.has(day.date) || dayUsage(s, day.date).any) return;
+      savedByDownload.delete(day.date);
+      const now = parseSaved(mmkv.getString(SAVED_KEY));
+      if (isSaved(now, dayKey(day)))
+        mmkv.set(SAVED_KEY, JSON.stringify(toggleDay(now, day, new Date())));
+    });
   },
   stop: (date: string, kind: TrackKind) => void downloadsStore.getState().stop(date, kind),
   resume: (date: string, kind: TrackKind) => void downloadsStore.getState().resume(date, kind),

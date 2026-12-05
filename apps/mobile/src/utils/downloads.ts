@@ -2,8 +2,8 @@
  * Recordings kept on this phone, to listen to without a connection: which are here, which
  * are on their way, and the rules around them.
  *
- * A recording is kept only for a saved day (the ♥): saving a day offers its Hukamnama and
- * Katha for download, and un-saving it deletes them. Each kind is downloaded on its own.
+ * A recording is kept only for a saved day (the ♥): tapping ↓ saves the day if it isn't yet,
+ * and un-saving it deletes them. Each kind is downloaded on its own.
  * The day's text and timings are already on the phone (every day the app fetches is kept),
  * so a kept recording plays offline with its lines lit: the Last-Modified SGPC gave when
  * it was downloaded is kept with it, and the timings are checked against that, as they are

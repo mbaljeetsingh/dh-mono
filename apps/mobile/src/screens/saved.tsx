@@ -4,8 +4,8 @@
  *
  * A saved Hukamnama carries its recordings' buttons, as on its page: ▶ plays it (from the
  * phone if it's downloaded), the end of the button downloads it or, once it's here,
- * removes it. Lines take a note ("for whom, or why"); a day shows one if it had one
- * written before notes moved to lines. "Moments" from the mockup come later.
+ * removes it. A note shows if one was written (a line's, in its sheet; a day's, from before);
+ * the list itself offers none, to stay a list. "Moments" from the mockup come later.
  */
 import { useRouter } from "expo-router";
 import { Heart } from "lucide-react-native";
@@ -131,7 +131,7 @@ function SavedRow({
           returnKeyType="done"
           className="rounded-lg border border-border px-3 py-2 text-sm text-foreground"
         />
-      ) : item.kind === "day" && !item.note ? null : (
+      ) : !item.note ? null : (
         <Pressable onPress={() => setEditing(true)} hitSlop={6}>
           <Text className={item.note ? "text-sm text-foreground" : "text-sm text-primary"}>
             {item.note ? `Note: “${item.note}”` : "Add a note"}

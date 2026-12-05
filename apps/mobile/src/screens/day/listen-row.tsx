@@ -10,6 +10,9 @@ import { Heart, Share2 } from "lucide-react-native";
 import { useEffect } from "react";
 import { Pressable, Text, View } from "react-native";
 
+import { useStore } from "zustand";
+
+import { downloadsStore } from "@/audio/downloads";
 import { usePlayer } from "@/audio/player";
 import { ListenButton } from "@/components/listen-button";
 import { savedByDownload } from "@/hooks/use-downloads";
@@ -17,11 +20,17 @@ import { useSaved } from "@/hooks/use-saved";
 import { shareDay, shareShabad } from "@/hooks/use-share";
 import { askForTimings } from "@/hooks/use-day";
 import { useColors } from "@/hooks/use-theme";
+import { dayUsage } from "@/utils/downloads";
 
 export function ListenRow({ day }: { day: Day }) {
   const saved = useSaved().isDaySaved(day);
-  // ↓ saved the day as well: said once, so the filled heart isn't a surprise.
-  const note = saved && savedByDownload.has(day.date);
+  // ↓ saved the day as well: said while that download is coming or kept, so the filled
+  // heart isn't a surprise. Forgotten once the day is un-saved.
+  const downloading = useStore(downloadsStore, (s) => dayUsage(s, day.date).any);
+  useEffect(() => {
+    if (!saved) savedByDownload.delete(day.date);
+  }, [saved, day.date]);
+  const note = saved && downloading && savedByDownload.has(day.date);
   return (
     <View className="gap-2">
       <View className="flex-row gap-2">

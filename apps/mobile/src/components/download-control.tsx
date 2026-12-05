@@ -9,6 +9,7 @@ import { Pressable } from "react-native";
 import Svg, { Circle, Path, Rect } from "react-native-svg";
 
 import { confirmRemoveRecording, downloads, KIND_LABEL } from "@/hooks/use-downloads";
+import { useSaved } from "@/hooks/use-saved";
 import { useColors } from "@/hooks/use-theme";
 import type { DownloadView } from "@/utils/downloads";
 import type { TrackKind } from "@/utils/player-store";
@@ -28,6 +29,7 @@ export function DownloadControl({
   size?: number;
 }) {
   const colors = useColors();
+  const saved = useSaved().isDaySaved(day);
   const label = KIND_LABEL[kind];
   const { onPress, a11y, icon } = (() => {
     switch (view.state) {
@@ -80,7 +82,9 @@ export function DownloadControl({
       default:
         return {
           onPress: () => downloads.start(day, kind),
-          a11y: `Download ${label} to this phone`,
+          a11y: saved
+            ? `Download ${label} to this phone`
+            : `Download ${label} to this phone and save the day`,
           icon: <ArrowDownToLine size={size - 2} color={colors.mutedForeground} />,
         };
     }

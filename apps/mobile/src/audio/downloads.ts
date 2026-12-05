@@ -125,6 +125,9 @@ export const downloadsStore = createDownloads({
     ),
 });
 
+// The first-time "Tap ↓" tip is gone (↓ shows on every day now): drop its flag.
+mmkv.remove("dh:download-tip-seen");
+
 AppState.addEventListener("change", (state) => {
   if (state === "background") void downloadsStore.getState().suspend();
   else if (state === "active") void downloadsStore.getState().wake();
