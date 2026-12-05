@@ -73,9 +73,10 @@ function ListenButton({ day, kind }: { day: Day; kind: TrackKind }) {
   const starting = usePlayer((s) => s.playing && s.position === 0);
   const audio = recordingFor(day, kind);
   const label = kind === "recitation" ? "Hukamnama" : "Katha";
-  // Disabled, saying so, when SGPC doesn't have this day's file (yet).
+  // Disabled, saying so, when SGPC doesn't have this day's file (yet). A recording the day
+  // carries was seen at SGPC by the poll, so it's there whatever an earlier check said.
   const available = useRecordingAvailable(audio.url);
-  const missing = available === false && !active;
+  const missing = !day.audio[kind] && available === false && !active;
 
   const onPress = () => {
     if (active) return player.toggle();
