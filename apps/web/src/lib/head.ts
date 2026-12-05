@@ -25,7 +25,7 @@ export function dayHead(day: Day | undefined, canonicalPath: string) {
       { property: "og:image:height", content: "630" },
       { name: "twitter:card", content: "summary_large_image" },
     ],
-    // `/` shows the same day as its date page; search engines should index the date page.
+    // `/` is canonical for itself, each date page for itself (routes/index.tsx).
     links: [{ rel: "canonical", href: `${SITE}${canonicalPath}` }],
   };
 }
