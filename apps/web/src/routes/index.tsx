@@ -1,8 +1,8 @@
+import { parseDaySearch } from "@dh/core";
 import { createFileRoute, notFound } from "@tanstack/react-router";
 
 import { DayView } from "@/components/day-view";
 import { getToday } from "@/days";
-import { parseDaySearch } from "@/lib/deep-link";
 import { dayHead } from "@/lib/head";
 
 export const Route = createFileRoute("/")({

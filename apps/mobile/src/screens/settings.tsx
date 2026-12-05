@@ -18,18 +18,17 @@ import { VerseWords } from "@/components/gurbani";
 import { Segmented } from "@/components/segmented";
 import { PROBLEM, Row, Section, SizeButton, TOGGLES, WHEN } from "@/components/settings-rows";
 import { Switch } from "@/components/ui/switch";
-import { enableAlerts, syncNow, useAlertPrefs, type EnableResult } from "@/hooks/use-alerts";
+import { enableAlerts, syncNow, useAlertPrefs } from "@/hooks/use-alerts";
 import { DEV_API_ORIGIN_KEY, useToday } from "@/hooks/use-day";
 import { useReadingSettings } from "@/hooks/use-reading-settings";
 import { PAGE_MODES, usePageMode } from "@/hooks/use-page-mode";
 import { useColors, useThemeChoice, type ThemeChoice } from "@/hooks/use-theme";
-import { formatTime, shiftTime, TIME_STEP_MIN, type AlertMode } from "@/utils/alerts";
+import { formatTime, shiftTime, TIME_STEP_MIN } from "@/utils/alerts";
 import {
   clampTextSize,
   DEFAULT_READING,
   isDefaultReading,
   TEXT_SIZE,
-  type ReadingSettings,
 } from "@/utils/reading-settings";
 import { mmkv } from "@/utils/storage";
 import { rahaoVerses } from "@/utils/verse-roles";

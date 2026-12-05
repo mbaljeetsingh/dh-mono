@@ -1,5 +1,5 @@
 import { Dialog } from "@base-ui/react/dialog";
-import { type Day, shareContent } from "@dh/core";
+import { type Day, rahaoVerses, shareContent } from "@dh/core";
 import { Link } from "@tanstack/react-router";
 import { ChevronDown, ChevronRight, ListOrdered } from "lucide-react";
 
@@ -10,7 +10,7 @@ import { ShareButton } from "@/components/share-button";
 import { Button } from "@/components/ui/button";
 import { Popover, PopoverContent, PopoverTitle, PopoverTrigger } from "@/components/ui/popover";
 import { getPlayerState, litVerse, player, usePlayer } from "@/lib/player";
-import { longDate, rahaoVerses } from "@/lib/shabad";
+import { longDate } from "@/lib/shabad";
 import { chapterAt, formatTime, timingIndexAt } from "@/lib/timeline";
 import { useSettings } from "@/lib/use-settings";
 import { cn } from "@/lib/utils";

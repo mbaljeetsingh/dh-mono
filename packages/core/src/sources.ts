@@ -1,6 +1,7 @@
 /**
- * Who wrote each translation, by BaniDB source key. Sources are always named
- * (AGENTS.md): every translation on screen carries one of these.
+ * Who wrote each translation, by BaniDB source key. Sources are always named (AGENTS.md):
+ * every translation on screen carries one of these. The share card keeps its own table,
+ * with Punjabi names, for the credit it prints.
  */
 const SOURCES: Record<string, string> = {
   bdb: "BaniDB",

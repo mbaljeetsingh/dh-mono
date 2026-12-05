@@ -6,7 +6,7 @@
  * anything plays. Read `verse`, `chapter` or `playing`; read `position` only
  * where a clock or seek bar is drawn.
  */
-import { recordingFor, type Cue, type Day } from "@dh/core";
+import { recordingFor, timingsMatch, type Cue, type Day } from "@dh/core";
 import { useStore } from "zustand";
 
 import { longDate } from "@/utils/format-date";
@@ -17,7 +17,6 @@ import {
   type TrackKind,
 } from "@/utils/player-store";
 import { mmkv } from "@/utils/storage";
-import { audioTimingsMatch } from "@/utils/timeline";
 
 import { createNativeAudioDriver } from "./driver";
 
@@ -80,7 +79,7 @@ export async function cueLink(day: Day, cue: Cue, exact: boolean): Promise<void>
   if (!track) return;
   const res = await fetch(track.url, { method: "HEAD" }).catch(() => null);
   if (!res?.ok) return;
-  if (!exact && !audioTimingsMatch(track.audio, res.headers.get("last-modified"))) return;
+  if (!exact && !timingsMatch(track.audio, res.headers.get("last-modified"))) return;
   if (playerStore.getState().playing) return;
   playerStore.getState().open(track, { startAt: cue.at, play: false });
 }

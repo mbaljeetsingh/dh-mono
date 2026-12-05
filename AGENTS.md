@@ -25,7 +25,7 @@ apps/
                       and `checkRecordings`, the HEAD of SGPC's files (no CORS, so not from the browser)
     src/lib/          the page's rules, each with its test: player.ts (one <audio>, Media Session),
                       settings.ts (localStorage → attributes on <html>), recording.ts (play/light gate),
-                      timeline.ts, deep-link.ts (`?t=`, `?line=`, `audio=katha`)
+                      timeline.ts (deep links, `?t=`, `?line=`, `audio=katha`, are @dh/core's)
     src/poll-hukamnama.ts  the poll's logic and its tests, kept out of crons/ (every file there is a job)
     src/pipeline/     timings merge, aligner trigger, alert timing, Expo sending, device API (tested)
     crons/            scheduled jobs, thin wrappers over src/: the morning poll, the 15-minute alerts,
@@ -105,20 +105,21 @@ The app gets its days from https://hukamnama.app, or `EXPO_PUBLIC_API_ORIGIN` if
 | `timings/<date>/<kind>.json` (`kind` = `recitation` \| `katha`) | `PUT /api/timings/<date>/<kind>` (from align.yml)               | poll, archive |
 | `timings/<date>/<kind>.requested`                               | poll or archive, once GitHub accepts a dispatch                 | poll, archive |
 | `pending/{align,merge,text}/<date>`                             | `POST /api/days/<date>/prepare`, the upload endpoint, the sweep | the archive   |
+| `alerts/<date>/{hukamnama,katha}`                               | the poll, once that day's alert is queued                       | the poll      |
 | `sweep/align-next`, `sweep/text-next`                           | the nightly sweep (its cursors)                                 | the sweep     |
 
 The poll and the archive merge an upload only when its `url` and `lastModified` are exactly the day's audio's (`mergeTimings` in `src/pipeline/timings.ts`): an upload for an earlier upload of the file is never merged; one for a recording not seen yet waits for a later run. The poll runs every 2 minutes 22:00–01:58 UTC and every 5 minutes to 07:55 UTC, because the Katha recording lands hours after the Hukamnama (03:47 UTC on 2 Dec 2026) and timings follow it by minutes.
 
 **The morning, in order:**
 
-1. The poll writes a new day. If it is that Amritsar date's first write, it queues "Today's Hukamnama is here" (the Rahao line as the body) for `published` devices, and for `at my time` devices whose time came in the 3 hours before (`dueAtPublish`).
+1. The poll writes a new day. On that Amritsar date, until `alerts/<date>/hukamnama` says it's done (so a failed send is retried), it queues "Today's Hukamnama is here" (the Rahao line as the body) for `published` devices, and for `at my time` devices whose time came in the 3 hours before or is still to come in the publication's 15-minute window (`dueAtPublish`). The window cron never sends a day more than 23 hours after it was published, so nobody gets yesterday's as today's.
 2. For each of today's recordings with no timings, the poll starts `align.yml` (`workflow_dispatch`, inputs `date` and `kind`); a failed dispatch is retried next poll. A run that leaves no timings is tried again an hour later, three times in all; a new recording or corrected text starts the count afresh.
 3. align.yml aligns that kind and PUTs the output to `/api/timings/<date>/<kind>` (bearer `ALIGNER_TOKEN`), which validates it and stores it under `timings/`.
 4. The next poll merges it. When Katha chapters first reach today's day, it queues "Katha is ready" for devices that asked for it.
 5. `crons/alerts-at-time.ts`, every 15 minutes, queues `at my time` devices whose local time (by their IANA zone, DST included) falls in that window after publication (`dueInWindow`).
 6. `queues/push.ts` sends each message (≤100 devices) as one Expo request, skips devices already told about that day, deletes tokens Expo calls `DeviceNotRegistered` in a ticket or, 15 minutes later, a receipt.
 
-**Past days** (`src/pipeline/archive.ts`, `crons/archive.ts` every 10 minutes): works through `pending/` markers, `align` first, then `merge`, then `text`, newest dates first, 20 days a run.
+**Past days** (`src/pipeline/archive.ts`, `crons/archive.ts` every 10 minutes): works through `pending/` markers, `align` first (at most 8 a run, so it can't starve the rest), then `merge`, then `text`, newest dates first, 20 days a run. A date that fails (BaniDB down, a dispatch refused) is logged and skipped; its marker goes after a day. Asking for a date again keeps the first time it was asked.
 
 - Any date from 2002-01-01 to the newest day held opens: the page or `/api/days/<date>` builds a past day nobody has opened (BaniDB, then R2), and its audio plays straight from SGPC at once. "On this day" fetches each earlier year the same way, so it fills in as it's read.
 - `align`: a reader opened a past day whose recordings have no timings (the web calls `POST /api/days/<date>/prepare`, which also starts `align.yml` at once while the site-wide budget of 12 an hour in D1 allows), or the sweep reached it. The archive writes the day and starts `align.yml` for each recording without timings (at most 4 days a run). The marker stays until the timings are merged, or a day passes. An upload for a past day is merged as it arrives; the open page checks every 30 s and lights the lines without a reload.

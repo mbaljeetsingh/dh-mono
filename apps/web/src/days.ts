@@ -8,7 +8,15 @@
  * be opened. Until R2 holds anything (a fresh local setup), the two recorded fixture days
  * stand in.
  */
-import { hasWrongShabad, type Day, parseDay, recordingFor } from "@dh/core";
+import {
+  amritsarDate,
+  ARCHIVE_START,
+  hasWrongShabad,
+  isCalendarDate,
+  type Day,
+  parseDay,
+  recordingFor,
+} from "@dh/core";
 import fixture20261201 from "@dh/core/fixtures/day-2026-12-01.json";
 import { createServerFn } from "@tanstack/react-start";
 
@@ -18,17 +26,10 @@ import { createServerFn } from "@tanstack/react-start";
 import day20261202 from "../../../tools/aligner/fixtures/day-2026-12-02.json";
 import katha20261202 from "../../../tools/aligner/fixtures/katha-2026-12-02.json";
 import recitation20261202 from "../../../tools/aligner/fixtures/recitation-2026-12-02.json";
-import { amritsarDate } from "@/lib/amritsar-date";
 import { type DaySummary, summary } from "@/lib/day-summary";
-import { ARCHIVE_START, isPastDate } from "@/pipeline/archive";
+import { isPastDate } from "@/pipeline/archive";
 import { r2 } from "@/pipeline/r2";
 import { dayKey, readDay, refreshDay, TODAY_KEY } from "@/poll-hukamnama";
-
-const DATE = /^\d{4}-\d{2}-\d{2}$/;
-
-export function isDate(value: string): boolean {
-  return DATE.test(value) && !Number.isNaN(Date.parse(value));
-}
 
 /** Stand-ins for a fresh local setup whose R2 is still empty. */
 const fixtureDays: Day[] = [
@@ -48,6 +49,10 @@ async function dayFor(date: string): Promise<Day | null> {
   const held = await storedDay(date);
   if (held) return held;
   if (!isPastDate(date, new Date())) return null;
+  // The day today.json is on belongs to the morning poll (one writer per file), even in the
+  // hours after Amritsar midnight before the poll moves on: serve what's held, build nothing.
+  const today = (await readDay(r2, TODAY_KEY).catch(() => null))?.date;
+  if (today && date >= today) return readDay(r2, dayKey(date)).catch(() => null);
   try {
     const result = await refreshDay(date, { fetch, store: r2, now: new Date() });
     return result.missing ? null : result.day;
@@ -72,7 +77,7 @@ async function onThisDay(date: string): Promise<DaySummary[]> {
   const first = Number(ARCHIVE_START.slice(0, 4));
   const dates = Array.from({ length: year - first }, (_, i) => `${year - 1 - i}${date.slice(4)}`)
     // 29 Feb only exists in leap years.
-    .filter((d) => isDate(d) && new Date(`${d}T00:00:00Z`).toISOString().startsWith(d));
+    .filter(isCalendarDate);
   const days = await Promise.all(dates.map(storedDay));
   return dates.map((d, i) => (days[i] ? summary(days[i]) : { date: d }));
 }
@@ -102,7 +107,7 @@ async function page(day: Day): Promise<DayPage> {
 export const getDay = createServerFn({ method: "GET" })
   .validator((date: string) => date)
   .handler(async ({ data: date }): Promise<DayPage | null> => {
-    if (!isDate(date)) return null;
+    if (!isCalendarDate(date)) return null;
     const day = await dayFor(date);
     return day ? page(day) : null;
   });
@@ -141,7 +146,7 @@ async function lastModified(url: string | undefined): Promise<string | null> {
 export const checkRecordings = createServerFn({ method: "GET" })
   .validator((date: string) => date)
   .handler(async ({ data: date }): Promise<RecordingCheck | null> => {
-    const day = isDate(date) ? await storedDay(date) : null;
+    const day = isCalendarDate(date) ? await storedDay(date) : null;
     if (!day) return null;
     const [recitation, katha] = await Promise.all([
       // Every day has its dated files at SGPC, held in the day or not.
@@ -153,7 +158,7 @@ export const checkRecordings = createServerFn({ method: "GET" })
 
 /** A day for the app's JSON (`/api/days/<date>`): the same lookup the pages use. */
 export async function dayJson(date: string): Promise<Day | null> {
-  return isDate(date) ? dayFor(date) : null;
+  return isCalendarDate(date) ? dayFor(date) : null;
 }
 
 export async function todayJson(): Promise<Day | null> {

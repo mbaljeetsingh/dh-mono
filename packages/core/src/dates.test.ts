@@ -1,0 +1,21 @@
+import { expect, it } from "vite-plus/test";
+
+import { amritsarDate, isCalendarDate } from "./dates.ts";
+
+it("turns over at midnight in Amritsar, 18:30 UTC", () => {
+  expect(amritsarDate(new Date("2026-11-30T18:29:59Z"))).toBe("2026-11-30");
+  expect(amritsarDate(new Date("2026-11-30T18:30:00Z"))).toBe("2026-12-01");
+});
+
+it("takes only dates the calendar has", () => {
+  expect(isCalendarDate("2024-02-29")).toBe(true);
+  for (const d of [
+    "2025-02-29",
+    "2026-02-30",
+    "2026-11-31",
+    "2026-12-00",
+    "2026-13-01",
+    "2026-1-01",
+  ])
+    expect(isCalendarDate(d)).toBe(false);
+});

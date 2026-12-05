@@ -1,5 +1,5 @@
 /** Today (blueprint screens 4 and 4b): the newest Hukamnama, with the date as its title. */
-import type { DaySearch } from "@dh/core";
+import { amritsarDate, type DaySearch } from "@dh/core";
 import { Link } from "expo-router";
 import { Settings2 } from "lucide-react-native";
 import { Pressable, Text, View } from "react-native";
@@ -10,7 +10,6 @@ import { useToday } from "@/hooks/use-day";
 import { usePageMode } from "@/hooks/use-page-mode";
 import { useColors } from "@/hooks/use-theme";
 import { longDate, shortDate } from "@/utils/format-date";
-import { amritsarDate } from "@/utils/random-shabad";
 
 import { DayView } from "./day/day-view";
 

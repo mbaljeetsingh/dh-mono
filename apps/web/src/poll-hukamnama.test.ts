@@ -2,7 +2,14 @@ import { type Day, parseDay, sgpcAudioUrl } from "@dh/core";
 import banidb from "@dh/core/fixtures/banidb-2026-12-01.json";
 import { describe, expect, it, vi } from "vite-plus/test";
 
-import { BANIDB_TODAY, type DayStore, dayKey, pollHukamnama, TODAY_KEY } from "./poll-hukamnama.ts";
+import {
+  BANIDB_TODAY,
+  type DayStore,
+  dayKey,
+  markAlerted,
+  pollHukamnama,
+  TODAY_KEY,
+} from "./poll-hukamnama.ts";
 import { timingsKey } from "./pipeline/timings.ts";
 
 const DATE = "2026-12-01";
@@ -59,6 +66,20 @@ describe("pollHukamnama", () => {
     });
     expect(day.audio.katha?.lastModified).toBe("2026-12-01T03:57:05.000Z");
     expect(read(TODAY_KEY)).toEqual(day);
+  });
+
+  it("asks for the morning alert again until it is queued", async () => {
+    const { store } = memoryStore();
+    await pollHukamnama({ fetch: fakeFetch(), store, now: NOW });
+    // The cron failed between writing the day and queueing the alert.
+    const later = new Date("2026-12-01T00:45:00Z");
+    expect((await pollHukamnama({ fetch: fakeFetch(), store, now: later })).firstPublished).toBe(
+      true,
+    );
+    await markAlerted(store, "hukamnama", DATE, later);
+    expect((await pollHukamnama({ fetch: fakeFetch(), store, now: later })).firstPublished).toBe(
+      false,
+    );
   });
 
   it("skips both writes when nothing changed, keeping the first publishedAt", async () => {
@@ -202,9 +223,14 @@ describe("pollHukamnama", () => {
       expect(day.audio.katha?.chapters).toEqual(katha.chapters);
       expect(read(TODAY_KEY)).toEqual(day);
 
-      // The next poll finds them already in: no write, and no second "Katha is ready".
+      // Until the alert is queued, every poll asks for it again (a failed send isn't lost).
+      const retry = await pollHukamnama({ fetch: fakeFetch(), store, now: later });
+      expect(retry.wrote).toEqual([]);
+      expect(retry.kathaReady).toBe(true);
+
+      // Once queued: no second "Katha is ready".
+      await markAlerted(store, "katha", DATE, later);
       const again = await pollHukamnama({ fetch: fakeFetch(), store, now: later });
-      expect(again.wrote).toEqual([]);
       expect(again.timings).toEqual({ recitation: "current", katha: "current" });
       expect(again.kathaReady).toBe(false);
     });

@@ -20,9 +20,6 @@ import dec02Shabad from "../../../../tools/aligner/fixtures/day-2026-12-02.json"
 import dec02Katha from "../../../../tools/aligner/fixtures/katha-2026-12-02.json" with { type: "json" };
 import dec02Recitation from "../../../../tools/aligner/fixtures/recitation-2026-12-02.json" with { type: "json" };
 
-/** BaniDB's Hukamnama archive starts here; every date from it to today can be opened. */
-export const ARCHIVE_START = "2002-01-01";
-
 export const FIXTURE_DAYS: readonly Day[] = [
   parseDay(dec01),
   parseDay({ ...dec02Shabad, audio: { recitation: dec02Recitation, katha: dec02Katha } }),

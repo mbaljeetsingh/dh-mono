@@ -14,8 +14,9 @@
 # pass (~5 min). The ASR model (184 MB) is cached between runs.
 #
 # Output goes to the web app: each kind is PUT to /api/timings/<date>/<kind>,
-# which stores it beside the day in R2; the poll merges it into the day file
-# (the only writer of day files) when its lastModified is the day's. It is also
+# which stores it beside the day in R2; the poll (today) or the archive (past
+# days), each its day file's only writer, merges it when its lastModified is
+# the day's. It is also
 # kept as a run artifact, with the day's share images (packages/share-card,
 # drawn by Chromium). Needs, in the repo's Actions settings:
 #   secret   DH_ALIGNER_TOKEN  the web app's ALIGNER_TOKEN

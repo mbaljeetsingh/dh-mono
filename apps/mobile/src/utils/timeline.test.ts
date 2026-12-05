@@ -2,14 +2,7 @@ import { parseDay } from "@dh/core";
 import fixture from "@dh/core/fixtures/day-2026-12-01.json" with { type: "json" };
 import { describe, expect, it } from "vite-plus/test";
 
-import {
-  audioTimingsMatch,
-  chapterAt,
-  clock,
-  entryIndexAt,
-  nextLineStart,
-  previousLineStart,
-} from "./timeline.ts";
+import { chapterAt, clock, entryIndexAt, nextLineStart, previousLineStart } from "./timeline.ts";
 
 const day = parseDay(fixture);
 const recitation = day.audio.recitation!;
@@ -53,20 +46,6 @@ describe("Katha chapters", () => {
   it("is the last chapter to start", () => {
     expect(chapterAt(katha.chapters!, 4)).toBeNull();
     expect(chapterAt(katha.chapters!, 20)?.verse).toBe(1);
-  });
-});
-
-describe("audioTimingsMatch", () => {
-  it("trusts recitation lines only for the same file", () => {
-    expect(audioTimingsMatch(recitation, "Tue, 01 Dec 2026 00:33:57 GMT")).toBe(true);
-    expect(audioTimingsMatch(recitation, "Wed, 02 Dec 2026 00:23:48 GMT")).toBe(false);
-    expect(audioTimingsMatch(recitation, null)).toBe(false);
-  });
-
-  it("applies the same rule to Katha chapters, which have no lines", () => {
-    expect(audioTimingsMatch(katha, "Tue, 01 Dec 2026 03:56:59 GMT")).toBe(true);
-    expect(audioTimingsMatch(katha, "Wed, 02 Dec 2026 03:47:00 GMT")).toBe(false);
-    expect(audioTimingsMatch({ url: katha.url }, "Tue, 01 Dec 2026 03:56:59 GMT")).toBe(false);
   });
 });
 

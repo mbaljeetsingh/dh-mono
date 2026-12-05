@@ -9,7 +9,7 @@
  *
  * Candidates for @dh/core once the web player needs the same moves.
  */
-import { timingsMatch, type Audio, type Chapter, type LineTiming } from "@dh/core";
+import type { Chapter, LineTiming } from "@dh/core";
 
 /** A tap on "previous" this soon into a line goes to the line before, as music players do. */
 const RESTART_GRACE_SEC = 2;
@@ -53,11 +53,6 @@ export function previousLineStart(lines: readonly LineTiming[], t: number): numb
 export function chapterAt(chapters: readonly Chapter[], t: number): Chapter | null {
   const i = entryIndexAt(chapters, t);
   return i < 0 ? null : chapters[i]!;
-}
-
-/** Whether an Audio's timings (lines or Katha chapters) belong to the file at the URL now. */
-export function audioTimingsMatch(audio: Audio, currentLastModified: string | null | undefined) {
-  return timingsMatch(audio, currentLastModified);
 }
 
 /** 0:42, 6:44, 1:02:03. */

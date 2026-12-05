@@ -1,10 +1,11 @@
 /**
  * Polls for the morning's Hukamnama and writes it to R2 as `days/YYYY-MM-DD.json` and
- * `today.json`, the only writer of either. After writing it starts the aligner for any
+ * `today.json`: the only writer of today.json and of today's day file (the archive and
+ * `refreshDay` write past days). After writing it starts the aligner for any
  * new recording and queues the alerts a new day or new Katha chapters call for. The logic
  * lives in src/poll-hukamnama.ts and src/pipeline/, where it is tested.
  */
-import { amritsarDate } from "../src/lib/amritsar-date.ts";
+import { amritsarDate } from "@dh/core";
 import { defineScheduled } from "void";
 
 import env from "../env.ts";
@@ -13,7 +14,7 @@ import { githubDispatch, requestAlignments } from "../src/pipeline/align-trigger
 import { candidates } from "../src/pipeline/device-store.ts";
 import { enqueuePush } from "../src/pipeline/push-queue.ts";
 import { r2 } from "../src/pipeline/r2.ts";
-import { pollHukamnama } from "../src/poll-hukamnama.ts";
+import { markAlerted, pollHukamnama } from "../src/poll-hukamnama.ts";
 
 /**
  * Every two minutes from 22:00 to 01:58 UTC (3:30 to 7:28 AM in Amritsar), when the
@@ -38,11 +39,13 @@ export default defineScheduled(async () => {
   if (result.firstPublished && day.publishedAt) {
     const due = dueAtPublish(await candidates("hukamnama", day.date), new Date(day.publishedAt));
     await enqueuePush(sendMessages("hukamnama", day, due));
+    await markAlerted(r2, "hukamnama", day.date, now);
     console.log(`poll-hukamnama: queued "Today's Hukamnama" for ${due.length} device(s)`);
   }
   if (result.kathaReady) {
     const due = await candidates("katha", day.date);
     await enqueuePush(sendMessages("katha", day, due));
+    await markAlerted(r2, "katha", day.date, now);
     console.log(`poll-hukamnama: queued "Katha is ready" for ${due.length} device(s)`);
   }
 });

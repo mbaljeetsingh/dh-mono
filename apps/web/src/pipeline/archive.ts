@@ -11,18 +11,16 @@
  *   pending/text/<date>   backfill: write the day's text (and recordings), nothing more
  *
  * `processPending` (crons/archive.ts, every 10 minutes) works through them in that order,
- * newest dates first. It writes days only through `refreshDay`, and never the day
+ * newest dates first, with "align" held to `ALIGN_SLOTS` a run so it can't starve the rest.
+ * One date failing (BaniDB answering 500, GitHub refusing a dispatch) is logged and skipped,
+ * never the end of the run. It writes days only through `refreshDay`, and never the day
  * `today.json` is on: that day belongs to the morning poll.
  */
-import type { Day } from "@dh/core";
+import { amritsarDate, ARCHIVE_START, type Day, isCalendarDate } from "@dh/core";
 
-import { amritsarDate } from "../lib/amritsar-date.ts";
 import { type DayStore, type PollDeps, readDay, refreshDay, TODAY_KEY } from "../poll-hukamnama.ts";
 import { type Dispatch, requestAlignments } from "./align-trigger.ts";
 import { hasTimings, KINDS } from "./timings.ts";
-
-/** BaniDB's archive of Hukamnamas begins here. */
-export const ARCHIVE_START = "2002-01-01";
 
 export const REASONS = ["align", "merge", "text"] as const;
 export type Reason = (typeof REASONS)[number];
@@ -31,29 +29,43 @@ export const pendingKey = (reason: Reason, date: string) => `pending/${reason}/$
 
 /** Days to fill in each run; each is one BaniDB call and two HEADs to SGPC. */
 const PER_RUN = 20;
+/**
+ * Of those, at most this many "align" markers. Markers waiting on the aligner are looked at
+ * again every run for a day, so without a cap a burst of opened days would take every slot
+ * and uploaded timings ("merge") and the backfill ("text") would wait behind them.
+ */
+const ALIGN_SLOTS = 8;
 /** Days to start the aligner for each run, so a burst of requests can't flood GitHub. */
 const ALIGN_PER_RUN = 4;
-/** An "align" marker waits this long for its timings, then is dropped (the sweep comes back). */
-const ALIGN_PATIENCE_MS = 24 * 60 * 60 * 1000;
+/**
+ * An "align" marker waits this long for its timings, then is dropped (the sweep comes back).
+ * Any marker whose date keeps failing is dropped after the same time.
+ */
+const PATIENCE_MS = 24 * 60 * 60 * 1000;
 
 export interface ArchiveDeps extends PollDeps {
   store: Required<DayStore>;
   dispatch?: Dispatch;
 }
 
-/** Ask for a date to be worked on. Writing the same marker twice is harmless. */
+/**
+ * Ask for a date to be worked on. Asking again keeps the first time asked, so the patience
+ * below runs from it: re-posting a date can't keep a marker alive for ever.
+ */
 export async function markPending(
-  store: Pick<DayStore, "put">,
+  store: Pick<DayStore, "get" | "put">,
   reason: Reason,
   date: string,
   now: Date,
 ): Promise<void> {
-  await store.put(pendingKey(reason, date), now.toISOString());
+  const key = pendingKey(reason, date);
+  if ((await store.get(key)) !== null) return;
+  await store.put(key, now.toISOString());
 }
 
 /** Whether a date can be asked for: inside BaniDB's archive and before today in Amritsar. */
 export function isPastDate(date: string, now: Date): boolean {
-  return /^\d{4}-\d{2}-\d{2}$/.test(date) && date >= ARCHIVE_START && date < amritsarDate(now);
+  return isCalendarDate(date) && date >= ARCHIVE_START && date < amritsarDate(now);
 }
 
 export type Processed = { date: string; reason: Reason; outcome: string };
@@ -71,46 +83,56 @@ export async function processPending(deps: ArchiveDeps): Promise<Processed[]> {
       .filter((d) => d < today)
       .toSorted()
       .toReversed();
+    let taken = 0;
     for (const date of dates) {
       if (done.length >= PER_RUN) return done;
+      if (reason === "align" && taken >= ALIGN_SLOTS) break;
+      taken++;
       const key = pendingKey(reason, date);
-      const result = await refreshDay(date, deps);
-      if (result.missing) {
-        await store.delete(key);
-        done.push({ date, reason, outcome: "BaniDB has no Hukamnama" });
-        continue;
-      }
-      if (reason !== "align") {
-        await store.delete(key);
-        done.push({ date, reason, outcome: result.wrote ? "written" : "unchanged" });
-        continue;
-      }
-      // "align": finished once every recording the day has is timed.
-      if (allTimed(result.day)) {
-        await store.delete(key);
-        done.push({ date, reason, outcome: "timed" });
-        continue;
-      }
-      const since = Date.parse((await store.get(key)) ?? "");
-      if (!Number.isNaN(since) && now.getTime() - since > ALIGN_PATIENCE_MS) {
-        await store.delete(key);
-        done.push({ date, reason, outcome: "gave up waiting for timings" });
-        continue;
-      }
-      if (deps.dispatch && aligned < ALIGN_PER_RUN) {
-        const started = await requestAlignments(result.day, store, deps.dispatch, now);
-        if (started.length) aligned++;
+      try {
+        done.push({ date, reason, outcome: await processOne(reason, date, key) });
+      } catch (error) {
+        const since = Date.parse((await store.get(key)) ?? "");
+        const stale = !isCalendarDate(date) || !(now.getTime() - since <= PATIENCE_MS);
+        if (stale) await store.delete(key);
         done.push({
           date,
           reason,
-          outcome: started.length ? `aligning ${started.join(", ")}` : "waiting",
+          outcome: `failed${stale ? ", dropped" : ""}: ${String(error)}`,
         });
-      } else {
-        done.push({ date, reason, outcome: "waiting" });
       }
     }
   }
   return done;
+
+  async function processOne(reason: Reason, date: string, key: string): Promise<string> {
+    const result = await refreshDay(date, deps);
+    if (result.missing) {
+      await store.delete(key);
+      return "BaniDB has no Hukamnama";
+    }
+    if (reason !== "align") {
+      await store.delete(key);
+      return result.wrote ? "written" : "unchanged";
+    }
+    // "align": finished once every recording the day has is timed.
+    if (allTimed(result.day)) {
+      await store.delete(key);
+      return "timed";
+    }
+    const since = Date.parse((await store.get(key)) ?? "");
+    if (!Number.isNaN(since) && now.getTime() - since > PATIENCE_MS) {
+      await store.delete(key);
+      return "gave up waiting for timings";
+    }
+    if (!deps.dispatch || aligned >= ALIGN_PER_RUN) return "waiting";
+    // Counted before dispatching: if one kind starts and the next throws, the date still
+    // used its share of the budget.
+    aligned++;
+    const started = await requestAlignments(result.day, store, deps.dispatch, now);
+    if (!started.length) aligned--;
+    return started.length ? `aligning ${started.join(", ")}` : "waiting";
+  }
 }
 
 /** Every recording the day has carries its timings (a day with none counts as timed). */

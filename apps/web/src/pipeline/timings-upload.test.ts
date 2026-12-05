@@ -20,7 +20,10 @@ function call(init: { auth?: string; body?: unknown; token?: string; params?: ty
   });
   const deps = {
     token: "token" in init ? init.token : "s3cret",
-    bucket: { put: async (k: string, v: string) => void stored.set(k, v) },
+    bucket: {
+      get: async (k: string) => stored.get(k) ?? null,
+      put: async (k: string, v: string) => void stored.set(k, v),
+    },
   };
   return handleTimingsUpload(request, init.params ?? params, deps).then((res) => ({ res, stored }));
 }

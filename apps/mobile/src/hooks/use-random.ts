@@ -2,11 +2,11 @@
  * The random shabad on screen, kept outside the tab so the line sheet can read the
  * same shabad, and so it stays put while switching tabs.
  */
-import type { BaniDbHukamnama, Day } from "@dh/core";
+import { amritsarDate, type BaniDbHukamnama, type Day } from "@dh/core";
 import { useStore } from "zustand";
 import { createStore } from "zustand/vanilla";
 
-import { amritsarDate, RANDOM_URL, randomDay } from "@/utils/random-shabad";
+import { RANDOM_URL, randomDay } from "@/utils/random-shabad";
 
 interface RandomState {
   day: Day | null;

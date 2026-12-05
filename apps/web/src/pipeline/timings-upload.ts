@@ -12,6 +12,7 @@ const DATE = /^\d{4}-\d{2}-\d{2}$/;
 const MAX_BODY = 512 * 1024;
 
 export interface TimingsBucket {
+  get(key: string): Promise<string | null>;
   put(key: string, json: string): Promise<void>;
 }
 

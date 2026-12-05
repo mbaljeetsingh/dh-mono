@@ -5,6 +5,7 @@
  *
  * The marks are SGPC's Jantri (`@dh/core`), Darbar Sahib's own calendar.
  */
+import { ARCHIVE_START } from "@dh/core";
 import { useRouter } from "expo-router";
 import { ChevronLeft, ChevronRight } from "lucide-react-native";
 import { useState } from "react";
@@ -21,7 +22,6 @@ import {
   type ObservanceKind,
 } from "@/utils/calendar";
 import { useHeldDates, useTodayDate } from "@/hooks/use-day";
-import { ARCHIVE_START } from "@/utils/days";
 import { shortDate } from "@/utils/format-date";
 import type { Palette } from "@dh/tokens/colors";
 
