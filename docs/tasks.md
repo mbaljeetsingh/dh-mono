@@ -63,7 +63,7 @@ As of 5 Dec 2026. `[x]` done, `[ ]` next; in-progress items are marked **In prog
 
 - [x] The mark: ਹ across an open book; site icon and app icons.
 - [x] APNs and FCM credentials in EAS (#3): a TestFlight build receives pushes.
-- [ ] Builds on real phones (#5): iPhone build 6 is on TestFlight. Left: background audio and lock screen controls on the iPhone, and install the Android APK.
+- [ ] Builds on real phones (#5): iPhone build 6 is on TestFlight. Background audio and lock screen controls work on the iPhone. Left: install and test the Android APK.
 - [x] App Store Connect and Play Console records (Play: "Hukamnama App"; iOS build 3 sent to TestFlight).
 - [x] Privacy policy at https://hukamnama.app/privacy/; store form answers in `apps/mobile/store/privacy-answers.md`.
 - [ ] Store listings (text, screenshots), then submit.
