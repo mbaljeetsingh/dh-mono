@@ -103,14 +103,6 @@ export const OBSERVANCES: readonly Observance[] = JANTRIS.flatMap((j) =>
   j.months.flatMap((m) => monthObservances(m, j.samvat)),
 ).sort((a, b) => a.date.localeCompare(b.date) || KIND_ORDER.get(a.kind)! - KIND_ORDER.get(b.kind)!);
 
-/** The dates the Jantris held cover: first Sangrand to the day before the next year's. */
-export function jantriRange(): { first: string; last: string } {
-  const months = JANTRIS.flatMap((j) => j.months);
-  const lastMonth = months.at(-1)!;
-  // A month is at most 32 days; the next Jantri isn't held, so its end is estimated.
-  return { first: months[0]!.start, last: nanakshahiToDate(lastMonth.start, 30) };
-}
-
 /** Observances that fall on a date, a multi-day Jor Mela included on each of its days. */
 export function observancesOn(date: string): Observance[] {
   return OBSERVANCES.filter(

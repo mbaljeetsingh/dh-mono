@@ -6,6 +6,7 @@ import { dayKey, TODAY_KEY } from "../poll-hukamnama.ts";
 import {
   ARCHIVE_START,
   handlePrepare,
+  isPastDate,
   markPending,
   pendingKey,
   previousDate,
@@ -111,6 +112,46 @@ describe("processPending", () => {
     await processPending({ fetch: fakeFetch(), store, now: NOW });
     expect(read(dayKey(DATE))).toEqual(right);
     expect(files.has(timingsKey(DATE, "recitation"))).toBe(false);
+  });
+
+  it("logs a date that fails and goes on with the rest of the run", async () => {
+    const { store, files } = memory({ [TODAY_KEY]: today("2026-12-03") });
+    // Left by an older build that let impossible dates through; BaniDB answers 500.
+    files.set(pendingKey("align", "2026-11-31"), NOW.toISOString());
+    await markPending(store, "text", DATE, NOW);
+    const fetch = vi.fn(async (input: string | URL | Request) => {
+      const url = input instanceof Request ? input.url : input.toString();
+      if (url === banidbUrlFor("2026-11-31"))
+        return new Response("ER_WRONG_VALUE", { status: 500 });
+      return fakeFetch()(input);
+    }) as unknown as typeof globalThis.fetch;
+
+    const done = await processPending({ fetch, store, now: NOW });
+    expect(done.map((d) => [d.date, d.outcome.split(":")[0]])).toEqual([
+      ["2026-11-31", "failed, dropped"],
+      [DATE, "written"],
+    ]);
+    expect(files.has(pendingKey("align", "2026-11-31"))).toBe(false);
+  });
+
+  it("holds align markers to their share of a run", async () => {
+    const { store } = memory({ [TODAY_KEY]: today("2026-12-03") });
+    let date = "2026-11-30";
+    for (let i = 0; i < 25; i++) {
+      await markPending(store, "align", date, NOW);
+      date = previousDate(date);
+    }
+    await markPending(store, "merge", DATE, NOW);
+    const done = await processPending({ fetch: fakeFetch(true), store, now: NOW });
+    expect(done.filter((d) => d.reason === "align")).toHaveLength(8);
+    expect(done.find((d) => d.reason === "merge")?.date).toBe(DATE);
+  });
+
+  it("keeps the first time a date was asked for", async () => {
+    const { store, files } = memory();
+    await markPending(store, "align", DATE, NOW);
+    await markPending(store, "align", DATE, new Date(NOW.getTime() + 3600_000));
+    expect(files.get(pendingKey("align", DATE))).toBe(NOW.toISOString());
   });
 
   it("drops a date BaniDB has no Hukamnama for", async () => {
@@ -241,5 +282,14 @@ describe("handlePrepare", () => {
     );
     expect(await res.json()).toEqual({ queued: DATE, started: [] });
     expect(over.files.has(pendingKey("align", DATE))).toBe(true);
+  });
+});
+
+describe("isPastDate", () => {
+  it("takes only real calendar dates", () => {
+    expect(isPastDate("2026-11-30", NOW)).toBe(true);
+    for (const d of ["2026-11-31", "2026-02-30", "2026-12-00", "2026-13-01", "2026-1-01"])
+      expect(isPastDate(d, NOW)).toBe(false);
+    expect(isPastDate("2024-02-29", NOW)).toBe(true);
   });
 });

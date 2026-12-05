@@ -126,6 +126,13 @@ export function createPlayerStore(deps: PlayerDeps) {
 
       open(track, { startAt = 0, play = true } = {}) {
         if (sameTrack(get().track, track)) {
+          // The same file, perhaps with timings that arrived since it was opened (the Day
+          // was refreshed): take them, and check them against the file's Last-Modified.
+          const { lastModified } = get();
+          set({
+            track,
+            trusted: lastModified !== undefined && audioTimingsMatch(track.audio, lastModified),
+          });
           get().seek(startAt);
           if (play) get().play();
           return;
@@ -146,8 +153,9 @@ export function createPlayerStore(deps: PlayerDeps) {
         deps.lastModifiedOf(track.url).then(
           (lastModified) => {
             // A different track may have been opened while this was in flight.
-            if (!sameTrack(get().track, track)) return;
-            const trusted = audioTimingsMatch(track.audio, lastModified);
+            const current = get().track;
+            if (!current || !sameTrack(current, track)) return;
+            const trusted = audioTimingsMatch(current.audio, lastModified);
             relight(get().position, { lastModified, trusted });
           },
           () => {

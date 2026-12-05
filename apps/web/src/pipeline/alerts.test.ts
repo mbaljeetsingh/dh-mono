@@ -107,6 +107,14 @@ describe("dueInWindow", () => {
     // Next morning's 07:00 London, when BaniDB never moved on.
     expect(dueInWindow(devices, published, Date.parse("2026-12-03T07:00:00Z"))).toEqual([]);
   });
+
+  it("never sends yesterday's shabad as today's in the window the next one comes out in", () => {
+    // Out at 04:31 IST yesterday. Today's 04:30 IST window runs before today's is out; a
+    // 04:40 alert must wait for it (dueAtPublish) rather than get yesterday's.
+    const yesterday = "2026-12-01T23:01:00Z";
+    const fired = Date.parse("2026-12-02T23:00:00Z");
+    expect(dueInWindow([at("04:40", "Asia/Kolkata")], yesterday, fired)).toEqual([]);
+  });
 });
 
 describe("dueAtPublish", () => {
@@ -122,6 +130,17 @@ describe("dueAtPublish", () => {
       at("14:59", "America/New_York", 7), // just outside it
     ];
     expect(dueAtPublish(devices, published).map((d) => d.id)).toEqual([1, 2, 3, 6]);
+  });
+
+  it("takes at-time devices still to come in the window it was published in", () => {
+    // Out at 04:31 IST: the 04:30 window's cron has already run without it.
+    const late = utc("2026-12-01T23:01:00Z");
+    const devices = [
+      at("04:40", "Asia/Kolkata", 1), // later in this window: told now
+      at("04:44", "Asia/Kolkata", 2), // its last minute: told now
+      at("04:45", "Asia/Kolkata", 3), // the next window's cron
+    ];
+    expect(dueAtPublish(devices, late).map((d) => d.id)).toEqual([1, 2]);
   });
 });
 

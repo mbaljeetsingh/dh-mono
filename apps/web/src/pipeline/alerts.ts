@@ -16,8 +16,13 @@ import { rahaoVerses } from "../lib/shabad.ts";
 export const WINDOW_MIN = 15;
 /** How long an `at_time` alert that came before publication waits for it. */
 export const LATE_GRACE_MIN = 180;
-/** A day older than this is not "today's" anywhere: never alert for it. */
-const FRESH_MS = 24 * 3600_000;
+/**
+ * A day is no longer "today's" for an alert this long after it was published: by then the
+ * next day is due (BaniDB takes it at about the same time each morning). An alert that the
+ * old day is too stale for and the new one isn't out yet for is sent at publication
+ * (`dueAtPublish`), so nobody is sent yesterday's shabad as today's.
+ */
+const FRESH_MS = 23 * 3600_000;
 /** Expo takes at most 100 messages per request; one queue message is one request. */
 export const EXPO_BATCH = 100;
 
@@ -105,21 +110,27 @@ export function dueInWindow<D extends AlertDevice>(
   if (start.getTime() - published >= FRESH_MS) return [];
   return devices.filter((d) => {
     const at = alertInWindow(d, start);
-    return at !== null && at.getTime() >= published;
+    return at !== null && at.getTime() >= published && at.getTime() - published < FRESH_MS;
   });
 }
 
 /**
- * Devices to tell the moment a day is published: every `published` device, and every
- * `at_time` device whose time came round in the `LATE_GRACE_MIN` before publication.
+ * Devices to tell the moment a day is published: every `published` device, every `at_time`
+ * device whose time came round in the `LATE_GRACE_MIN` before publication, and every one
+ * whose time is still to come in the publication's own 15-minute window. That window's cron
+ * ran at its start, before the day was out, so it can't tell them.
  */
 export function dueAtPublish<D extends AlertDevice>(devices: readonly D[], publishedAt: Date): D[] {
+  const windowEnd = windowStart(publishedAt.getTime()).getTime() + WINDOW_MIN * 60_000;
+  const leftInWindow = Math.ceil((windowEnd - publishedAt.getTime()) / 60_000);
   return devices.filter((d) => {
     if (d.alertMode === "published") return true;
     const alert = parseAlertTime(d.alertTime);
     if (alert === null) return false;
-    const ago = mod(localMinutes(publishedAt, d.timeZone) - alert, DAY_MIN);
-    return ago <= LATE_GRACE_MIN;
+    const now = localMinutes(publishedAt, d.timeZone);
+    const ago = mod(now - alert, DAY_MIN);
+    const ahead = mod(alert - now, DAY_MIN);
+    return ago <= LATE_GRACE_MIN || (ahead > 0 && ahead < leftInWindow);
   });
 }
 

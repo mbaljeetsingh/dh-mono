@@ -3,8 +3,8 @@
  *
  * The aligner (tools/aligner, run by align.yml) never touches `days/<date>.json`. It PUTs
  * its output to /api/timings/<date>/<kind>, which stores it as `timings/<date>/<kind>.json`.
- * The poll (src/poll-hukamnama.ts), the only writer of day files, folds it in with
- * `mergeTimings` on its next run. Two writers of one file would lose each other's changes,
+ * The poll (today) or the archive (past days), each the only writer of its day files
+ * (src/poll-hukamnama.ts), folds it in with `mergeTimings` on its next run. Two writers of one file would lose each other's changes,
  * and timings written straight into a day could land on a day whose recording SGPC has
  * since uploaded again.
  */

@@ -54,9 +54,13 @@ export interface PollResult {
   wrote: string[];
   /** The day as stored after this run. */
   day: Day;
-  /** The first write of a day seen on its own Amritsar date: time for "Today's Hukamnama is here". */
+  /**
+   * A day published on its own Amritsar date whose "Today's Hukamnama is here" hasn't been
+   * queued yet (`markAlerted`). True on every poll until it is, so an alert whose queueing
+   * failed after the day was written is tried again rather than lost.
+   */
   firstPublished: boolean;
-  /** Katha chapters reached the day this run, on its own date: time for "Katha is ready". */
+  /** Katha chapters are in, on the day's own date, and "Katha is ready" isn't queued yet. */
   kathaReady: boolean;
   /** What happened to each kind's uploaded timings, if there were any. */
   timings: Partial<Record<Kind, MergeOutcome>>;
@@ -64,6 +68,17 @@ export interface PollResult {
 
 export const dayKey = (date: string) => `days/${date}.json`;
 export const TODAY_KEY = "today.json";
+/** Set once a day's alert is queued. Devices are also deduped per day, so a repeat is safe. */
+export const alertedKey = (alert: "hukamnama" | "katha", date: string) => `alerts/${date}/${alert}`;
+
+export async function markAlerted(
+  store: DayStore,
+  alert: "hukamnama" | "katha",
+  date: string,
+  now: Date,
+): Promise<void> {
+  await store.put(alertedKey(alert, date), now.toISOString());
+}
 
 export async function pollHukamnama({ fetch, store, now }: PollDeps): Promise<PollResult> {
   const res = await fetch(BANIDB_TODAY, { headers: { accept: "application/json" } });
@@ -88,12 +103,14 @@ export async function pollHukamnama({ fetch, store, now }: PollDeps): Promise<Po
   }
 
   const onItsDay = amritsarDate(now) === day.date;
+  const notYet = async (alert: "hukamnama" | "katha") =>
+    (await store.get(alertedKey(alert, day.date))) === null;
   return {
     date: day.date,
     wrote,
     day,
-    firstPublished: !stored && day.publishedAt !== undefined,
-    kathaReady: onItsDay && hasTimings(day.audio.katha) && !hasTimings(stored?.audio.katha),
+    firstPublished: onItsDay && day.publishedAt !== undefined && (await notYet("hukamnama")),
+    kathaReady: onItsDay && hasTimings(day.audio.katha) && (await notYet("katha")),
     timings: outcomes,
   };
 }
@@ -135,7 +152,7 @@ async function build(
   const ids = (day: Day) => day.verses.map((v) => v.id).join(",");
   const corrected = stored !== null && ids(stored) !== ids(fresh);
   if (corrected)
-    await Promise.all(KINDS.map((kind) => store.delete?.(timingsKey(fresh.date, kind))));
+    await Promise.all(KINDS.map(async (kind) => store.delete?.(timingsKey(fresh.date, kind))));
   const storedAudio = (kind: Kind): Audio | undefined => {
     const audio = stored?.audio[kind];
     return audio && corrected ? { url: audio.url, lastModified: audio.lastModified } : audio;

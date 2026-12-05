@@ -82,6 +82,19 @@ describe("opening a track", () => {
     expect(fake.calls).toEqual(["seek 124", "play"]);
   });
 
+  it("takes timings that arrived since the same track was opened", async () => {
+    const { lines: _lines, ...untimed } = recitation.audio;
+    store.getState().open({ ...recitation, audio: untimed });
+    await flush();
+    store.getState().onStatus({ position: 20, duration: 417, playing: true });
+    expect(store.getState().verse).toBeNull();
+
+    // The Day was refreshed with the aligner's timings; the reader taps a line.
+    store.getState().open(recitation, { startAt: 20 });
+    expect(store.getState().trusted).toBe(true);
+    expect(store.getState().verse).toBe(0);
+  });
+
   it("ignores a late answer for a track that was replaced", async () => {
     let answer!: (v: string) => void;
     const slow = createPlayerStore({
