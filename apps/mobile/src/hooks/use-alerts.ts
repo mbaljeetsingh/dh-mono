@@ -60,16 +60,17 @@ const WAIT_MS = 15_000;
  */
 export async function enableAlerts(): Promise<EnableResult> {
   try {
-    const current = await Notifications.getPermissionsAsync();
-    const granted = current.granted || (await Notifications.requestPermissionsAsync()).granted;
-    if (!granted) return "denied";
     if (Platform.OS === "android") {
-      // Expo sends to the "default" channel when a message names none.
+      // Before asking: Android 13 shows no permission prompt, and answers "denied", while the
+      // app has no notification channel yet. Expo sends to "default" when a message names none.
       await Notifications.setNotificationChannelAsync("default", {
         name: "Hukamnama",
         importance: Notifications.AndroidImportance.HIGH,
       });
     }
+    const current = await Notifications.getPermissionsAsync();
+    const granted = current.granted || (await Notifications.requestPermissionsAsync()).granted;
+    if (!granted) return "denied";
     const token = await Promise.race([
       pushToken(),
       new Promise<string | undefined>((resolve) =>
