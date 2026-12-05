@@ -141,14 +141,38 @@ export function formatBytes(bytes: number): string {
   return `${mb < 10 ? mb.toFixed(1).replace(/\.0$/, "") : Math.round(mb)} MB`;
 }
 
+const isDate = (v: unknown) => typeof v === "string" && /^\d{4}-\d{2}-\d{2}$/.test(v);
+
+/** Entries that hold up, keyed as they should be: anything else is dropped, never trusted. */
+function entries<T extends { date: string; kind: TrackKind; url: string }>(
+  value: unknown,
+  ok: (entry: T) => boolean,
+): Record<string, T> {
+  if (!value || typeof value !== "object") return {};
+  const out: Record<string, T> = {};
+  for (const entry of Object.values(value as Record<string, T>)) {
+    if (
+      entry &&
+      typeof entry === "object" &&
+      isDate(entry.date) &&
+      KINDS.includes(entry.kind) &&
+      typeof entry.url === "string" &&
+      ok(entry)
+    )
+      out[downloadKey(entry.date, entry.kind)] = entry;
+  }
+  return out;
+}
+
 function parse(raw: string | undefined) {
   try {
-    const value = raw
-      ? (JSON.parse(raw) as Partial<Pick<DownloadsState, "kept" | "unfinished">>)
-      : {};
+    const value = (raw ? JSON.parse(raw) : {}) as { kept?: unknown; unfinished?: unknown };
     return {
-      kept: value.kept && typeof value.kept === "object" ? value.kept : {},
-      unfinished: value.unfinished && typeof value.unfinished === "object" ? value.unfinished : {},
+      kept: entries<Kept>(
+        value.kept,
+        (k) => k.name === fileName(k.date, k.kind) && typeof k.bytes === "number",
+      ),
+      unfinished: entries<Unfinished>(value.unfinished, () => true),
     };
   } catch {
     return { kept: {}, unfinished: {} };
@@ -164,24 +188,30 @@ export function createDownloads(deps: DownloadsDeps) {
 
   // Square what was stored with what's on disk: a file the phone cleared (the downloads
   // folder is a cache, so it may) goes back to ↓, and anything for a day no longer saved,
-  // or left from a download that never finished, is deleted.
-  const stored = parse(deps.storage.get());
-  const saved = deps.savedDates();
-  const kept: Record<string, Kept> = {};
-  const unfinished: Record<string, Unfinished> = {};
-  for (const [key, k] of Object.entries(stored.kept)) {
-    if (saved.has(k.date) && downloader.exists(k.name)) kept[key] = k;
-    else downloader.remove(k.name);
+  // or left from a download that never finished, is deleted. This runs as the app starts,
+  // so nothing here may throw: if the folder can't be read, start empty and delete nothing.
+  let kept: Record<string, Kept> = {};
+  let unfinished: Record<string, Unfinished> = {};
+  try {
+    const stored = parse(deps.storage.get());
+    const saved = deps.savedDates();
+    for (const [key, k] of Object.entries(stored.kept)) {
+      if (saved.has(k.date) && downloader.exists(k.name)) kept[key] = k;
+      else downloader.remove(k.name);
+    }
+    for (const [key, u] of Object.entries(stored.unfinished)) {
+      if (kept[key]) continue;
+      if (saved.has(u.date)) unfinished[key] = { ...u, state: "stopped" };
+      else downloader.remove(fileName(u.date, u.kind));
+    }
+    const wanted = new Set<string>();
+    for (const k of Object.values(kept)) wanted.add(k.name);
+    for (const u of Object.values(unfinished)) wanted.add(fileName(u.date, u.kind) + PART);
+    for (const name of downloader.list()) if (!wanted.has(name)) downloader.remove(name);
+  } catch {
+    kept = {};
+    unfinished = {};
   }
-  for (const [key, u] of Object.entries(stored.unfinished)) {
-    if (kept[key]) continue;
-    if (saved.has(u.date)) unfinished[key] = { ...u, state: "stopped" };
-    else downloader.remove(fileName(u.date, u.kind));
-  }
-  const wanted = new Set<string>();
-  for (const k of Object.values(kept)) wanted.add(k.name);
-  for (const u of Object.values(unfinished)) wanted.add(fileName(u.date, u.kind) + PART);
-  for (const name of downloader.list()) if (!wanted.has(name)) downloader.remove(name);
 
   return createStore<DownloadsState>()((set, get) => {
     const persist = () => {

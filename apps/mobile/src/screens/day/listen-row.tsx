@@ -26,16 +26,27 @@ import { cn } from "@/utils/cn";
 import { mmkv } from "@/utils/storage";
 import type { TrackKind } from "@/utils/player-store";
 
+/** Days the download tip was shown on this session, so it stays put once marked seen. */
+const tipDays = new Set<string>();
+
 export function ListenRow({ day }: { day: Day }) {
   const saved = useSaved().isDaySaved(day);
   const [tipSeen] = useMMKVBoolean(DOWNLOAD_TIP_KEY, mmkv);
+  // Shown once, the first time a day is saved: marked seen at once, and kept on screen for
+  // that day while the app is open.
+  const tip = saved && (!tipSeen || tipDays.has(day.date));
+  useEffect(() => {
+    if (!saved || tipSeen) return;
+    tipDays.add(day.date);
+    mmkv.set(DOWNLOAD_TIP_KEY, true);
+  }, [saved, tipSeen, day.date]);
   return (
     <View className="gap-2">
       <View className="flex-row gap-2">
         <ListenButton day={day} kind="recitation" saved={saved} />
         <ListenButton day={day} kind="katha" saved={saved} />
       </View>
-      {saved && !tipSeen ? (
+      {tip ? (
         <Text className="text-xs text-subtle-foreground">
           Saved. Tap ↓ on a recording to keep it on this phone.
         </Text>

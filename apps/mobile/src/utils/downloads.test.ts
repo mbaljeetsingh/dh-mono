@@ -246,6 +246,28 @@ describe("opening the app again", () => {
   });
 });
 
+it("starts empty, never crashing, on a stored list it can't trust or a folder it can't read", () => {
+  stored = JSON.stringify({
+    kept: { a: { date: "2026-12-05", kind: "katha", url: URL_K }, b: null, c: "x" },
+    unfinished: { d: { date: "05/12/2026", kind: "katha", url: URL_K } },
+  });
+  files.add(fileName(DATE, "katha"));
+  expect(make().getState().kept).toEqual({});
+  stored = "{not json";
+  expect(make().getState().kept).toEqual({});
+  const broken = createDownloads({
+    downloader: {
+      ...fakeDownloader(),
+      list: () => {
+        throw new Error("no folder");
+      },
+    },
+    storage: { get: () => undefined, set: () => {} },
+    savedDates: () => saved,
+  });
+  expect(broken.getState().unfinished).toEqual({});
+});
+
 it("finds the Last-Modified kept with a file, so lines light offline", async () => {
   const p = store.getState().download(DATE, "katha", URL_K);
   await flush();
