@@ -81,12 +81,18 @@ function fakeDownloader(): Downloader {
   };
 }
 
-const make = () =>
-  createDownloads({
+/** Plain names by default, so tests can name the file; `stamped` gives each download its own. */
+const make = (stamped = false) => {
+  let n = 0;
+  return createDownloads({
     downloader: fakeDownloader(),
     storage: { get: () => stored, set: (v) => (stored = v) },
     savedDates: () => saved,
+    newName: stamped
+      ? (date, kind) => fileName(date, kind, String(n++))
+      : (date, kind) => fileName(date, kind),
   });
+};
 
 const flush = () => new Promise((r) => setTimeout(r, 0));
 let store: DownloadsStore;
@@ -220,8 +226,8 @@ describe("removing", () => {
 
 describe("what the review found", () => {
   it("a tap on the ring while SGPC is still being asked stops it there", async () => {
-    let answer!: () => void;
     const slow = fakeDownloader();
+    let answer!: () => void;
     const asked = fakeDownloader();
     slow.head = (url) => new Promise((r) => (answer = () => r(asked.head(url))));
     store = createDownloads({
@@ -290,6 +296,73 @@ describe("what the review found", () => {
     transfers[1]!.t.finish();
     await again;
     expect(store.getState().kept[downloadKey(DATE, "katha")]!.lastModified).toBe(newer);
+  });
+});
+
+describe("downloads that overlap", () => {
+  it("a stop while SGPC is asked, then ↻: one transfer, and its file is the one kept", async () => {
+    store = make(true);
+    const first = store.getState().download(DATE, "katha", URL_K);
+    // The fake's head answers at once; stop before it's read.
+    await store.getState().stop(DATE, "katha");
+    void store.getState().resume(DATE, "katha");
+    await first;
+    await flush();
+    expect(transfers).toHaveLength(1);
+    transfers[0]!.t.finish();
+    await flush();
+    const kept = store.getState().kept[downloadKey(DATE, "katha")]!;
+    expect(files.has(kept.name)).toBe(true);
+  });
+
+  it("a copy newer than the Day knows (SGPC uploaded again) is kept, not downloaded again", async () => {
+    const newer = "Sat, 19 Dec 2026 03:46:09 GMT";
+    heads[URL_K] = { ok: true, lastModified: newer, bytes: 36_000_000 };
+    const p = store.getState().download(DATE, "katha", URL_K, LM);
+    await flush();
+    transfers[0]!.t.finish();
+    await p;
+    expect(viewOf(store.getState(), DATE, "katha", { url: URL_K, lastModified: LM }).state).toBe(
+      "kept",
+    );
+    await store.getState().download(DATE, "katha", URL_K, LM);
+    expect(transfers).toHaveLength(1);
+  });
+
+  it("a fresh copy doesn't delete the one the player may be reading", async () => {
+    store = make(true);
+    const p = store.getState().download(DATE, "katha", URL_K);
+    await flush();
+    transfers[0]!.t.finish();
+    await p;
+    const old = store.getState().kept[downloadKey(DATE, "katha")]!.name;
+    const newer = "Sat, 19 Dec 2026 03:46:09 GMT";
+    heads[URL_K] = { ok: true, lastModified: newer, bytes: 36_000_000 };
+    const again = store.getState().download(DATE, "katha", URL_K, newer);
+    await flush();
+    expect(files.has(old)).toBe(true);
+    transfers[1]!.t.finish();
+    await again;
+    const now = store.getState().kept[downloadKey(DATE, "katha")]!;
+    expect(now.name).not.toBe(old);
+    expect(files.has(old)).toBe(true); // left for the next launch to tidy
+    expect(files.has(now.name)).toBe(true);
+  });
+
+  it("un-save, save again and ↓: the cancelled download can't stop the new one", async () => {
+    store = make(true);
+    const p = store.getState().download(DATE, "katha", URL_K);
+    await flush();
+    const cancelled = transfers[0]!;
+    store.getState().removeDay(DATE);
+    const again = store.getState().download(DATE, "katha", URL_K);
+    await flush();
+    await p; // the cancelled transfer settles after the new one started
+    expect(cancelled.t.cancelled).toBe(true);
+    expect(viewOf(store.getState(), DATE, "katha").state).toBe("loading");
+    transfers[1]!.t.finish();
+    await again;
+    expect(viewOf(store.getState(), DATE, "katha").state).toBe("kept");
   });
 });
 
