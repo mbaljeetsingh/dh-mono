@@ -15,9 +15,8 @@ import {
   type LineTiming,
   chapterAt,
   heldVerseAt,
-  NUDGE_SECONDS,
+  skipPosition,
   skipStops,
-  skipTarget,
 } from "@dh/core";
 import { useSyncExternalStore } from "react";
 
@@ -258,14 +257,14 @@ export const player = {
   nudge(by: number) {
     this.seek(state.position + by);
   },
-  /** Next or previous line (recitation) or chapter (Katha); ±15 s when there are neither (@dh/core's rule). */
+  /**
+   * Next or previous line (recitation) or chapter (Katha); ±15 s when there are neither, and
+   * on from the last (@dh/core's rule, the app's too).
+   */
   skip(direction: 1 | -1) {
     const track = state.track;
     if (!track) return;
-    const starts = skipStops(track);
-    if (!starts.length) return this.nudge(direction * NUDGE_SECONDS);
-    const to = skipTarget(starts, state.position, direction);
-    if (to !== null) this.seek(to);
+    this.seek(skipPosition(skipStops(track), state.position, direction));
   },
   /** Stop and forget the track: the mini player goes away. */
   close() {

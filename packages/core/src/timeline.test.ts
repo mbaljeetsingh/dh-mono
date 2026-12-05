@@ -6,6 +6,7 @@ import {
   formatTime,
   heldVerseAt,
   readingsOf,
+  skipPosition,
   skipStops,
   skipTarget,
   stops,
@@ -50,6 +51,20 @@ it("skips by time, so a repeated verse is visited again", () => {
   expect(skipTarget(s, 5, -1)).toBe(0);
   // Back from just into the first line: the very start, the opening announcement.
   expect(skipTarget(s, 23.5, -1)).toBe(0);
+});
+
+it("doesn't stick on a line when a seek lands just short of it", () => {
+  const s = stops(lines);
+  expect(skipTarget(s, 83.6, 1)).toBe(104.9);
+  expect(skipTarget(s, 83.6, -1)).toBe(61.95);
+});
+
+it("moves 15 s with no stops, and on from the last one", () => {
+  const s = stops(lines);
+  expect(skipPosition(s, 70, 1)).toBe(83.7);
+  expect(skipPosition(s, 200, 1)).toBe(215);
+  expect(skipPosition([], 100, -1)).toBe(85);
+  expect(skipPosition([], 5, -1)).toBe(0);
 });
 
 it("stops at lines, else chapters, else nowhere", () => {

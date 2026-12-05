@@ -3,15 +3,14 @@
  *
  * Neighbours come from the timing entries, not verse order: after the second
  * reading of verse 4 comes the Rahao, as the reader reads it. Between lines
- * the line just read stays up, unlit, rather than blanking the stage.
+ * the line just read stays up and lit (@dh/core's heldVerseAt, as on the web).
  */
-import type { Day } from "@dh/core";
+import { timingIndexAt, type Day } from "@dh/core";
 import { palettes } from "@dh/tokens/colors";
 import { Text, View } from "react-native";
 
 import { usePlayer } from "@/audio/player";
 import { LitWash } from "@/components/lit-wash";
-import { timingIndexAt } from "@dh/core";
 
 const c = palettes.dark;
 

@@ -68,10 +68,18 @@ export function skipStops(audio: {
 export const NUDGE_SECONDS = 15;
 
 /**
+ * How far past a stop "now" may sit and still count as on it. A seek can land a little
+ * early (an MP3 seeks to a frame): without this, "next" from just before a line's start
+ * would land on that same start, again and again.
+ */
+const SLACK = 0.25;
+
+/**
  * Where a skip lands. Forward is the next stop after `t`. Back is the start of the current
  * stretch, unless that was under `grace` seconds ago, in which case the one before it:
  * the same rule as a music player's previous button, so a double press goes back a line.
  * Back from the first line, or before it, is the very start (the opening announcement).
+ * Null forward after the last stop.
  */
 export function skipTarget(
   starts: readonly number[],
@@ -79,12 +87,22 @@ export function skipTarget(
   direction: 1 | -1,
   grace = 2,
 ): number | null {
-  if (direction === 1) return starts.find((s) => s > t + 0.05) ?? null;
-  const before = starts.filter((s) => s <= t + 0.05);
+  if (direction === 1) return starts.find((s) => s > t + SLACK) ?? null;
+  const before = starts.filter((s) => s <= t + SLACK);
   const current = before.at(-1);
   if (current === undefined) return 0;
   if (t - current >= grace) return current;
   return before.at(-2) ?? 0;
+}
+
+/**
+ * Where "previous" or "next" goes from `t`, whatever the recording: by line or chapter
+ * where there are stops (`skipStops`), else, and after the last one (a Katha's last
+ * chapter can start many minutes before its end), `NUDGE_SECONDS` either way.
+ */
+export function skipPosition(starts: readonly number[], t: number, direction: 1 | -1): number {
+  const to = starts.length ? skipTarget(starts, t, direction) : null;
+  return to ?? Math.max(0, t + direction * NUDGE_SECONDS);
 }
 
 /** The chapter running at `t`: the last one started. */

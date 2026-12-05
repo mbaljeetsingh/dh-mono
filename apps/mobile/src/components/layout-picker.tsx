@@ -27,7 +27,7 @@ export function LayoutPicker({
 }) {
   const colors = useColors();
   return (
-    <View accessibilityRole="radiogroup" className="flex-row gap-3">
+    <View accessibilityRole="radiogroup" accessibilityLabel="Layout" className="flex-row gap-3">
       {PAGE_MODES.map((mode) => {
         const selected = mode.value === value;
         return (

@@ -10,7 +10,7 @@
  * NativeWind classes follow Appearance, so colours here come from
  * `palettes.dark` as style props; classes are used for layout and type only.
  */
-import { NUDGE_SECONDS, skipStops, skipTarget, type Day } from "@dh/core";
+import { skipPosition, skipStops, type Day } from "@dh/core";
 import { palettes } from "@dh/tokens/colors";
 import { useRouter } from "expo-router";
 import { StatusBar } from "expo-status-bar";
@@ -202,8 +202,9 @@ function Caption({ day, katha }: { day: Day; katha: boolean }) {
 
 /**
  * The web's rule (@dh/core's skipTarget): a line either way in the recitation, a chapter in
- * the Katha; "previous" from the first line goes to the very start. A recording whose
- * timings don't fit the file, or that has none: 15 s either way.
+ * the Katha; "previous" from the first line goes to the very start, "next" from the last
+ * moves 15 s on. A recording whose timings don't fit the file, or that has none: 15 s
+ * either way.
  */
 function Transport({ trusted }: { trusted: boolean }) {
   const playing = usePlayer((s) => s.playing);
@@ -215,12 +216,8 @@ function Transport({ trusted }: { trusted: boolean }) {
   const Toggle = playing ? Pause : Play;
   const Forward = byLine ? SkipForward : RotateCw;
 
-  const skip = (direction: 1 | -1) => {
-    const { position } = playerStore.getState();
-    if (!byLine) return player.seek(position + direction * NUDGE_SECONDS);
-    const t = skipTarget(starts, position, direction);
-    if (t !== null) player.seek(t);
-  };
+  const skip = (direction: 1 | -1) =>
+    player.seek(skipPosition(starts, playerStore.getState().position, direction));
   const back = () => skip(-1);
   const on = () => skip(1);
 

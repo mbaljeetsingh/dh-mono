@@ -23,7 +23,21 @@ const PAGE = [100, 94, 100, 97, 100, 60];
 
 export function LayoutPicker({ value, onChange }: { value: View; onChange: (view: View) => void }) {
   return (
-    <div role="radiogroup" aria-label="Layout" className="grid grid-cols-2 gap-3">
+    <div
+      role="radiogroup"
+      aria-label="Layout"
+      className="grid grid-cols-2 gap-3"
+      // The radio pattern: one Tab stop, the arrow keys move the choice.
+      onKeyDown={(e) => {
+        const step = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 }[e.key];
+        if (!step) return;
+        e.preventDefault();
+        const i = MODES.findIndex((m) => m.value === value);
+        const next = MODES[(i + step + MODES.length) % MODES.length]!;
+        onChange(next.value);
+        e.currentTarget.querySelector<HTMLElement>(`[data-value="${next.value}"]`)?.focus();
+      }}
+    >
       {MODES.map((mode) => {
         const selected = mode.value === value;
         return (
@@ -32,6 +46,8 @@ export function LayoutPicker({ value, onChange }: { value: View; onChange: (view
             type="button"
             role="radio"
             aria-checked={selected}
+            tabIndex={selected ? 0 : -1}
+            data-value={mode.value}
             onClick={() => onChange(mode.value)}
             className="group flex flex-col gap-2 rounded-xl outline-none"
           >
