@@ -6,6 +6,7 @@
 import { ARCHIVE_START, shiftDate } from "@dh/core";
 import { Stack, useLocalSearchParams, useRouter } from "expo-router";
 import { Animated, ScrollView, Text, View } from "react-native";
+import { GestureDetector } from "react-native-gesture-handler";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { usePlayer } from "@/audio/player";
@@ -39,11 +40,13 @@ export default function DayRoute() {
     return (
       <View className="flex-1 bg-background">
         <Stack.Screen options={{ title: date ? shortDate(date) : "" }} />
-        <Animated.View className="flex-1" style={swipe.style} {...swipe.panHandlers}>
-          <ScrollView contentInsetAdjustmentBehavior="automatic" scrollEnabled={false}>
-            <AngSkeleton />
-          </ScrollView>
-        </Animated.View>
+        <GestureDetector gesture={swipe.gesture}>
+          <Animated.View className="flex-1" style={swipe.style}>
+            <ScrollView contentInsetAdjustmentBehavior="automatic" scrollEnabled={false}>
+              <AngSkeleton />
+            </ScrollView>
+          </Animated.View>
+        </GestureDetector>
       </View>
     );
   }
@@ -51,33 +54,36 @@ export default function DayRoute() {
   if (!day) {
     return (
       // Swipeable too, so a day with no Hukamnama isn't a dead end.
-      <Animated.View
-        className="flex-1 items-center justify-center bg-background px-8"
-        style={swipe.style}
-        {...swipe.panHandlers}
-      >
-        <Stack.Screen options={{ title: date ? shortDate(date) : "" }} />
-        <Text className="text-center text-base text-muted-foreground">
-          {status === "missing"
-            ? "There's no Hukamnama recorded for this day."
-            : "Couldn't load this day. Check the connection and try again."}
-        </Text>
-      </Animated.View>
+      <GestureDetector gesture={swipe.gesture}>
+        <Animated.View
+          className="flex-1 items-center justify-center bg-background px-8"
+          style={swipe.style}
+        >
+          <Stack.Screen options={{ title: date ? shortDate(date) : "" }} />
+          <Text className="text-center text-base text-muted-foreground">
+            {status === "missing"
+              ? "There's no Hukamnama recorded for this day."
+              : "Couldn't load this day. Check the connection and try again."}
+          </Text>
+        </Animated.View>
+      </GestureDetector>
     );
   }
 
   return (
     <View className="flex-1 bg-background">
       <Stack.Screen options={{ title: shortDate(day.date) }} />
-      <Animated.View className="flex-1" style={swipe.style} {...swipe.panHandlers}>
-        <DayView
-          key={day.date}
-          day={day}
-          dayRef={day.date}
-          mode={mode}
-          link={searchFromParams(params)}
-        />
-      </Animated.View>
+      <GestureDetector gesture={swipe.gesture}>
+        <Animated.View className="flex-1" style={swipe.style}>
+          <DayView
+            key={day.date}
+            day={day}
+            dayRef={day.date}
+            mode={mode}
+            link={searchFromParams(params)}
+          />
+        </Animated.View>
+      </GestureDetector>
       {playing ? <FloatingMiniPlayer bottom={insets.bottom + 8} /> : null}
     </View>
   );
