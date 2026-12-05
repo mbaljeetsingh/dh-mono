@@ -63,6 +63,11 @@ async function send(message: SendMessage, deps: PushDeps): Promise<PushOutcome> 
     title: message.title,
     body: message.body,
     sound: "default",
+    // Android: high priority, or FCM may hold the alert until a sleeping phone's next Doze
+    // window (iOS is high by default); and the "default" channel the app creates (use-alerts.ts),
+    // or it lands in a fallback channel the reader can't recognise in Settings.
+    priority: "high",
+    channelId: "default",
     // Opens the day in the app; the web uses the same path.
     data: { url: `/${message.date}`, date: message.date, alert: message.alert },
   }));
