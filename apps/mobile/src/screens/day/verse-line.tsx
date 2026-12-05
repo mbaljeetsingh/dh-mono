@@ -3,13 +3,14 @@
  * beneath it. Lit while it is being read.
  */
 import type { Verse } from "@dh/core";
-import { Link } from "expo-router";
+import { useRouter } from "expo-router";
 import type { ComponentRef, Ref } from "react";
 import { Pressable, Text, View } from "react-native";
 
 import { VerseWords } from "@/components/gurbani";
 import { LitWash, PointedRing } from "@/components/lit-wash";
 import type { DayRef } from "@/hooks/use-day";
+import { justSwiped } from "@/hooks/use-day-swipe";
 import { useColors } from "@/hooks/use-theme";
 import type { ReadingSettings } from "@/utils/reading-settings";
 
@@ -37,6 +38,7 @@ export function VerseLine({
 }) {
   const colors = useColors();
   const size = heading ? Math.round(settings.textSize * 0.8) : settings.textSize;
+  const router = useRouter();
   const small = Math.max(13, Math.round(settings.textSize * 0.62));
   const { en, pa } = verse.translations;
   const tr = verse.transliterations;
@@ -45,42 +47,46 @@ export function VerseLine({
     <View ref={ref}>
       <LitWash lit={lit} colors={colors} />
       <PointedRing at={pointedAt} colors={colors} />
-      <Link
-        href={{ pathname: "/line/[verse]", params: { verse: String(index), day: dayRef } }}
-        asChild
+      <Pressable
+        accessibilityRole="link"
+        accessibilityState={{ selected: lit }}
+        // Not a lift at the end of a swipe to another day.
+        onPress={() => {
+          if (justSwiped()) return;
+          router.push({
+            pathname: "/line/[verse]",
+            params: { verse: String(index), day: dayRef },
+          });
+        }}
+        className="items-center gap-0.5 rounded-sm px-1 py-1 active:bg-muted"
       >
-        <Pressable
-          accessibilityState={{ selected: lit }}
-          className="items-center gap-0.5 rounded-sm px-1 py-1 active:bg-muted"
+        <Text
+          className={`${rahao ? "font-gurmukhi-heavy" : "font-gurmukhi-bold"} text-center text-verse`}
+          style={{ fontSize: size, lineHeight: Math.round(size * 1.5) }}
         >
-          <Text
-            className={`${rahao ? "font-gurmukhi-heavy" : "font-gurmukhi-bold"} text-center text-verse`}
-            style={{ fontSize: size, lineHeight: Math.round(size * 1.5) }}
-          >
-            <VerseWords verse={verse} visraam={settings.visraam} larivaar={settings.larivaar} />
-          </Text>
-          {!heading && settings.englishTransliteration && tr.en ? (
-            <SubLine className="italic text-muted-foreground" size={small}>
-              {tr.en}
-            </SubLine>
-          ) : null}
-          {!heading && settings.hindiTransliteration && tr.hi ? (
-            <SubLine className="text-muted-foreground" size={small}>
-              {tr.hi}
-            </SubLine>
-          ) : null}
-          {!heading && settings.englishTranslation && en ? (
-            <SubLine className="text-muted-foreground" size={small}>
-              {en.text}
-            </SubLine>
-          ) : null}
-          {!heading && settings.punjabiTranslation && pa ? (
-            <SubLine className="font-gurmukhi text-muted-foreground" size={small}>
-              {pa.text}
-            </SubLine>
-          ) : null}
-        </Pressable>
-      </Link>
+          <VerseWords verse={verse} visraam={settings.visraam} larivaar={settings.larivaar} />
+        </Text>
+        {!heading && settings.englishTransliteration && tr.en ? (
+          <SubLine className="italic text-muted-foreground" size={small}>
+            {tr.en}
+          </SubLine>
+        ) : null}
+        {!heading && settings.hindiTransliteration && tr.hi ? (
+          <SubLine className="text-muted-foreground" size={small}>
+            {tr.hi}
+          </SubLine>
+        ) : null}
+        {!heading && settings.englishTranslation && en ? (
+          <SubLine className="text-muted-foreground" size={small}>
+            {en.text}
+          </SubLine>
+        ) : null}
+        {!heading && settings.punjabiTranslation && pa ? (
+          <SubLine className="font-gurmukhi text-muted-foreground" size={small}>
+            {pa.text}
+          </SubLine>
+        ) : null}
+      </Pressable>
     </View>
   );
 }
