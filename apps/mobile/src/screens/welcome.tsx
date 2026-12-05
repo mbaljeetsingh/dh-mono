@@ -87,7 +87,7 @@ function Hello() {
     <View className="flex-1 items-center justify-center gap-5 px-8">
       <Image
         source={require("../../assets/images/icon.png")}
-        className="size-24 rounded-3xl"
+        className="size-32 rounded-[29px]"
         accessibilityIgnoresInvertColors
       />
       <Text className="text-3xl font-bold text-foreground">Hukamnama</Text>

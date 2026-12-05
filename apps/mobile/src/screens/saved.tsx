@@ -10,7 +10,8 @@
 import { useRouter } from "expo-router";
 import { Heart } from "lucide-react-native";
 import { useRef, useState } from "react";
-import { Pressable, ScrollView, Text, TextInput, View } from "react-native";
+import { Platform, Pressable, ScrollView, Text, TextInput, View } from "react-native";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { Segmented } from "@/components/segmented";
 import { useHeldDay } from "@/hooks/use-day";
@@ -29,44 +30,53 @@ const FILTERS = [
 ] as const satisfies readonly { value: Filter; label: string }[];
 
 export function Saved() {
+  const insets = useSafeAreaInsets();
   const saved = useSaved();
   const [filter, setFilter] = useState<Filter>("day");
   const items = saved.items.filter((i) => i.kind === filter);
 
   return (
-    <ScrollView
+    // iOS insets the list below the status bar itself (contentInsetAdjustmentBehavior);
+    // Android draws edge to edge and has no such thing, so without this the title ran
+    // under the status bar there.
+    <View
       className="flex-1 bg-background"
-      contentInsetAdjustmentBehavior="automatic"
-      contentContainerClassName="gap-4 px-4 pb-28 pt-2"
-      keyboardShouldPersistTaps="handled"
-      automaticallyAdjustKeyboardInsets
+      style={{ paddingTop: Platform.OS === "android" ? insets.top : 0 }}
     >
-      <Text className="text-2xl font-bold text-foreground" accessibilityRole="header">
-        Saved
-      </Text>
-      <Segmented options={FILTERS} value={filter} onChange={setFilter} />
-      {items.length === 0 ? (
-        <Text className="px-4 pt-8 text-center text-base text-muted-foreground">
-          {filter === "day"
-            ? "Tap the heart on a Hukamnama to keep it here."
-            : "Open a line and tap Save to keep it here."}
+      <ScrollView
+        className="flex-1 bg-background"
+        contentInsetAdjustmentBehavior="automatic"
+        contentContainerClassName="gap-4 px-4 pb-28 pt-2"
+        keyboardShouldPersistTaps="handled"
+        automaticallyAdjustKeyboardInsets
+      >
+        <Text className="text-2xl font-bold text-foreground" accessibilityRole="header">
+          Saved
         </Text>
-      ) : (
-        <View className="gap-3">
-          {items.map((item) => (
-            <SavedRow
-              key={item.key}
-              item={item}
-              onRemove={() => saved.remove(item.key)}
-              onNote={(note) => saved.setNote(item.key, note)}
-            />
-          ))}
-        </View>
-      )}
-      <Text className="px-2 text-center text-xs text-subtle-foreground">
-        Saved items stay on this phone.
-      </Text>
-    </ScrollView>
+        <Segmented options={FILTERS} value={filter} onChange={setFilter} />
+        {items.length === 0 ? (
+          <Text className="px-4 pt-8 text-center text-base text-muted-foreground">
+            {filter === "day"
+              ? "Tap the heart on a Hukamnama to keep it here."
+              : "Open a line and tap Save to keep it here."}
+          </Text>
+        ) : (
+          <View className="gap-3">
+            {items.map((item) => (
+              <SavedRow
+                key={item.key}
+                item={item}
+                onRemove={() => saved.remove(item.key)}
+                onNote={(note) => saved.setNote(item.key, note)}
+              />
+            ))}
+          </View>
+        )}
+        <Text className="px-2 text-center text-xs text-subtle-foreground">
+          Saved items stay on this phone.
+        </Text>
+      </ScrollView>
+    </View>
   );
 }
 

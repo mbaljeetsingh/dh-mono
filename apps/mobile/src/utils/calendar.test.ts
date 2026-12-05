@@ -1,6 +1,13 @@
 import { describe, expect, it } from "vite-plus/test";
 
-import { addMonths, comingUp, monthGrid, monthOf, monthTitle, observancesOn } from "./calendar.ts";
+import {
+  addMonths,
+  monthGrid,
+  monthOf,
+  monthTitle,
+  observancesInMonth,
+  observancesOn,
+} from "./calendar.ts";
 
 describe("monthGrid", () => {
   it("lays December 2026 out Monday first", () => {
@@ -49,14 +56,14 @@ describe("observances", () => {
     expect(observancesOn("2026-10-08").some((o) => o.en.includes("Beed Baba Buddha"))).toBe(true);
   });
 
-  it("lists what's coming up, without historical days", () => {
-    const next = comingUp("2026-12-03", 4);
-    expect(next.map((o) => o.date)).toEqual([
-      "2026-12-08",
-      "2026-12-12",
-      "2026-12-14",
-      "2026-12-16",
-    ]);
-    expect(next.every((o) => o.kind !== "historical")).toBe(true);
+  it("lists a month's days in date order, none from the months either side", () => {
+    const dec = observancesInMonth({ year: 2026, month: 12 });
+    expect(dec.length).toBeGreaterThan(0);
+    expect(dec.every((o) => (o.until ?? o.date) >= "2026-12-01" && o.date <= "2026-12-31")).toBe(
+      true,
+    );
+    const dates = dec.map((o) => o.date);
+    expect(dates).toEqual([...dates].sort());
+    expect(dates).toContain("2026-12-16");
   });
 });
