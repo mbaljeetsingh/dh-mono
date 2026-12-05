@@ -5,27 +5,47 @@
  * Playing stays on this page, so the lines light where they are read; the
  * mini player above the tabs opens Now Playing.
  */
-import { recordingFor, type Day } from "@dh/core";
-import { Heart, Pause, Play, Share2 } from "lucide-react-native";
+import type { Day } from "@dh/core";
+import { Heart, Share2 } from "lucide-react-native";
 import { useEffect } from "react";
-import { ActivityIndicator, Pressable, Text, View } from "react-native";
+import { useMMKVBoolean } from "react-native-mmkv";
+import { Pressable, Text, View } from "react-native";
 
-import { player, trackFor, usePlayer } from "@/audio/player";
+import { usePlayer } from "@/audio/player";
+import { ListenButton } from "@/components/listen-button";
+import { DOWNLOAD_TIP_KEY } from "@/hooks/use-downloads";
 import { useSaved } from "@/hooks/use-saved";
 import { shareDay, shareShabad } from "@/hooks/use-share";
-import { useRecordingAvailable } from "@/hooks/use-recording-available";
 import { askForTimings } from "@/hooks/use-day";
 import { useColors } from "@/hooks/use-theme";
-import { cn } from "@/utils/cn";
-import type { TrackKind } from "@/utils/player-store";
+import { mmkv } from "@/utils/storage";
+
+/** Days the download tip was shown on this session, so it stays put once marked seen. */
+const tipDays = new Set<string>();
 
 export function ListenRow({ day }: { day: Day }) {
+  const saved = useSaved().isDaySaved(day);
+  const [tipSeen] = useMMKVBoolean(DOWNLOAD_TIP_KEY, mmkv);
+  // Shown once, the first time a day is saved with a recording to download: marked seen at
+  // once, and kept on screen for that day while the app is open.
+  const downloadable = !!(day.audio.recitation || day.audio.katha);
+  const tip = saved && downloadable && (!tipSeen || tipDays.has(day.date));
+  useEffect(() => {
+    if (!saved || !downloadable || tipSeen) return;
+    tipDays.add(day.date);
+    mmkv.set(DOWNLOAD_TIP_KEY, true);
+  }, [saved, downloadable, tipSeen, day.date]);
   return (
     <View className="gap-2">
       <View className="flex-row gap-2">
-        <ListenButton day={day} kind="recitation" />
-        <ListenButton day={day} kind="katha" />
+        <ListenButton day={day} kind="recitation" saved={saved} />
+        <ListenButton day={day} kind="katha" saved={saved} />
       </View>
+      {tip ? (
+        <Text className="text-xs text-subtle-foreground">
+          Saved. Tap ↓ on a recording to keep it on this phone.
+        </Text>
+      ) : null}
       <TimingsNote day={day} />
     </View>
   );
@@ -58,71 +78,6 @@ export function DayActions({ day, random }: { day: Day; random: boolean }) {
         <Share2 size={20} color={colors.foreground} />
       </Pressable>
     </View>
-  );
-}
-
-function ListenButton({ day, kind }: { day: Day; kind: TrackKind }) {
-  const colors = useColors();
-  const active = usePlayer(
-    (s) =>
-      s.track?.day.date === day.date &&
-      s.track.day.shabad.id === day.shabad.id &&
-      s.track.kind === kind,
-  );
-  const playing = usePlayer((s) => s.playing);
-  const starting = usePlayer((s) => s.playing && s.position === 0);
-  const audio = recordingFor(day, kind);
-  const label = kind === "recitation" ? "Hukamnama" : "Katha";
-  // Disabled, saying so, when SGPC doesn't have this day's file (yet). A recording the day
-  // carries was seen at SGPC by the poll, so it's there whatever an earlier check said.
-  const available = useRecordingAvailable(audio.url);
-  const missing = !day.audio[kind] && available === false && !active;
-
-  const onPress = () => {
-    if (active) return player.toggle();
-    const track = trackFor(day, kind);
-    if (track) player.open(track);
-  };
-
-  const on = active && playing;
-  const PlayIcon = on ? Pause : Play;
-  return (
-    <Pressable
-      accessibilityRole="button"
-      accessibilityLabel={`${on ? "Pause" : "Play"} ${label}`}
-      accessibilityHint={
-        missing ? `Darbar Sahib hasn't put up the ${label} recording yet` : undefined
-      }
-      accessibilityState={{ disabled: missing }}
-      disabled={missing}
-      onPress={onPress}
-      className={cn(
-        "min-w-0 flex-1 flex-row items-center gap-2 rounded-full border bg-background p-1 pr-3 active:bg-muted",
-        active ? "border-primary" : "border-border",
-        missing && "opacity-50",
-      )}
-    >
-      <View
-        className={cn(
-          "size-9 items-center justify-center rounded-full",
-          missing ? "bg-muted" : "bg-primary",
-        )}
-      >
-        {on && starting ? (
-          <ActivityIndicator size="small" color={colors.primaryForeground} />
-        ) : (
-          <PlayIcon size={16} color={missing ? colors.mutedForeground : colors.primaryForeground} />
-        )}
-      </View>
-      <View className="min-w-0 flex-1">
-        <Text className="text-sm font-semibold text-foreground">{label}</Text>
-        {missing || audio.durationSec ? (
-          <Text numberOfLines={1} className="text-xs text-muted-foreground">
-            {missing ? "Not available yet" : `${Math.round(audio.durationSec! / 60)} min`}
-          </Text>
-        ) : null}
-      </View>
-    </Pressable>
   );
 }
 

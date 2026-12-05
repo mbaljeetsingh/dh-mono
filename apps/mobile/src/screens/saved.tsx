@@ -1,7 +1,11 @@
 /**
- * Saved (blueprint screen 15): the Hukamnamas and lines kept on this phone,
- * each with an optional note. Saved items stay on this phone; there is no
- * account in v1. "Moments" and downloads from the mockup come later.
+ * Saved (blueprint screen 15): the Hukamnamas and lines kept on this phone. Saved items
+ * stay on this phone; there is no account in v1.
+ *
+ * A saved Hukamnama carries its recordings' buttons, as on its page: ▶ plays it (from the
+ * phone if it's downloaded), the end of the button downloads it or, once it's here,
+ * removes it. Lines take a note ("for whom, or why"); a day shows one if it had one
+ * written before notes moved to lines. "Moments" from the mockup come later.
  */
 import { useRouter } from "expo-router";
 import { Heart } from "lucide-react-native";
@@ -9,10 +13,13 @@ import { useRef, useState } from "react";
 import { Pressable, ScrollView, Text, TextInput, View } from "react-native";
 
 import { Segmented } from "@/components/segmented";
+import { useHeldDay } from "@/hooks/use-day";
 import { useSaved } from "@/hooks/use-saved";
 import { useColors } from "@/hooks/use-theme";
 import { shortDate } from "@/utils/format-date";
 import { NOTE_MAX, type SavedItem } from "@/utils/saved";
+
+import { ListenButton } from "@/components/listen-button";
 
 type Filter = "day" | "line";
 
@@ -108,6 +115,7 @@ function SavedRow({
           <Heart size={20} color={colors.primary} fill={colors.primary} />
         </Pressable>
       </View>
+      {item.kind === "day" && item.date ? <SavedRecordings date={item.date} /> : null}
       {editing ? (
         <TextInput
           autoFocus
@@ -123,13 +131,25 @@ function SavedRow({
           returnKeyType="done"
           className="rounded-lg border border-border px-3 py-2 text-sm text-foreground"
         />
-      ) : (
+      ) : item.kind === "day" && !item.note ? null : (
         <Pressable onPress={() => setEditing(true)} hitSlop={6}>
           <Text className={item.note ? "text-sm text-foreground" : "text-sm text-primary"}>
             {item.note ? `Note: “${item.note}”` : "Add a note"}
           </Text>
         </Pressable>
       )}
+    </View>
+  );
+}
+
+/** A saved day's Hukamnama and Katha, to play or download from the list. */
+function SavedRecordings({ date }: { date: string }) {
+  const day = useHeldDay(date);
+  if (!day) return null;
+  return (
+    <View className="flex-row gap-2">
+      <ListenButton day={day} kind="recitation" saved compact />
+      <ListenButton day={day} kind="katha" saved compact />
     </View>
   );
 }

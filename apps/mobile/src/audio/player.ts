@@ -18,6 +18,7 @@ import {
 } from "@/utils/player-store";
 import { mmkv } from "@/utils/storage";
 
+import { isLocal, keptUri, localLastModified } from "./downloads";
 import { createNativeAudioDriver } from "./driver";
 
 /**
@@ -34,20 +35,48 @@ const FILE_PREFIX: Record<TrackKind, string> = { recitation: "hukamnama", katha:
 /**
  * What to load for a day's recitation or Katha: the stored recording with its timings, or
  * just the day's dated SGPC file. Every day has one (a missing file fails to load and the
- * player says so).
+ * player says so). A recording kept on the phone (a saved day's download) plays from there.
  */
 export function trackFor(day: Day, kind: TrackKind): Track | null {
   const audio = recordingFor(day, kind);
   const devBase = __DEV__ ? mmkv.getString(DEV_AUDIO_BASE_KEY)?.trim() : undefined;
-  const url = devBase
-    ? `${devBase.replace(/\/$/, "")}/${FILE_PREFIX[kind]}-${day.date}.mp3`
-    : audio.url;
-  return { day, kind, audio, url };
+  if (devBase) {
+    return {
+      day,
+      kind,
+      audio,
+      url: `${devBase.replace(/\/$/, "")}/${FILE_PREFIX[kind]}-${day.date}.mp3`,
+    };
+  }
+  // The recording already in the player stays as loaded, streamed or from the phone, so a
+  // download finishing mid-play doesn't make the next tap reload it (and dim the lines).
+  const current = playerStore.getState().track;
+  if (
+    current?.day.date === day.date &&
+    current.kind === kind &&
+    (current.url === audio.url || isLocal(current.url))
+  ) {
+    return { day, kind, audio, url: current.url };
+  }
+  return { day, kind, audio, url: keptUri(day.date, kind, audio) ?? audio.url };
+}
+
+/**
+ * Whether the file at a URL is there, and its Last-Modified: SGPC's answer to a HEAD
+ * request, or for a kept recording the one SGPC gave when it was downloaded, so lines
+ * light offline. Null when SGPC can't be reached.
+ */
+async function check(url: string): Promise<{ ok: boolean; lastModified: string | null } | null> {
+  const kept = localLastModified(url);
+  if (kept !== undefined) return { ok: true, lastModified: kept };
+  const res = await fetch(url, { method: "HEAD" }).catch(() => null);
+  return res ? { ok: res.ok, lastModified: res.headers.get("last-modified") } : null;
 }
 
 async function lastModifiedOf(url: string): Promise<string | null> {
-  const res = await fetch(url, { method: "HEAD" });
-  return res.ok ? res.headers.get("last-modified") : null;
+  const answer = await check(url);
+  if (!answer) throw new Error("couldn't reach the recording");
+  return answer.ok ? answer.lastModified : null;
 }
 
 export const playerStore = createPlayerStore({
@@ -77,9 +106,9 @@ export async function cueLink(day: Day, cue: Cue, exact: boolean): Promise<void>
   if (cue.at === null) return;
   const track = trackFor(day, cue.kind);
   if (!track) return;
-  const res = await fetch(track.url, { method: "HEAD" }).catch(() => null);
+  const res = await check(track.url);
   if (!res?.ok) return;
-  if (!exact && !timingsMatch(track.audio, res.headers.get("last-modified"))) return;
+  if (!exact && !timingsMatch(track.audio, res.lastModified)) return;
   if (playerStore.getState().playing) return;
   playerStore.getState().open(track, { startAt: cue.at, play: false });
 }

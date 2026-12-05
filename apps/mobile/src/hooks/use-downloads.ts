@@ -1,0 +1,96 @@
+/**
+ * Downloads for screens: what a recording's ↓ shows, what tapping it does, and the
+ * questions asked before anything is deleted.
+ */
+import { recordingFor, type Day } from "@dh/core";
+import { Alert } from "react-native";
+import { useStore } from "zustand";
+import { useShallow } from "zustand/react/shallow";
+
+import { downloadsStore, isLocal } from "@/audio/downloads";
+import { playerStore } from "@/audio/player";
+import { dayUsage, formatBytes, viewOf, type DownloadView } from "@/utils/downloads";
+import type { TrackKind } from "@/utils/player-store";
+import { mmkv } from "@/utils/storage";
+
+/** Set once someone has downloaded anything: the "Tap ↓" tip is for the first time only. */
+export const DOWNLOAD_TIP_KEY = "dh:download-tip-seen";
+
+export const KIND_LABEL: Record<TrackKind, string> = { recitation: "Hukamnama", katha: "Katha" };
+
+/** What a recording's download control shows; an earlier upload of the file shows ↓. */
+export function useDownloadView(day: Day, kind: TrackKind): DownloadView {
+  const audio = recordingFor(day, kind);
+  return useStore(
+    downloadsStore,
+    useShallow((s) => viewOf(s, day.date, kind, audio)),
+  );
+}
+
+export const downloads = {
+  start(day: Day, kind: TrackKind) {
+    mmkv.set(DOWNLOAD_TIP_KEY, true);
+    const audio = recordingFor(day, kind);
+    void downloadsStore.getState().download(day.date, kind, audio.url, audio.lastModified);
+  },
+  stop: (date: string, kind: TrackKind) => void downloadsStore.getState().stop(date, kind),
+  resume: (date: string, kind: TrackKind) => void downloadsStore.getState().resume(date, kind),
+};
+
+/**
+ * Delete a kept recording. If it's the one playing, the player moves to SGPC's copy at the
+ * same moment first, so nothing plays from a file that's gone (Android would stop dead).
+ */
+function removeRecording(date: string, kind: TrackKind) {
+  const s = playerStore.getState();
+  if (s.track && s.track.day.date === date && s.track.kind === kind && isLocal(s.track.url)) {
+    s.open({ ...s.track, url: s.track.audio.url }, { startAt: s.position, play: s.playing });
+    // A moment for the player to let go of the file.
+    setTimeout(() => downloadsStore.getState().remove(date, kind), 500);
+    return;
+  }
+  downloadsStore.getState().remove(date, kind);
+}
+
+/** ✓ tapped: ask, then delete that one recording. The day stays saved. */
+export function confirmRemoveRecording(date: string, kind: TrackKind) {
+  const label = KIND_LABEL[kind];
+  Alert.alert(
+    `Remove ${label} from this phone?`,
+    "The day stays in Saved. You can download it again.",
+    [
+      { text: "Cancel", style: "cancel" },
+      { text: "Remove", style: "destructive", onPress: () => removeRecording(date, kind) },
+    ],
+  );
+}
+
+/**
+ * Un-saving a day: if it has recordings on the phone, ask first, since they go with it.
+ * `unsave` runs once the person agrees, or at once when there is nothing to delete.
+ */
+export function confirmUnsave(date: string | undefined, unsave: () => void) {
+  const state = downloadsStore.getState();
+  const usage = date ? dayUsage(state, date) : { bytes: 0, any: false };
+  if (!date || !usage.any) return unsave();
+  const kinds = (["recitation", "katha"] as const).filter(
+    (k) => state.kept[`${date}/${k}`] || state.unfinished[`${date}/${k}`],
+  );
+  const what = kinds.map((k) => KIND_LABEL[k]).join(" and ");
+  const size = usage.bytes ? ` (${formatBytes(usage.bytes)})` : "";
+  Alert.alert(
+    "Remove from Saved?",
+    `This also deletes its ${what} ${kinds.length > 1 ? "recordings" : "recording"}${size} from this phone.`,
+    [
+      { text: "Cancel", style: "cancel" },
+      {
+        text: "Remove",
+        style: "destructive",
+        onPress: () => {
+          unsave();
+          for (const kind of kinds) removeRecording(date, kind);
+        },
+      },
+    ],
+  );
+}
