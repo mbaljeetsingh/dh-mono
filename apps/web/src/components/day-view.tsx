@@ -1,4 +1,4 @@
-import { cueFor, type DaySearch, shareContent } from "@dh/core";
+import { cueFor, type DaySearch, shareContent, shiftDate } from "@dh/core";
 import { Link, useRouterState } from "@tanstack/react-router";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { useEffect, useState } from "react";
@@ -193,8 +193,4 @@ function useLoadingAnotherDay(): boolean {
   return useRouterState({
     select: (s) => s.status === "pending" && s.location.pathname !== s.resolvedLocation?.pathname,
   });
-}
-
-function shiftDate(date: string, days: number): string {
-  return new Date(Date.parse(`${date}T00:00:00Z`) + days * 86_400_000).toISOString().slice(0, 10);
 }

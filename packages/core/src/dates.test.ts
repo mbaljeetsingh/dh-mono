@@ -1,6 +1,12 @@
 import { expect, it } from "vite-plus/test";
 
-import { amritsarDate, isCalendarDate } from "./dates.ts";
+import { amritsarDate, isCalendarDate, shiftDate } from "./dates.ts";
+
+it("steps a date across months, years and a leap day", () => {
+  expect(shiftDate("2026-12-01", -1)).toBe("2026-11-30");
+  expect(shiftDate("2026-12-31", 1)).toBe("2027-01-01");
+  expect(shiftDate("2028-02-28", 1)).toBe("2028-02-29");
+});
 
 it("turns over at midnight in Amritsar, 18:30 UTC", () => {
   expect(amritsarDate(new Date("2026-11-30T18:29:59Z"))).toBe("2026-11-30");
