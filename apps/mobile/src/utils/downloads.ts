@@ -14,7 +14,10 @@
  * rules are tested with a fake.
  *
  * Files are named by date and kind, never stored as full paths: iOS moves the app's folder
- * when the app updates, and a stored `file://` path would then point at nothing.
+ * when the app updates, and a stored `file://` path would then point at nothing. Each
+ * download gets a name of its own (a stamp after the date and kind), so a fresh copy never
+ * overwrites one the player may be reading, and a late answer for an earlier attempt can't
+ * touch the file of the one after it.
  */
 import { createStore } from "zustand/vanilla";
 
@@ -45,6 +48,8 @@ export interface Unfinished {
   fraction: number | null;
   lastModified: string | null;
   bytes: number | null;
+  /** The file this attempt downloads to (its part file until it's complete). */
+  name: string;
   /** The file system's saved state of a paused download, to carry on where it stopped. */
   resume?: string;
 }
@@ -88,6 +93,8 @@ export interface DownloadsDeps {
   storage: { get(): string | undefined; set(value: string): void };
   /** The dates of saved days: a recording is kept only for one of them. */
   savedDates(): Set<string>;
+  /** A new file name for a download (tests pass a predictable one). */
+  newName?: (date: string, kind: TrackKind) => string;
 }
 
 export interface DownloadsState {
@@ -108,16 +115,29 @@ export interface DownloadsState {
 const KINDS: readonly TrackKind[] = ["recitation", "katha"];
 
 export const downloadKey = (date: string, kind: TrackKind) => `${date}/${kind}`;
-export const fileName = (date: string, kind: TrackKind) => `${date}-${kind}.mp3`;
+/** A download's file: `2026-12-05-katha-<stamp>.mp3` (names from before stamps have none). */
+export const fileName = (date: string, kind: TrackKind, stamp?: string) =>
+  stamp ? `${date}-${kind}-${stamp}.mp3` : `${date}-${kind}.mp3`;
+const isNameFor = (name: unknown, date: string, kind: TrackKind) =>
+  typeof name === "string" &&
+  (name === fileName(date, kind) || new RegExp(`^${date}-${kind}-[a-z0-9]+\\.mp3$`).test(name));
+
+let counter = 0;
+const stampedName = (date: string, kind: TrackKind) =>
+  fileName(date, kind, `${Date.now().toString(36)}${(counter++).toString(36)}`);
 export const PART = ".part";
 
 /**
  * Whether a kept file is still the day's recording. SGPC sometimes uploads a day's file again
- * under the same URL (15 Jun 2025's carries 19 Jun): once the Day has the new file's
- * Last-Modified, the copy on the phone is an old upload, so it isn't played and ↓ comes back.
+ * under the same URL (15 Jun 2025's carries 19 Jun): once the Day has a newer file's
+ * Last-Modified than the copy on the phone, that copy is an old upload, so it isn't played
+ * and ↓ comes back. A copy newer than the Day's (the Day not yet caught up) is the file at
+ * SGPC now, so it stays.
  */
 export function isCurrent(kept: Kept, url: string, lastModified?: string | null): boolean {
-  return kept.url === url && (!lastModified || kept.lastModified === lastModified);
+  if (kept.url !== url) return false;
+  if (!lastModified || !kept.lastModified) return true;
+  return !(Date.parse(lastModified) > Date.parse(kept.lastModified));
 }
 
 export function viewOf(
@@ -184,9 +204,15 @@ function parse(raw: string | undefined) {
     return {
       kept: entries<Kept>(
         value.kept,
-        (k) => k.name === fileName(k.date, k.kind) && typeof k.bytes === "number",
+        (k) => isNameFor(k.name, k.date, k.kind) && typeof k.bytes === "number",
       ),
-      unfinished: entries<Unfinished>(value.unfinished, () => true),
+      unfinished: Object.fromEntries(
+        Object.entries(entries<Unfinished>(value.unfinished, () => true)).map(([key, u]) => [
+          key,
+          // Stored before each download had its own name.
+          isNameFor(u.name, u.date, u.kind) ? u : { ...u, name: fileName(u.date, u.kind) },
+        ]),
+      ),
     };
   } catch {
     return { kept: {}, unfinished: {} };
@@ -195,17 +221,24 @@ function parse(raw: string | undefined) {
 
 export function createDownloads(deps: DownloadsDeps) {
   const { downloader } = deps;
+  const newName = deps.newName ?? stampedName;
   /** Transfers running in this session; a stored "loading" with none was cut off. */
   const live = new Map<string, Transfer>();
   /** Paused because the app left the front, to carry on when it's back. */
   const suspended = new Set<string>();
   /** Pauses still under way: carrying on waits for them. */
   const pausing = new Map<string, Promise<unknown>>();
+  /**
+   * The current attempt at each recording. A HEAD answered late, or a cancelled transfer
+   * settling, belongs to an earlier attempt and changes nothing.
+   */
+  const attempts = new Map<string, object>();
 
   // Square what was stored with what's on disk: a file the phone cleared (the downloads
   // folder is a cache, so it may) goes back to ↓, and anything for a day no longer saved,
-  // or left from a download that never finished, is deleted. This runs as the app starts,
-  // so nothing here may throw: if the folder can't be read, start empty and delete nothing.
+  // or left from a download that never finished or a copy since replaced, is deleted. This
+  // runs as the app starts, so nothing here may throw: if the folder can't be read, start
+  // empty and delete nothing.
   let kept: Record<string, Kept> = {};
   let unfinished: Record<string, Unfinished> = {};
   try {
@@ -216,13 +249,12 @@ export function createDownloads(deps: DownloadsDeps) {
       else downloader.remove(k.name);
     }
     for (const [key, u] of Object.entries(stored.unfinished)) {
-      if (kept[key]) continue;
       if (saved.has(u.date)) unfinished[key] = { ...u, state: "stopped" };
-      else downloader.remove(fileName(u.date, u.kind));
+      else downloader.remove(u.name);
     }
     const wanted = new Set<string>();
     for (const k of Object.values(kept)) wanted.add(k.name);
-    for (const u of Object.values(unfinished)) wanted.add(fileName(u.date, u.kind) + PART);
+    for (const u of Object.values(unfinished)) wanted.add(u.name + PART);
     for (const name of downloader.list()) if (!wanted.has(name)) downloader.remove(name);
   } catch {
     kept = {};
@@ -243,9 +275,14 @@ export function createDownloads(deps: DownloadsDeps) {
         return { unfinished: { ...rest, [key]: { ...current, ...patch } } };
       });
 
-    /** Ask SGPC for the file's date and size, then fetch it from the start. */
+    /** Ask SGPC for the file's date and size, then fetch it from the start, to a new file. */
     async function begin(date: string, kind: TrackKind, url: string) {
       const key = downloadKey(date, kind);
+      const attempt = {};
+      attempts.set(key, attempt);
+      // A stopped download that couldn't be carried on: its part file is no use now.
+      const before = get().unfinished[key];
+      if (before) downloader.remove(before.name);
       set((s) => ({
         unfinished: {
           ...s.unfinished,
@@ -257,13 +294,15 @@ export function createDownloads(deps: DownloadsDeps) {
             fraction: 0,
             lastModified: null,
             bytes: null,
+            name: newName(date, kind),
           },
         },
       }));
       persist();
       const head = await downloader.head(url);
-      // Removed, or stopped (the ring tapped, the app sent away) while asking: go no further.
-      if (get().unfinished[key]?.state !== "loading") return;
+      // A later attempt, a removal, or a stop (the ring tapped, the app sent away) while
+      // asking: go no further.
+      if (attempts.get(key) !== attempt || get().unfinished[key]?.state !== "loading") return;
       if (head && !head.ok) {
         // SGPC hasn't got it (any more): nothing to keep.
         patchUnfinished(key, null);
@@ -281,8 +320,8 @@ export function createDownloads(deps: DownloadsDeps) {
 
     async function run(key: string, resume?: string) {
       const u = get().unfinished[key];
-      if (!u) return;
-      const name = fileName(u.date, u.kind);
+      if (!u || live.has(key)) return;
+      const { name } = u;
       let shown = -1;
       let transfer: Transfer;
       try {
@@ -290,6 +329,7 @@ export function createDownloads(deps: DownloadsDeps) {
           u.url,
           name,
           (written, total) => {
+            if (live.get(key) !== transfer) return;
             const size = total > 0 ? total : (get().unfinished[key]?.bytes ?? 0);
             const fraction = size > 0 ? Math.min(1, written / size) : null;
             // A change of a whole percent is enough to redraw the ring.
@@ -309,19 +349,31 @@ export function createDownloads(deps: DownloadsDeps) {
         return;
       }
       live.set(key, transfer);
+      // Still this recording's transfer: not paused, removed, or replaced by a later attempt
+      // (each of which takes it out of `live` first).
+      const settle = () => {
+        const mine = live.get(key) === transfer;
+        if (mine) live.delete(key);
+        return mine;
+      };
       try {
         const complete = await transfer.done;
-        if (live.get(key) === transfer) live.delete(key);
+        const mine = settle();
         if (!complete) return; // paused: stop() or suspend() has said so
         const now = get().unfinished[key];
-        // Removed, or the day un-saved, while it came in: not kept.
-        if (!now || !deps.savedDates().has(now.date)) {
+        // Removed, the day un-saved, or overtaken while it came in: not kept. Its file is its
+        // own, so deleting it can't touch another attempt's.
+        if (!mine || !now || now.name !== name || !deps.savedDates().has(now.date)) {
           downloader.remove(name);
-          patchUnfinished(key, null);
-          persist();
+          if (mine && now?.name === name) {
+            patchUnfinished(key, null);
+            persist();
+          }
           return;
         }
         downloader.finish(name);
+        // A copy this replaces (SGPC uploaded the file again) is left where it is: the player
+        // may be reading it. The next launch deletes it, as a file nothing lists.
         set((s) => {
           const { [key]: _, ...rest } = s.unfinished;
           return {
@@ -341,9 +393,11 @@ export function createDownloads(deps: DownloadsDeps) {
         });
         persist();
       } catch {
-        if (live.get(key) === transfer) live.delete(key);
-        // Cancelled by remove(), or failed (no signal): a failure waits for ↻, which starts again.
-        if (get().unfinished[key]) {
+        // Cancelled by remove() or a failed pause (no longer this recording's transfer): the
+        // one that took it out of `live` has said what happens. Otherwise it failed (no
+        // signal), and waits for ↻, which starts it again.
+        if (!settle()) return;
+        if (get().unfinished[key]?.name === name) {
           patchUnfinished(key, { state: "stopped", resume: undefined });
           persist();
         }
@@ -389,7 +443,7 @@ export function createDownloads(deps: DownloadsDeps) {
       async resume(date, kind) {
         const key = downloadKey(date, kind);
         const u = get().unfinished[key];
-        if (!u || u.state !== "stopped" || live.has(key)) return;
+        if (!u || u.state !== "stopped" || live.has(key) || pausing.has(key)) return;
         if (!u.resume) return begin(u.date, u.kind, u.url);
         patchUnfinished(key, { state: "loading", resume: undefined });
         persist();
@@ -398,16 +452,22 @@ export function createDownloads(deps: DownloadsDeps) {
 
       remove(date, kind) {
         const key = downloadKey(date, kind);
+        attempts.delete(key);
         suspended.delete(key);
         const transfer = live.get(key);
         live.delete(key);
+        const { kept: k, unfinished: u } = {
+          kept: get().kept[key],
+          unfinished: get().unfinished[key],
+        };
         set((s) => {
           const { [key]: _k, ...kept } = s.kept;
           const { [key]: _u, ...unfinished } = s.unfinished;
           return { kept, unfinished };
         });
         transfer?.cancel();
-        downloader.remove(fileName(date, kind));
+        if (k) downloader.remove(k.name);
+        if (u) downloader.remove(u.name);
         persist();
       },
 
