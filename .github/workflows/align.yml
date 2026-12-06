@@ -139,7 +139,7 @@ jobs:
             curl -sS --fail-with-body -X PUT "$ORIGIN/api/timings/$DATE/$kind/mismatch" \
               -H "authorization: Bearer $TOKEN" -H "content-type: application/json" \
               --data-binary "@$kind.json" \
-              || echo "::warning::the web app refused the $kind mismatch report; it will ask for this day again"
+              || echo "::warning::the web app refused the $kind mismatch report; it may ask for this day again, up to three times in all"
             echo
           done
       - name: Validate

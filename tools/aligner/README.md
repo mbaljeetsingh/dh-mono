@@ -46,6 +46,8 @@ line-by-line table go to stderr. If nothing matched (the recording is of another
 Hukamnama than the day's text), it writes a mismatch report to `--out` instead
 (`{"mismatch": true, url, lastModified, text}`, `text` being the day's verse ids)
 and exits 3; align.yml sends that to the web app and ends green with a warning.
+With no Last-Modified (a local `--audio` file and no `--last-modified`) a
+mismatch can't be tied to the file: exit 1 and no report.
 
 `validate.ts` merges the output into the Day, parses it with `parseDay`, and
 checks what the schema cannot: verse indices exist, lines are sorted and do

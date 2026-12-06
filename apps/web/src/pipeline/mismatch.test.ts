@@ -56,9 +56,12 @@ describe("handleMismatchReport", () => {
     });
     expect(other.res.status).toBe(422);
     expect(other.stored.size).toBe(0);
-    expect((await call({ auth: "Bearer s3cret", body: null })).res.status).toBe(422);
     const { mismatch: _, ...unflagged } = report;
-    expect((await call({ auth: "Bearer s3cret", body: unflagged })).res.status).toBe(422);
+    for (const body of [null, unflagged]) {
+      const refused = await call({ auth: "Bearer s3cret", body });
+      expect(refused.res.status).toBe(422);
+      expect(refused.stored.size).toBe(0);
+    }
     expect((await call({ auth: "Bearer s3cret", body: { ...report, text: "" } })).res.status).toBe(
       422,
     );
