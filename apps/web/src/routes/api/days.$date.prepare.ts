@@ -4,6 +4,7 @@ import { createFileRoute } from "@tanstack/react-router";
 import env from "../../../env.ts";
 import { githubDispatchFrom } from "@/pipeline/align-trigger";
 import { handlePrepare } from "@/pipeline/archive";
+import { clientKey } from "@/pipeline/client-key";
 import { r2 } from "@/pipeline/r2";
 import { takeSlot } from "@/pipeline/rate-limit";
 
@@ -13,6 +14,12 @@ import { takeSlot } from "@/pipeline/rate-limit";
  * starting thousands of GitHub runs; real readers rarely come close.
  */
 const STARTS_PER_HOUR = 12;
+
+/**
+ * Of those, one visitor's share, so a single client (a crawler, a script) can't spend the
+ * whole hour's budget. Checked first, so a visitor past it doesn't use up a site-wide slot.
+ */
+const STARTS_PER_VISITOR_PER_HOUR = 3;
 
 export const Route = createFileRoute("/api/days/$date/prepare")({
   server: {
@@ -27,7 +34,12 @@ export const Route = createFileRoute("/api/days/$date/prepare")({
             token: env.GITHUB_DISPATCH_TOKEN,
             repository: env.GITHUB_REPOSITORY,
           }),
-          startNow: () => takeSlot("align-on-open", STARTS_PER_HOUR, 3600),
+          startNow: async () =>
+            (await takeSlot(
+              `align-on-open:${await clientKey(request, env.IP_HASH_SALT)}`,
+              STARTS_PER_VISITOR_PER_HOUR,
+              3600,
+            )) && takeSlot("align-on-open", STARTS_PER_HOUR, 3600),
         }),
     },
   },

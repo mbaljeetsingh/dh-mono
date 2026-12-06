@@ -125,13 +125,13 @@ The poll and the archive merge an upload only when its `url` and `lastModified` 
 **Past days** (`src/pipeline/archive.ts`, `crons/archive.ts` every 10 minutes): works through `pending/` markers, `align` first (at most 8 a run, so it can't starve the rest), then `merge`, then `text`, newest dates first, 20 days a run. A date that fails (BaniDB down, a dispatch refused) is logged and skipped; its marker goes after a day. Asking for a date again keeps the first time it was asked.
 
 - Any date from 2002-01-01 to the newest day held opens: the page or `/api/days/<date>` builds a past day nobody has opened (BaniDB, then R2), and its audio plays straight from SGPC at once. "On this day" fetches each earlier year the same way, so it fills in as it's read.
-- `align`: a reader opened a past day whose recordings have no timings (the web calls `POST /api/days/<date>/prepare`, which also starts `align.yml` at once while the site-wide budget of 12 an hour in D1 allows), or the sweep reached it. The archive writes the day and starts `align.yml` for each recording without timings (at most 4 days a run). The marker stays until the timings are merged, or a day passes. An upload for a past day is merged as it arrives; the open page checks every 30 s and lights the lines without a reload.
+- `align`: a reader opened a past day whose recordings have no timings (the web calls `POST /api/days/<date>/prepare`, which also starts `align.yml` at once while the site-wide budget of 12 an hour in D1 allows, 3 of them per visitor), or the sweep reached it. The archive writes the day and starts `align.yml` for each recording without timings (at most 4 days a run). The marker stays until the timings are merged, or a day passes. An upload for a past day is merged as it arrives; the open page checks every 30 s and lights the lines without a reload.
 - `merge`: the upload endpoint leaves one with each upload; the archive folds it into the past day.
 - `text`: backfill; writes the day's text and recordings.
 - The nightly sweep (19:00 UTC, 00:30 in Amritsar) queues the next 8 days for aligning and 200 for text, walking back from yesterday to 2002-01-01, and remembers where it stopped.
 - A date BaniDB has no Hukamnama for is dropped.
 
-**Devices** (`/api/devices`, no accounts): `PUT` registers or updates by Expo push token (`token`, `platform`, `timeZone`, `alertMode` `published`|`at_time`, `alertTime` `HH:MM`, `kathaReady`, `calendarDays`); `DELETE` with `{ token }` unregisters. Zod validation, 2 KB bodies, 30 writes an hour per IP (hashed) in D1. With `calendarDays` on (the default), the morning alert's title names the day's Sangrand or Gurpurab from SGPC's Jantri (`calendarTitle` in `src/pipeline/alerts.ts`): one notification, not a second one.
+**Devices** (`/api/devices`, no accounts): `PUT` registers or updates by Expo push token (`token`, `platform`, `timeZone`, `alertMode` `published`|`at_time`, `alertTime` `HH:MM`, `kathaReady`, `calendarDays`); `DELETE` with `{ token }` unregisters. Zod validation, 2 KB bodies, 30 writes an hour per IP (an IPv6 /64 counts as one; salted hash) in D1. With `calendarDays` on (the default), the morning alert's title names the day's Sangrand or Gurpurab from SGPC's Jantri (`calendarTitle` in `src/pipeline/alerts.ts`): one notification, not a second one.
 
 **Secrets.** All optional in `env.ts`; without one its feature logs that it is off. Set with `void secret put NAME`; never commit them.
 
@@ -141,6 +141,7 @@ The poll and the archive merge an upload only when its `url` and `lastModified` 
 | Void           | `GITHUB_DISPATCH_TOKEN`, `GITHUB_REPOSITORY`        | starting align.yml: fine-grained token, Actions: write on `owner/name`        |
 | Void           | `PUSH_DRY_RUN`                                      | defaults to on (log, don't send); set `false` in production                   |
 | Void           | `EXPO_ACCESS_TOKEN`                                 | only if Expo's enhanced push security is on                                   |
+| Void           | `IP_HASH_SALT`                                      | salting the hashed IPs in rate-limit keys (unsalted without it)               |
 | GitHub Actions | secret `DH_ALIGNER_TOKEN`, variable `DH_WEB_ORIGIN` | align.yml's upload (same value as `ALIGNER_TOKEN`; the site's origin)         |
 | GitHub Actions | secret `BUFFER_API_KEY`                             | posting the day's image to Instagram and Facebook (a Buffer key lasts a year) |
 | EAS            | file `GOOGLE_SERVICES_JSON`                         | push alerts on Android (Firebase's `google-services.json`, gitignored)        |

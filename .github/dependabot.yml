@@ -1,0 +1,11 @@
+# Actions are pinned to commit SHAs (a moved tag can't run new code with our secrets);
+# Dependabot opens a PR when one of them has a new release.
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: monthly
+    groups:
+      actions:
+        patterns: ["*"]
