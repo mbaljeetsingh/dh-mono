@@ -16,10 +16,11 @@ import { takeSlot } from "@/pipeline/rate-limit";
 const STARTS_PER_HOUR = 12;
 
 /**
- * Of those, one visitor's share, so a single client (a crawler, a script) can't spend the
- * whole hour's budget. Checked first, so a visitor past it doesn't use up a site-wide slot.
+ * Tries an hour from one visitor (a client network, `clientKey`), so a single crawler or
+ * script can neither spend the site-wide budget nor make BaniDB and SGPC requests at will.
+ * Taken before the site-wide slot, which is only spent on a visit that starts a file.
  */
-const STARTS_PER_VISITOR_PER_HOUR = 3;
+const TRIES_PER_VISITOR = 4;
 
 export const Route = createFileRoute("/api/days/$date/prepare")({
   server: {
@@ -34,12 +35,13 @@ export const Route = createFileRoute("/api/days/$date/prepare")({
             token: env.GITHUB_DISPATCH_TOKEN,
             repository: env.GITHUB_REPOSITORY,
           }),
-          startNow: async () =>
-            (await takeSlot(
+          mayTry: async () =>
+            takeSlot(
               `align-on-open:${await clientKey(request, env.IP_HASH_SALT)}`,
-              STARTS_PER_VISITOR_PER_HOUR,
+              TRIES_PER_VISITOR,
               3600,
-            )) && takeSlot("align-on-open", STARTS_PER_HOUR, 3600),
+            ),
+          startNow: () => takeSlot("align-on-open", STARTS_PER_HOUR, 3600),
         }),
     },
   },

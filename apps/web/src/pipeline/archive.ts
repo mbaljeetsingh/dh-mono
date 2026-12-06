@@ -177,10 +177,12 @@ export function previousDate(date: string): string {
 /**
  * POST /api/days/<date>/prepare: a reader opened a past day whose recordings have no
  * timings. Queues it for aligning (the archive's 10-minute run is the fallback) and, while
- * the site-wide budget allows (`startNow`, a few an hour), starts align.yml straight away,
- * so read-along is ready minutes after the reader presses play rather than after the next
- * archive run. `requestAlignments` limits how often each file is tried. No accounts, no
- * body; asking twice is harmless.
+ * the budgets allow, starts align.yml straight away, so read-along is ready minutes after
+ * the reader presses play rather than after the next archive run. `mayTry` is the visitor's
+ * own share, checked before any outside request; `startNow` the site-wide budget, taken only
+ * when a file is about to start, so a visit that starts nothing doesn't spend it.
+ * `requestAlignments` limits how often each file is tried. No accounts, no body; asking
+ * twice is harmless.
  */
 export async function handlePrepare(
   request: Request,
@@ -190,6 +192,7 @@ export async function handlePrepare(
     now: Date;
     fetch?: typeof globalThis.fetch;
     dispatch?: Dispatch;
+    mayTry?: () => Promise<boolean>;
     startNow?: () => Promise<boolean>;
   },
 ): Promise<Response> {
@@ -198,20 +201,30 @@ export async function handlePrepare(
     return Response.json({ error: "not a past date" }, { status: 404 });
   await markPending(deps.store, "align", date, deps.now);
   let started: string[] = [];
-  if (deps.dispatch && deps.fetch && deps.startNow && (await deps.startNow())) {
+  const { dispatch, startNow } = deps;
+  if (dispatch && deps.fetch && startNow && (await (deps.mayTry?.() ?? true))) {
+    let budget: boolean | undefined;
+    const withinBudget: Dispatch = async (day, kind) => {
+      budget ??= await startNow();
+      if (!budget) throw new OverBudget();
+      await dispatch(day, kind);
+    };
     try {
       const today = (await readDay(deps.store, TODAY_KEY))?.date;
       const result =
         today && date >= today ? null : await refreshDay(date, { ...deps, fetch: deps.fetch });
       if (result && !result.missing)
-        started = await requestAlignments(result.day, deps.store, deps.dispatch, deps.now);
+        started = await requestAlignments(result.day, deps.store, withinBudget, deps.now);
     } catch (error) {
-      // GitHub or BaniDB unreachable: the marker stays, and the archive tries again.
-      console.log(`prepare: ${date} not started now: ${String(error)}`);
+      // Over budget, or GitHub or BaniDB unreachable: the marker stays for the archive.
+      if (!(error instanceof OverBudget))
+        console.log(`prepare: ${date} not started now: ${String(error)}`);
     }
   }
   return Response.json({ queued: date, started }, { status: 202 });
 }
+
+class OverBudget extends Error {}
 
 /**
  * Fold uploaded timings into a past day as they arrive (the upload endpoint calls this),

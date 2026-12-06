@@ -18,6 +18,10 @@ describe("clientNetwork", () => {
     expect(clientNetwork("2001:db8::1")).toBe("2001:db8:0:0::/64");
     expect(clientNetwork("::1")).toBe("0:0:0:0::/64");
   });
+
+  it("doesn't throw on a malformed address", () => {
+    expect(() => clientNetwork("1:2:3:4:5:6:7:8::")).not.toThrow();
+  });
 });
 
 describe("clientKey", () => {
