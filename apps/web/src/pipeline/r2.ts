@@ -13,20 +13,9 @@ export const r2: Required<DayStore> = {
       httpMetadata: { contentType: "application/json; charset=utf-8" },
     });
   },
-  // R2 gives at most 1000 keys a page: follow the cursor until `limit` keys or the end.
   async list(prefix, limit = 1000) {
-    const keys: string[] = [];
-    let cursor: string | undefined;
-    do {
-      const page = await storage.list({
-        prefix,
-        limit: Math.min(1000, limit - keys.length),
-        cursor,
-      });
-      keys.push(...page.objects.map((o) => o.key));
-      cursor = page.truncated ? page.cursor : undefined;
-    } while (cursor && keys.length < limit);
-    return keys;
+    const listed = await storage.list({ prefix, limit });
+    return listed.objects.map((o) => o.key);
   },
   async delete(key) {
     await storage.delete(key);

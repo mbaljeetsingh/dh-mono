@@ -6,12 +6,11 @@
  * /api/timings/<date>/<kind>/mismatch, stored as `mismatch/<date>/<kind>.json`.
  * `requestAlignments` asks no more while the day's text and file are the ones reported; a
  * corrected text or a new upload of the file starts it again. The day itself is untouched:
- * it keeps its text and plays its audio, only without lit lines. GET /api/mismatches
- * lists them, the days whose text is worth checking against SGPC.
+ * it keeps its text and plays its audio, only without lit lines.
  */
 import { sgpcAudioUrl } from "@dh/core";
 
-import { MISMATCH_PREFIX, isKind, type Kind, mismatchKey } from "./timings.ts";
+import { isKind, type Kind, mismatchKey } from "./timings.ts";
 import { bearerMatches, type TimingsBucket } from "./timings-upload.ts";
 
 const DATE = /^\d{4}-\d{2}-\d{2}$/;
@@ -77,17 +76,4 @@ export function sameMismatch(
   } catch {
     return null;
   }
-}
-
-/** Every reported day and kind, newest date first. */
-export async function listMismatches(store: {
-  list(prefix: string, limit?: number): Promise<string[]>;
-}): Promise<{ date: string; kind: string }[]> {
-  // All of them: R2 lists oldest dates first, so a cut would lose the newest.
-  const keys = await store.list(MISMATCH_PREFIX, 100_000);
-  return keys
-    .map((key) => /^mismatch\/(\d{4}-\d{2}-\d{2})\/(\w+)\.json$/.exec(key))
-    .filter((m): m is RegExpExecArray => !!m)
-    .map(([, date, kind]) => ({ date: date!, kind: kind! }))
-    .sort((a, b) => b.date.localeCompare(a.date) || a.kind.localeCompare(b.kind));
 }

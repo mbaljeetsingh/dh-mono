@@ -1,7 +1,7 @@
 import { sgpcAudioUrl } from "@dh/core";
 import { describe, expect, it } from "vite-plus/test";
 
-import { handleMismatchReport, listMismatches, sameMismatch } from "./mismatch.ts";
+import { handleMismatchReport, sameMismatch } from "./mismatch.ts";
 
 const report = {
   mismatch: true,
@@ -70,22 +70,5 @@ describe("sameMismatch", () => {
     expect(sameMismatch(raw, "1,2,3", "2019-12-05T00:00:00Z")).toBeNull();
     expect(sameMismatch(null, "1,2,3", "2019-12-03T01:40:00Z")).toBeNull();
     expect(sameMismatch("not json", "1,2,3", "2019-12-03T01:40:00Z")).toBeNull();
-  });
-});
-
-describe("listMismatches", () => {
-  it("lists reported days, newest first", async () => {
-    const store = {
-      list: async () => [
-        "mismatch/2019-12-02/katha.json",
-        "mismatch/2023-05-13/recitation.json",
-        "mismatch/2019-12-02/recitation.json",
-      ],
-    };
-    expect(await listMismatches(store)).toEqual([
-      { date: "2023-05-13", kind: "recitation" },
-      { date: "2019-12-02", kind: "katha" },
-      { date: "2019-12-02", kind: "recitation" },
-    ]);
   });
 });
