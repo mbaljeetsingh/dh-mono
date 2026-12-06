@@ -6,7 +6,8 @@
  *
  * A run that leaves no timings is tried again an hour later, `MAX_TRIES` times in all. A new
  * file from SGPC or corrected text starts the count afresh: a recording can't be aligned to
- * another day's text, which BaniDB had for much of 2019 (`banidb-fixes.json` in @dh/core).
+ * another day's text, which BaniDB had for much of 2019 and on scattered days since
+ * (`banidb-fixes.json` in @dh/core).
  */
 import type { Day } from "@dh/core";
 

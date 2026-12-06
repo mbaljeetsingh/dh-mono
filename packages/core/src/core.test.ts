@@ -27,6 +27,8 @@ describe("banidbUrlFor", () => {
   it("asks for a date BaniDB has wrong by its shabads", () => {
     expect(banidbUrlFor("2025-06-15")).toBe("https://api.banidb.com/v2/hukamnamas/2025/6/15");
     expect(banidbUrlFor("2019-03-12")).toBe("https://api.banidb.com/v2/shabads/3015");
+    // BaniDB has the next day's from 22 Nov to 13 Dec 2019; SGPC's recording reads 2683+2684.
+    expect(banidbUrlFor("2019-12-03")).toBe("https://api.banidb.com/v2/shabads/2683,2684");
     // Right in BaniDB, though the days around it are not.
     expect(banidbUrlFor("2019-04-20")).toBe("https://api.banidb.com/v2/hukamnamas/2019/4/20");
   });
