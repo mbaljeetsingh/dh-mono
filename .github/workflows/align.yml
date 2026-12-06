@@ -123,6 +123,8 @@ jobs:
           echo "MISMATCHED=${mismatched# }" >> "$GITHUB_ENV"
           # After the loop, so a kind="both" run still reports one kind's mismatch below.
           exit "$failed"
+      # Each kind on its own, and a refused report only warns: it must not stop the other
+      # kind's report or its timings below. The warning shows on the run's page.
       - name: Report mismatches to the web app
         if: always() && env.MISMATCHED != ''
         env:
@@ -136,7 +138,8 @@ jobs:
           for kind in $MISMATCHED; do
             curl -sS --fail-with-body -X PUT "$ORIGIN/api/timings/$DATE/$kind/mismatch" \
               -H "authorization: Bearer $TOKEN" -H "content-type: application/json" \
-              --data-binary "@$kind.json"
+              --data-binary "@$kind.json" \
+              || echo "::warning::the web app refused the $kind mismatch report; it may ask for this day again, up to three times in all"
             echo
           done
       - name: Validate

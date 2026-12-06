@@ -5,7 +5,9 @@ or `day.audio.katha`): url, lastModified, durationSec, and lines or chapters.
 
 When nothing in the recording matches the day's text, it writes a mismatch
 report instead ({"mismatch": true, url, lastModified, text}) and exits 3, so
-align.yml can tell it from a failure (exit 1 and the rest).
+align.yml can tell it from a failure (exit 1 and the rest). Without a
+Last-Modified (a local --audio file with no --last-modified) a report can't
+be tied to the file, so that is exit 1 with no report.
 """
 
 import argparse
@@ -68,6 +70,11 @@ def main(argv=None):
     log(f"done in {time.monotonic() - t:.0f}s: {len(found)} {'lines' if a.kind == 'recitation' else 'chapters'}")
     url = src if src.startswith("http") else (a.url or dated)
     lm = last_modified or a.last_modified
+    if not found and not lm:
+        # A mismatch is tied to the file by its Last-Modified; without one it can't be
+        # reported, so it fails like any other error.
+        log("nothing matched, and the download had no Last-Modified")
+        return 1
     if not found:
         # Written out as timings, an empty result would look like a day with nothing to
         # follow. A report instead, naming the file and the text that didn't match, so the
@@ -78,9 +85,12 @@ def main(argv=None):
             + f"The {a.kind} recording for {day['date']} doesn't match the day's text. "
             + "BaniDB or SGPC may have another day's Hukamnama under this date."
         )
-        report = {"mismatch": True, "url": url, "text": ",".join(str(v["id"]) for v in verses)}
-        if lm:
-            report["lastModified"] = lm
+        report = {
+            "mismatch": True,
+            "url": url,
+            "lastModified": lm,
+            "text": ",".join(str(v["id"]) for v in verses),
+        }
         with open(a.out, "w") as f:
             json.dump(report, f, indent=2)
             f.write("\n")
