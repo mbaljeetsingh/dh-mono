@@ -23,11 +23,31 @@ function apply(choice: ThemeChoice) {
   Appearance.setColorScheme(choice === "system" ? "unspecified" : choice);
 }
 
-// At import, synchronously, so the first frame is already in the chosen palette.
-try {
-  apply(parseThemeChoice(mmkv.getString(THEME_KEY)));
-} catch {
-  apply("system");
+function savedChoice(): ThemeChoice {
+  try {
+    return parseThemeChoice(mmkv.getString(THEME_KEY));
+  } catch {
+    return "system";
+  }
+}
+
+/*
+ * The saved choice, at launch. System, or the phone's own scheme, goes in at import, so the
+ * first frame is already in it. Any other waits for the native splash to go (releaseSplash
+ * calls applySavedTheme): the native splash is drawn in the phone's scheme, and on iOS an
+ * override would redraw it (it lives in the app's window) under the copy SplashHandoff
+ * draws to match. The app under the overlay then takes it, one re-render, before the
+ * overlay fades. Not for everyone: that re-render costs the badge's press its frames.
+ */
+const launchChoice = savedChoice();
+let pending = launchChoice !== "system" && launchChoice !== Appearance.getColorScheme();
+if (!pending) apply(launchChoice);
+
+/** The choice held back at launch, if one was. */
+export function applySavedTheme() {
+  if (!pending) return;
+  pending = false;
+  apply(savedChoice());
 }
 
 export function useThemeChoice(): [ThemeChoice, (choice: ThemeChoice) => void] {

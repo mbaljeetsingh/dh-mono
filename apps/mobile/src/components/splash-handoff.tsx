@@ -3,8 +3,15 @@
  *
  * The native splash (app.json, expo-splash-screen) is a still image the OS draws before any
  * JavaScript runs, so it cannot move. This overlay is drawn to match it exactly: the same
- * white, the same badge at the same size and place, so hiding the native one under it is
- * invisible. Then the badge is pressed like a button and zooms through onto the app.
+ * background, the same badge at the same size and place, so hiding the native one under it
+ * is invisible. Then the badge is pressed like a button and zooms through onto the app.
+ *
+ * The native splash is drawn in the phone's Light or Dark, so the overlay is too, and the
+ * app's own choice (Settings may differ) is applied only once the native splash is gone
+ * (releaseSplash), under the overlay. The dark splash arrived in 1.0.1; the runtime version
+ * follows the app version, so this code never reaches a 1.0.0 build, whose splash is white
+ * in both. iOS keeps a picture of the launch screen and may show the old white one once
+ * after an update, until it redraws it.
  *
  * Once per cold start: it lives in the root layout, which a return from the background
  * (a Hukamnama playing behind the lock screen) does not remount. With Reduce Motion on it
@@ -17,9 +24,10 @@
  * shown at app.json's imageWidth. Change either and they part company on the first frame.
  */
 import { usePathname } from "expo-router";
+import * as SplashScreen from "expo-splash-screen";
 import { StatusBar } from "expo-status-bar";
 import { useEffect, useState } from "react";
-import { StyleSheet } from "react-native";
+import { Appearance, StyleSheet } from "react-native";
 import Animated, {
   Easing,
   useAnimatedStyle,
@@ -32,10 +40,11 @@ import Animated, {
 } from "react-native-reanimated";
 
 import { BrandMark } from "@/components/brand-mark";
+import { applySavedTheme } from "@/hooks/use-theme";
 import { hasBeenWelcomed } from "@/hooks/use-welcome";
 
-/** app.json's splash: one white for both themes. */
-const BACKGROUND = "#ffffff";
+/** app.json's splash backgrounds (expo-splash-screen's and its `dark`). */
+const BACKGROUND = { light: "#ffffff", dark: "#121720" };
 /** app.json's imageWidth. */
 const SIZE = 120;
 
@@ -47,12 +56,27 @@ const PRESS_AT = 50;
 const ZOOM_AT = PRESS_AT + 430;
 const ZOOM_FOR = 330;
 
+let released = false;
+
+/**
+ * The native splash goes and the app's own theme comes in, once. SplashHandoff calls it when
+ * its copy is on screen; the root layout calls it too, later, should that never happen.
+ */
+export function releaseSplash() {
+  if (released) return;
+  released = true;
+  SplashScreen.hideAsync().catch(() => {});
+  applySavedTheme();
+}
+
 export function SplashHandoff() {
   const pathname = usePathname();
   // How the app opened, read once: Today is '/', anything else is a link.
   const [quietStart] = useState(() => pathname !== "/" || !hasBeenWelcomed());
   const reduceMotion = useReducedMotion();
   const quiet = reduceMotion || quietStart;
+  // The phone's scheme, the native splash's: nothing overrides it before releaseSplash.
+  const [dark] = useState(() => Appearance.getColorScheme() === "dark");
   const [done, setDone] = useState(false);
 
   const press = useSharedValue(1);
@@ -87,9 +111,12 @@ export function SplashHandoff() {
     let timer: ReturnType<typeof setTimeout> | undefined;
     // Not from mount: the tab tree is built under this in the same moment, and an animation
     // timed from then runs while no frames are drawn (kp-mono saw the mark sit still and
-    // vanish). Two frames later the tree is on screen.
+    // vanish). Two frames later the tree is on screen, and so is this copy of the splash,
+    // so only now does the native one go: hidden at mount, it left ~130 ms of bare
+    // window (white in Light, black in Dark) with no badge.
     let frame = requestAnimationFrame(() => {
       frame = requestAnimationFrame(() => {
+        releaseSplash();
         timer = start();
       });
     });
@@ -108,13 +135,18 @@ export function SplashHandoff() {
   return (
     <Animated.View
       pointerEvents="none"
-      style={[StyleSheet.absoluteFill, styles.screen, screenStyle]}
+      style={[
+        StyleSheet.absoluteFill,
+        styles.screen,
+        { backgroundColor: dark ? BACKGROUND.dark : BACKGROUND.light },
+        screenStyle,
+      ]}
       accessibilityElementsHidden
       importantForAccessibility="no-hide-descendants"
     >
-      {/* Dark text on the white, whatever the theme: the root's `auto` gives white in Dark.
-          Mounted after the root's, so it wins until this view goes. */}
-      <StatusBar style="dark" />
+      {/* Text that reads on this background, whatever the app's theme: the root's `auto`
+          follows the app's. Mounted after the root's, so it wins until this view goes. */}
+      <StatusBar style={dark ? "light" : "dark"} />
       <Animated.View style={markStyle}>
         <BrandMark size={SIZE} />
       </Animated.View>
@@ -124,7 +156,6 @@ export function SplashHandoff() {
 
 const styles = StyleSheet.create({
   screen: {
-    backgroundColor: BACKGROUND,
     alignItems: "center",
     justifyContent: "center",
     zIndex: 10,
