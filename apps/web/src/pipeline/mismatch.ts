@@ -46,6 +46,8 @@ export async function handleMismatchReport(
   } catch {
     return Response.json({ error: "body must be JSON" }, { status: 400 });
   }
+  if (!raw || typeof raw !== "object")
+    return Response.json({ error: "body must be a report" }, { status: 422 });
   const problems: string[] = [];
   if (raw.url !== sgpcAudioUrl(date, kind))
     problems.push(`url is not SGPC's ${kind} file for ${date}`);

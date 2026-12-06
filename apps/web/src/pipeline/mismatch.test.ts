@@ -17,7 +17,7 @@ function call(init: { auth?: string; body?: unknown; token?: string; params?: ty
   const request = new Request("https://hukamnama.localhost/api/timings/x/y/mismatch", {
     method: "PUT",
     headers: init.auth ? { authorization: init.auth } : {},
-    body: JSON.stringify(init.body ?? report),
+    body: JSON.stringify("body" in init ? init.body : report),
   });
   const deps = {
     token: "token" in init ? init.token : "s3cret",
@@ -56,6 +56,7 @@ describe("handleMismatchReport", () => {
     });
     expect(other.res.status).toBe(422);
     expect(other.stored.size).toBe(0);
+    expect((await call({ auth: "Bearer s3cret", body: null })).res.status).toBe(422);
     expect((await call({ auth: "Bearer s3cret", body: { ...report, text: "" } })).res.status).toBe(
       422,
     );

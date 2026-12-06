@@ -68,6 +68,11 @@ def main(argv=None):
     log(f"done in {time.monotonic() - t:.0f}s: {len(found)} {'lines' if a.kind == 'recitation' else 'chapters'}")
     url = src if src.startswith("http") else (a.url or dated)
     lm = last_modified or a.last_modified
+    if not found and not lm:
+        # A mismatch is tied to the file by its Last-Modified; without one it can't be
+        # reported, so it fails like any other error.
+        log("nothing matched, and the download had no Last-Modified")
+        return 1
     if not found:
         # Written out as timings, an empty result would look like a day with nothing to
         # follow. A report instead, naming the file and the text that didn't match, so the
