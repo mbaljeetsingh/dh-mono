@@ -42,7 +42,10 @@ writes one `Audio` object, the value for `day.audio.recitation` or
 not a separate HEAD, since SGPC can upload a day's file again), `durationSec`, and
 `lines` or `chapters`. For a local file pass `--last-modified`; without one
 the output has none, and `timingsMatch()` will never light it. Progress and a
-line-by-line table go to stderr. It exits 1 if nothing matched.
+line-by-line table go to stderr. If nothing matched (the recording is of another
+Hukamnama than the day's text), it writes a mismatch report to `--out` instead
+(`{"mismatch": true, url, lastModified, text}`, `text` being the day's verse ids)
+and exits 3; align.yml sends that to the web app and ends green with a warning.
 
 `validate.ts` merges the output into the Day, parses it with `parseDay`, and
 checks what the schema cannot: verse indices exist, lines are sorted and do

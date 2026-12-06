@@ -7,12 +7,14 @@
  * A run that leaves no timings is tried again an hour later, `MAX_TRIES` times in all. A new
  * file from SGPC or corrected text starts the count afresh: a recording can't be aligned to
  * another day's text, which BaniDB had for much of 2019 and on scattered days since
- * (`banidb-fixes.json` in @dh/core).
+ * (`banidb-fixes.json` in @dh/core). When align.yml reports exactly that (mismatch.ts), it
+ * isn't tried again at all until the text or the file changes.
  */
 import type { Day } from "@dh/core";
 
 import type { DayStore } from "../poll-hukamnama.ts";
-import { hasTimings, KINDS, type Kind, requestedKey, timingsKey } from "./timings.ts";
+import { sameMismatch } from "./mismatch.ts";
+import { hasTimings, KINDS, type Kind, mismatchKey, requestedKey, timingsKey } from "./timings.ts";
 
 const MAX_TRIES = 3;
 /** Longer than any run takes (align.yml stops at 30 minutes). */
@@ -42,10 +44,12 @@ export async function requestAlignments(
     const audio = day.audio[kind];
     if (!audio?.lastModified || hasTimings(audio)) continue;
     // An upload is waiting to be merged (or is stale, and a new request is due below).
-    const [requested, upload] = await Promise.all([
+    const [requested, upload, mismatch] = await Promise.all([
       store.get(requestedKey(day.date, kind)),
       store.get(timingsKey(day.date, kind)),
+      store.get(mismatchKey(day.date, kind)),
     ]);
+    if (sameMismatch(mismatch, text, audio.lastModified)) continue;
     const last = parseRequested(requested);
     const same =
       last?.text === text && Date.parse(last.lastModified) === Date.parse(audio.lastModified);

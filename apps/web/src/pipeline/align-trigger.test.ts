@@ -3,7 +3,7 @@ import fixture from "@dh/core/fixtures/day-2026-12-01.json";
 import { describe, expect, it, vi } from "vite-plus/test";
 
 import { githubDispatch, requestAlignments } from "./align-trigger.ts";
-import { requestedKey, timingsKey } from "./timings.ts";
+import { mismatchKey, requestedKey, timingsKey } from "./timings.ts";
 
 const MODIFIED = "2026-12-01T00:33:57.000Z";
 const NOW = new Date("2026-12-01T00:40:00Z");
@@ -83,6 +83,28 @@ describe("requestAlignments", () => {
     for (const h of [0, 1, 2]) await requestAlignments(day, store, dispatch, later(h));
     const corrected: Day = { ...day, verses: day.verses.slice(1) };
     expect(await requestAlignments(corrected, store, dispatch, later(2.1))).toEqual(["recitation"]);
+  });
+
+  it("asks no more after a mismatch, until the text or the file changes", async () => {
+    const text = day.verses.map((v) => v.id).join(",");
+    const report = (lastModified: string, t = text) =>
+      JSON.stringify({ lastModified, text: t, at: NOW.toISOString() });
+    const dispatch = vi.fn(async () => {});
+
+    const reported = memory({ [mismatchKey(day.date, "recitation")]: report(MODIFIED) });
+    expect(await requestAlignments(day, reported.store, dispatch, later(5))).toEqual([]);
+
+    const corrected: Day = { ...day, verses: day.verses.slice(1) };
+    expect(await requestAlignments(corrected, reported.store, dispatch, later(5))).toEqual([
+      "recitation",
+    ]);
+
+    const reuploaded = memory({
+      [mismatchKey(day.date, "recitation")]: report("2026-11-30T00:00:00Z"),
+    });
+    expect(await requestAlignments(day, reuploaded.store, dispatch, later(5))).toEqual([
+      "recitation",
+    ]);
   });
 
   it("leaves days that already have timings alone", async () => {

@@ -16,7 +16,8 @@ export type Kind = AudioKind;
 export const timingsKey = (date: string, kind: Kind) => `timings/${date}/${kind}.json`;
 /** What align.yml was last started for, and how often (`requestAlignments`). */
 export const requestedKey = (date: string, kind: Kind) => `timings/${date}/${kind}.requested`;
-
+/** align.yml's report that a recording didn't match the day's text (mismatch.ts). */
+export const mismatchKey = (date: string, kind: Kind) => `mismatch/${date}/${kind}.json`;
 export const isKind = (value: string): value is Kind =>
   (KINDS as readonly string[]).includes(value);
 
