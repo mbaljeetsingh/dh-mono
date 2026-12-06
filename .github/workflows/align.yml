@@ -25,11 +25,10 @@
 # Without them the run still aligns and keeps the artifact, and says it did
 # not upload.
 #
-# Every PUT to the web app retries a 408, 429 or 5xx three times (curl --retry; a
-# repeated PUT stores the same thing). A failed step skips the steps after it: on
-# 6 Dec 2026 one 500 from R2 on share/2016-11-26/post.png failed a finished run, and
-# on today's recitation it would have lost the Instagram and Facebook post, which
-# nothing runs again. A retry that succeeds still logs curl's "(22) ... 500" first.
+# Each curl PUT below tries four times, whatever the failure (a repeated PUT stores
+# the same thing), and won't wait past 120 s for a Retry-After: on 6 Dec 2026 one 500
+# from R2 on share/2016-11-26/post.png failed a finished run. A retry that succeeds
+# still logs curl's error for the try before it.
 name: align
 on:
   workflow_dispatch:
@@ -142,7 +141,8 @@ jobs:
             exit 0
           fi
           for kind in $MISMATCHED; do
-            curl -sS --fail-with-body --retry 3 -X PUT "$ORIGIN/api/timings/$DATE/$kind/mismatch" \
+            curl -sS --fail-with-body --retry 3 --retry-all-errors --retry-max-time 120 \
+              -X PUT "$ORIGIN/api/timings/$DATE/$kind/mismatch" \
               -H "authorization: Bearer $TOKEN" -H "content-type: application/json" \
               --data-binary "@$kind.json" \
               || echo "::warning::the web app refused the $kind mismatch report; it may ask for this day again, up to three times in all"
@@ -164,7 +164,8 @@ jobs:
             exit 0
           fi
           for kind in $KINDS; do
-            curl -sS --fail-with-body --retry 3 -X PUT "$ORIGIN/api/timings/$DATE/$kind" \
+            curl -sS --fail-with-body --retry 3 --retry-all-errors --retry-max-time 120 \
+              -X PUT "$ORIGIN/api/timings/$DATE/$kind" \
               -H "authorization: Bearer $TOKEN" -H "content-type: application/json" \
               --data-binary "@$kind.json"
             echo
@@ -176,7 +177,8 @@ jobs:
       # which keeps them in R2 at share/$DATE/{status,post,line,preview}.png.
       - run: vp exec playwright install --with-deps chromium-headless-shell
         working-directory: tools/share-render
-      - run: vpx render.ts --day "../aligner/day-$DATE.json" --out "../aligner/share/$DATE"
+      - id: render
+        run: vpx render.ts --day "../aligner/day-$DATE.json" --out "../aligner/share/$DATE"
         working-directory: tools/share-render
       - name: Upload share images to the web app
         working-directory: tools/aligner
@@ -186,14 +188,17 @@ jobs:
         run: |
           if [ -z "$TOKEN" ] || [ -z "$ORIGIN" ]; then exit 0; fi
           for format in status post line preview; do
-            curl -sS --fail-with-body --retry 3 -X PUT "$ORIGIN/api/share/$DATE/$format" \
+            curl -sS --fail-with-body --retry 3 --retry-all-errors --retry-max-time 120 \
+              -X PUT "$ORIGIN/api/share/$DATE/$format" \
               -H "authorization: Bearer $TOKEN" -H "content-type: image/png" \
               --data-binary "@share/$DATE/$format.png"
             echo
           done
 
-      # Yesterday's image says "Today's Hukamnama": drawn again, it doesn't.
+      # Yesterday's image says "Today's Hukamnama": drawn again, it doesn't. Like the post
+      # below, it doesn't wait on today's uploads.
       - name: Redraw yesterday's share image
+        if: ${{ !cancelled() && steps.render.outcome == 'success' }}
         continue-on-error: true
         working-directory: tools/share-render
         env:
@@ -207,7 +212,10 @@ jobs:
       # Instagram and Facebook, through Buffer.
       # Past days run this workflow too (the archive, the nightly sweep), and so does the
       # Katha hours later: only today's recitation posts. A failed post never fails the run.
+      # It sends the images drawn above, so it runs even when the web app refused one of
+      # them: the timings are stored by then, and the poll won't run this day again.
       - name: Post to Instagram and Facebook
+        if: ${{ !cancelled() && steps.render.outcome == 'success' }}
         continue-on-error: true
         working-directory: tools/share-render
         env:
