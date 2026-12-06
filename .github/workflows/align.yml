@@ -51,19 +51,19 @@ jobs:
       DATE: ${{ inputs.date }}
       KINDS: ${{ inputs.kind == 'both' && 'recitation katha' || inputs.kind }}
     steps:
-      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
-      - uses: voidzero-dev/setup-vp@68f39c78aaf39be468cabd2afb09c162574c84af # v1.21.2
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: voidzero-dev/setup-vp@cab1ab9eaff52d4857875f4f2c016e36af8f2c76 # v1.22.0
         with:
           node-version-file: .nvmrc
           cache: true
-      - uses: astral-sh/setup-uv@d4b2f3b6ecc6e67c4457f6d3e41ec42d3d0fcb86 # v5.4.2
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
         with:
           enable-cache: true
           cache-dependency-glob: tools/aligner/pyproject.toml
       # The key names the pinned revision (runtime.REVISION): a cache hit is
       # never re-saved, so a key left over from another model would restore
       # that model forever.
-      - uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # v4.3.0
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: ~/.cache/huggingface
           key: hf-karansea-ctc-5fd2e89e
@@ -211,7 +211,7 @@ jobs:
           case " $KINDS " in *" recitation "*) ;; *) exit 0 ;; esac
           vpx post-social.ts --day "../aligner/day-$DATE.json" --images "../aligner/share/$DATE"
 
-      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: always()
         with:
           name: align-${{ inputs.date }}-${{ inputs.kind }}
