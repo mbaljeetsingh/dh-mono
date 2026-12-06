@@ -5,7 +5,9 @@ or `day.audio.katha`): url, lastModified, durationSec, and lines or chapters.
 
 When nothing in the recording matches the day's text, it writes a mismatch
 report instead ({"mismatch": true, url, lastModified, text}) and exits 3, so
-align.yml can tell it from a failure (exit 1 and the rest).
+align.yml can tell it from a failure (exit 1 and the rest). Without a
+Last-Modified (a local --audio file with no --last-modified) a report can't
+be tied to the file, so that is exit 1 with no report.
 """
 
 import argparse
@@ -83,9 +85,12 @@ def main(argv=None):
             + f"The {a.kind} recording for {day['date']} doesn't match the day's text. "
             + "BaniDB or SGPC may have another day's Hukamnama under this date."
         )
-        report = {"mismatch": True, "url": url, "text": ",".join(str(v["id"]) for v in verses)}
-        if lm:
-            report["lastModified"] = lm
+        report = {
+            "mismatch": True,
+            "url": url,
+            "lastModified": lm,
+            "text": ",".join(str(v["id"]) for v in verses),
+        }
         with open(a.out, "w") as f:
             json.dump(report, f, indent=2)
             f.write("\n")

@@ -40,14 +40,15 @@ export async function handleMismatchReport(
 
   const body = await request.text();
   if (body.length > MAX_BODY) return Response.json({ error: "body too large" }, { status: 413 });
-  let raw: { url?: unknown; lastModified?: unknown; text?: unknown };
+  let raw: { mismatch?: unknown; url?: unknown; lastModified?: unknown; text?: unknown };
   try {
     raw = JSON.parse(body) as typeof raw;
   } catch {
     return Response.json({ error: "body must be JSON" }, { status: 400 });
   }
-  if (!raw || typeof raw !== "object")
-    return Response.json({ error: "body must be a report" }, { status: 422 });
+  // Only the aligner's report: anything else sent here would stop aligning for the day.
+  if (!raw || typeof raw !== "object" || Array.isArray(raw) || raw.mismatch !== true)
+    return Response.json({ error: "body must be a mismatch report" }, { status: 422 });
   const problems: string[] = [];
   if (raw.url !== sgpcAudioUrl(date, kind))
     problems.push(`url is not SGPC's ${kind} file for ${date}`);
