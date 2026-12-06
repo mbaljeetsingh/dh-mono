@@ -101,10 +101,37 @@ jobs:
           fi
 
       - run: vpx scripts/day.ts --date "$DATE" --out day.json
+      # Exit 3 is a mismatch: the recording is of another Hukamnama than the day's text
+      # (BaniDB has had the wrong day's on hundreds of dates). Running again can't change
+      # that, so the run reports it below and ends green with a warning, and the web app
+      # asks again only when the text or the file changes. Any other failure fails the run.
       - name: Align
         run: |
+          aligned=""
+          mismatched=""
           for kind in $KINDS; do
-            uv run align --day day.json --kind "$kind" --out "$kind.json"
+            code=0
+            uv run align --day day.json --kind "$kind" --out "$kind.json" || code=$?
+            case $code in
+              0) aligned="$aligned $kind" ;;
+              3) mismatched="$mismatched $kind" ;;
+              *) exit "$code" ;;
+            esac
+          done
+          echo "KINDS=${aligned# }" >> "$GITHUB_ENV"
+          echo "MISMATCHED=${mismatched# }" >> "$GITHUB_ENV"
+      - name: Report mismatches to the web app
+        if: env.MISMATCHED != ''
+        env:
+          TOKEN: ${{ secrets.DH_ALIGNER_TOKEN }}
+          ORIGIN: ${{ vars.DH_WEB_ORIGIN }}
+        run: |
+          if [ -z "$TOKEN" ] || [ -z "$ORIGIN" ]; then exit 0; fi
+          for kind in $MISMATCHED; do
+            curl -sS --fail-with-body -X PUT "$ORIGIN/api/timings/$DATE/$kind/mismatch" \
+              -H "authorization: Bearer $TOKEN" -H "content-type: application/json" \
+              --data-binary "@$kind.json"
+            echo
           done
       - name: Validate
         run: |

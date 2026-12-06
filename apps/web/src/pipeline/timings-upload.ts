@@ -6,7 +6,7 @@
  * `mergePastDay`, run now so a reader waiting on a past day sees its lines light sooner. Authenticated with ALIGNER_TOKEN; with no token configured it refuses.
  */
 import { markPending } from "./archive.ts";
-import { isKind, timingsKey, timingsProblems } from "./timings.ts";
+import { isKind, mismatchKey, timingsKey, timingsProblems } from "./timings.ts";
 
 const DATE = /^\d{4}-\d{2}-\d{2}$/;
 const MAX_BODY = 512 * 1024;
@@ -14,6 +14,7 @@ const MAX_BODY = 512 * 1024;
 export interface TimingsBucket {
   get(key: string): Promise<string | null>;
   put(key: string, json: string): Promise<void>;
+  delete?(key: string): Promise<void>;
 }
 
 export async function handleTimingsUpload(
@@ -47,6 +48,8 @@ export async function handleTimingsUpload(
   if (problems.length) return Response.json({ error: "invalid", problems }, { status: 422 });
 
   await deps.bucket.put(timingsKey(date, kind), JSON.stringify(raw));
+  // It matched after all (the text was corrected): off the list of mismatches.
+  await deps.bucket.delete?.(mismatchKey(date, kind));
   await markPending(deps.bucket, "merge", date, deps.now ?? new Date());
   // Best effort: the marker above makes the archive merge it anyway.
   await deps.merge?.(date).catch((error) => console.log(`upload: merge ${date} later: ${error}`));

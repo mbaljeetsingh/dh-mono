@@ -38,6 +38,25 @@ describe("handleTimingsUpload", () => {
     ]);
   });
 
+  it("takes a day off the mismatch list once its timings arrive", async () => {
+    const stored = new Map([["mismatch/2026-12-02/katha.json", "{}"]]);
+    const request = new Request("https://hukamnama.localhost/api/timings/x/y", {
+      method: "PUT",
+      headers: { authorization: "Bearer s3cret" },
+      body: JSON.stringify(body),
+    });
+    const res = await handleTimingsUpload(request, params, {
+      token: "s3cret",
+      bucket: {
+        get: async (k: string) => stored.get(k) ?? null,
+        put: async (k: string, v: string) => void stored.set(k, v),
+        delete: async (k: string) => void stored.delete(k),
+      },
+    });
+    expect(res.status).toBe(201);
+    expect(stored.has("mismatch/2026-12-02/katha.json")).toBe(false);
+  });
+
   it("refuses a wrong or missing token, and everything when none is configured", async () => {
     expect((await call({ auth: "Bearer nope" })).res.status).toBe(401);
     expect((await call({})).res.status).toBe(401);

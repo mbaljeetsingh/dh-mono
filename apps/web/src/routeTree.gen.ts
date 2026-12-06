@@ -12,10 +12,12 @@ import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as DateRouteImport } from './routes/$date'
 import { Route as ApiDevicesRouteImport } from './routes/api/devices'
+import { Route as ApiMismatchesRouteImport } from './routes/api/mismatches'
 import { Route as ApiDaysDateRouteImport } from './routes/api/days.$date'
 import { Route as ApiDaysDatePrepareRouteImport } from './routes/api/days.$date.prepare'
 import { Route as ApiShareDateFormatRouteImport } from './routes/api/share.$date.$format'
 import { Route as ApiTimingsDateKindRouteImport } from './routes/api/timings.$date.$kind'
+import { Route as ApiTimingsDateKindMismatchRouteImport } from './routes/api/timings.$date.$kind.mismatch'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -30,6 +32,11 @@ const DateRoute = DateRouteImport.update({
 const ApiDevicesRoute = ApiDevicesRouteImport.update({
   id: '/api/devices',
   path: '/api/devices',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiMismatchesRoute = ApiMismatchesRouteImport.update({
+  id: '/api/mismatches',
+  path: '/api/mismatches',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ApiDaysDateRoute = ApiDaysDateRouteImport.update({
@@ -52,34 +59,46 @@ const ApiTimingsDateKindRoute = ApiTimingsDateKindRouteImport.update({
   path: '/api/timings/$date/$kind',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiTimingsDateKindMismatchRoute =
+  ApiTimingsDateKindMismatchRouteImport.update({
+    id: '/mismatch',
+    path: '/mismatch',
+    getParentRoute: () => ApiTimingsDateKindRoute,
+  } as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/$date': typeof DateRoute
   '/api/devices': typeof ApiDevicesRoute
+  '/api/mismatches': typeof ApiMismatchesRoute
   '/api/days/$date': typeof ApiDaysDateRouteWithChildren
   '/api/days/$date/prepare': typeof ApiDaysDatePrepareRoute
   '/api/share/$date/$format': typeof ApiShareDateFormatRoute
-  '/api/timings/$date/$kind': typeof ApiTimingsDateKindRoute
+  '/api/timings/$date/$kind': typeof ApiTimingsDateKindRouteWithChildren
+  '/api/timings/$date/$kind/mismatch': typeof ApiTimingsDateKindMismatchRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/$date': typeof DateRoute
   '/api/devices': typeof ApiDevicesRoute
+  '/api/mismatches': typeof ApiMismatchesRoute
   '/api/days/$date': typeof ApiDaysDateRouteWithChildren
   '/api/days/$date/prepare': typeof ApiDaysDatePrepareRoute
   '/api/share/$date/$format': typeof ApiShareDateFormatRoute
-  '/api/timings/$date/$kind': typeof ApiTimingsDateKindRoute
+  '/api/timings/$date/$kind': typeof ApiTimingsDateKindRouteWithChildren
+  '/api/timings/$date/$kind/mismatch': typeof ApiTimingsDateKindMismatchRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
   '/$date': typeof DateRoute
   '/api/devices': typeof ApiDevicesRoute
+  '/api/mismatches': typeof ApiMismatchesRoute
   '/api/days/$date': typeof ApiDaysDateRouteWithChildren
   '/api/days/$date/prepare': typeof ApiDaysDatePrepareRoute
   '/api/share/$date/$format': typeof ApiShareDateFormatRoute
-  '/api/timings/$date/$kind': typeof ApiTimingsDateKindRoute
+  '/api/timings/$date/$kind': typeof ApiTimingsDateKindRouteWithChildren
+  '/api/timings/$date/$kind/mismatch': typeof ApiTimingsDateKindMismatchRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -87,37 +106,44 @@ export interface FileRouteTypes {
     | '/'
     | '/$date'
     | '/api/devices'
+    | '/api/mismatches'
     | '/api/days/$date'
     | '/api/days/$date/prepare'
     | '/api/share/$date/$format'
     | '/api/timings/$date/$kind'
+    | '/api/timings/$date/$kind/mismatch'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
     | '/$date'
     | '/api/devices'
+    | '/api/mismatches'
     | '/api/days/$date'
     | '/api/days/$date/prepare'
     | '/api/share/$date/$format'
     | '/api/timings/$date/$kind'
+    | '/api/timings/$date/$kind/mismatch'
   id:
     | '__root__'
     | '/'
     | '/$date'
     | '/api/devices'
+    | '/api/mismatches'
     | '/api/days/$date'
     | '/api/days/$date/prepare'
     | '/api/share/$date/$format'
     | '/api/timings/$date/$kind'
+    | '/api/timings/$date/$kind/mismatch'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   DateRoute: typeof DateRoute
   ApiDevicesRoute: typeof ApiDevicesRoute
+  ApiMismatchesRoute: typeof ApiMismatchesRoute
   ApiDaysDateRoute: typeof ApiDaysDateRouteWithChildren
   ApiShareDateFormatRoute: typeof ApiShareDateFormatRoute
-  ApiTimingsDateKindRoute: typeof ApiTimingsDateKindRoute
+  ApiTimingsDateKindRoute: typeof ApiTimingsDateKindRouteWithChildren
 }
 
 declare module '@tanstack/react-router' {
@@ -141,6 +167,13 @@ declare module '@tanstack/react-router' {
       path: '/api/devices'
       fullPath: '/api/devices'
       preLoaderRoute: typeof ApiDevicesRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/mismatches': {
+      id: '/api/mismatches'
+      path: '/api/mismatches'
+      fullPath: '/api/mismatches'
+      preLoaderRoute: typeof ApiMismatchesRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/api/days/$date': {
@@ -171,6 +204,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiTimingsDateKindRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/timings/$date/$kind/mismatch': {
+      id: '/api/timings/$date/$kind/mismatch'
+      path: '/mismatch'
+      fullPath: '/api/timings/$date/$kind/mismatch'
+      preLoaderRoute: typeof ApiTimingsDateKindMismatchRouteImport
+      parentRoute: typeof ApiTimingsDateKindRoute
+    }
   }
 }
 
@@ -186,13 +226,25 @@ const ApiDaysDateRouteWithChildren = ApiDaysDateRoute._addFileChildren(
   ApiDaysDateRouteChildren,
 )
 
+interface ApiTimingsDateKindRouteChildren {
+  ApiTimingsDateKindMismatchRoute: typeof ApiTimingsDateKindMismatchRoute
+}
+
+const ApiTimingsDateKindRouteChildren: ApiTimingsDateKindRouteChildren = {
+  ApiTimingsDateKindMismatchRoute: ApiTimingsDateKindMismatchRoute,
+}
+
+const ApiTimingsDateKindRouteWithChildren =
+  ApiTimingsDateKindRoute._addFileChildren(ApiTimingsDateKindRouteChildren)
+
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   DateRoute: DateRoute,
   ApiDevicesRoute: ApiDevicesRoute,
+  ApiMismatchesRoute: ApiMismatchesRoute,
   ApiDaysDateRoute: ApiDaysDateRouteWithChildren,
   ApiShareDateFormatRoute: ApiShareDateFormatRoute,
-  ApiTimingsDateKindRoute: ApiTimingsDateKindRoute,
+  ApiTimingsDateKindRoute: ApiTimingsDateKindRouteWithChildren,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

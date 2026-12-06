@@ -106,6 +106,7 @@ Offline: any day's recordings can be downloaded, each on its own (the ↓ at the
 | `today.json`                                                    | the poll only                                                   | every surface |
 | `timings/<date>/<kind>.json` (`kind` = `recitation` \| `katha`) | `PUT /api/timings/<date>/<kind>` (from align.yml)               | poll, archive |
 | `timings/<date>/<kind>.requested`                               | poll or archive, once GitHub accepts a dispatch                 | poll, archive |
+| `mismatch/<date>/<kind>.json`                                   | `PUT /api/timings/<date>/<kind>/mismatch` (from align.yml)      | poll, archive |
 | `pending/{align,merge,text}/<date>`                             | `POST /api/days/<date>/prepare`, the upload endpoint, the sweep | the archive   |
 | `alerts/<date>/{hukamnama,katha}`                               | the poll, once that day's alert is queued                       | the poll      |
 | `sweep/align-next`, `sweep/text-next`                           | the nightly sweep (its cursors)                                 | the sweep     |
@@ -115,7 +116,7 @@ The poll and the archive merge an upload only when its `url` and `lastModified` 
 **The morning, in order:**
 
 1. The poll writes a new day. On that Amritsar date, until `alerts/<date>/hukamnama` says it's done (so a failed send is retried), it queues "Today's Hukamnama is here" (the Rahao line as the body) for `published` devices, and for `at my time` devices whose time came in the 3 hours before or is still to come in the publication's 15-minute window (`dueAtPublish`). The window cron never sends a day more than 23 hours after it was published, so nobody gets yesterday's as today's.
-2. For each of today's recordings with no timings, the poll starts `align.yml` (`workflow_dispatch`, inputs `date` and `kind`); a failed dispatch is retried next poll. A run that leaves no timings is tried again an hour later, three times in all; a new recording or corrected text starts the count afresh.
+2. For each of today's recordings with no timings, the poll starts `align.yml` (`workflow_dispatch`, inputs `date` and `kind`); a failed dispatch is retried next poll. A run that leaves no timings is tried again an hour later, three times in all; a new recording or corrected text starts the count afresh. A run whose recording matches none of the day's text (BaniDB has another day's under that date) isn't a failure: align.yml PUTs a report to `/api/timings/<date>/<kind>/mismatch` and ends green, the day keeps its text and audio without lit lines, and it isn't aligned again until its text or file changes. `GET /api/mismatches` lists those days, the ones worth checking against SGPC for `banidb-fixes.json`.
 3. align.yml aligns that kind and PUTs the output to `/api/timings/<date>/<kind>` (bearer `ALIGNER_TOKEN`), which validates it and stores it under `timings/`.
 4. The next poll merges it. When Katha chapters first reach today's day, it queues "Katha is ready" for devices that asked for it.
 5. `crons/alerts-at-time.ts`, every 15 minutes, queues `at my time` devices whose local time (by their IANA zone, DST included) falls in that window after publication (`dueInWindow`).

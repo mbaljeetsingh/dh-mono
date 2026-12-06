@@ -2,6 +2,10 @@
 
 Writes one `Audio` object in @dh/core's Day schema (`day.audio.recitation`
 or `day.audio.katha`): url, lastModified, durationSec, and lines or chapters.
+
+When nothing in the recording matches the day's text, it writes a mismatch
+report instead ({"mismatch": true, url, lastModified, text}) and exits 3, so
+align.yml can tell it from a failure (exit 1 and the rest).
 """
 
 import argparse
@@ -12,6 +16,10 @@ import tempfile
 import time
 
 from . import audio, katha, recitation
+
+# Nothing matched: the recording and the day's text are of different Hukamnamas.
+# Running it again gives the same answer, so align.yml reports it rather than failing.
+MISMATCH = 3
 
 # SGPC's dated file for each day, never overwritten; same rule as @dh/core's
 # sgpcAudioUrl (hukamnamaaudio/SGPCNETddmmyy.mp3, kathaaudio/kathaddmmyy.mp3).
@@ -58,19 +66,27 @@ def main(argv=None):
         result = katha.align(samples, verses, log)
         found = result["chapters"]
     log(f"done in {time.monotonic() - t:.0f}s: {len(found)} {'lines' if a.kind == 'recitation' else 'chapters'}")
+    url = src if src.startswith("http") else (a.url or dated)
+    lm = last_modified or a.last_modified
     if not found:
-        # An empty result written out would look like a day with nothing to
-        # follow; better that the job fails and someone looks.
-        # "::error::" puts the reason at the top of the run's page on GitHub.
+        # Written out as timings, an empty result would look like a day with nothing to
+        # follow. A report instead, naming the file and the text that didn't match, so the
+        # web app stops asking until one of them changes (pipeline/mismatch.ts).
+        # "::warning::" puts the reason at the top of the run's page on GitHub.
         log(
-            ("::error::" if os.environ.get("GITHUB_ACTIONS") else "")
+            ("::warning::" if os.environ.get("GITHUB_ACTIONS") else "")
             + f"The {a.kind} recording for {day['date']} doesn't match the day's text. "
             + "BaniDB or SGPC may have another day's Hukamnama under this date."
         )
-        return 1
+        report = {"mismatch": True, "url": url, "text": ",".join(str(v["id"]) for v in verses)}
+        if lm:
+            report["lastModified"] = lm
+        with open(a.out, "w") as f:
+            json.dump(report, f, indent=2)
+            f.write("\n")
+        return MISMATCH
 
-    out = {"url": src if src.startswith("http") else (a.url or dated)}
-    lm = last_modified or a.last_modified
+    out = {"url": url}
     if lm:
         out["lastModified"] = lm
     else:
