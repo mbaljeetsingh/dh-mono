@@ -38,8 +38,9 @@ describe("handleTimingsUpload", () => {
     ]);
   });
 
-  it("takes a day off the mismatch list once its timings arrive", async () => {
-    const stored = new Map([["mismatch/2026-12-02/katha.json", "{}"]]);
+  it("takes a day off the mismatch list once that file's timings arrive", async () => {
+    const report = (lastModified: string) => JSON.stringify({ lastModified, text: "1", at: "x" });
+    const stored = new Map([["mismatch/2026-12-02/katha.json", report(body.lastModified)]]);
     const request = new Request("https://hukamnama.localhost/api/timings/x/y", {
       method: "PUT",
       headers: { authorization: "Bearer s3cret" },
@@ -55,6 +56,26 @@ describe("handleTimingsUpload", () => {
     });
     expect(res.status).toBe(201);
     expect(stored.has("mismatch/2026-12-02/katha.json")).toBe(false);
+
+    // An upload for an earlier copy of the file leaves the report for the current one.
+    stored.set("mismatch/2026-12-02/katha.json", report("2026-12-03T00:00:00Z"));
+    await handleTimingsUpload(
+      new Request("https://hukamnama.localhost/api/timings/x/y", {
+        method: "PUT",
+        headers: { authorization: "Bearer s3cret" },
+        body: JSON.stringify(body),
+      }),
+      params,
+      {
+        token: "s3cret",
+        bucket: {
+          get: async (k: string) => stored.get(k) ?? null,
+          put: async (k: string, v: string) => void stored.set(k, v),
+          delete: async (k: string) => void stored.delete(k),
+        },
+      },
+    );
+    expect(stored.has("mismatch/2026-12-02/katha.json")).toBe(true);
   });
 
   it("refuses a wrong or missing token, and everything when none is configured", async () => {

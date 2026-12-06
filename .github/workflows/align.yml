@@ -109,24 +109,30 @@ jobs:
         run: |
           aligned=""
           mismatched=""
+          failed=0
           for kind in $KINDS; do
             code=0
             uv run align --day day.json --kind "$kind" --out "$kind.json" || code=$?
             case $code in
               0) aligned="$aligned $kind" ;;
               3) mismatched="$mismatched $kind" ;;
-              *) exit "$code" ;;
+              *) failed=$code ;;
             esac
           done
           echo "KINDS=${aligned# }" >> "$GITHUB_ENV"
           echo "MISMATCHED=${mismatched# }" >> "$GITHUB_ENV"
+          # After the loop, so a kind="both" run still reports one kind's mismatch below.
+          exit "$failed"
       - name: Report mismatches to the web app
-        if: env.MISMATCHED != ''
+        if: always() && env.MISMATCHED != ''
         env:
           TOKEN: ${{ secrets.DH_ALIGNER_TOKEN }}
           ORIGIN: ${{ vars.DH_WEB_ORIGIN }}
         run: |
-          if [ -z "$TOKEN" ] || [ -z "$ORIGIN" ]; then exit 0; fi
+          if [ -z "$TOKEN" ] || [ -z "$ORIGIN" ]; then
+            echo "::warning::DH_ALIGNER_TOKEN or DH_WEB_ORIGIN not set; mismatch for $MISMATCHED not reported"
+            exit 0
+          fi
           for kind in $MISMATCHED; do
             curl -sS --fail-with-body -X PUT "$ORIGIN/api/timings/$DATE/$kind/mismatch" \
               -H "authorization: Bearer $TOKEN" -H "content-type: application/json" \

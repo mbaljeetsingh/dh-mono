@@ -48,12 +48,25 @@ export async function handleTimingsUpload(
   if (problems.length) return Response.json({ error: "invalid", problems }, { status: 422 });
 
   await deps.bucket.put(timingsKey(date, kind), JSON.stringify(raw));
-  // It matched after all (the text was corrected): off the list of mismatches.
-  await deps.bucket.delete?.(mismatchKey(date, kind));
+  // It matched after all (the text was corrected): off the list of mismatches. Only for the
+  // same file: an upload for an earlier copy of it says nothing about the one reported.
+  const report = await deps.bucket.get(mismatchKey(date, kind));
+  const uploaded = (raw as { lastModified?: string }).lastModified;
+  if (report && uploaded && sameFileAs(report, uploaded))
+    await deps.bucket.delete?.(mismatchKey(date, kind));
   await markPending(deps.bucket, "merge", date, deps.now ?? new Date());
   // Best effort: the marker above makes the archive merge it anyway.
   await deps.merge?.(date).catch((error) => console.log(`upload: merge ${date} later: ${error}`));
   return Response.json({ stored: timingsKey(date, kind) }, { status: 201 });
+}
+
+function sameFileAs(report: string, lastModified: string): boolean {
+  try {
+    const reported = (JSON.parse(report) as { lastModified?: string }).lastModified;
+    return !!reported && Date.parse(reported) === Date.parse(lastModified);
+  } catch {
+    return false;
+  }
 }
 
 /** Compares digests, so the time taken says nothing about how much of the token matched. */

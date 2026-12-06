@@ -8,7 +8,10 @@ export const Route = createFileRoute("/api/mismatches")({
   server: {
     handlers: {
       GET: async () =>
-        Response.json(await listMismatches(r2), { headers: { "cache-control": "no-store" } }),
+        Response.json(await listMismatches(r2), {
+          // Each request lists R2; five minutes is fresh enough for checking BaniDB's dates.
+          headers: { "cache-control": "public, max-age=300" },
+        }),
     },
   },
 });

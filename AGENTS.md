@@ -100,16 +100,16 @@ Offline: any day's recordings can be downloaded, each on its own (the ↓ at the
 
 **One writer per file.** Day files are written only by `src/poll-hukamnama.ts`: `pollHukamnama` (run by `crons/poll-hukamnama.ts`) writes today's day and `today.json`; `refreshDay` (run by `crons/archive.ts`) writes past days, and never the day `today.json` is on. Anything else with something for a day leaves it beside the day for them to fold in:
 
-| R2 key                                                          | Written by                                                      | Read by       |
-| --------------------------------------------------------------- | --------------------------------------------------------------- | ------------- |
-| `days/<date>.json`                                              | the poll (today), the archive (past days)                       | every surface |
-| `today.json`                                                    | the poll only                                                   | every surface |
-| `timings/<date>/<kind>.json` (`kind` = `recitation` \| `katha`) | `PUT /api/timings/<date>/<kind>` (from align.yml)               | poll, archive |
-| `timings/<date>/<kind>.requested`                               | poll or archive, once GitHub accepts a dispatch                 | poll, archive |
-| `mismatch/<date>/<kind>.json`                                   | `PUT /api/timings/<date>/<kind>/mismatch` (from align.yml)      | poll, archive |
-| `pending/{align,merge,text}/<date>`                             | `POST /api/days/<date>/prepare`, the upload endpoint, the sweep | the archive   |
-| `alerts/<date>/{hukamnama,katha}`                               | the poll, once that day's alert is queued                       | the poll      |
-| `sweep/align-next`, `sweep/text-next`                           | the nightly sweep (its cursors)                                 | the sweep     |
+| R2 key                                                          | Written by                                                                                                      | Read by                              |
+| --------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------- | ------------------------------------ |
+| `days/<date>.json`                                              | the poll (today), the archive (past days)                                                                       | every surface                        |
+| `today.json`                                                    | the poll only                                                                                                   | every surface                        |
+| `timings/<date>/<kind>.json` (`kind` = `recitation` \| `katha`) | `PUT /api/timings/<date>/<kind>` (from align.yml)                                                               | poll, archive                        |
+| `timings/<date>/<kind>.requested`                               | poll or archive, once GitHub accepts a dispatch                                                                 | poll, archive                        |
+| `mismatch/<date>/<kind>.json`                                   | `PUT /api/timings/<date>/<kind>/mismatch` (from align.yml); the timings upload deletes it when that file aligns | poll, archive, `GET /api/mismatches` |
+| `pending/{align,merge,text}/<date>`                             | `POST /api/days/<date>/prepare`, the upload endpoint, the sweep                                                 | the archive                          |
+| `alerts/<date>/{hukamnama,katha}`                               | the poll, once that day's alert is queued                                                                       | the poll                             |
+| `sweep/align-next`, `sweep/text-next`                           | the nightly sweep (its cursors)                                                                                 | the sweep                            |
 
 The poll and the archive merge an upload only when its `url` and `lastModified` are exactly the day's audio's (`mergeTimings` in `src/pipeline/timings.ts`): an upload for an earlier upload of the file is never merged; one for a recording not seen yet waits for a later run. The poll runs every 2 minutes 22:00–01:58 UTC, every 5 minutes to 07:55 UTC, because the Katha recording lands hours after the Hukamnama (03:47 UTC on 2 Dec 2026) and timings follow it by minutes, and every 15 minutes to 12:45 UTC, so late timings (and their "Katha is ready") still arrive that day.
 

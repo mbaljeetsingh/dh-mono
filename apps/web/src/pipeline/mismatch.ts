@@ -83,7 +83,8 @@ export function sameMismatch(
 export async function listMismatches(store: {
   list(prefix: string, limit?: number): Promise<string[]>;
 }): Promise<{ date: string; kind: string }[]> {
-  const keys = await store.list(MISMATCH_PREFIX, 1000);
+  // All of them: R2 lists oldest dates first, so a cut would lose the newest.
+  const keys = await store.list(MISMATCH_PREFIX, 100_000);
   return keys
     .map((key) => /^mismatch\/(\d{4}-\d{2}-\d{2})\/(\w+)\.json$/.exec(key))
     .filter((m): m is RegExpExecArray => !!m)
