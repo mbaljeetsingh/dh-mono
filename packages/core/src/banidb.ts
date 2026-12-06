@@ -85,9 +85,15 @@ function verse(v: BaniDbVerse): Verse {
 
 /**
  * Days BaniDB has another day's Hukamnama for, or none, and the shabads they should have:
- * most of January to July 2019, ten in 2004 to 2006 its API answers with an error, and three others. Found by SGPC's own text for each day, the
- * less certain ones checked against its recordings (4 Dec 2026). Temporary: once BaniDB corrects its dates
- * (#40), delete the JSON file, this, `hukamnamaFrom` and `hasWrongShabad`.
+ * most of January to July 2019 (each date has the day before's), 22 November to 13 December
+ * 2019 (each has the day after's), ten in 2004 to 2006 its API answers with an error, about
+ * 150 more it has none for (most in 2003 and September 2022), and some others. Found by SGPC's
+ * own text for each day (hs.sgpc.net/archiveView.php). SGPC's text is itself wrong on some days
+ * (23 Mar 2019, 13 May 2023), so from 2015 on, where SGPC has a recording, a day is here only if
+ * the recording aligns to SGPC's shabad and not to BaniDB's (6 Dec 2026). Before that, where
+ * BaniDB has a shabad and SGPC's text differs, nothing can settle it and BaniDB's is kept.
+ * Temporary: once BaniDB corrects its dates (#40), delete the JSON file, this, `hukamnamaFrom`
+ * and `hasWrongShabad`.
  */
 const FIXES: Record<string, number[] | undefined> = fixes;
 
