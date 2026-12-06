@@ -1,5 +1,6 @@
 # The images of Share and link previews, for past days (tools/share-render/backfill.ts). Run by hand from
-# Actions: once for the archive, and again when the share card's design changes.
+# Actions: once for the archive, again when the share card's design changes, and for the dates
+# added to @dh/core's banidb-fixes.json (only their range).
 # Uses the same secret and variable as align.yml.
 name: backfill-images
 on:
