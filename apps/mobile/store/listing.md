@@ -73,7 +73,15 @@ App Store Connect accepts) and iPad 13" at 2064×2752, needed while
 `supportsTablet` is on. No alpha channel in either: Apple rejects it. Play: at
 least two phone screenshots, 9:16 at 1080×1920 (the emulator is set to that
 size with `adb shell wm size 1080x1920`, so nothing is padded or cropped).
+Play's 7" and 10" tablet slots are optional (the app installs on tablets
+without them; with them it can show in Play's tablet lists): the same five at
+9:16, 1440×2560, from the Pixel Tablet emulator (`wm size 1440x2560`). Its
+launcher draws a taskbar over every app in Android 14 that won't hide, so it was
+off while capturing (`adb shell pm disable-user --user 0
+com.google.android.apps.nexuslauncher`, `pm enable` after). The tablet's 1 and
+2 are the day's page (5 Dec, opened by link), not the Today tab: Today had moved
+on to a day whose Katha wasn't out yet.
 
 The set is in `store/screenshots/` (`ios-iphone`, `ios-ipad`,
-`android-phone`), numbered in the order above. Play's icon and feature graphic
+`android-phone`, `android-tablet`), numbered in the order above. Play's icon and feature graphic
 are in the same folder (`play-icon.png`, `play-feature-graphic.png`).
