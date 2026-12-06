@@ -4,13 +4,16 @@
  * token is the only handle, and only that phone knows it.
  *
  * Abuse limits, since anyone can call this: a strict schema, a 2 KB body, and a fixed
- * window of `LIMIT` writes per hour per client IP (hashed, never stored raw).
+ * window of `LIMIT` writes per hour per client network (`clientKey`: an IPv6 /64 or an IPv4
+ * address, salted and hashed, never stored raw).
  */
 import { db, eq, sql } from "void/db";
 import { z } from "zod";
 
+import env from "../../env.ts";
 import { devices, rateLimits } from "../../db/schema.ts";
 import { isTimeZone, parseAlertTime } from "./alerts.ts";
+import { clientKey } from "./client-key.ts";
 import { takeSlot } from "./rate-limit.ts";
 
 const MAX_BODY = 2048;
@@ -104,19 +107,12 @@ export async function handleDevices(request: Request): Promise<Response> {
 
 /** One more request from this client this hour, if it is under the limit. */
 async function allow(request: Request, now = Date.now()): Promise<boolean> {
-  const ip = request.headers.get("cf-connecting-ip") ?? "local";
-  return takeSlot(`devices:${await hash(ip)}`, LIMIT, WINDOW_SEC, now);
+  const client = await clientKey(request, env.IP_HASH_SALT);
+  return takeSlot(`devices:${client}`, LIMIT, WINDOW_SEC, now);
 }
 
 /** Counters from finished windows; the 15-minute alerts cron clears them. */
 export async function clearOldRateLimits(now = Date.now()): Promise<void> {
   const current = Math.floor(now / 1000 / WINDOW_SEC) * WINDOW_SEC;
   await db.delete(rateLimits).where(sql`${rateLimits.windowStart} < ${current}`);
-}
-
-async function hash(value: string): Promise<string> {
-  const digest = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(value));
-  return [...new Uint8Array(digest).slice(0, 12)]
-    .map((b) => b.toString(16).padStart(2, "0"))
-    .join("");
 }

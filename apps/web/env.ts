@@ -13,6 +13,11 @@ export default defineEnv({
   GITHUB_DISPATCH_TOKEN: string().optional(),
   /** "owner/name" of the repo whose align.yml the poll starts. */
   GITHUB_REPOSITORY: string().optional(),
+  /**
+   * Salt for the hashed client networks in rate-limit keys, so a stored key can't be matched
+   * to an address by hashing every IPv4 address. Without it the hashes are unsalted.
+   */
+  IP_HASH_SALT: string().optional(),
   /** Only needed if "enhanced push security" is turned on for the Expo project. */
   EXPO_ACCESS_TOKEN: string().optional(),
   /**

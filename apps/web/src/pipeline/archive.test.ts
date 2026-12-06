@@ -253,19 +253,22 @@ describe("handlePrepare", () => {
   it("starts the aligner straight away while the budget allows, once per file", async () => {
     const { store } = memory();
     const dispatch = vi.fn(async () => {});
-    const prepare = (allowed: boolean) =>
+    const startNow = vi.fn(async () => true);
+    const prepare = () =>
       handlePrepare(new Request("https://x/api/days/x/prepare", { method: "POST" }), DATE, {
         store,
         now: NOW,
         fetch: fakeFetch() as unknown as typeof fetch,
         dispatch,
-        startNow: async () => allowed,
+        startNow,
       });
-    expect(await (await prepare(true)).json()).toEqual({ queued: DATE, started: ["recitation"] });
+    expect(await (await prepare()).json()).toEqual({ queued: DATE, started: ["recitation"] });
     expect(dispatch).toHaveBeenCalledWith(DATE, "recitation");
-    // Asked again: already requested for this file, so nothing new starts.
-    expect(await (await prepare(true)).json()).toEqual({ queued: DATE, started: [] });
+    // Asked again: already requested for this file, so nothing new starts, and the
+    // site-wide budget isn't spent on it.
+    expect(await (await prepare()).json()).toEqual({ queued: DATE, started: [] });
     expect(dispatch).toHaveBeenCalledTimes(1);
+    expect(startNow).toHaveBeenCalledTimes(1);
     // Over budget: queued for the archive only.
     const over = memory();
     const res = await handlePrepare(
@@ -281,6 +284,28 @@ describe("handlePrepare", () => {
     );
     expect(await res.json()).toEqual({ queued: DATE, started: [] });
     expect(over.files.has(pendingKey("align", DATE))).toBe(true);
+  });
+
+  it("asks nothing of BaniDB, SGPC or the budget once the visitor's share is spent", async () => {
+    const { store, files } = memory();
+    const fetch = vi.fn(fakeFetch());
+    const startNow = vi.fn(async () => true);
+    const res = await handlePrepare(
+      new Request("https://x/api/days/x/prepare", { method: "POST" }),
+      DATE,
+      {
+        store,
+        now: NOW,
+        fetch: fetch as unknown as typeof globalThis.fetch,
+        dispatch: async () => {},
+        mayTry: async () => false,
+        startNow,
+      },
+    );
+    expect(await res.json()).toEqual({ queued: DATE, started: [] });
+    expect(files.has(pendingKey("align", DATE))).toBe(true);
+    expect(fetch).not.toHaveBeenCalled();
+    expect(startNow).not.toHaveBeenCalled();
   });
 });
 
