@@ -204,21 +204,26 @@ export async function handlePrepare(
   let started: string[] = [];
   const { dispatch, startNow } = deps;
   if (dispatch && deps.fetch && startNow && (await (deps.mayTry?.() ?? true))) {
+    // Kept here, not from requestAlignments' answer, so a run started before the budget
+    // ran out (the recitation, say, then not the Katha) is still reported.
+    const dispatched: string[] = [];
     const withinBudget: Dispatch = async (day, kind) => {
       if (!(await startNow())) throw new OverBudget();
       await dispatch(day, kind);
+      dispatched.push(kind);
     };
     try {
       const today = (await readDay(deps.store, TODAY_KEY))?.date;
       const result =
         today && date >= today ? null : await refreshDay(date, { ...deps, fetch: deps.fetch });
       if (result && !result.missing)
-        started = await requestAlignments(result.day, deps.store, withinBudget, deps.now);
+        await requestAlignments(result.day, deps.store, withinBudget, deps.now);
     } catch (error) {
       // Over budget, or GitHub or BaniDB unreachable: the marker stays for the archive.
       if (!(error instanceof OverBudget))
         console.log(`prepare: ${date} not started now: ${String(error)}`);
     }
+    started = dispatched;
   }
   return Response.json({ queued: date, started }, { status: 202 });
 }
