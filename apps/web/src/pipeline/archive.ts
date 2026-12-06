@@ -178,9 +178,10 @@ export function previousDate(date: string): string {
  * POST /api/days/<date>/prepare: a reader opened a past day whose recordings have no
  * timings. Queues it for aligning (the archive's 10-minute run is the fallback) and, while
  * the budgets allow, starts align.yml straight away, so read-along is ready minutes after
- * the reader presses play rather than after the next archive run. `mayTry` is the visitor's
- * own share, checked before any outside request; `startNow` the site-wide budget, taken only
- * when a file is about to start, so a visit that starts nothing doesn't spend it.
+ * the reader presses play rather than after the next archive run. `mayTry` bounds how often
+ * one visitor can make us ask BaniDB and SGPC; `startNow` is asked once per file about to
+ * be dispatched (the visitor's share of starts, then the site's), so a visit that starts
+ * nothing spends no start.
  * `requestAlignments` limits how often each file is tried. No accounts, no body; asking
  * twice is harmless.
  */
@@ -203,10 +204,8 @@ export async function handlePrepare(
   let started: string[] = [];
   const { dispatch, startNow } = deps;
   if (dispatch && deps.fetch && startNow && (await (deps.mayTry?.() ?? true))) {
-    let budget: boolean | undefined;
     const withinBudget: Dispatch = async (day, kind) => {
-      budget ??= await startNow();
-      if (!budget) throw new OverBudget();
+      if (!(await startNow())) throw new OverBudget();
       await dispatch(day, kind);
     };
     try {

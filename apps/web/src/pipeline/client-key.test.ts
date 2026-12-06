@@ -10,6 +10,11 @@ describe("clientNetwork", () => {
     expect(clientNetwork("::ffff:203.0.113.7")).toBe("203.0.113.7");
   });
 
+  it("keeps NAT64 clients in their own /64 rather than the gateway's IPv4", () => {
+    expect(clientNetwork("64:ff9b::203.0.113.7")).toBe("64:ff9b:0:0::/64");
+    expect(clientNetwork("2001:db8:1:2:0:0:203.0.113.7")).toBe("2001:db8:1:2::/64");
+  });
+
   it("counts IPv6 by its /64, however the address is written", () => {
     const net = "2001:db8:85a3:8d3::/64";
     expect(clientNetwork("2001:db8:85a3:8d3:1319:8a2e:370:7348")).toBe(net);
