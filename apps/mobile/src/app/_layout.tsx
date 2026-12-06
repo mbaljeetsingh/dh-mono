@@ -1,5 +1,6 @@
 import "../global.css";
-// Applies the saved Appearance at import, before the first frame.
+// Applies the saved Appearance at import, before the first frame (or, if it differs from the
+// phone's, once the splash has gone: hooks/use-theme.ts).
 import "@/hooks/use-theme";
 // Creates the one player at launch, so the lock screen and the mini player find it.
 import "@/audio/player";
@@ -17,12 +18,13 @@ import { useEffect } from "react";
 import { useColorScheme } from "react-native";
 import { GestureHandlerRootView } from "react-native-gesture-handler";
 
-import { SplashHandoff } from "@/components/splash-handoff";
+import { releaseSplash, SplashHandoff } from "@/components/splash-handoff";
 import { useAlertsRuntime } from "@/hooks/use-alerts";
 import { useColors } from "@/hooks/use-theme";
 
 // Held until the fonts are in, so Gurbani is never drawn in the system face
 // first and then swapped. They are bundled, so this is a few milliseconds.
+// SplashHandoff hides it, once its own copy is on screen.
 void SplashScreen.preventAutoHideAsync();
 
 /*
@@ -45,13 +47,18 @@ export default function RootLayout() {
   const colors = useColors();
   const [fontsReady, fontError] = useFonts(FONTS);
   useAlertsRuntime();
+  // A font that fails to load is not worth a blank app: show the system face.
+  const ready = fontsReady || !!fontError;
 
   useEffect(() => {
-    // A font that fails to load is not worth a blank app: show the system face.
-    if (fontsReady || fontError) void SplashScreen.hideAsync();
-  }, [fontsReady, fontError]);
+    if (!ready) return;
+    // SplashHandoff lets the native splash go once its copy is drawn (two frames); this is
+    // the net, should it never get that far, so nobody is left on the splash.
+    const net = setTimeout(releaseSplash, 2000);
+    return () => clearTimeout(net);
+  }, [ready]);
 
-  if (!fontsReady && !fontError) return null;
+  if (!ready) return null;
 
   const navTheme = scheme === "dark" ? DarkTheme : DefaultTheme;
 
