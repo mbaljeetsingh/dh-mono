@@ -146,9 +146,14 @@ describe("syncAlerts", () => {
 
 describe("alertRoute", () => {
   it("opens Today for the newest day or a newer one, else that day", () => {
-    expect(alertRoute("2026-12-03", "2026-12-03")).toBe("/");
-    expect(alertRoute("2026-12-04", "2026-12-03")).toBe("/");
-    expect(alertRoute("2026-11-30", "2026-12-03")).toBe("/day/2026-11-30");
-    expect(alertRoute(undefined, "2026-12-03")).toBe("/");
+    expect(alertRoute("2026-12-03", "2026-12-03", "2026-12-03")).toBe("/");
+    expect(alertRoute("2026-12-04", "2026-12-03", "2026-12-03")).toBe("/");
+    expect(alertRoute("2026-11-30", "2026-12-03", "2026-12-03")).toBe("/day/2026-11-30");
+    expect(alertRoute(undefined, "2026-12-03", "2026-12-03")).toBe("/");
+  });
+  it("opens yesterday's alert as yesterday on a phone last opened yesterday", () => {
+    // Today would refresh to the 6th the moment it opened.
+    expect(alertRoute("2026-12-05", "2026-12-05", "2026-12-06")).toBe("/day/2026-12-05");
+    expect(alertRoute("2026-12-06", "2026-12-05", "2026-12-06")).toBe("/");
   });
 });

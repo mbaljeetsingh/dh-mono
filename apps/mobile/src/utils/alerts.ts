@@ -142,10 +142,17 @@ export async function syncAlerts(deps: {
 }
 
 /**
- * Where tapping an alert goes: Today when it is for the newest day the phone knows of (or
- * a newer one it hasn't fetched yet), otherwise that day's own page.
+ * Where tapping an alert goes: Today when it is for the newest day (or a newer one the phone
+ * hasn't fetched yet), otherwise that day's own page. The newest is the later of the day the
+ * phone holds as today and Amritsar's date: the tap refreshes Today, so a phone last opened
+ * yesterday would otherwise send yesterday's alert to Today, which then shows today's.
  */
-export function alertRoute(date: unknown, today: string): "/" | `/day/${string}` {
+export function alertRoute(
+  date: unknown,
+  today: string,
+  amritsarToday: string,
+): "/" | `/day/${string}` {
   if (typeof date !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(date)) return "/";
-  return date >= today ? "/" : `/day/${date}`;
+  const newest = amritsarToday > today ? amritsarToday : today;
+  return date >= newest ? "/" : `/day/${date}`;
 }

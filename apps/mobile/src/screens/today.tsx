@@ -2,8 +2,8 @@
  * Today (blueprint screens 4 and 4b): the newest Hukamnama, with the date as its title.
  *
  * Other days are a swipe away, as pages of the Ang: right for the day before, left for the
- * day after; away from today, the line under the date, or tapping the Today tab again, takes
- * you back. The header itself never grows: a phone has no room for arrows, and the Calendar
+ * day after; away from today, the line under the date, tapping the Today tab again, or tapping
+ * an alert about the newest day takes you back. The header itself never grows: a phone has no room for arrows, and the Calendar
  * is there for jumping further.
  */
 import { amritsarDate, ARCHIVE_START, shiftDate, type DaySearch } from "@dh/core";
@@ -16,7 +16,7 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { AngSkeleton } from "@/components/ang-skeleton";
 import { BrandMark } from "@/components/brand-mark";
-import { turnedDayStore, useDayLookup, useToday } from "@/hooks/use-day";
+import { backToTodayStore, turnedDayStore, useDayLookup, useToday } from "@/hooks/use-day";
 import { useDaySwipe } from "@/hooks/use-day-swipe";
 import { usePageMode } from "@/hooks/use-page-mode";
 import { useColors } from "@/hooks/use-theme";
@@ -59,6 +59,8 @@ export function Today({ link }: { link?: DaySearch }) {
     setTurned(date >= today.date ? null : { date, under });
   };
   const back = () => setTurned(null);
+  // A tapped alert about the newest day (use-alerts.ts).
+  useEffect(() => backToTodayStore.subscribe(() => setTurned(null)), []);
 
   // Tapping the Today tab while on it: back to today, as a tab tapped again goes to its top.
   // The press is told before the tab changes, so being focused then means it was a second tap.

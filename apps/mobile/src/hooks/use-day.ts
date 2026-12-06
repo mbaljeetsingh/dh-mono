@@ -167,3 +167,14 @@ export const turnedDayStore = createStore<{ date: string | null }>(() => ({ date
 export function useTurnedDate(): string | null {
   return useStore(turnedDayStore, (s) => s.date);
 }
+
+/**
+ * Asks Today to come back to the newest day, outside React. A tapped alert navigates to "/",
+ * but Today stays mounted under its tab and keeps the day it was swiped to: tapped after a
+ * swipe back to 3 Dec, the morning's alert opened 3 Dec, not the day it was about.
+ */
+export const backToTodayStore = createStore<{ asked: number }>(() => ({ asked: 0 }));
+
+export function backToToday(): void {
+  backToTodayStore.setState((s) => ({ asked: s.asked + 1 }));
+}
