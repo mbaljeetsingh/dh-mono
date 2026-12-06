@@ -12,7 +12,7 @@ import { useEffect, useState } from "react";
 import { AppState, Platform } from "react-native";
 import { useMMKVString } from "react-native-mmkv";
 
-import { apiOrigin, refreshDay, todayDate } from "@/hooks/use-day";
+import { apiOrigin, backToToday, refreshDay, todayDate } from "@/hooks/use-day";
 import {
   alertRoute,
   parseAlertPrefs,
@@ -183,7 +183,10 @@ export function useAlertsRuntime() {
       const date = response.notification.request.content.data?.date;
       // The tap opens the day it's about with what the server has now; nothing playing is touched.
       refreshDay(date);
-      router.navigate(alertRoute(date, todayDate()));
+      const route = alertRoute(date, todayDate());
+      // Today may be turned to another day by a swipe; the alert is about the newest.
+      if (route === "/") backToToday();
+      router.navigate(route);
       // Otherwise the phone hands back the same tap at every later launch, reopening an old day.
       Notifications.clearLastNotificationResponse();
     };
