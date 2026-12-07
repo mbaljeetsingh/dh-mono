@@ -258,7 +258,7 @@ function AlertsSection() {
           />
           <Row
             label="Katha is ready"
-            detail="Usually by about 10 AM in Amritsar"
+            detail="Usually a few hours after the Hukamnama"
             checked={prefs.kathaReady}
             onChange={(kathaReady) => update({ kathaReady })}
           />

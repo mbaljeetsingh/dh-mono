@@ -65,8 +65,8 @@ export function ListenPanel({
       </ul>
       {kinds.every((k) => recordings[k]!.state === "gone") && (
         <p className="text-xs text-muted-foreground">
-          Sri Darbar Sahib's recordings for this day aren't available. Today's recitation is usually
-          up by about 6 AM in Amritsar, and the Katha by about 10.
+          Sri Darbar Sahib's recordings for this day aren't available. Today's are usually up by
+          about 6 AM in Amritsar, and the Katha a few hours later.
         </p>
       )}
     </section>
