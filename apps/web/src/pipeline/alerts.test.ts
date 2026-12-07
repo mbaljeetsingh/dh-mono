@@ -5,6 +5,7 @@ import { describe, expect, it } from "vite-plus/test";
 import {
   type AlertDevice,
   alertInWindow,
+  alertText,
   dueAtPublish,
   dueInWindow,
   calendarTitle,
@@ -166,6 +167,13 @@ describe("messages", () => {
       body: "ਸੰਤਹੁ ਰਾਮਦਾਸ ਸਰੋਵਰੁ ਨੀਕਾ ॥",
     });
     expect(sendMessages("katha", day, [])).toEqual([]);
+  });
+
+  it("names Sri Darbar Sahib in the Katha alert, with the raag and Ang", () => {
+    expect(alertText("katha", day)).toEqual({
+      title: "Sri Darbar Sahib Katha",
+      body: `Today's Katha is ready to follow verse by verse: ${day.shabad.raag.english}, Ang ${day.shabad.ang}.`,
+    });
   });
 
   it("names a Sangrand or Gurpurab from SGPC's Jantri, and nothing else", () => {

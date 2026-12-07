@@ -164,7 +164,7 @@ export function alertText(
   calendarDays = false,
 ): { title: string; body: string } {
   // The titles name Sri Darbar Sahib and stay short: on a Galaxy S23 a grouped notification
-  // shows only about 24 characters of title beside the time, and the app's name not at all.
+  // shows about 25 characters of title beside the time (26 here just fit), and not the app's name.
   if (alert === "katha") {
     return {
       title: "Sri Darbar Sahib Katha",
