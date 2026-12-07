@@ -257,8 +257,8 @@ function AlertsSection() {
             onChange={(calendarDays) => update({ calendarDays })}
           />
           <Row
-            label="Katha is ready"
-            detail="Usually a few hours after the Hukamnama"
+            label="Daily Katha"
+            detail="As soon as it's published at Sri Darbar Sahib"
             checked={prefs.kathaReady}
             onChange={(kathaReady) => update({ kathaReady })}
           />
