@@ -11,9 +11,8 @@ As of 6 Dec 2026. `[x]` done, `[ ]` next; in-progress items are marked **In prog
 - [ ] **Nearly done:** watch the first real morning poll. 5 Dec: the day was written at 02:30 UTC with `publishedAt`, push alerts reach phones, and the recitation's timings were merged. Done when: that morning's Katha timings are merged too (its recording lands around 03:45 UTC).
 - [x] `PUSH_DRY_RUN` is `false` in production; alerts reach real phones (#2).
 - [x] Void bug reported (voidzero-dev/void#1024) and fixed in 1.13.1: `void deploy` runs D1 migrations again, no `--skip-migrations`.
-- [x] Workers plan decided (#17): Paid until about 4 Jan 2027, then Free with page caching and AI crawlers blocked.
-- [ ] Check Workers Free holds (#35): `exceededResources` near zero about 7 Dec, and again in the first week on Free (5–11 Jan 2027).
-- [ ] Scale push alerts (#53): fan the alert crons out over queue jobs. Not yet: act at a third of the CPU limit, ~10k devices or ~50k requests a day, or before launch if Paid lapses.
+- [x] Workers plan decided (the details are on the private project board).
+- [ ] Scale push alerts (#53): fan the alert crons out over queue jobs. Not yet: act at a third of the CPU limit, ~10k devices or ~50k requests a day.
 - [x] GitHub Actions cost: settled, the repo is public, so Actions minutes are free.
 - [x] Deploy on every push to main (#27): `.github/workflows/deploy.yml`, D1 migrations included.
 
