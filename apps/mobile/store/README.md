@@ -24,8 +24,8 @@ account: Hukamnama has no sign-in.
 Both stores hold the privacy URL and Play fetches it at review, so it must not
 move. There is no account-deletion URL: there are no accounts.
 
-Once a listing is live, put its URL in `apps/web/src/lib/stores.ts`
-(`STORE_URLS`): the site's badges are greyed out until then.
+Both listings are live, and the site's badges link to them from
+`apps/web/src/lib/stores.ts` (`STORE_URLS`).
 
 ## Open risks (decide before submitting)
 

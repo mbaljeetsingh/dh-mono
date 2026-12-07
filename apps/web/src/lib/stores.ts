@@ -1,8 +1,5 @@
-/**
- * The app's store listings. Empty until a listing is live; the store links stay hidden
- * until then, as np-mono's footer does with its `storeUrls`.
- */
+/** The app's store listings, linked from the site's badges (both live since December 2026). */
 export const STORE_URLS = {
-  ios: "",
-  android: "",
+  ios: "https://apps.apple.com/app/id6842475072",
+  android: "https://play.google.com/store/apps/details?id=com.beejaysoft.hukamnama",
 } as const;

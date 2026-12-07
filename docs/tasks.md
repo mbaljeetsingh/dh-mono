@@ -21,8 +21,7 @@ As of 6 Dec 2026. `[x]` done, `[ ]` next; in-progress items are marked **In prog
 - [x] Day page per date, any date since 2002, built on first view.
 - [x] Player with read-along, Now Playing, line sheet, settings (Lines/Page, Reset), share menu, On this day, Important days from the Jantri.
 - [x] Past-day read-along: `POST /api/days/<date>/prepare` on open, 30-second re-check, lines light without a reload.
-- [x] Store badges ready, greyed out until the listings are live.
-- [ ] Enable the store badges. Done when: `STORE_URLS` in `src/lib/stores.ts` holds both listing URLs.
+- [x] Enable the store badges. Done when: `STORE_URLS` in `src/lib/stores.ts` holds both listing URLs.
 - [x] Fix stale comments _(found in code)_: `day.ts` header (single writer, immutable, CLI/MCP), align.yml's `date` input ("Must be today"), "once R2 exists" in align.yml and `render.ts`.
 
 ## Mobile
