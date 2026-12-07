@@ -148,7 +148,7 @@ export function rahaoLine(day: Day): string | null {
 }
 
 /**
- * The Sangrand or Gurpurab the day falls on, for the morning alert's title. `day.date` is the
+ * The Sangrand or Gurpurab the day falls on, to open the morning alert's body. `day.date` is the
  * Amritsar date, which is the date SGPC's Jantri gives, wherever the phone is. Only these two
  * kinds: Masya, Puranmashi and the historical days come round too often for an alert.
  */
@@ -163,23 +163,25 @@ export function alertText(
   day: Day,
   calendarDays = false,
 ): { title: string; body: string } {
+  // The titles name Sri Darbar Sahib and stay short: on a Galaxy S23 a grouped notification
+  // shows only about 24 characters of title beside the time, and the app's name not at all.
   if (alert === "katha") {
     return {
-      title: "Katha is ready",
-      body: `Follow today's Katha verse by verse: ${day.shabad.raag.english}, Ang ${day.shabad.ang}.`,
+      title: "Sri Darbar Sahib Katha",
+      body: `Today's Katha is ready to follow verse by verse: ${day.shabad.raag.english}, Ang ${day.shabad.ang}.`,
     };
   }
-  // One notification, not two: on a Sangrand or Gurpurab the usual alert names the day.
+  const text = rahaoLine(day) ?? `${day.shabad.raag.english}, Ang ${day.shabad.ang}`;
+  // One notification, not two: on a Sangrand or Gurpurab the usual alert names the day. In
+  // the body, since a Gurpurab's name ("Parkash Gurpurab of Sri Guru Tegh Bahadur Sahib Ji")
+  // would push the title past what a phone shows.
   const occasion = calendarDays ? calendarTitle(day.date) : null;
-  return {
-    title: occasion ? `${occasion} · Today's Hukamnama is here` : "Today's Hukamnama is here",
-    body: rahaoLine(day) ?? `${day.shabad.raag.english}, Ang ${day.shabad.ang}`,
-  };
+  return { title: "Sri Darbar Sahib Hukamnama", body: occasion ? `${occasion} · ${text}` : text };
 }
 
 /**
  * One queue message per Expo request's worth of devices. Devices that asked for calendar
- * days and those that didn't get separate messages, since their titles differ.
+ * days and those that didn't get separate messages, since their bodies differ.
  */
 export function sendMessages(
   alert: AlertKind,

@@ -70,7 +70,7 @@ export function ListenButton({
         accessibilityRole="button"
         accessibilityLabel={`${on ? "Pause" : "Play"} ${label}`}
         accessibilityHint={
-          missing ? `Darbar Sahib hasn't put up the ${label} recording yet` : undefined
+          missing ? `Sri Darbar Sahib hasn't put up the ${label} recording yet` : undefined
         }
         accessibilityState={{ disabled: missing }}
         disabled={missing}

@@ -93,7 +93,7 @@ sequenceDiagram
   Poll->>R2: merge timings/date/kind.json if url and lastModified match
   Poll->>R2: write days/date.json and today.json (only if changed)
   alt first write on its Amritsar date
-    Poll->>Q: "Today's Hukamnama is here" (published, and at_time due in the last 3 h)
+    Poll->>Q: "Sri Darbar Sahib Hukamnama" (published, and at_time due in the last 3 h)
   end
   Poll->>GH: workflow_dispatch(date, kind) for each recording without timings
   Poll->>R2: timings/date/kind.requested
@@ -115,7 +115,7 @@ sequenceDiagram
 - Schedule: `*/2 22,23,0,1 * * *`, `*/5 2-7 * * *` and `*/15 8-12 * * *` (UTC). That is every 2 minutes from 3:30 to 7:28 AM in Amritsar, then every 5 minutes to 1:25 PM, because the Katha lands hours after the recitation (03:47 UTC on 2 Dec 2026), then every 15 minutes to 6:15 PM as a safety net for timings that come late. About 212 runs a day.
 - Each run: one BaniDB request, two HEADs to SGPC, reads any uploaded timings, builds the `Day`, and writes `days/<date>.json` and `today.json` only when something changed. An unreachable recording never stops the text being published.
 - `publishedAt` is set the first time the day is seen on its own Amritsar date, and kept after that.
-- `firstPublished` (no stored day before this run) queues "Today's Hukamnama is here". `kathaReady` (Katha chapters arrived this run, on the day's own date) queues "Katha is ready".
+- `firstPublished` (no stored day before this run) queues "Sri Darbar Sahib Hukamnama". `kathaReady` (Katha chapters arrived this run, on the day's own date) queues "Katha is ready".
 - For today's recordings without timings it starts align.yml, one dispatch per kind. A failed dispatch is retried next poll. A run that leaves no timings is tried again an hour later, three times in all; a new file (by `lastModified`) or corrected text starts the count afresh.
 
 ### 2. Aligner (`.github/workflows/align.yml`, `tools/aligner`)

@@ -216,7 +216,7 @@ function AlertsSection() {
         detail={
           prefs.enabled
             ? prefs.mode === "published"
-              ? "As soon as it's published at Darbar Sahib"
+              ? "As soon as it's published at Sri Darbar Sahib"
               : `Every day at ${formatTime(prefs.time)}, your time`
             : turningOn
               ? "Turning on…"

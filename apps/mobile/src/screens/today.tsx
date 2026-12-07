@@ -108,7 +108,7 @@ export function Today({ link }: { link?: DaySearch }) {
                 ? "Swipe for other days"
                 : // Until the new day is out, Today still shows yesterday's: then its full date.
                   today.date === amritsarDate(new Date())
-                  ? "Today's Hukamnama"
+                  ? "Today's Hukamnama · Sri Darbar Sahib"
                   : longDate(today.date)}
             </Text>
           ) : (

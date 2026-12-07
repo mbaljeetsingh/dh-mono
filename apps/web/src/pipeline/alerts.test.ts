@@ -162,7 +162,7 @@ describe("messages", () => {
       type: "send",
       alert: "hukamnama",
       date: day.date,
-      title: "Today's Hukamnama is here",
+      title: "Sri Darbar Sahib Hukamnama",
       body: "ਸੰਤਹੁ ਰਾਮਦਾਸ ਸਰੋਵਰੁ ਨੀਕਾ ॥",
     });
     expect(sendMessages("katha", day, [])).toEqual([]);
@@ -176,17 +176,16 @@ describe("messages", () => {
     expect(calendarTitle("2027-01-07")).toBeNull();
   });
 
-  it("puts the day's name in the title only for devices that asked for it", () => {
+  it("puts the day's name in the alert only for devices that asked for it", () => {
     const sangrand = { ...day, date: "2026-12-16" };
     const messages = sendMessages("hukamnama", sangrand, [
       { id: 1, calendarDays: true },
       { id: 2, calendarDays: false },
       { id: 3, calendarDays: true },
     ]);
-    expect(messages.map((m) => [m.title, m.deviceIds])).toEqual([
-      ["Today's Hukamnama is here", [2]],
-      ["Poh Sangrand · Today's Hukamnama is here", [1, 3]],
+    expect(messages.map((m) => [m.title, m.body, m.deviceIds])).toEqual([
+      ["Sri Darbar Sahib Hukamnama", "ਸੰਤਹੁ ਰਾਮਦਾਸ ਸਰੋਵਰੁ ਨੀਕਾ ॥", [2]],
+      ["Sri Darbar Sahib Hukamnama", "Poh Sangrand · ਸੰਤਹੁ ਰਾਮਦਾਸ ਸਰੋਵਰੁ ਨੀਕਾ ॥", [1, 3]],
     ]);
-    expect(messages[1]!.body).toBe("ਸੰਤਹੁ ਰਾਮਦਾਸ ਸਰੋਵਰੁ ਨੀਕਾ ॥");
   });
 });

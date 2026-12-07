@@ -55,7 +55,7 @@ const message = (deviceIds: number[]): SendMessage => ({
   type: "send",
   alert: "hukamnama",
   date: DATE,
-  title: "Today's Hukamnama is here",
+  title: "Sri Darbar Sahib Hukamnama",
   body: "ਸੰਤਹੁ ਰਾਮਦਾਸ ਸਰੋਵਰੁ ਨੀਕਾ ॥",
   deviceIds,
 });
@@ -68,7 +68,7 @@ describe("send", () => {
       expect(body).toHaveLength(3);
       expect(body[0]).toMatchObject({
         to: token(1),
-        title: "Today's Hukamnama is here",
+        title: "Sri Darbar Sahib Hukamnama",
         data: { url: `/${DATE}` },
       });
       return Response.json({

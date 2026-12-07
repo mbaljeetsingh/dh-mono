@@ -1,6 +1,6 @@
 /**
- * Sends push notifications through Expo. Messages come from the poll ("Today's Hukamnama
- * is here", "Katha is ready"), the 15-minute alerts cron, and this consumer itself (the
+ * Sends push notifications through Expo. Messages come from the poll (the morning
+ * Hukamnama, "Katha is ready"), the 15-minute alerts cron, and this consumer itself (the
  * receipts check). The logic is src/pipeline/push.ts.
  */
 import { defineQueue } from "void";
