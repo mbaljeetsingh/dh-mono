@@ -80,7 +80,7 @@ export function MiniPlayer({ floating = false }: { floating?: boolean }) {
                         ? shortDate(track.day.date)
                         : longDate(track.day.date)
                   }`
-                : "Listen to the recitation from Darbar Sahib"}
+                : "Listen to the recitation from Sri Darbar Sahib"}
           </Text>
         </Pressable>
         <Pressable

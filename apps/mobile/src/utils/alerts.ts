@@ -15,7 +15,7 @@ export type AlertPrefs = {
   /** 24-hour HH:MM. */
   time: string;
   kathaReady: boolean;
-  /** Name the day's Sangrand or Gurpurab in the morning alert's title. */
+  /** Name the day's Sangrand or Gurpurab in the morning alert's body. */
   calendarDays: boolean;
 };
 
@@ -76,7 +76,7 @@ export type Registration = {
   alertMode: AlertMode;
   alertTime?: string;
   kathaReady: boolean;
-  /** Name the day's Sangrand or Gurpurab in the morning alert's title. */
+  /** Name the day's Sangrand or Gurpurab in the morning alert's body. */
   calendarDays: boolean;
 };
 

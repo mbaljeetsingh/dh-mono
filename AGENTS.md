@@ -115,10 +115,10 @@ The poll and the archive merge an upload only when its `url` and `lastModified` 
 
 **The morning, in order:**
 
-1. The poll writes a new day. On that Amritsar date, until `alerts/<date>/hukamnama` says it's done (so a failed send is retried), it queues "Today's Hukamnama is here" (the Rahao line as the body) for `published` devices, and for `at my time` devices whose time came in the 3 hours before or is still to come in the publication's 15-minute window (`dueAtPublish`). The window cron never sends a day more than 23 hours after it was published, so nobody gets yesterday's as today's.
+1. The poll writes a new day. On that Amritsar date, until `alerts/<date>/hukamnama` says it's done (so a failed send is retried), it queues "Sri Darbar Sahib Hukamnama" (the Rahao line as the body) for `published` devices, and for `at my time` devices whose time came in the 3 hours before or is still to come in the publication's 15-minute window (`dueAtPublish`). The window cron never sends a day more than 23 hours after it was published, so nobody gets yesterday's as today's.
 2. For each of today's recordings with no timings, the poll starts `align.yml` (`workflow_dispatch`, inputs `date` and `kind`); a failed dispatch is retried next poll. A run that leaves no timings is tried again an hour later, three times in all; a new recording or corrected text starts the count afresh. A run whose recording matches none of the day's text (BaniDB has another day's under that date) isn't a failure: align.yml PUTs a report to `/api/timings/<date>/<kind>/mismatch` and ends green, the day keeps its text and audio without lit lines, and it isn't aligned again until its text or file changes.
 3. align.yml aligns that kind and PUTs the output to `/api/timings/<date>/<kind>` (bearer `ALIGNER_TOKEN`), which validates it and stores it under `timings/`.
-4. The next poll merges it. When Katha chapters first reach today's day, it queues "Katha is ready" for devices that asked for it.
+4. The next poll merges it. When Katha chapters first reach today's day, it queues "Sri Darbar Sahib Katha" for devices that asked for it.
 5. `crons/alerts-at-time.ts`, every 15 minutes, queues `at my time` devices whose local time (by their IANA zone, DST included) falls in that window after publication (`dueInWindow`).
 6. `queues/push.ts` sends each message (≤100 devices) as one Expo request, skips devices already told about that day, deletes tokens Expo calls `DeviceNotRegistered` in a ticket or, 15 minutes later, a receipt.
 
@@ -131,7 +131,7 @@ The poll and the archive merge an upload only when its `url` and `lastModified` 
 - The nightly sweep (19:00 UTC, 00:30 in Amritsar) queues the next 8 days for aligning and 200 for text, walking back from yesterday to 2002-01-01, and remembers where it stopped.
 - A date BaniDB has no Hukamnama for is dropped.
 
-**Devices** (`/api/devices`, no accounts): `PUT` registers or updates by Expo push token (`token`, `platform`, `timeZone`, `alertMode` `published`|`at_time`, `alertTime` `HH:MM`, `kathaReady`, `calendarDays`); `DELETE` with `{ token }` unregisters. Zod validation, 2 KB bodies, 30 writes an hour per IP (an IPv6 /64 counts as one; salted hash) in D1. With `calendarDays` on (the default), the morning alert's title names the day's Sangrand or Gurpurab from SGPC's Jantri (`calendarTitle` in `src/pipeline/alerts.ts`): one notification, not a second one.
+**Devices** (`/api/devices`, no accounts): `PUT` registers or updates by Expo push token (`token`, `platform`, `timeZone`, `alertMode` `published`|`at_time`, `alertTime` `HH:MM`, `kathaReady`, `calendarDays`); `DELETE` with `{ token }` unregisters. Zod validation, 2 KB bodies, 30 writes an hour per IP (an IPv6 /64 counts as one; salted hash) in D1. With `calendarDays` on (the default), the morning alert's body opens with the day's Sangrand or Gurpurab from SGPC's Jantri (`calendarTitle` in `src/pipeline/alerts.ts`): one notification, not a second one.
 
 **Secrets.** All optional in `env.ts`; without one its feature logs that it is off. Set with `void secret put NAME`; never commit them.
 

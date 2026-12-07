@@ -43,13 +43,13 @@ export default defineScheduled(async () => {
     const due = dueAtPublish(await candidates("hukamnama", day.date), new Date(day.publishedAt));
     await enqueuePush(sendMessages("hukamnama", day, due));
     await markAlerted(r2, "hukamnama", day.date, now);
-    console.log(`poll-hukamnama: queued "Today's Hukamnama" for ${due.length} device(s)`);
+    console.log(`poll-hukamnama: queued the Hukamnama alert for ${due.length} device(s)`);
   }
   if (result.kathaReady) {
     const due = await candidates("katha", day.date);
     await enqueuePush(sendMessages("katha", day, due));
     await markAlerted(r2, "katha", day.date, now);
-    console.log(`poll-hukamnama: queued "Katha is ready" for ${due.length} device(s)`);
+    console.log(`poll-hukamnama: queued the Katha alert for ${due.length} device(s)`);
   }
 });
 

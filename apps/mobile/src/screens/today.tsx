@@ -103,12 +103,12 @@ export function Today({ link }: { link?: DaySearch }) {
             {shortDate(shown)}
           </Text>
           {isToday ? (
-            <Text className="text-xs text-subtle-foreground">
+            <Text numberOfLines={1} className="text-xs text-subtle-foreground">
               {hint && focused
                 ? "Swipe for other days"
                 : // Until the new day is out, Today still shows yesterday's: then its full date.
                   today.date === amritsarDate(new Date())
-                  ? "Today's Hukamnama"
+                  ? "Today's Hukamnama · Sri Darbar Sahib"
                   : longDate(today.date)}
             </Text>
           ) : (

@@ -9,7 +9,7 @@ app; check it against the code before a release.
 | Field                  | Value                                                                                 |
 | ---------------------- | ------------------------------------------------------------------------------------- |
 | Name (both stores)     | `Hukamnama App` (13); plain "Hukamnama" is taken. On the phone: `Hukamnama`           |
-| Apple subtitle         | `Daily from Darbar Sahib` (23)                                                        |
+| Apple subtitle         | `Daily from Sri Darbar Sahib` (27)                                                    |
 | Play short description | `Today's Hukamnama from Sri Darbar Sahib, with its audio and Katha, read along.` (79) |
 | Apple primary category | Lifestyle                                                                             |
 | Apple secondary        | Books                                                                                 |
@@ -29,8 +29,8 @@ app; check it against the code before a release.
 > follows line by line too, so you always know which line is being explained.
 >
 > AN ALERT THE MOMENT IT'S OUT
-> Be told as soon as the Hukamnama is published at Darbar Sahib, or every day
-> at a time you choose. Another alert when the Katha is ready, if you like.
+> Be told as soon as the Hukamnama is published at Sri Darbar Sahib, or every
+> day at a time you choose. Another alert when the Katha is ready, if you like.
 >
 > READ IT YOUR WAY
 > Line by line with English and Punjabi translations (Prof. Sahib Singh), or as

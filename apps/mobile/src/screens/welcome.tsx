@@ -177,9 +177,9 @@ function Alerts({ onDone }: { onDone: () => void }) {
       <ScrollView className="flex-1" contentContainerClassName="gap-5 px-4 pb-6 pt-4">
         <Text className="px-2 text-2xl font-bold text-foreground">A note each morning?</Text>
         <Text className="px-2 text-base leading-6 text-muted-foreground">
-          The Hukamnama is published at Darbar Sahib early each morning, India time. We can tell you
-          the moment it's out, or at a time that suits you. On Sangrand and Gurpurabs, the note says
-          so.
+          The Hukamnama is published at Sri Darbar Sahib early each morning, India time. We can tell
+          you the moment it's out, or at a time that suits you. On Sangrand and Gurpurabs, the note
+          says so.
         </Text>
         <Section title="When">
           <View className="px-3 py-3">

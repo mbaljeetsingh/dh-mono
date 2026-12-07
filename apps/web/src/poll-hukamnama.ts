@@ -55,7 +55,7 @@ export interface PollResult {
   /** The day as stored after this run. */
   day: Day;
   /**
-   * A day published on its own Amritsar date whose "Today's Hukamnama is here" hasn't been
+   * A day published on its own Amritsar date whose morning alert hasn't been
    * queued yet (`markAlerted`). True on every poll until it is, so an alert whose queueing
    * failed after the day was written is tried again rather than lost.
    */

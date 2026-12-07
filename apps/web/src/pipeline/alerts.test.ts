@@ -5,6 +5,7 @@ import { describe, expect, it } from "vite-plus/test";
 import {
   type AlertDevice,
   alertInWindow,
+  alertText,
   dueAtPublish,
   dueInWindow,
   calendarTitle,
@@ -162,10 +163,17 @@ describe("messages", () => {
       type: "send",
       alert: "hukamnama",
       date: day.date,
-      title: "Today's Hukamnama is here",
+      title: "Sri Darbar Sahib Hukamnama",
       body: "ਸੰਤਹੁ ਰਾਮਦਾਸ ਸਰੋਵਰੁ ਨੀਕਾ ॥",
     });
     expect(sendMessages("katha", day, [])).toEqual([]);
+  });
+
+  it("names Sri Darbar Sahib in the Katha alert, with the raag and Ang", () => {
+    expect(alertText("katha", day)).toEqual({
+      title: "Sri Darbar Sahib Katha",
+      body: `Today's Katha is ready to follow verse by verse: ${day.shabad.raag.english}, Ang ${day.shabad.ang}.`,
+    });
   });
 
   it("names a Sangrand or Gurpurab from SGPC's Jantri, and nothing else", () => {
@@ -176,17 +184,16 @@ describe("messages", () => {
     expect(calendarTitle("2027-01-07")).toBeNull();
   });
 
-  it("puts the day's name in the title only for devices that asked for it", () => {
+  it("puts the day's name in the alert only for devices that asked for it", () => {
     const sangrand = { ...day, date: "2026-12-16" };
     const messages = sendMessages("hukamnama", sangrand, [
       { id: 1, calendarDays: true },
       { id: 2, calendarDays: false },
       { id: 3, calendarDays: true },
     ]);
-    expect(messages.map((m) => [m.title, m.deviceIds])).toEqual([
-      ["Today's Hukamnama is here", [2]],
-      ["Poh Sangrand · Today's Hukamnama is here", [1, 3]],
+    expect(messages.map((m) => [m.title, m.body, m.deviceIds])).toEqual([
+      ["Sri Darbar Sahib Hukamnama", "ਸੰਤਹੁ ਰਾਮਦਾਸ ਸਰੋਵਰੁ ਨੀਕਾ ॥", [2]],
+      ["Sri Darbar Sahib Hukamnama", "Poh Sangrand · ਸੰਤਹੁ ਰਾਮਦਾਸ ਸਰੋਵਰੁ ਨੀਕਾ ॥", [1, 3]],
     ]);
-    expect(messages[1]!.body).toBe("ਸੰਤਹੁ ਰਾਮਦਾਸ ਸਰੋਵਰੁ ਨੀਕਾ ॥");
   });
 });
