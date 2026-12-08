@@ -66,6 +66,8 @@ function fakeFetch(heads: Heads = {}, banidbStatus = 200, sources: Sources = {})
     if (url === BANIDB_TODAY) return Response.json(banidbToday, { status: banidbStatus });
     if (url === SGPC_HUKAMNAMA_URL) {
       expect(init?.method).toBe("POST");
+      // A hung SGPC must give up, so the poll can ask BaniDB.
+      expect(init?.signal).toBeInstanceOf(AbortSignal);
       if (sgpc instanceof Error) throw sgpc;
       return Response.json(sgpc);
     }

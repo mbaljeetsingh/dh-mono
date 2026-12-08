@@ -58,9 +58,10 @@ const count = { drawn: 0, none: 0, failed: 0 };
 async function dayOf(date: string): Promise<Day | null> {
   if (ORIGIN) {
     const res = await request(`${ORIGIN}/api/days/${date}`);
-    if (res.status === 404) return null;
-    if (!res.ok) throw new Error(`the site answered ${res.status}`);
-    return parseDay(await res.json());
+    if (res.ok) return parseDay(await res.json());
+    // The site answers 404 both for a date with no Hukamnama and when BaniDB failed while it
+    // built the day: ask BaniDB, which tells the two apart (and is retried).
+    if (res.status !== 404) throw new Error(`the site answered ${res.status}`);
   }
   const res = await request(banidbUrlFor(date));
   if (res.status === 404) return null;

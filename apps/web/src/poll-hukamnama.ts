@@ -139,7 +139,8 @@ export type RefreshResult =
   | { date: string; missing: false; day: Day; wrote: boolean; timings: PollResult["timings"] };
 
 /**
- * A past day, built and written the same way as today's: BaniDB's text for that date, its
+ * A past day, built and written the same way as today's: BaniDB's text for that date (or
+ * for the shabads SGPC settled, `sgpc/<date>`, when the poll took the day from SGPC), its
  * dated recordings, and any timings uploaded for them. Never writes `today.json`. BaniDB has
  * no Hukamnama for a few dates; those come back as `missing`.
  */
@@ -170,19 +171,26 @@ export async function refreshDay(date: string, deps: PollDeps): Promise<RefreshR
 async function fromSgpc({ fetch, store, now }: PollDeps): Promise<Day | null> {
   const date = amritsarDate(now);
   try {
-    const res = await fetch(SGPC_HUKAMNAMA_URL, sgpcHukamnamaRequest(date));
+    // A hung request must not hold the poll: BaniDB is asked once this gives up.
+    const res = await fetch(SGPC_HUKAMNAMA_URL, {
+      ...sgpcHukamnamaRequest(date),
+      signal: AbortSignal.timeout(SGPC_TIMEOUT_MS),
+    });
     if (!res.ok) throw new Error(`SGPC answered ${res.status}`);
     const sgpc = parseSgpcHukamnama(await res.json());
     if (sgpc?.date !== date) return null;
 
-    // Most polls find the day already built from this text: no lookup needed.
+    // Most polls find the day already built from this text: no lookup needed. Only a day
+    // whose shabads were settled here, so a day built from BaniDB's same text still gets
+    // its sgpc/<date> once.
     const stored = await readDay(store, dayKey(date));
-    if (stored && isSgpcText(sgpc, stored.verses)) return stored;
+    if (stored && (await sgpcShabads(store, date)) && isSgpcText(sgpc, stored.verses))
+      return stored;
 
     const pages = await Promise.all(
       [sgpc.ang - 1, sgpc.ang, sgpc.ang + 1].map(async (ang) => {
-        if (ang < 1) return [];
-        const page = await fetch(banidbAngUrl(ang), { headers: { accept: "application/json" } });
+        if (ang < 1 || ang > LAST_ANG) return [];
+        const page = await fetch(banidbAngUrl(ang), banidbRequest());
         if (!page.ok) throw new Error(`BaniDB answered ${page.status} for Ang ${ang}`);
         return angLines(await page.json());
       }),
@@ -192,7 +200,7 @@ async function fromSgpc({ fetch, store, now }: PollDeps): Promise<Day | null> {
       console.warn(`poll-hukamnama: SGPC's ${date} (Ang ${sgpc.ang}) matches no shabads cleanly`);
       return null;
     }
-    const shabads = await fetch(banidbShabadsUrl(ids), { headers: { accept: "application/json" } });
+    const shabads = await fetch(banidbShabadsUrl(ids), banidbRequest());
     if (!shabads.ok)
       throw new Error(`BaniDB answered ${shabads.status} for shabads ${ids.join(",")}`);
     const day = dayFromBaniDb(shabadsAsHukamnama(date, await shabads.json()));
@@ -205,6 +213,14 @@ async function fromSgpc({ fetch, store, now }: PollDeps): Promise<Day | null> {
     return null;
   }
 }
+
+/** Each of fromSgpc's requests; the poll runs every 2 minutes and has BaniDB to fall back on. */
+const SGPC_TIMEOUT_MS = 8000;
+const LAST_ANG = 1430;
+const banidbRequest = (): RequestInit => ({
+  headers: { accept: "application/json" },
+  signal: AbortSignal.timeout(SGPC_TIMEOUT_MS),
+});
 
 /**
  * BaniDB's latest Hukamnama, for when SGPC can't say. A day whose shabads SGPC settled
@@ -230,7 +246,7 @@ async function sgpcShabads(store: DayStore, date: string): Promise<number[] | nu
   }
 }
 
-/** The day from BaniDB's text plus what we know of its recordings and timings. */
+/** The day's text (from BaniDB) plus what we know of its recordings and timings. */
 async function build(
   fresh: Day,
   stored: Day | null,
@@ -239,7 +255,8 @@ async function build(
   const [recitation, katha] = await Promise.all(
     KINDS.map((kind) => lastModified(fetch, sgpcAudioUrl(fresh.date, kind))),
   );
-  // Timings name verses by their place in the text, so they go when BaniDB's text changes.
+  // Timings name verses by their place in the text, so they go when the text changes (BaniDB
+  // corrects it, or SGPC's shabads replace BaniDB's).
   const ids = (day: Day) => day.verses.map((v) => v.id).join(",");
   const corrected = stored !== null && ids(stored) !== ids(fresh);
   if (corrected)

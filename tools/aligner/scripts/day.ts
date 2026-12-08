@@ -33,9 +33,20 @@ async function json(url: string): Promise<unknown> {
   return res.json();
 }
 
+async function fromSite(date: string): Promise<Day | null> {
+  const res = await fetch(`${ORIGIN}/api/days/${date}`, {
+    headers: { accept: "application/json" },
+  });
+  // Not held yet (a run by hand before the poll has the day): BaniDB's, as without ORIGIN.
+  if (res.status === 404) return null;
+  if (!res.ok) throw new Error(`${ORIGIN}/api/days/${date}: ${res.status}`);
+  return { ...parseDay(await res.json()), audio: {} };
+}
+
 let day: Day;
-if (ORIGIN && values.date) {
-  day = { ...parseDay(await json(`${ORIGIN}/api/days/${values.date}`)), audio: {} };
+const held = ORIGIN && values.date ? await fromSite(values.date) : null;
+if (held) {
+  day = held;
 } else {
   const url = values.date
     ? banidbUrlFor(values.date)
