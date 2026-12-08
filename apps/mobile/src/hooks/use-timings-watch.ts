@@ -19,39 +19,38 @@ import {
   watchKey,
 } from "@/utils/timings-watch";
 
-import { askForTimings, reloadDay, useHeldDay } from "./use-day";
+import { askForTimings, reloadDay, useHeldDay, useTodayDate } from "./use-day";
 
 /** When each recording's watch gives up, from the play that opened it: pausing doesn't restart it. */
 const until = new Map<string, number>();
-/** The one interval: for the recording whose window is open, until it's timed, another loads, or the window ends. */
-let timer: ReturnType<typeof setInterval> | undefined;
 
 export function useTimingsWatch(): void {
   const key = usePlayer((s) => watchKey(s.track));
   const date = usePlayer((s) => untimedDate(s.track));
   const playing = usePlayer((s) => s.playing);
+  const today = useTodayDate();
   const day = useHeldDay(date ?? undefined);
 
-  // Opens on a play, not on loading. Asks on every play (askForTimings sends each date once):
-  // a play before Today has loaded can't tell a past day yet, and is skipped. A window that
-  // ran out opens again on the next play, since the aligner retries an hour later.
-  // Not restarted while open: a stream that stalls for a moment reports playing=false.
+  // Opens on a play, not on loading. Asks on every play, and again once Today is known
+  // (askForTimings sends each date once, and can't tell a past day before Today loads). A
+  // window that ran out opens again on the next play: the aligner retries an hour later.
   useEffect(() => {
     if (!key || !date || !playing) return;
     askForTimings(date);
-    const end = until.get(key);
-    if (end !== undefined && Date.now() <= end) return;
-    until.set(key, Date.now() + WATCH_FOR_MS);
-    clearInterval(timer);
+    if ((until.get(key) ?? 0) < Date.now()) until.set(key, Date.now() + WATCH_FOR_MS);
+  }, [key, date, playing, today]);
+
+  // Keyed on the recording alone: a stream that stalls for a moment reports playing=false,
+  // and restarting the interval on each would keep it from ever firing. Coming back to a
+  // recording finds its window where it was.
+  useEffect(() => {
+    if (!key || !date) return;
     const id = setInterval(() => {
-      const state = playerStore.getState();
-      if (watchKey(state.track) !== key || Date.now() > (until.get(key) ?? 0)) {
-        clearInterval(id);
-        if (timer === id) timer = undefined;
-      } else if (state.playing) reloadDay(date);
+      const end = until.get(key);
+      if (end !== undefined && Date.now() <= end && playerStore.getState().playing) reloadDay(date);
     }, WATCH_EVERY_MS);
-    timer = id;
-  }, [key, date, playing]);
+    return () => clearInterval(id);
+  }, [key, date]);
 
   // Also on a newly loaded recording: the phone may already hold its day with timings.
   useEffect(() => {
