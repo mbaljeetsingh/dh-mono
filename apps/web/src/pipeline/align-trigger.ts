@@ -14,7 +14,15 @@ import type { Day } from "@dh/core";
 
 import type { DayStore } from "../poll-hukamnama.ts";
 import { sameMismatch } from "./mismatch.ts";
-import { hasTimings, KINDS, type Kind, mismatchKey, requestedKey, timingsKey } from "./timings.ts";
+import {
+  hasTimings,
+  KINDS,
+  type Kind,
+  mismatchKey,
+  requestedKey,
+  textOf,
+  timingsKey,
+} from "./timings.ts";
 
 const MAX_TRIES = 3;
 /** Longer than any run takes (align.yml stops at 30 minutes). */
@@ -39,7 +47,7 @@ export async function requestAlignments(
   now: Date,
 ): Promise<Kind[]> {
   const started: Kind[] = [];
-  const text = day.verses.map((v) => v.id).join(",");
+  const text = textOf(day);
   for (const kind of KINDS) {
     const audio = day.audio[kind];
     if (!audio?.lastModified || hasTimings(audio)) continue;
@@ -56,7 +64,7 @@ export async function requestAlignments(
     const tries = same ? last.tries : 0;
     if (same && (tries >= MAX_TRIES || now.getTime() - Date.parse(last.at) < RETRY_AFTER_MS))
       continue;
-    if (upload && sameFile(upload, audio.lastModified)) continue;
+    if (upload && sameUpload(upload, audio.lastModified, text)) continue;
     await dispatch(day.date, kind);
     const marker: Requested = {
       lastModified: audio.lastModified,
@@ -79,9 +87,11 @@ function parseRequested(raw: string | null): Requested | null {
   }
 }
 
-function sameFile(upload: string, lastModified: string): boolean {
+/** An upload for this file and, when it says (`text`), this text: it only waits to be merged. */
+function sameUpload(upload: string, lastModified: string, text: string): boolean {
   try {
-    const parsed = JSON.parse(upload) as { lastModified?: string };
+    const parsed = JSON.parse(upload) as { lastModified?: string; text?: string };
+    if (parsed.text !== undefined && parsed.text !== text) return false;
     return !!parsed.lastModified && Date.parse(parsed.lastModified) === Date.parse(lastModified);
   } catch {
     return false;

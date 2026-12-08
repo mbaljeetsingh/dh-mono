@@ -105,7 +105,11 @@ jobs:
             echo "KINDS=${found# }" >> "$GITHUB_ENV"
           fi
 
+      # The day as the site holds it (SGPC's shabads, where BaniDB's differ), so the timings
+      # are made from the text they'll be merged into.
       - run: vpx scripts/day.ts --date "$DATE" --out day.json
+        env:
+          ORIGIN: ${{ vars.DH_WEB_ORIGIN }}
       # Exit 3 is a mismatch: the recording is of another Hukamnama than the day's text
       # (BaniDB has had the wrong day's on hundreds of dates). Running again can't change
       # that, so the run reports it below and ends green with a warning, and the web app

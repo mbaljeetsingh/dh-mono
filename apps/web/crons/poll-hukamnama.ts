@@ -32,7 +32,9 @@ export default defineScheduled(async () => {
   const result = await pollHukamnama({ fetch, store: r2, now });
   const { day } = result;
   console.log(
-    `poll-hukamnama: ${day.date}` +
+    // The source says when SGPC had the day before BaniDB: the first "from SGPC" line of a
+    // morning is when SGPC's text went up (to within the poll's two minutes).
+    `poll-hukamnama: ${day.date} from ${result.source === "sgpc" ? "SGPC" : "BaniDB"}` +
       (result.wrote.length ? `, wrote ${result.wrote.join(", ")}` : " unchanged") +
       (Object.keys(result.timings).length ? `, timings ${JSON.stringify(result.timings)}` : ""),
   );

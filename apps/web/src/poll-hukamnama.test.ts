@@ -1,5 +1,14 @@
-import { type Day, parseDay, sgpcAudioUrl } from "@dh/core";
+import {
+  banidbAngUrl,
+  banidbShabadsUrl,
+  banidbUrlFor,
+  type Day,
+  parseDay,
+  SGPC_HUKAMNAMA_URL,
+  sgpcAudioUrl,
+} from "@dh/core";
 import banidb from "@dh/core/fixtures/banidb-2026-12-01.json";
+import sgpcDays from "@dh/core/fixtures/sgpc-days.json";
 import { describe, expect, it, vi } from "vite-plus/test";
 
 import {
@@ -8,6 +17,8 @@ import {
   dayKey,
   markAlerted,
   pollHukamnama,
+  refreshDay,
+  sgpcKey,
   TODAY_KEY,
 } from "./poll-hukamnama.ts";
 import { timingsKey } from "./pipeline/timings.ts";
@@ -23,11 +34,46 @@ const KATHA_MODIFIED = "Tue, 01 Dec 2026 03:57:05 GMT";
 
 type Heads = { recitation?: string | null | Error; katha?: string | null | Error };
 
-function fakeFetch(heads: Heads = {}, banidbStatus = 200) {
+/** SGPC's answer for 1 Dec 2026, and BaniDB's lines for Angs 622 to 624 and its shabad 2356. */
+const SGPC_DAY = sgpcDays["2026-12-01"];
+const NOT_OUT = { supported: false, hukamnama: { date: DATE, message: "No Hukamnama Available" } };
+// The three Angs' lines, served as Ang 623 (the matcher reads them as one run).
+const ANG_PAGES: Record<string, unknown> = {
+  [banidbAngUrl(622)]: { page: [] },
+  [banidbAngUrl(623)]: {
+    page: SGPC_DAY.lines.map((l) => ({
+      shabadId: l.shabadId,
+      verseId: l.verseId,
+      verse: { unicode: l.gurmukhi },
+    })),
+  },
+  [banidbAngUrl(624)]: { page: [] },
+};
+
+interface Sources {
+  /** SGPC's answer: not out yet unless given. */
+  sgpc?: unknown;
+  banidbStatus?: number;
+  /** BaniDB's latest Hukamnama, if not 1 Dec's. */
+  banidbToday?: unknown;
+}
+
+function fakeFetch(heads: Heads = {}, banidbStatus = 200, sources: Sources = {}) {
   const { recitation = RECITATION_MODIFIED, katha = KATHA_MODIFIED } = heads;
+  const { sgpc = NOT_OUT, banidbToday = banidb } = sources;
   return vi.fn(async (input: string | URL | Request, init?: RequestInit) => {
     const url = input instanceof Request ? input.url : input.toString();
-    if (url === BANIDB_TODAY) return Response.json(banidb, { status: banidbStatus });
+    if (url === BANIDB_TODAY) return Response.json(banidbToday, { status: banidbStatus });
+    if (url === SGPC_HUKAMNAMA_URL) {
+      expect(init?.method).toBe("POST");
+      // A hung SGPC must give up, so the poll can ask BaniDB.
+      expect(init?.signal).toBeInstanceOf(AbortSignal);
+      if (sgpc instanceof Error) throw sgpc;
+      return Response.json(sgpc);
+    }
+    if (url in ANG_PAGES) return Response.json(ANG_PAGES[url]);
+    // One shabad comes back on its own.
+    if (url === banidbShabadsUrl([2356])) return Response.json(banidb.shabads[0]);
     const header = url === RECITATION_URL ? recitation : url === KATHA_URL ? katha : undefined;
     if (header === undefined) throw new Error(`unexpected fetch ${url}`);
     expect(init?.method).toBe("HEAD");
@@ -280,5 +326,129 @@ describe("pollHukamnama", () => {
       expect(files.has(dayKey("2026-12-02"))).toBe(false);
       expect(files.has(timingsKey("2026-12-02", "recitation"))).toBe(true);
     });
+  });
+});
+
+describe("today's shabads from SGPC", () => {
+  // BaniDB still has 30 Nov's at 6:01 AM on 1 Dec.
+  const lagging = { ...banidb, date: { gregorian: { year: 2026, month: 11, date: 30 } } };
+
+  it("writes the day from SGPC's text while BaniDB is still on yesterday, and alerts", async () => {
+    const { store, files, read } = memoryStore();
+    const fetch = fakeFetch({}, 200, { sgpc: SGPC_DAY.sgpc, banidbToday: lagging });
+    const result = await pollHukamnama({ fetch, store, now: NOW });
+
+    expect(result).toMatchObject({ date: DATE, source: "sgpc", firstPublished: true });
+    expect(read(dayKey(DATE)).shabad.id).toBe(2356);
+    expect(read(TODAY_KEY).date).toBe(DATE);
+    expect(JSON.parse(files.get(sgpcKey(DATE))!)).toEqual([2356]);
+    expect(fetch.mock.calls.map(([url]) => String(url))).not.toContain(BANIDB_TODAY);
+  });
+
+  it("looks nothing up again once the day is built from that text", async () => {
+    const { store } = memoryStore();
+    await pollHukamnama({ fetch: fakeFetch({}, 200, { sgpc: SGPC_DAY.sgpc }), store, now: NOW });
+    const fetch = fakeFetch({}, 200, { sgpc: SGPC_DAY.sgpc });
+    const result = await pollHukamnama({ fetch, store, now: NOW });
+
+    expect(result).toMatchObject({ source: "sgpc", wrote: [] });
+    const urls = fetch.mock.calls.map(([url]) => String(url));
+    expect(urls).not.toContain(banidbAngUrl(623));
+    expect(urls).not.toContain(banidbShabadsUrl([2356]));
+  });
+
+  it("asks BaniDB when SGPC is down, or has nothing for today yet", async () => {
+    for (const sgpc of [new Error("ECONNRESET"), NOT_OUT, sgpcDays["2026-12-07"].sgpc]) {
+      const { store, files } = memoryStore();
+      const result = await pollHukamnama({ fetch: fakeFetch({}, 200, { sgpc }), store, now: NOW });
+      expect(result).toMatchObject({ date: DATE, source: "banidb" });
+      expect(files.has(sgpcKey(DATE))).toBe(false);
+    }
+  });
+
+  it("keeps SGPC's shabads when BaniDB answers for the same day with its own", async () => {
+    const { store, read } = memoryStore();
+    await pollHukamnama({ fetch: fakeFetch({}, 200, { sgpc: SGPC_DAY.sgpc }), store, now: NOW });
+    const sgpcVerses = read(dayKey(DATE)).verses;
+
+    // The next morning, before SGPC has 2 Dec: BaniDB serves 1 Dec, a verse short.
+    const short = {
+      ...banidb,
+      shabads: [{ ...banidb.shabads[0]!, verses: banidb.shabads[0]!.verses.slice(0, -1) }],
+    };
+    const next = new Date("2026-12-01T22:00:00Z");
+    const result = await pollHukamnama({
+      fetch: fakeFetch({}, 200, { banidbToday: short }),
+      store,
+      now: next,
+    });
+    expect(result).toMatchObject({ date: DATE, source: "banidb", wrote: [] });
+    expect(read(dayKey(DATE)).verses).toEqual(sgpcVerses);
+  });
+
+  it("rebuilds a past day from SGPC's shabads, not BaniDB's for that date", async () => {
+    const { store, files } = memoryStore();
+    await pollHukamnama({ fetch: fakeFetch({}, 200, { sgpc: SGPC_DAY.sgpc }), store, now: NOW });
+    const fetch = fakeFetch();
+    const result = await refreshDay(DATE, { fetch, store, now: new Date("2026-12-02T10:00:00Z") });
+
+    expect(result).toMatchObject({ missing: false, wrote: false });
+    const urls = fetch.mock.calls.map(([url]) => String(url));
+    expect(urls).toContain(banidbShabadsUrl([2356]));
+    expect(urls).not.toContain(banidbUrlFor(DATE));
+    expect(files.has(sgpcKey(DATE))).toBe(true);
+  });
+});
+
+describe("timings made from an earlier text", () => {
+  it("are not merged after SGPC's shabads replace BaniDB's", async () => {
+    const { store, files, read } = memoryStore();
+    // BaniDB's 1 Dec, a verse short, first; then SGPC's.
+    const short = {
+      ...banidb,
+      shabads: [{ ...banidb.shabads[0]!, verses: banidb.shabads[0]!.verses.slice(0, -1) }],
+    };
+    await pollHukamnama({ fetch: fakeFetch({}, 200, { banidbToday: short }), store, now: NOW });
+    const shortText = read(dayKey(DATE))
+      .verses.map((v) => v.id)
+      .join(",");
+    await pollHukamnama({ fetch: fakeFetch({}, 200, { sgpc: SGPC_DAY.sgpc }), store, now: NOW });
+
+    // The run started for BaniDB's text uploads after the text changed.
+    files.set(
+      timingsKey(DATE, "recitation"),
+      JSON.stringify({
+        url: RECITATION_URL,
+        lastModified: "2026-12-01T00:33:57+00:00",
+        text: shortText,
+        lines: [{ verse: 0, start: 2, end: 6 }],
+      }),
+    );
+    const result = await pollHukamnama({
+      fetch: fakeFetch({}, 200, { sgpc: SGPC_DAY.sgpc }),
+      store,
+      now: NOW,
+    });
+    expect(result.timings).toEqual({ recitation: "other-text" });
+    expect(read(dayKey(DATE)).audio.recitation?.lines).toBeUndefined();
+  });
+});
+
+describe("SGPC failing after today's day is written", () => {
+  it("keeps working on today's day, not BaniDB's older one", async () => {
+    const { store } = memoryStore();
+    const lagging = { ...banidb, date: { gregorian: { year: 2026, month: 11, date: 30 } } };
+    await pollHukamnama({
+      fetch: fakeFetch({}, 200, { sgpc: SGPC_DAY.sgpc, banidbToday: lagging }),
+      store,
+      now: NOW,
+    });
+    const later = new Date("2026-12-01T01:00:00Z");
+    const result = await pollHukamnama({
+      fetch: fakeFetch({}, 200, { sgpc: new Error("timeout"), banidbToday: lagging }),
+      store,
+      now: later,
+    });
+    expect(result).toMatchObject({ date: DATE, source: "banidb", wrote: [] });
   });
 });

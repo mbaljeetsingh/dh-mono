@@ -29,7 +29,8 @@ pinned to one revision in `runtime.py`.
 ## Commands
 
 ```bash
-vpx scripts/day.ts --out day.json                      # today's Day from BaniDB (--date YYYY-MM-DD for another)
+vpx scripts/day.ts --out day.json                      # today's Day from BaniDB (--date YYYY-MM-DD for another;
+                                                       # with ORIGIN=https://hukamnama.app, the site's day, as align.yml does)
 uv run align --day day.json --kind recitation --out recitation.json
 uv run align --day day.json --kind katha --out katha.json
 vpx scripts/validate.ts --day day.json --recitation recitation.json --katha katha.json [--out merged.json]

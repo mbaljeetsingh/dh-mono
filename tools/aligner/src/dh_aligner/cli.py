@@ -53,6 +53,9 @@ def main(argv=None):
     with open(a.day) as f:
         day = json.load(f)
     verses = day["verses"]
+    # The day's verse ids: which text this was matched against. Timings name verses by their
+    # place in it, so the web app merges them only into a day with this same text.
+    text = ",".join(str(v["id"]) for v in verses)
     dated = sgpc_url(day["date"], a.kind)
     src = a.audio or dated
     with tempfile.TemporaryDirectory() as work:
@@ -89,14 +92,14 @@ def main(argv=None):
             "mismatch": True,
             "url": url,
             "lastModified": lm,
-            "text": ",".join(str(v["id"]) for v in verses),
+            "text": text,
         }
         with open(a.out, "w") as f:
             json.dump(report, f, indent=2)
             f.write("\n")
         return MISMATCH
 
-    out = {"url": url}
+    out = {"url": url, "text": text}
     if lm:
         out["lastModified"] = lm
     else:

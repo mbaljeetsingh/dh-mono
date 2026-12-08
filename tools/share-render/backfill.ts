@@ -6,11 +6,13 @@
  *   vpx backfill.ts --from 2026-12-01 --to 2026-12-04 --out DIR    (writes files, uploads nothing)
  *
  * Newest first. Run by backfill-images.yml; running it again only draws the same images again.
+ * With ORIGIN, each day is the site's (its text may be SGPC's choice of shabads, not BaniDB's
+ * for that date); with only --out, BaniDB's.
  */
 import { mkdir, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import { parseArgs } from "node:util";
-import { banidbUrlFor, dayFromBaniDb, hukamnamaFrom } from "@dh/core";
+import { banidbUrlFor, type Day, dayFromBaniDb, hukamnamaFrom, parseDay } from "@dh/core";
 import { openCards } from "./draw.ts";
 
 const { values } = parseArgs({
@@ -52,14 +54,25 @@ if (out) await mkdir(out, { recursive: true });
 const cards = await openCards();
 const count = { drawn: 0, none: 0, failed: 0 };
 
-async function one(date: string): Promise<keyof typeof count> {
+/** The day, or null for a date with no Hukamnama. */
+async function dayOf(date: string): Promise<Day | null> {
+  if (ORIGIN) {
+    const res = await request(`${ORIGIN}/api/days/${date}`);
+    if (res.ok) return parseDay(await res.json());
+    // The site answers 404 both for a date with no Hukamnama and when BaniDB failed while it
+    // built the day: ask BaniDB, which tells the two apart (and is retried).
+    if (res.status !== 404) throw new Error(`the site answered ${res.status}`);
+  }
   const res = await request(banidbUrlFor(date));
-  if (res.status === 404) return "none";
+  if (res.status === 404) return null;
   if (!res.ok) throw new Error(`BaniDB ${res.status}`);
   const body = hukamnamaFrom(date, await res.json());
-  if (!body.shabads?.length) return "none";
-  const day = dayFromBaniDb(body);
-  if (day.date !== date) return "none";
+  return body.shabads?.length ? dayFromBaniDb(body) : null;
+}
+
+async function one(date: string): Promise<keyof typeof count> {
+  const day = await dayOf(date);
+  if (!day || day.date !== date) return "none";
   for (const format of ["post", "preview"] as const) {
     const png = await cards.draw(day, format);
     if (!png) throw new Error(`${format}: text doesn't fit at any size`);
