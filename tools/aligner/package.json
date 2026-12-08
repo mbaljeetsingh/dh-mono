@@ -3,6 +3,7 @@
   "version": "0.0.0",
   "private": true,
   "description": "Read-along timings from SGPC's audio. The aligner is Python (uv); these scripts are its TypeScript edges: a Day to align against, and the check that its output fits @dh/core.",
+  "license": "AGPL-3.0-or-later",
   "type": "module",
   "scripts": {
     "day": "vpx scripts/day.ts",

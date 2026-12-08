@@ -2,6 +2,7 @@
   "name": "@dh/mobile",
   "version": "1.0.1",
   "private": true,
+  "license": "AGPL-3.0-or-later",
   "main": "expo-router/entry",
   "scripts": {
     "start": "expo start",

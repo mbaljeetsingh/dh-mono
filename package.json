@@ -2,6 +2,7 @@
   "name": "dh-mono",
   "version": "0.0.0",
   "private": true,
+  "license": "AGPL-3.0-or-later",
   "type": "module",
   "scripts": {
     "ready": "vp check && vp run -r test",

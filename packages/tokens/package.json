@@ -2,6 +2,7 @@
   "name": "@dh/tokens",
   "private": true,
   "description": "The palette, copied from kp-mono's @kp/tokens so Hukamnama and Kirtan Player read as one family. Edit tokens.css, then run generate.",
+  "license": "AGPL-3.0-or-later",
   "type": "module",
   "exports": {
     "./tokens.css": "./tokens.css",
