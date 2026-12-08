@@ -85,6 +85,26 @@ describe("requestAlignments", () => {
     expect(await requestAlignments(corrected, store, dispatch, later(2.1))).toEqual(["recitation"]);
   });
 
+  it("asks again when the upload waiting was made from another text", async () => {
+    const upload = (text: string) =>
+      memory({
+        [timingsKey(day.date, "recitation")]: JSON.stringify({
+          lastModified: "2026-12-01T00:33:57+00:00",
+          text,
+        }),
+      });
+    const dispatch = vi.fn(async () => {});
+    const own = day.verses.map((v) => v.id).join(",");
+    expect(await requestAlignments(day, upload(own).store, dispatch, NOW)).toEqual([]);
+    const before = day.verses
+      .slice(1)
+      .map((v) => v.id)
+      .join(",");
+    expect(await requestAlignments(day, upload(before).store, dispatch, NOW)).toEqual([
+      "recitation",
+    ]);
+  });
+
   it("asks no more after a mismatch, until the text or the file changes", async () => {
     const text = day.verses.map((v) => v.id).join(",");
     const report = (lastModified: string, t = text) =>

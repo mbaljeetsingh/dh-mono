@@ -2,7 +2,7 @@ import { type Day, parseDay, sgpcAudioUrl } from "@dh/core";
 import fixture from "@dh/core/fixtures/day-2026-12-01.json";
 import { describe, expect, it } from "vite-plus/test";
 
-import { mergeTimings, timingsProblems } from "./timings.ts";
+import { mergeTimings, textOf, timingsProblems } from "./timings.ts";
 
 const base: Day = { ...parseDay(fixture), audio: {} };
 const DATE = base.date;
@@ -45,6 +45,21 @@ describe("mergeTimings", () => {
     const other = { ...upload, url: AUDIO_URLS.katha };
     expect(mergeTimings(withRecitation, { recitation: other }).outcomes).toEqual({
       recitation: "stale",
+    });
+  });
+
+  it("merges only an upload made from the day's own text", () => {
+    const own = { ...upload, text: textOf(withRecitation) };
+    const { day, outcomes } = mergeTimings(withRecitation, { recitation: own });
+    expect(outcomes).toEqual({ recitation: "merged" });
+    // The text says which upload it is; the day doesn't keep it.
+    expect(day.audio.recitation).toEqual({ ...upload, lastModified: MODIFIED });
+
+    // Made before the day's text changed (BaniDB's shabads, then SGPC's): never merged.
+    const before = { ...upload, text: textOf({ verses: withRecitation.verses.slice(1) }) };
+    expect(mergeTimings(withRecitation, { recitation: before })).toEqual({
+      day: withRecitation,
+      outcomes: { recitation: "other-text" },
     });
   });
 

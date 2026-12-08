@@ -399,3 +399,37 @@ describe("today's shabads from SGPC", () => {
     expect(files.has(sgpcKey(DATE))).toBe(true);
   });
 });
+
+describe("timings made from an earlier text", () => {
+  it("are not merged after SGPC's shabads replace BaniDB's", async () => {
+    const { store, files, read } = memoryStore();
+    // BaniDB's 1 Dec, a verse short, first; then SGPC's.
+    const short = {
+      ...banidb,
+      shabads: [{ ...banidb.shabads[0]!, verses: banidb.shabads[0]!.verses.slice(0, -1) }],
+    };
+    await pollHukamnama({ fetch: fakeFetch({}, 200, { banidbToday: short }), store, now: NOW });
+    const shortText = read(dayKey(DATE))
+      .verses.map((v) => v.id)
+      .join(",");
+    await pollHukamnama({ fetch: fakeFetch({}, 200, { sgpc: SGPC_DAY.sgpc }), store, now: NOW });
+
+    // The run started for BaniDB's text uploads after the text changed.
+    files.set(
+      timingsKey(DATE, "recitation"),
+      JSON.stringify({
+        url: RECITATION_URL,
+        lastModified: "2026-12-01T00:33:57+00:00",
+        text: shortText,
+        lines: [{ verse: 0, start: 2, end: 6 }],
+      }),
+    );
+    const result = await pollHukamnama({
+      fetch: fakeFetch({}, 200, { sgpc: SGPC_DAY.sgpc }),
+      store,
+      now: NOW,
+    });
+    expect(result.timings).toEqual({ recitation: "other-text" });
+    expect(read(dayKey(DATE)).audio.recitation?.lines).toBeUndefined();
+  });
+});

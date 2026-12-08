@@ -61,7 +61,15 @@ export function timingsProblems(date: string, kind: Kind, raw: unknown): string[
   return problems;
 }
 
-export type Timings = Partial<Record<Kind, Audio>>;
+/**
+ * An upload: the aligner's Audio, and the day's verse ids it was made from (`textOf`).
+ * Uploads from before align.yml sent them have no `text`.
+ */
+export type Upload = Audio & { text?: string };
+export type Timings = Partial<Record<Kind, Upload>>;
+
+/** A day's text, as the aligner and `requestAlignments` name it: its verse ids. */
+export const textOf = (day: Pick<Day, "verses">) => day.verses.map((v) => v.id).join(",");
 
 export type MergeOutcome =
   /** Folded into the day (and different from what the day had). */
@@ -72,6 +80,12 @@ export type MergeOutcome =
   | "waiting"
   /** Made from another file than the day's (SGPC uploaded the day again): never merged. */
   | "stale"
+  /**
+   * Made from another text than the day's: the text changed while align.yml ran (SGPC's
+   * shabads replaced BaniDB's, or BaniDB corrected it). Never merged; the run started for
+   * the new text replaces it.
+   */
+  | "other-text"
   /** Names verses the day does not have. */
   | "invalid";
 
@@ -98,6 +112,10 @@ export function mergeTimings(
     }
     if (current.url !== upload.url || !sameInstant(current.lastModified, upload.lastModified)) {
       outcomes[kind] = "stale";
+      continue;
+    }
+    if (upload.text !== undefined && upload.text !== textOf(day)) {
+      outcomes[kind] = "other-text";
       continue;
     }
     const verses = [...(upload.lines ?? []), ...(upload.chapters ?? [])].map((t) => t.verse);

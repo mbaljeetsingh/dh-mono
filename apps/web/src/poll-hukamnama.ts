@@ -295,7 +295,9 @@ async function readTimings(store: DayStore, date: string): Promise<Timings> {
       const raw = await store.get(timingsKey(date, kind));
       if (raw === null) return;
       try {
-        timings[kind] = Audio.parse(JSON.parse(raw));
+        const parsed: unknown = JSON.parse(raw);
+        const { text } = parsed as { text?: unknown };
+        timings[kind] = { ...Audio.parse(parsed), ...(typeof text === "string" && { text }) };
       } catch {
         // The upload endpoint validates before storing, so this is a damaged object: skip it.
       }
