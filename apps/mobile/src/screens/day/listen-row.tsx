@@ -18,7 +18,6 @@ import { ListenButton } from "@/components/listen-button";
 import { savedByDownload } from "@/hooks/use-downloads";
 import { useSaved } from "@/hooks/use-saved";
 import { shareDay, shareShabad } from "@/hooks/use-share";
-import { askForTimings } from "@/hooks/use-day";
 import { useColors } from "@/hooks/use-theme";
 import { dayUsage } from "@/utils/downloads";
 
@@ -80,19 +79,11 @@ export function DayActions({ day, random }: { day: Day; random: boolean }) {
 /**
  * Said plainly when this day's audio is playing without lit lines: either no
  * timings exist yet (today's, minutes after SGPC put it up, or a past day nobody has
- * opened: they're asked for, and light here when they arrive, hooks/use-timings-watch.ts),
+ * opened: they're asked for on its first play, and light here when they arrive,
+ * hooks/use-timings-watch.ts),
  * or they were made from a different file (SGPC sometimes uploads a day's file again).
  */
 function TimingsNote({ day }: { day: Day }) {
-  const untimed = usePlayer(
-    (s) =>
-      s.track?.day.date === day.date &&
-      !s.track.audio.lines?.length &&
-      !s.track.audio.chapters?.length,
-  );
-  useEffect(() => {
-    if (untimed) askForTimings(day.date);
-  }, [untimed, day.date]);
   const note = usePlayer((s) => {
     if (s.track?.day.date !== day.date || s.track.day.shabad.id !== day.shabad.id) return null;
     if (!s.track.audio.lines?.length && !s.track.audio.chapters?.length) {
