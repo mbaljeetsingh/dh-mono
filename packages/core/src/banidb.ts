@@ -97,11 +97,16 @@ function verse(v: BaniDbVerse): Verse {
  */
 const FIXES: Record<string, number[] | undefined> = fixes;
 
+/** Shabads by id, in the order given. */
+export function banidbShabadsUrl(ids: readonly number[]): string {
+  return `https://api.banidb.com/v2/shabads/${ids.join(",")}`;
+}
+
 /** Where BaniDB has a past date's Hukamnama, e.g. /v2/hukamnamas/2025/6/15. */
 export function banidbUrlFor(date: string): string {
   const shabads = FIXES[date];
   return shabads
-    ? `https://api.banidb.com/v2/shabads/${shabads.join(",")}`
+    ? banidbShabadsUrl(shabads)
     : `https://api.banidb.com/v2/hukamnamas/${date.split("-").map(Number).join("/")}`;
 }
 
@@ -113,7 +118,11 @@ export function hasWrongShabad(day: Day): boolean {
 
 /** What `banidbUrlFor(date)` answered, as a Hukamnama: a fixed date is asked for by its shabads. */
 export function hukamnamaFrom(date: string, body: unknown): BaniDbHukamnama {
-  if (!FIXES[date]) return body as BaniDbHukamnama;
+  return FIXES[date] ? shabadsAsHukamnama(date, body) : (body as BaniDbHukamnama);
+}
+
+/** What `banidbShabadsUrl` answered, as that date's Hukamnama. */
+export function shabadsAsHukamnama(date: string, body: unknown): BaniDbHukamnama {
   const [year, month, day] = date.split("-").map(Number) as [number, number, number];
   type Shabad = BaniDbHukamnama["shabads"][number];
   const found = body as { shabads?: Shabad[] } & Partial<Shabad>;

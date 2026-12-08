@@ -1,6 +1,11 @@
 /**
- * Building and writing day files: BaniDB's Hukamnama, SGPC's two dated recordings and the
- * aligner's timings for them, as one Day.
+ * Building and writing day files: the Hukamnama's text from BaniDB, SGPC's two dated
+ * recordings and the aligner's timings for them, as one Day.
+ *
+ * Which shabads are today's comes from SGPC when it can say (`fromSgpc`): SGPC publishes
+ * the Hukamnama, and BaniDB has been hours late, wrong or short (see sgpc-hukamnama.ts in
+ * @dh/core). The shabads it settles on are kept at `sgpc/<date>`, so neither a later poll
+ * asking BaniDB nor the archive rebuilding the day puts BaniDB's choice back.
  *
  * `pollHukamnama` (crons/poll-hukamnama.ts, through the morning) writes today's day and
  * `today.json`. `refreshDay` (crons/archive.ts, for past days) writes any earlier day.
@@ -12,13 +17,22 @@
  */
 import {
   amritsarDate,
+  angLines,
   Audio,
+  banidbAngUrl,
+  banidbShabadsUrl,
   banidbUrlFor,
   Day,
   dayFromBaniDb,
   hukamnamaFrom,
+  isSgpcText,
+  matchSgpc,
   parseDay,
+  parseSgpcHukamnama,
+  SGPC_HUKAMNAMA_URL,
   sgpcAudioUrl,
+  sgpcHukamnamaRequest,
+  shabadsAsHukamnama,
   type BaniDbHukamnama,
 } from "@dh/core";
 
@@ -50,6 +64,8 @@ export interface PollDeps {
 
 export interface PollResult {
   date: string;
+  /** Where today's shabads were settled this run: SGPC's text, or BaniDB's Hukamnama. */
+  source: "sgpc" | "banidb";
   /** Keys written this run; empty when nothing changed. */
   wrote: string[];
   /** The day as stored after this run. */
@@ -67,6 +83,8 @@ export interface PollResult {
 }
 
 export const dayKey = (date: string) => `days/${date}.json`;
+/** The shabad ids SGPC's text matched for a date, as JSON: that day's text for good. */
+export const sgpcKey = (date: string) => `sgpc/${date}`;
 export const TODAY_KEY = "today.json";
 /** Set once a day's alert is queued. Devices are also deduped per day, so a repeat is safe. */
 export const alertedKey = (alert: "hukamnama" | "katha", date: string) => `alerts/${date}/${alert}`;
@@ -81,9 +99,9 @@ export async function markAlerted(
 }
 
 export async function pollHukamnama({ fetch, store, now }: PollDeps): Promise<PollResult> {
-  const res = await fetch(BANIDB_TODAY, { headers: { accept: "application/json" } });
-  if (!res.ok) throw new Error(`BaniDB answered ${res.status} for today's Hukamnama`);
-  const fresh = dayFromBaniDb((await res.json()) as BaniDbHukamnama);
+  const sgpc = await fromSgpc({ fetch, store, now });
+  const source = sgpc ? "sgpc" : "banidb";
+  const fresh = sgpc ?? (await fromBaniDb({ fetch, store, now }));
 
   const stored = await readDay(store, dayKey(fresh.date));
   const { day, outcomes } = await build(fresh, stored, { fetch, store, now });
@@ -107,6 +125,7 @@ export async function pollHukamnama({ fetch, store, now }: PollDeps): Promise<Po
     (await store.get(alertedKey(alert, day.date))) === null;
   return {
     date: day.date,
+    source,
     wrote,
     day,
     firstPublished: onItsDay && day.publishedAt !== undefined && (await notYet("hukamnama")),
@@ -127,16 +146,88 @@ export type RefreshResult =
 export async function refreshDay(date: string, deps: PollDeps): Promise<RefreshResult> {
   const { fetch, store } = deps;
   const stored = await readDay(store, dayKey(date));
-  const res = await fetch(banidbUrlFor(date), { headers: { accept: "application/json" } });
+  // A day the poll took from SGPC keeps SGPC's shabads, not BaniDB's for that date.
+  const settled = await sgpcShabads(store, date);
+  const url = settled ? banidbShabadsUrl(settled) : banidbUrlFor(date);
+  const res = await fetch(url, { headers: { accept: "application/json" } });
   if (res.status === 404) return { date, missing: true };
   if (!res.ok) throw new Error(`BaniDB answered ${res.status} for ${date}`);
-  const body = hukamnamaFrom(date, await res.json());
+  const json: unknown = await res.json();
+  const body = settled ? shabadsAsHukamnama(date, json) : hukamnamaFrom(date, json);
   if (!body.shabads?.length) return { date, missing: true };
 
   const { day, outcomes } = await build(dayFromBaniDb(body), stored, deps);
   const changed = !stored || JSON.stringify(stored) !== JSON.stringify(day);
   if (changed) await store.put(dayKey(day.date), JSON.stringify(day));
   return { date, missing: false, day, wrote: changed, timings: outcomes };
+}
+
+/**
+ * Today's Hukamnama as SGPC has it, in BaniDB's text, or null when SGPC can't say: not out
+ * yet, unreachable, or a text that doesn't match BaniDB cleanly. Any failure here only
+ * means asking BaniDB instead, so it is logged and never thrown.
+ */
+async function fromSgpc({ fetch, store, now }: PollDeps): Promise<Day | null> {
+  const date = amritsarDate(now);
+  try {
+    const res = await fetch(SGPC_HUKAMNAMA_URL, sgpcHukamnamaRequest(date));
+    if (!res.ok) throw new Error(`SGPC answered ${res.status}`);
+    const sgpc = parseSgpcHukamnama(await res.json());
+    if (sgpc?.date !== date) return null;
+
+    // Most polls find the day already built from this text: no lookup needed.
+    const stored = await readDay(store, dayKey(date));
+    if (stored && isSgpcText(sgpc, stored.verses)) return stored;
+
+    const pages = await Promise.all(
+      [sgpc.ang - 1, sgpc.ang, sgpc.ang + 1].map(async (ang) => {
+        if (ang < 1) return [];
+        const page = await fetch(banidbAngUrl(ang), { headers: { accept: "application/json" } });
+        if (!page.ok) throw new Error(`BaniDB answered ${page.status} for Ang ${ang}`);
+        return angLines(await page.json());
+      }),
+    );
+    const ids = matchSgpc(sgpc, pages.flat());
+    if (!ids) {
+      console.warn(`poll-hukamnama: SGPC's ${date} (Ang ${sgpc.ang}) matches no shabads cleanly`);
+      return null;
+    }
+    const shabads = await fetch(banidbShabadsUrl(ids), { headers: { accept: "application/json" } });
+    if (!shabads.ok)
+      throw new Error(`BaniDB answered ${shabads.status} for shabads ${ids.join(",")}`);
+    const day = dayFromBaniDb(shabadsAsHukamnama(date, await shabads.json()));
+    if (!isSgpcText(sgpc, day.verses))
+      throw new Error(`shabads ${ids.join(",")} aren't SGPC's text`);
+    await store.put(sgpcKey(date), JSON.stringify(ids));
+    return day;
+  } catch (error) {
+    console.warn(`poll-hukamnama: SGPC's Hukamnama for ${date} not used`, error);
+    return null;
+  }
+}
+
+/**
+ * BaniDB's latest Hukamnama, for when SGPC can't say. A day whose shabads SGPC settled
+ * keeps them: on the next morning, before SGPC has the new day, BaniDB answers with that
+ * day, perhaps with its own (7 Dec 2026's without the pauri).
+ */
+async function fromBaniDb({ fetch, store }: PollDeps): Promise<Day> {
+  const res = await fetch(BANIDB_TODAY, { headers: { accept: "application/json" } });
+  if (!res.ok) throw new Error(`BaniDB answered ${res.status} for today's Hukamnama`);
+  const day = dayFromBaniDb((await res.json()) as BaniDbHukamnama);
+  if (!(await sgpcShabads(store, day.date))) return day;
+  const stored = await readDay(store, dayKey(day.date));
+  return stored ? { ...day, shabad: stored.shabad, verses: stored.verses } : day;
+}
+
+async function sgpcShabads(store: DayStore, date: string): Promise<number[] | null> {
+  const raw = await store.get(sgpcKey(date));
+  try {
+    const ids: unknown = raw === null ? null : JSON.parse(raw);
+    return Array.isArray(ids) && ids.length && ids.every(Number.isInteger) ? ids : null;
+  } catch {
+    return null;
+  }
 }
 
 /** The day from BaniDB's text plus what we know of its recordings and timings. */

@@ -16,7 +16,7 @@ Vite+ monorepo (`vp`), pnpm workspaces with a catalog (`pnpm-workspace.yaml`). O
 | ---------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `apps/web` (`@dh/web`)                   | TanStack Start site and everything server-side: pages, `/api` routes, crons, the push queue, D1 schema. One Cloudflare deployment through Void 1.13.1   |
 | `apps/mobile` (`@dh/mobile`)             | Expo SDK 58 app (Expo Router, NativeWind v5, MMKV, expo-audio, expo-notifications), React Native 0.88.1, React 19.3.0                                   |
-| `packages/core` (`@dh/core`)             | The `Day` contract (Zod), BaniDB to `Day` mapping, read-along, Gurmukhi helpers, SGPC URLs, the Jantri. No framework                                    |
+| `packages/core` (`@dh/core`)             | The `Day` contract (Zod), BaniDB to `Day` mapping, SGPC's text to BaniDB's shabads, read-along, Gurmukhi helpers, SGPC URLs, the Jantri. No framework   |
 | `packages/tokens` (`@dh/tokens`)         | kp-mono's palette, copied; generates `colors.ts` and `tokens-native.css`                                                                                |
 | `packages/share-card` (`@dh/share-card`) | Share-image layout (HTML), the Darbar frame (SVG builders), auto-fit                                                                                    |
 | `tools/aligner`                          | Python (uv): read-along timings from SGPC audio, run in GitHub Actions                                                                                  |
@@ -88,7 +88,12 @@ sequenceDiagram
   participant Alerts as crons/alerts-at-time (15 min)
   participant Expo as Expo Push
 
-  Poll->>BaniDB: GET /v2/hukamnamas/today
+  Poll->>SGPC: POST today's Hukamnama (date, Ang, text)
+  alt SGPC has today's and it matches BaniDB's shabads
+    Poll->>BaniDB: GET the Angs around it, then those shabads
+  else SGPC can't say
+    Poll->>BaniDB: GET /v2/hukamnamas/today
+  end
   Poll->>SGPC: HEAD recitation and Katha (Last-Modified)
   Poll->>R2: merge timings/date/kind.json if url and lastModified match
   Poll->>R2: write days/date.json and today.json (only if changed)
@@ -113,7 +118,7 @@ sequenceDiagram
 ### 1. Poll (`crons/poll-hukamnama.ts`, logic in `src/poll-hukamnama.ts`)
 
 - Schedule: `*/2 22,23,0,1 * * *`, `*/5 2-7 * * *` and `*/15 8-12 * * *` (UTC). That is every 2 minutes from 3:30 to 7:28 AM in Amritsar, then every 5 minutes to 1:25 PM, because the Katha lands hours after the recitation (03:47 UTC on 2 Dec 2026), then every 15 minutes to 6:15 PM as a safety net for timings that come late. About 212 runs a day.
-- Each run: one BaniDB request, two HEADs to SGPC, reads any uploaded timings, builds the `Day`, and writes `days/<date>.json` and `today.json` only when something changed. An unreachable recording never stops the text being published.
+- Each run: SGPC's Hukamnama for the Amritsar date; once it is out, three Angs and its shabads from BaniDB the first time (later runs see the stored day is already that text), or BaniDB's `/today` while SGPC can't say; two HEADs to SGPC; reads any uploaded timings, builds the `Day`, and writes `days/<date>.json` and `today.json` only when something changed. An unreachable recording never stops the text being published.
 - `publishedAt` is set the first time the day is seen on its own Amritsar date, and kept after that.
 - `firstPublished` (no stored day before this run) queues "Sri Darbar Sahib Hukamnama". `kathaReady` (Katha chapters arrived this run, on the day's own date) queues "Sri Darbar Sahib Katha".
 - For today's recordings without timings it starts align.yml, one dispatch per kind. A failed dispatch is retried next poll. A run that leaves no timings is tried again an hour later, three times in all; a new file (by `lastModified`) or corrected text starts the count afresh.
@@ -121,7 +126,7 @@ sequenceDiagram
 ### 2. Aligner (`.github/workflows/align.yml`, `tools/aligner`)
 
 - `workflow_dispatch` with `date` and `kind` (`recitation`, `katha`, or `both` by hand). Runs on `ubuntu-latest`, 30-minute timeout, one concurrent run per date and kind.
-- Steps: install ffmpeg and the Python package; check SGPC has the file (older dates may lack one kind); build the day from BaniDB (`scripts/day.ts`); align (`uv run align`); validate (`scripts/validate.ts`); PUT each kind to `$DH_WEB_ORIGIN/api/timings/<date>/<kind>`; install Chromium and render share images; upload everything as a run artifact.
+- Steps: install ffmpeg and the Python package; check SGPC has the file (older dates may lack one kind); fetch the day from the site (`scripts/day.ts`, `$DH_WEB_ORIGIN/api/days/<date>`, so the timings are made from the day's own text); align (`uv run align`); validate (`scripts/validate.ts`); PUT each kind to `$DH_WEB_ORIGIN/api/timings/<date>/<kind>`; install Chromium and render share images; upload everything as a run artifact.
 - Model: [karansea/indicconformer-stt-pa-ctc-shabad-preview](https://huggingface.co/karansea/indicconformer-stt-pa-ctc-shabad-preview), int8 ONNX, 184 MB, CPU, cached between runs. A port of kp-mono's aligner with a CTC forced alignment, a Katha quote spotter and the reader's spoken forms.
 - Cost noted in the workflow: about 2 minutes for the recitation, about 5 for the Katha, on the 4-vCPU runner.
 

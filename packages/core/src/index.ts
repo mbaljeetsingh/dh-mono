@@ -5,6 +5,7 @@ export * from "./timeline.ts";
 export * from "./gurmukhi.ts";
 export * from "./rahao.ts";
 export * from "./sgpc.ts";
+export * from "./sgpc-hukamnama.ts";
 export * from "./jantri.ts";
 export * from "./deep-link.ts";
 export * from "./share.ts";
