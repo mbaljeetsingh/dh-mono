@@ -433,3 +433,22 @@ describe("timings made from an earlier text", () => {
     expect(read(dayKey(DATE)).audio.recitation?.lines).toBeUndefined();
   });
 });
+
+describe("SGPC failing after today's day is written", () => {
+  it("keeps working on today's day, not BaniDB's older one", async () => {
+    const { store } = memoryStore();
+    const lagging = { ...banidb, date: { gregorian: { year: 2026, month: 11, date: 30 } } };
+    await pollHukamnama({
+      fetch: fakeFetch({}, 200, { sgpc: SGPC_DAY.sgpc, banidbToday: lagging }),
+      store,
+      now: NOW,
+    });
+    const later = new Date("2026-12-01T01:00:00Z");
+    const result = await pollHukamnama({
+      fetch: fakeFetch({}, 200, { sgpc: new Error("timeout"), banidbToday: lagging }),
+      store,
+      now: later,
+    });
+    expect(result).toMatchObject({ date: DATE, source: "banidb", wrote: [] });
+  });
+});

@@ -151,7 +151,8 @@ export async function refreshDay(date: string, deps: PollDeps): Promise<RefreshR
   const settled = await sgpcShabads(store, date);
   const url = settled ? banidbShabadsUrl(settled) : banidbUrlFor(date);
   const res = await fetch(url, { headers: { accept: "application/json" } });
-  if (res.status === 404) return { date, missing: true };
+  // For SGPC's shabads, a 404 is a missing shabad, not a date with no Hukamnama: retried.
+  if (res.status === 404 && !settled) return { date, missing: true };
   if (!res.ok) throw new Error(`BaniDB answered ${res.status} for ${date}`);
   const json: unknown = await res.json();
   const body = settled ? shabadsAsHukamnama(date, json) : hukamnamaFrom(date, json);
@@ -227,10 +228,17 @@ const banidbRequest = (): RequestInit => ({
  * keeps them: on the next morning, before SGPC has the new day, BaniDB answers with that
  * day, perhaps with its own (7 Dec 2026's without the pauri).
  */
-async function fromBaniDb({ fetch, store }: PollDeps): Promise<Day> {
+async function fromBaniDb({ fetch, store, now }: PollDeps): Promise<Day> {
   const res = await fetch(BANIDB_TODAY, { headers: { accept: "application/json" } });
   if (!res.ok) throw new Error(`BaniDB answered ${res.status} for today's Hukamnama`);
   const day = dayFromBaniDb((await res.json()) as BaniDbHukamnama);
+  // SGPC failing once after today's day is written must not send the poll back to BaniDB's
+  // older day (8 Dec 2026 lagged hours): today's aligner, Katha and timings work on today's.
+  const today = amritsarDate(now);
+  if (day.date < today) {
+    const held = await readDay(store, dayKey(today));
+    if (held) return held;
+  }
   if (!(await sgpcShabads(store, day.date))) return day;
   const stored = await readDay(store, dayKey(day.date));
   return stored ? { ...day, shabad: stored.shabad, verses: stored.verses } : day;
