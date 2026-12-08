@@ -111,13 +111,19 @@ export function createDays(deps: {
           return;
         }
         if (!res.ok) throw new Error(`server answered ${res.status}`);
-        const day = parseDay(await res.json());
-        deps.cache.set(dayKey(day.date), JSON.stringify(day));
+        const fetched = parseDay(await res.json());
+        const json = JSON.stringify(fetched);
+        // Asked again every 30 s while a recording waits for read-along: an unchanged day
+        // keeps its object (no re-render of every screen showing it) and isn't written again.
+        const held = get().days[fetched.date];
+        const same = !!held && JSON.stringify(held) === json;
+        const day = same ? held : fetched;
+        if (!same) deps.cache.set(dayKey(day.date), json);
         if (ref === "today") deps.cache.set(TODAY_KEY, day.date);
         set((s) => {
           const { [ref]: _, ...status } = s.status;
           return {
-            days: { ...s.days, [day.date]: day },
+            days: same ? s.days : { ...s.days, [day.date]: day },
             today: ref === "today" ? day.date : s.today,
             status,
           };

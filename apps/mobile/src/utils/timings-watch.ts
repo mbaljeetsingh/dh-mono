@@ -8,19 +8,24 @@
  *
  * Plain TypeScript, tested with `vp test`.
  */
-import type { Audio, Day } from "@dh/core";
+import { type Audio, type Day, READ_ALONG_WATCH_EVERY_MS, READ_ALONG_WATCH_FOR_MS } from "@dh/core";
 
 import type { Track } from "./player-store.ts";
 
 /** How often, and for how long, to ask while a recording plays without read-along: the website's. */
-export const WATCH_EVERY_MS = 30_000;
-export const WATCH_FOR_MS = 25 * 60_000;
+export const WATCH_EVERY_MS = READ_ALONG_WATCH_EVERY_MS;
+export const WATCH_FOR_MS = READ_ALONG_WATCH_FOR_MS;
 
 const timed = (audio: Audio | undefined) => !!(audio?.lines?.length || audio?.chapters?.length);
 
 /** The date to ask for again: the loaded recording's day, while it has no read-along. */
 export function untimedDate(track: Track | null): string | null {
   return track && !timed(track.audio) ? track.day.date : null;
+}
+
+/** Which recording a watch is for: each gets its own window (today's Katha comes hours after the recitation). */
+export function watchKey(track: Track | null): string | null {
+  return track && !timed(track.audio) ? `${track.day.date} ${track.kind} ${track.audio.url}` : null;
 }
 
 /**

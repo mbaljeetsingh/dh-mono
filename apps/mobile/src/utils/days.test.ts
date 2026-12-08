@@ -96,3 +96,22 @@ it("a fresh load skips the HTTP cache, and asks again after a load already on it
   expect(asked.map((a) => a.cache)).toEqual([undefined, "no-store"]);
   expect(store.getState().days["2026-12-03"]?.audio.katha).toBeDefined();
 });
+
+it("keeps the held day's object when the server sends it unchanged, and takes a change", async () => {
+  const cache = memoryCache();
+  let served = { ...dec01, date: "2026-12-03" };
+  const fake = (async () => Response.json(served)) as unknown as typeof fetch;
+  const store = createDays({ fetch: fake, origin: () => "https://x.test", cache });
+  await store.getState().load("2026-12-03");
+  const first = store.getState().days["2026-12-03"];
+  cache.map.clear();
+
+  await store.getState().load("2026-12-03", { fresh: true });
+  expect(store.getState().days["2026-12-03"]).toBe(first);
+  expect(cache.map.has("dh:day:2026-12-03")).toBe(false);
+
+  served = { ...served, audio: {} };
+  await store.getState().load("2026-12-03", { fresh: true });
+  expect(store.getState().days["2026-12-03"]).not.toBe(first);
+  expect(store.getState().days["2026-12-03"]?.audio).toEqual({});
+});

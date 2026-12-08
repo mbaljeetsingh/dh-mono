@@ -3,7 +3,13 @@
  * the URL to play. Checked after hydration, since the page itself may be cached or
  * prerendered from another day.
  */
-import { type Audio, type Day, recordingFor } from "@dh/core";
+import {
+  type Audio,
+  type Day,
+  READ_ALONG_WATCH_EVERY_MS,
+  READ_ALONG_WATCH_FOR_MS,
+  recordingFor,
+} from "@dh/core";
 import { useRouter } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 
@@ -51,8 +57,8 @@ async function askForTimings(date: string): Promise<void> {
 }
 
 /** How often, and for how long, an open page checks whether its read-along has arrived. */
-const WATCH_EVERY_MS = 30_000;
-const WATCH_FOR_MS = 25 * 60_000;
+const WATCH_EVERY_MS = READ_ALONG_WATCH_EVERY_MS;
+const WATCH_FOR_MS = READ_ALONG_WATCH_FOR_MS;
 
 /**
  * Resolves once the day on the server carries timings for a recording that had none, so

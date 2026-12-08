@@ -45,3 +45,10 @@ export function timingsMatch(
   if (!timed || !audio.lastModified || !currentLastModified) return false;
   return Date.parse(audio.lastModified) === Date.parse(currentLastModified);
 }
+
+/**
+ * How often, and for how long, a page or the app asks again for a day whose recording plays
+ * (or is open) without read-along. The aligner takes a few minutes once SGPC has the file.
+ */
+export const READ_ALONG_WATCH_EVERY_MS = 30_000;
+export const READ_ALONG_WATCH_FOR_MS = 25 * 60_000;
