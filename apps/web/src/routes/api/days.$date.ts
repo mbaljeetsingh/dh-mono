@@ -4,6 +4,8 @@
  */
 import { createFileRoute } from "@tanstack/react-router";
 
+import { amritsarDate } from "@dh/core";
+
 import { dayJson, todayJson } from "@/days";
 
 export const Route = createFileRoute("/api/days/$date")({
@@ -15,9 +17,11 @@ export const Route = createFileRoute("/api/days/$date")({
         if (!day) return Response.json({ error: "no Hukamnama for that date" }, { status: 404 });
         return Response.json(day, {
           headers: {
-            // Today changes each morning and picks up timings during it; a past day only
-            // when its read-along arrives.
-            "cache-control": `public, max-age=${today ? 60 : 600}`,
+            // Today changes each morning and picks up timings during it, asked for as
+            // "today" or by its date (the app loads a day by date); a past day changes only
+            // when its read-along arrives. The read-along watches skip this (no-store), and
+            // Void never caches /api.
+            "cache-control": `public, max-age=${today || params.date === amritsarDate(new Date()) ? 60 : 600}`,
             "access-control-allow-origin": "*",
           },
         });

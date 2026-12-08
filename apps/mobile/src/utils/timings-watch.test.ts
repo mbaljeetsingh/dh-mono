@@ -3,7 +3,7 @@ import fixture from "@dh/core/fixtures/day-2026-12-01.json" with { type: "json" 
 import { describe, expect, it } from "vite-plus/test";
 
 import type { Track } from "./player-store.ts";
-import { arrived, untimedDate } from "./timings-watch.ts";
+import { arrived, untimedDate, watchKey } from "./timings-watch.ts";
 
 const day = parseDay(fixture);
 const { lines: _lines, ...bare } = day.audio.recitation!;
@@ -19,6 +19,14 @@ describe("untimedDate", () => {
     expect(untimedDate(playing)).toBe(day.date);
     expect(untimedDate({ ...playing, audio: day.audio.recitation! })).toBeNull();
     expect(untimedDate(null)).toBeNull();
+  });
+});
+
+describe("watchKey", () => {
+  it("gives the recitation and the Katha of one day their own watch", () => {
+    const katha: Track = { ...playing, kind: "katha", audio: { url: "https://k.test/k.mp3" } };
+    expect(watchKey(playing)).not.toBe(watchKey(katha));
+    expect(watchKey({ ...playing, audio: day.audio.recitation! })).toBeNull();
   });
 });
 

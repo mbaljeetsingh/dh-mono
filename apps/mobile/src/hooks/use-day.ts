@@ -64,9 +64,10 @@ export function useDayLookup(ref: DayRef | undefined): { day: Day | null; status
   const status = useStore(daysStore, (s) => (date ? s.status[date] : undefined));
   useEffect(() => {
     // Not on the phone yet, or held without read-along: ask the server, which has the
-    // timings once the aligner has run (askForTimings).
+    // timings once the aligner has run (askForTimings). A held one skips the HTTP cache: its
+    // copy there may be older than the one the read-along watch brought, and would replace it.
     const held = date ? daysStore.getState().days[date] : undefined;
-    if (date && (!held || !timed(held))) void daysStore.getState().load(date);
+    if (date && (!held || !timed(held))) void daysStore.getState().load(date, { fresh: !!held });
   }, [date]);
   if (ref === RANDOM) return { day: random };
   return { day, status: day ? undefined : (status ?? "loading") };
@@ -107,14 +108,17 @@ function timed(day: Day): boolean {
 const asked = new Set<string>();
 
 /**
- * A past day is playing with no read-along yet: ask the website to make it (it starts the
- * aligner, as the web page does). Once per day per session; the timings reach this phone
- * through hooks/use-timings-watch.ts, which asks for the day again while it plays.
+ * A past day is playing with no read-along yet (from the day's page or anywhere else): ask
+ * the website to make it (it starts the aligner, as the web page does). Called on every
+ * play, sent once per day per session (a request that fails is sent on the next play); the timings reach this phone through
+ * hooks/use-timings-watch.ts, which asks for the day again while it plays.
  */
 export function askForTimings(date: string): void {
   if (asked.has(date) || date >= daysStore.getState().today) return;
   asked.add(date);
-  void fetch(`${apiOrigin()}/api/days/${date}/prepare`, { method: "POST" }).catch(() => {});
+  void fetch(`${apiOrigin()}/api/days/${date}/prepare`, { method: "POST" })
+    .then((res) => res.ok || asked.delete(date))
+    .catch(() => asked.delete(date));
 }
 
 /**
