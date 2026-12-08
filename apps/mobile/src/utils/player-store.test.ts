@@ -95,6 +95,40 @@ describe("opening a track", () => {
     expect(store.getState().verse).toBe(0);
   });
 
+  it("takes timings that arrive while it plays, where it is, without a seek", async () => {
+    const { lines: _lines, ...untimed } = recitation.audio;
+    store.getState().open({ ...recitation, audio: untimed });
+    await flush();
+    store.getState().onStatus({ position: 20, duration: 417, playing: true });
+    const calls = fake.calls.length;
+
+    store.getState().update(recitation);
+    expect(store.getState()).toMatchObject({
+      trusted: true,
+      verse: 0,
+      position: 20,
+      playing: true,
+    });
+    expect(fake.calls.slice(calls)).toEqual([]);
+
+    // Another recording's day changes nothing.
+    store.getState().update({ ...katha });
+    expect(store.getState().track?.kind).toBe("recitation");
+  });
+
+  it("checks the file again when timings arrive after a failed check", async () => {
+    const { lines: _lines, ...untimed } = recitation.audio;
+    headers[recitation.url] = null;
+    store.getState().open({ ...recitation, audio: untimed });
+    await flush();
+    expect(store.getState().lastModified).toBeNull();
+
+    headers[recitation.url] = SAME_FILE[recitation.url]!;
+    store.getState().update(recitation);
+    await flush();
+    expect(store.getState().trusted).toBe(true);
+  });
+
   it("ignores a late answer for a track that was replaced", async () => {
     let answer!: (v: string) => void;
     const slow = createPlayerStore({
