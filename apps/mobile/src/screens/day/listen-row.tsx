@@ -79,7 +79,7 @@ export function DayActions({ day, random }: { day: Day; random: boolean }) {
 /**
  * Said plainly when this day's audio is playing without lit lines: either no
  * timings exist yet (today's, minutes after SGPC put it up, or a past day nobody has
- * opened: they're asked for on its first play, and light here when they arrive,
+ * opened: they're asked for when it plays, and light here when they arrive,
  * hooks/use-timings-watch.ts),
  * or they were made from a different file (SGPC sometimes uploads a day's file again).
  */

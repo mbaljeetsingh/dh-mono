@@ -33,11 +33,15 @@ export function useTimingsWatch(): void {
 
   // Opens on a play, not on loading. Asks on every play, and again once Today is known
   // (askForTimings sends each date once, and can't tell a past day before Today loads). A
-  // window that ran out opens again on the next play: the aligner retries an hour later.
+  // window that ran out opens again on a play as long again after it (the aligner retries an
+  // hour later); not at once, since a stream recovering from a stall reports a play too.
   useEffect(() => {
     if (!key || !date || !playing) return;
     askForTimings(date);
-    if ((until.get(key) ?? 0) < Date.now()) until.set(key, Date.now() + WATCH_FOR_MS);
+    const end = until.get(key);
+    if (end === undefined || Date.now() > end + WATCH_FOR_MS) {
+      until.set(key, Date.now() + WATCH_FOR_MS);
+    }
   }, [key, date, playing, today]);
 
   // Keyed on the recording alone: a stream that stalls for a moment reports playing=false,

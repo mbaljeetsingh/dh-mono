@@ -18,8 +18,9 @@ export const Route = createFileRoute("/api/days/$date")({
         return Response.json(day, {
           headers: {
             // Today changes each morning and picks up timings during it, asked for as
-            // "today" or by its date (the app and page watch for read-along by date); a
-            // past day only when its read-along arrives.
+            // "today" or by its date (the app loads a day by date); a past day changes only
+            // when its read-along arrives. The read-along watches skip this (no-store), and
+            // Void never caches /api.
             "cache-control": `public, max-age=${today || params.date === amritsarDate(new Date()) ? 60 : 600}`,
             "access-control-allow-origin": "*",
           },
