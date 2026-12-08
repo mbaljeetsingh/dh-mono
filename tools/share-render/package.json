@@ -3,6 +3,7 @@
   "version": "0.0.0",
   "private": true,
   "description": "Renders a Day's share images (status, post, line) to PNG with Chromium. Run by the morning align workflow.",
+  "license": "AGPL-3.0-or-later",
   "type": "module",
   "scripts": {
     "render": "vpx render.ts",

@@ -3,6 +3,7 @@
   "version": "0.0.0",
   "private": true,
   "description": "Share images (WhatsApp Status, post, line): one layout, the Darbar frame, auto-fit text.",
+  "license": "AGPL-3.0-or-later",
   "type": "module",
   "exports": {
     ".": "./src/index.ts",
