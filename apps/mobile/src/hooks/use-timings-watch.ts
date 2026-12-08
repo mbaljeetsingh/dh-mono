@@ -1,10 +1,12 @@
 /**
  * Lights the lines of a recording whose read-along arrives while it plays
- * (utils/timings-watch.ts): its day is asked for every 30 s while it plays without one, for
- * up to 25 minutes per recording as on the website, and the copy that brings timings is
- * handed to the player. A past day is also sent to the aligner, wherever it was played from
- * (a Saved card has no day page to ask). Mounted once, in the root layout, so it works on
- * Now Playing and with the day's page closed.
+ * (utils/timings-watch.ts). From the first time it plays without one, its day is asked for
+ * every 30 s while it plays, for up to 25 minutes (the website's cadence, kept per recording
+ * here, since today's Katha comes hours after the recitation), and the copy that brings
+ * timings is handed to the player. A past day is also sent to the aligner then, wherever it
+ * was played from (a Saved card has no day page to ask); one only loaded, paused (a `?t=`
+ * link), asks for nothing. Mounted once, in the root layout, so it works on Now Playing and
+ * with the day's page closed.
  */
 import { useEffect } from "react";
 
@@ -19,23 +21,31 @@ import {
 
 import { askForTimings, reloadDay, useHeldDay } from "./use-day";
 
-/** When each recording's watch gives up: kept across pauses, so pausing doesn't restart it. */
+/** When each recording's watch gives up, from its first play: pausing doesn't restart it. */
 const until = new Map<string, number>();
 
 export function useTimingsWatch(): void {
   const key = usePlayer((s) => watchKey(s.track));
   const date = usePlayer((s) => untimedDate(s.track));
+  const playing = usePlayer((s) => s.playing);
   const day = useHeldDay(date ?? undefined);
+
+  // The window opens on the first play, not on loading.
+  useEffect(() => {
+    if (!key || !date || !playing || until.has(key)) return;
+    until.set(key, Date.now() + WATCH_FOR_MS);
+    askForTimings(date);
+  }, [key, date, playing]);
 
   // Keyed on the recording alone: a stream that stalls for a moment reports playing=false,
   // and restarting the interval on each would keep it from ever firing.
   useEffect(() => {
     if (!key || !date) return;
-    askForTimings(date);
-    if (!until.has(key)) until.set(key, Date.now() + WATCH_FOR_MS);
     const id = setInterval(() => {
-      if (Date.now() > until.get(key)!) clearInterval(id);
-      else if (playerStore.getState().playing) reloadDay(date);
+      const end = until.get(key);
+      if (end === undefined || !playerStore.getState().playing) return;
+      if (Date.now() > end) clearInterval(id);
+      else reloadDay(date);
     }, WATCH_EVERY_MS);
     return () => clearInterval(id);
   }, [key, date]);

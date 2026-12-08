@@ -107,9 +107,10 @@ function timed(day: Day): boolean {
 const asked = new Set<string>();
 
 /**
- * A past day is playing with no read-along yet: ask the website to make it (it starts the
- * aligner, as the web page does). Once per day per session; the timings reach this phone
- * through hooks/use-timings-watch.ts, which asks for the day again while it plays.
+ * A past day is playing with no read-along yet (its first play, from the day's page or
+ * anywhere else): ask the website to make it (it starts the aligner, as the web page does).
+ * Once per day per session; the timings reach this phone through
+ * hooks/use-timings-watch.ts, which asks for the day again while it plays.
  */
 export function askForTimings(date: string): void {
   if (asked.has(date) || date >= daysStore.getState().today) return;
