@@ -130,6 +130,15 @@ export function refreshDay(date: unknown): void {
   void state.load(past ? date : "today", { fresh: true });
 }
 
+/**
+ * Ask the server again for one date, skipping the phone's HTTP cache. Unlike `refreshDay`,
+ * never moves Today: asking for today's date while it plays mustn't turn Today to a newer
+ * day under the reader.
+ */
+export function reloadDay(date: string): void {
+  void daysStore.getState().load(date, { fresh: true });
+}
+
 /** The date Today is on, outside React (where an alert's tap is handled). */
 export function todayDate(): string {
   return daysStore.getState().today;

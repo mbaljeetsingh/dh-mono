@@ -97,8 +97,8 @@ function TimingsNote({ day }: { day: Day }) {
     if (s.track?.day.date !== day.date || s.track.day.shabad.id !== day.shabad.id) return null;
     if (!s.track.audio.lines?.length && !s.track.audio.chapters?.length) {
       return s.track.kind === "recitation"
-        ? "Read-along for this recording is being prepared; lines will light here as soon as it's ready. The audio plays as usual."
-        : "Chapters for this Katha are being prepared; they'll appear here as soon as they're ready. The audio plays as usual.";
+        ? "Read-along for this recording isn't ready yet; lines light here once it is. The audio plays as usual."
+        : "Chapters for this Katha aren't ready yet; they appear here once they are. The audio plays as usual.";
     }
     if (s.lastModified === undefined || s.trusted) return null;
     if (s.lastModified === null) {

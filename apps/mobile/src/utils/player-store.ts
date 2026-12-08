@@ -175,6 +175,20 @@ export function createPlayerStore(deps: PlayerDeps) {
           track,
           trusted: lastModified !== undefined && timingsMatch(track.audio, lastModified),
         });
+        // The check when it opened failed (offline for a moment): ask again, or lines that
+        // have just arrived would never light.
+        if (lastModified === null)
+          deps.lastModifiedOf(track.url).then(
+            (answer) => {
+              const current = get().track;
+              if (!current || !sameTrack(current, track)) return;
+              relight(get().position, {
+                lastModified: answer,
+                trusted: timingsMatch(current.audio, answer),
+              });
+            },
+            () => {},
+          );
       },
 
       play() {

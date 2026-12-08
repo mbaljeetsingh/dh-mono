@@ -12,8 +12,9 @@ import type { Audio, Day } from "@dh/core";
 
 import type { Track } from "./player-store.ts";
 
-/** How often to ask while a recording plays without read-along: the website's interval. */
+/** How often, and for how long, to ask while a recording plays without read-along: the website's. */
 export const WATCH_EVERY_MS = 30_000;
+export const WATCH_FOR_MS = 25 * 60_000;
 
 const timed = (audio: Audio | undefined) => !!(audio?.lines?.length || audio?.chapters?.length);
 

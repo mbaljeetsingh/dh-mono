@@ -116,6 +116,19 @@ describe("opening a track", () => {
     expect(store.getState().track?.kind).toBe("recitation");
   });
 
+  it("checks the file again when timings arrive after a failed check", async () => {
+    const { lines: _lines, ...untimed } = recitation.audio;
+    headers[recitation.url] = null;
+    store.getState().open({ ...recitation, audio: untimed });
+    await flush();
+    expect(store.getState().lastModified).toBeNull();
+
+    headers[recitation.url] = SAME_FILE[recitation.url]!;
+    store.getState().update(recitation);
+    await flush();
+    expect(store.getState().trusted).toBe(true);
+  });
+
   it("ignores a late answer for a track that was replaced", async () => {
     let answer!: (v: string) => void;
     const slow = createPlayerStore({
