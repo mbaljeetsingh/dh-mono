@@ -79,9 +79,9 @@ export function DayActions({ day, random }: { day: Day; random: boolean }) {
 
 /**
  * Said plainly when this day's audio is playing without lit lines: either no
- * timings exist yet (a past day nobody has opened: they're asked for, and
- * arrive within minutes), or they were made from a different file (SGPC
- * sometimes uploads a day's file again).
+ * timings exist yet (today's, minutes after SGPC put it up, or a past day nobody has
+ * opened: they're asked for, and light here when they arrive, hooks/use-timings-watch.ts),
+ * or they were made from a different file (SGPC sometimes uploads a day's file again).
  */
 function TimingsNote({ day }: { day: Day }) {
   const untimed = usePlayer(
@@ -97,8 +97,8 @@ function TimingsNote({ day }: { day: Day }) {
     if (s.track?.day.date !== day.date || s.track.day.shabad.id !== day.shabad.id) return null;
     if (!s.track.audio.lines?.length && !s.track.audio.chapters?.length) {
       return s.track.kind === "recitation"
-        ? "Read-along for this recording is being prepared; lines will light the next time it's opened. The audio plays as usual."
-        : "Chapters for this Katha are being prepared; they'll follow the next time it's opened. The audio plays as usual.";
+        ? "Read-along for this recording is being prepared; lines will light here as soon as it's ready. The audio plays as usual."
+        : "Chapters for this Katha are being prepared; they'll appear here as soon as they're ready. The audio plays as usual.";
     }
     if (s.lastModified === undefined || s.trusted) return null;
     if (s.lastModified === null) {

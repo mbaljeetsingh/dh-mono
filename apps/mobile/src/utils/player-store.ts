@@ -73,6 +73,11 @@ export interface PlayerState {
   chapter: number | null;
 
   open(track: Track, options?: { startAt?: number; play?: boolean }): void;
+  /**
+   * The same recording with what a newer copy of its Day brought (timings that arrived while
+   * it played): taken where it is, without a seek or a reload. Ignored for any other track.
+   */
+  update(track: Track): void;
   play(): void;
   pause(): void;
   toggle(): void;
@@ -161,6 +166,15 @@ export function createPlayerStore(deps: PlayerDeps) {
             if (sameTrack(get().track, track)) set({ lastModified: null, trusted: false });
           },
         );
+      },
+
+      update(track) {
+        if (!sameTrack(get().track, track)) return;
+        const { lastModified } = get();
+        relight(get().position, {
+          track,
+          trusted: lastModified !== undefined && timingsMatch(track.audio, lastModified),
+        });
       },
 
       play() {

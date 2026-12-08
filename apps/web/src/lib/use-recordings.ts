@@ -118,8 +118,10 @@ export function useRecordings(day: Day): Recordings {
         (k) => out[k]?.state === "untimed" && !out[k]?.audio.lines && !out[k]?.audio.chapters,
       );
       const untimed = KINDS.some((k) => out[k]?.state === "untimed");
-      if (check && day.date < check.today && untimed) {
-        await askForTimings(day.date);
+      if (check && untimed) {
+        // Today's are started by the poll the moment SGPC has the file; a past day's, here.
+        if (day.date < check.today) await askForTimings(day.date);
+        // Today's too: opened from the alert, its read-along follows by some minutes.
         if (waiting.length && (await timingsArrived(day.date, waiting, watch.signal)))
           await router.invalidate();
       }

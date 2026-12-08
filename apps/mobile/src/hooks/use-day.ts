@@ -109,7 +109,7 @@ const asked = new Set<string>();
 /**
  * A past day is playing with no read-along yet: ask the website to make it (it starts the
  * aligner, as the web page does). Once per day per session; the timings reach this phone
- * the next time the day is opened.
+ * through hooks/use-timings-watch.ts, which asks for the day again while it plays.
  */
 export function askForTimings(date: string): void {
   if (asked.has(date) || date >= daysStore.getState().today) return;
@@ -121,8 +121,8 @@ export function askForTimings(date: string): void {
  * Ask the server again for the day an alert is about, outside React. A "Katha is ready" alert
  * arrives while Today still holds the day from before the Katha (the app may never have left
  * the front, so the AppState refresh in useToday doesn't fire): without this, tapping it
- * showed Katha "Not available yet". It only refreshes what the screens show: whatever is
- * playing carries its own copy of the day and goes on as it is.
+ * showed Katha "Not available yet". What is playing carries its own copy of the day; only
+ * timings it lacked are handed to it (hooks/use-timings-watch.ts).
  */
 export function refreshDay(date: unknown): void {
   const state = daysStore.getState();

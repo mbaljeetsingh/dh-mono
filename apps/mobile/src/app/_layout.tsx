@@ -21,6 +21,7 @@ import { GestureHandlerRootView } from "react-native-gesture-handler";
 import { releaseSplash, SplashHandoff } from "@/components/splash-handoff";
 import { useAlertsRuntime } from "@/hooks/use-alerts";
 import { useColors } from "@/hooks/use-theme";
+import { useTimingsWatch } from "@/hooks/use-timings-watch";
 
 // Held until the fonts are in, so Gurbani is never drawn in the system face
 // first and then swapped. They are bundled, so this is a few milliseconds.
@@ -47,6 +48,7 @@ export default function RootLayout() {
   const colors = useColors();
   const [fontsReady, fontError] = useFonts(FONTS);
   useAlertsRuntime();
+  useTimingsWatch();
   // A font that fails to load is not worth a blank app: show the system face.
   const ready = fontsReady || !!fontError;
 
