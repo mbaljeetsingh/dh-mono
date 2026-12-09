@@ -3,7 +3,8 @@
  * fields we read) and BaniDB's lines for the Ang before, the Ang itself and the next, the
  * input to `matchSgpc`. The days are the ones that taught the matcher something: spelling
  * differences, a two-Ang shabad, eight shabads across two Angs, a Vaar BaniDB has only part
- * of, and one that starts mid-block and must not match.
+ * of, and stretches of long banis: Sidh Gosht from inside one of BaniDB's blocks, Oankar and
+ * Anand Sahib, each one shabad in BaniDB.
  *
  *   vpx packages/core/scripts/make-sgpc-fixture.ts
  */
@@ -11,6 +12,8 @@ import { writeFileSync } from "node:fs";
 import { angLines, banidbAngUrl, SGPC_HUKAMNAMA_URL, sgpcHukamnamaRequest } from "../src/index.ts";
 
 const DATES = [
+  "2013-11-15",
+  "2023-09-28",
   "2026-11-04",
   "2026-11-07",
   "2026-11-10",

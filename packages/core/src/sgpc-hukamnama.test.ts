@@ -70,15 +70,38 @@ describe("matchSgpc", () => {
     expect(match("2026-12-06")).toEqual([2766]); // ਐਸੇ for ਐਸੈ
   });
 
-  it("gives up on a Hukamnama that starts inside one of BaniDB's shabads", () => {
-    // 7 Nov 2026 began at pauri 69 of Sidh Gosht, in the middle of BaniDB's 3440.
-    expect(match("2026-11-07")).toBeNull();
+  it("takes a stretch of a long bani, from a pauri's end to a pauri's end", () => {
+    // 7 Nov 2026 began at pauri 69 of Sidh Gosht, in the middle of BaniDB's 3440, and ran
+    // through 3441 and 3442 to the end.
+    expect(match("2026-11-07")).toEqual({ shabads: [3440, 3441, 3442], from: 40367, to: 40396 });
+    // Pauris 38 to 42 of Oankar, all one shabad of 399 lines in BaniDB.
+    expect(match("2013-11-15")).toEqual({ shabads: [3406], from: 39863, to: 39903 });
+    // Pauris 16 to 20 of Anand Sahib, likewise one shabad.
+    expect(match("2023-09-28")).toEqual({ shabads: [3375], from: 39209, to: 39233 });
   });
 
   it("gives up on text it can't find, or on lines that aren't there", () => {
     const other: SgpcHukamnama = { ...sgpc("2026-12-08"), text: sgpc("2026-12-07").text };
     expect(matchSgpc(other, days["2026-12-08"]!.lines)).toBeNull();
     expect(matchSgpc(sgpc("2026-12-08"), [])).toBeNull();
+  });
+
+  it("prefers the closer of two overlapping readings, a short line apart", () => {
+    // A long shabad ending on a short numbered line: the stretch that stops a line earlier
+    // is within a long text's tolerance too, but it is the same reading, not another.
+    const body = days["2013-11-15"]!.lines.filter(
+      (l) => l.verseId >= 39863 && l.verseId <= 39903,
+    ).map((l) => ({ ...l, shabadId: 100 }));
+    const last = { shabadId: 100, verseId: 39904, gurmukhi: "ਸਚੁ ਨਾਮੁ ॥੪੩॥" };
+    const lines = [
+      { shabadId: 99, verseId: 1, gurmukhi: "ਸਬਦੁ ॥੧॥" },
+      { shabadId: 100, verseId: 2, gurmukhi: "ਰਾਮਕਲੀ ਮਹਲਾ ੧ ॥" },
+      ...body,
+      last,
+      { shabadId: 101, verseId: 39905, gurmukhi: "ਸਬਦੁ ॥੧॥" },
+    ];
+    const text = [...body, last].map((l) => l.gurmukhi).join(" ");
+    expect(matchSgpc({ ...sgpc("2013-11-15"), text }, lines)).toEqual([100]);
   });
 
   it("gives up when two sets of shabads are both close", () => {

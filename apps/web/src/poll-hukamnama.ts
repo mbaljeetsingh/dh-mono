@@ -28,6 +28,10 @@ import {
   isSgpcText,
   matchSgpc,
   parseDay,
+  parsePick,
+  picked,
+  pickedShabads,
+  type ShabadPick,
   parseSgpcHukamnama,
   SGPC_HUKAMNAMA_URL,
   sgpcAudioUrl,
@@ -83,7 +87,7 @@ export interface PollResult {
 }
 
 export const dayKey = (date: string) => `days/${date}.json`;
-/** The shabad ids SGPC's text matched for a date, as JSON: that day's text for good. */
+/** The shabads (or stretch of them) SGPC's text matched for a date, as JSON: that day's text for good. */
 export const sgpcKey = (date: string) => `sgpc/${date}`;
 export const TODAY_KEY = "today.json";
 /** Set once a day's alert is queued. Devices are also deduped per day, so a repeat is safe. */
@@ -149,13 +153,15 @@ export async function refreshDay(date: string, deps: PollDeps): Promise<RefreshR
   const stored = await readDay(store, dayKey(date));
   // A day the poll took from SGPC keeps SGPC's shabads, not BaniDB's for that date.
   const settled = await sgpcShabads(store, date);
-  const url = settled ? banidbShabadsUrl(settled) : banidbUrlFor(date);
+  const url = settled ? banidbShabadsUrl(pickedShabads(settled)) : banidbUrlFor(date);
   const res = await fetch(url, { headers: { accept: "application/json" } });
   // For SGPC's shabads, a 404 is a missing shabad, not a date with no Hukamnama: retried.
   if (res.status === 404 && !settled) return { date, missing: true };
   if (!res.ok) throw new Error(`BaniDB answered ${res.status} for ${date}`);
   const json: unknown = await res.json();
-  const body = settled ? shabadsAsHukamnama(date, json) : hukamnamaFrom(date, json);
+  const body = settled
+    ? picked(shabadsAsHukamnama(date, json), settled)
+    : hukamnamaFrom(date, json);
   if (!body.shabads?.length) return { date, missing: true };
 
   const { day, outcomes } = await build(dayFromBaniDb(body), stored, deps);
@@ -196,18 +202,17 @@ async function fromSgpc({ fetch, store, now }: PollDeps): Promise<Day | null> {
         return angLines(await page.json());
       }),
     );
-    const ids = matchSgpc(sgpc, pages.flat());
-    if (!ids) {
+    const pick = matchSgpc(sgpc, pages.flat());
+    if (!pick) {
       console.warn(`poll-hukamnama: SGPC's ${date} (Ang ${sgpc.ang}) matches no shabads cleanly`);
       return null;
     }
-    const shabads = await fetch(banidbShabadsUrl(ids), banidbRequest());
-    if (!shabads.ok)
-      throw new Error(`BaniDB answered ${shabads.status} for shabads ${ids.join(",")}`);
-    const day = dayFromBaniDb(shabadsAsHukamnama(date, await shabads.json()));
-    if (!isSgpcText(sgpc, day.verses))
-      throw new Error(`shabads ${ids.join(",")} aren't SGPC's text`);
-    await store.put(sgpcKey(date), JSON.stringify(ids));
+    const ids = pickedShabads(pick).join(",");
+    const shabads = await fetch(banidbShabadsUrl(pickedShabads(pick)), banidbRequest());
+    if (!shabads.ok) throw new Error(`BaniDB answered ${shabads.status} for shabads ${ids}`);
+    const day = dayFromBaniDb(picked(shabadsAsHukamnama(date, await shabads.json()), pick));
+    if (!isSgpcText(sgpc, day.verses)) throw new Error(`shabads ${ids} aren't SGPC's text`);
+    await store.put(sgpcKey(date), JSON.stringify(pick));
     return day;
   } catch (error) {
     console.warn(`poll-hukamnama: SGPC's Hukamnama for ${date} not used`, error);
@@ -244,11 +249,10 @@ async function fromBaniDb({ fetch, store, now }: PollDeps): Promise<Day> {
   return stored ? { ...day, shabad: stored.shabad, verses: stored.verses } : day;
 }
 
-async function sgpcShabads(store: DayStore, date: string): Promise<number[] | null> {
+async function sgpcShabads(store: DayStore, date: string): Promise<ShabadPick | null> {
   const raw = await store.get(sgpcKey(date));
   try {
-    const ids: unknown = raw === null ? null : JSON.parse(raw);
-    return Array.isArray(ids) && ids.length && ids.every(Number.isInteger) ? ids : null;
+    return raw === null ? null : parsePick(JSON.parse(raw));
   } catch {
     return null;
   }

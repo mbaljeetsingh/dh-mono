@@ -10,9 +10,12 @@
  * SGPC's text differs from BaniDB's by a letter here and there (ਚਰਣੀ for ਚਰਣ, ੍ਹ for ੑ, a
  * trailing ਸੁਧੁ), so the match allows a few letters' difference, and only one set of
  * shabads may come that close. Over 1 Nov to 8 Dec 2026 the right set was within 5
- * letters every time and anything else far off. When nothing matches cleanly (7 Nov 2026
- * started in the middle of one of BaniDB's Sidh Gosht blocks) the poll asks BaniDB instead.
+ * letters every time and anything else far off. A long bani read a few pauris a day is one
+ * long shabad in BaniDB, so SGPC's text is a stretch of it (7 Nov 2026 began at pauri 69 of
+ * Sidh Gosht, in the middle of BaniDB's 3440), and the day is that stretch. When nothing
+ * matches cleanly the poll asks BaniDB instead.
  */
+import type { ShabadPick } from "./banidb.ts";
 
 /** SGPC's Hukamnama for a date, as JSON. Undocumented; the page hs.sgpc.net uses it. */
 export const SGPC_HUKAMNAMA_URL = "https://hs.sgpc.net/hssearchhukmanamaTestCalender.php";
@@ -83,39 +86,62 @@ export function angLines(body: unknown): AngLine[] {
 /**
  * The shabads SGPC's text is, among the lines of the Angs around its own (the one before,
  * its own and the next, so a shabad that starts earlier or runs on is seen whole), or null
- * if no set matches cleanly. The match must start within the first lines of a shabad (its
- * heading, which SGPC gives apart) and end on a shabad's last line.
+ * if no set matches cleanly. Whole shabads must start within the first lines of a shabad
+ * (its heading, which SGPC gives apart) and end on a shabad's last line. A stretch of a long
+ * bani (see `ShabadPick`) starts on a shabad's first lines or after a pauri's end, and ends
+ * on a pauri's end.
  */
-export function matchSgpc(sgpc: SgpcHukamnama, lines: readonly AngLine[]): number[] | null {
+export function matchSgpc(sgpc: SgpcHukamnama, lines: readonly AngLine[]): ShabadPick | null {
   const want = textLetters(sgpc.text);
   const seen = new Set<number>();
   const unique = lines.filter((l) => !seen.has(l.verseId) && seen.add(l.verseId));
-  const best = new Map<string, number>();
+  type Candidate = { pick: ShabadPick; d: number; start: number; end: number };
+  const best = new Map<string, Candidate>();
+  const consider = (pick: ShabadPick, got: string, start: number, end: number) => {
+    const key = JSON.stringify(pick);
+    const d = distance(stripShudh(got), want, tolerance(want) * 3);
+    if (d < (best.get(key)?.d ?? Infinity)) best.set(key, { pick, d, start, end });
+  };
   unique.forEach((line, i) => {
     const firstOfShabad = unique.findIndex((l) => l.shabadId === line.shabadId);
     // Lines before the start can only be the shabad's heading. A shabad seen from the first
-    // line we have may begin before it, on an Ang we don't have: skip it.
-    if (i - firstOfShabad > MAX_HEADING_LINES || firstOfShabad === 0) return;
+    // line we have may begin before it, on an Ang we don't have: not its start.
+    const atStart = i - firstOfShabad <= MAX_HEADING_LINES && firstOfShabad !== 0;
+    const prev = unique[i - 1];
+    const afterPauri = prev?.shabadId === line.shabadId && PAURI_END.test(prev.gurmukhi);
+    if (!atStart && !afterPauri) return;
+    // A stretch from a shabad's start keeps its heading.
+    const start = atStart ? firstOfShabad : i;
+    const from = unique[start]!.verseId;
     let got = "";
     for (let j = i; j < unique.length; j++) {
-      got += letters(unique[j]!.gurmukhi);
+      const here = unique[j]!;
+      got += letters(here.gurmukhi);
       if (got.length > want.length + LENGTH_SLACK) break;
-      // The end of a shabad, known only when the next line is another's.
-      const next = unique[j + 1];
-      if (!next || next.shabadId === unique[j]!.shabadId) continue;
       if (Math.abs(got.length - want.length) > LENGTH_SLACK) continue;
-      const ids = [...new Set(unique.slice(i, j + 1).map((l) => l.shabadId))].join(",");
-      const d = distance(stripShudh(got), want, tolerance(want) * 3);
-      best.set(ids, Math.min(d, best.get(ids) ?? Infinity));
+      // The end of a shabad, known only when the next line is another's: on the last line we
+      // have, it may run on, so nothing ends there.
+      const next = unique[j + 1];
+      if (!next) continue;
+      const shabads = [...new Set(unique.slice(i, j + 1).map((l) => l.shabadId))];
+      if (atStart && next.shabadId !== here.shabadId) consider(shabads, got, start, j);
+      else if (PAURI_END.test(here.gurmukhi))
+        consider({ shabads, from, to: here.verseId }, got, start, j);
     }
   });
-  const ranked = [...best].sort((a, b) => a[1] - b[1]);
+  const ranked = [...best.values()].sort((a, b) => a.d - b.d);
   const [first, second] = ranked;
-  if (!first || first[1] > tolerance(want)) return null;
-  // Two different sets about as close: don't guess.
-  if (second && second[1] <= tolerance(want)) return null;
-  return first[0].split(",").map(Number);
+  if (!first || first.d > tolerance(want)) return null;
+  // Two different places about as close: don't guess. One overlapping the best is the same
+  // reading a short line longer or shorter (on a long Hukamnama, where the tolerance is
+  // wider), so the closer stands.
+  const elsewhere = second && (second.start > first.end || second.end < first.start);
+  if (elsewhere && second.d <= tolerance(want)) return null;
+  return first.pick;
 }
+
+/** A line closing a numbered pauri or verse: `॥੩੯॥`, or the bani's last, `॥੫੪॥੧॥`. */
+const PAURI_END = /॥\s*[੦-੯]+\s*॥(\s*[੦-੯]+\s*॥)*\s*$/u;
 
 /**
  * Whether a day's verses are SGPC's text: then a day already stored needs no new lookup.
