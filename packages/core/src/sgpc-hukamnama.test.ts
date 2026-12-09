@@ -70,9 +70,14 @@ describe("matchSgpc", () => {
     expect(match("2026-12-06")).toEqual([2766]); // ਐਸੇ for ਐਸੈ
   });
 
-  it("gives up on a Hukamnama that starts inside one of BaniDB's shabads", () => {
-    // 7 Nov 2026 began at pauri 69 of Sidh Gosht, in the middle of BaniDB's 3440.
-    expect(match("2026-11-07")).toBeNull();
+  it("takes a stretch of a long bani, from a pauri's end to a pauri's end", () => {
+    // 7 Nov 2026 began at pauri 69 of Sidh Gosht, in the middle of BaniDB's 3440, and ran
+    // through 3441 and 3442 to the end.
+    expect(match("2026-11-07")).toEqual({ shabads: [3440, 3441, 3442], from: 40367, to: 40396 });
+    // Pauris 38 to 42 of Oankar, all one shabad of 399 lines in BaniDB.
+    expect(match("2013-11-15")).toEqual({ shabads: [3406], from: 39863, to: 39903 });
+    // Pauris 16 to 20 of Anand Sahib, likewise one shabad.
+    expect(match("2023-09-28")).toEqual({ shabads: [3375], from: 39209, to: 39233 });
   });
 
   it("gives up on text it can't find, or on lines that aren't there", () => {

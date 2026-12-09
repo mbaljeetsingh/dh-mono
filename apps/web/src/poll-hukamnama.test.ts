@@ -386,6 +386,31 @@ describe("today's shabads from SGPC", () => {
     expect(read(dayKey(DATE)).verses).toEqual(sgpcVerses);
   });
 
+  it("keeps only the stretch SGPC read of a long shabad, then and on rebuilding", async () => {
+    // As SGPC reads a few pauris of Oankar: here 2356's second verse alone.
+    const verses = banidb.shabads[0]!.verses;
+    const one = verses.findIndex((v) => /॥੧॥\s*$/.test(v.verse.unicode));
+    const two = verses.findIndex((v) => /॥੨॥\s*$/.test(v.verse.unicode));
+    const text = verses
+      .slice(one + 1, two + 1)
+      .map((v) => v.verse.unicode)
+      .join(" ");
+    const sgpc = { ...SGPC_DAY.sgpc, hukamnama: { ...SGPC_DAY.sgpc.hukamnama, ghukamnama: text } };
+    const { store, files, read } = memoryStore();
+    await pollHukamnama({ fetch: fakeFetch({}, 200, { sgpc }), store, now: NOW });
+
+    const ids = verses.slice(one + 1, two + 1).map((v) => v.verseId);
+    expect(read(dayKey(DATE)).verses.map((v) => v.id)).toEqual(ids);
+    expect(JSON.parse(files.get(sgpcKey(DATE))!)).toEqual({
+      shabads: [2356],
+      from: ids[0],
+      to: ids.at(-1),
+    });
+    const later = new Date("2026-12-02T10:00:00Z");
+    const result = await refreshDay(DATE, { fetch: fakeFetch(), store, now: later });
+    expect(result).toMatchObject({ missing: false, wrote: false });
+  });
+
   it("rebuilds a past day from SGPC's shabads, not BaniDB's for that date", async () => {
     const { store, files } = memoryStore();
     await pollHukamnama({ fetch: fakeFetch({}, 200, { sgpc: SGPC_DAY.sgpc }), store, now: NOW });

@@ -6,6 +6,8 @@ import {
   hasWrongShabad,
   hukamnamaFrom,
   firstStartOf,
+  parsePick,
+  picked,
   larivaarClusters,
   parseDay,
   recordingFor,
@@ -31,6 +33,22 @@ describe("banidbUrlFor", () => {
     expect(banidbUrlFor("2019-12-03")).toBe("https://api.banidb.com/v2/shabads/2683,2684");
     // Right in BaniDB, though the days around it are not.
     expect(banidbUrlFor("2019-04-20")).toBe("https://api.banidb.com/v2/hukamnamas/2019/4/20");
+    // Pauris 38 to 42 of Oankar: BaniDB's date has all 54.
+    expect(banidbUrlFor("2013-11-15")).toBe("https://api.banidb.com/v2/shabads/3406");
+  });
+
+  it("knows a day stored with the whole bani for its stretch", () => {
+    const day = dayFromBaniDb(banidb);
+    const stretch = (from: number, to: number) => ({
+      ...day,
+      date: "2013-11-15",
+      verses: [
+        { ...day.verses[0]!, id: from },
+        { ...day.verses[1]!, id: to },
+      ],
+    });
+    expect(hasWrongShabad(stretch(39863, 39903))).toBe(false);
+    expect(hasWrongShabad(stretch(39593, 39991))).toBe(true);
   });
 
   it("knows a day stored before its fix", () => {
@@ -45,6 +63,35 @@ describe("banidbUrlFor", () => {
     expect(dayFromBaniDb(hukamnamaFrom("2019-03-12", shabad)).date).toBe("2019-03-12");
     const two = dayFromBaniDb(hukamnamaFrom("2019-03-23", { shabads: [shabad, shabad] }));
     expect(two.verses).toHaveLength(shabad.verses.length * 2);
+  });
+});
+
+describe("picked", () => {
+  const verses = banidb.shabads[0]!.verses;
+  const stretch = { shabads: [2356], from: verses[6]!.verseId, to: verses[11]!.verseId };
+
+  it("keeps a stretch's verses, on the Ang it starts", () => {
+    const shabads = [
+      {
+        ...banidb.shabads[0]!,
+        verses: verses.map((v, i) => ({ ...v, pageNo: 623 + (i > 5 ? 1 : 0) })),
+      },
+    ];
+    const day = dayFromBaniDb(picked({ ...banidb, shabads }, stretch));
+    expect(day.verses.map((v) => v.id)).toEqual(verses.slice(6, 12).map((v) => v.verseId));
+    expect(day.shabad).toMatchObject({ id: 2356, ang: 624 });
+    expect(picked(banidb, [2356])).toBe(banidb);
+  });
+
+  it("fails rather than give the whole shabad for a stretch it lacks", () => {
+    expect(() => picked(banidb, { ...stretch, from: 1 })).toThrow(/no verses/);
+  });
+
+  it("reads a stored pick", () => {
+    expect(parsePick([2356])).toEqual([2356]);
+    expect(parsePick(stretch)).toEqual(stretch);
+    expect(parsePick({ shabads: [], from: 1, to: 2 })).toBeNull();
+    expect(parsePick("2356")).toBeNull();
   });
 });
 
