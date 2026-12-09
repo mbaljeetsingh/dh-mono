@@ -95,11 +95,12 @@ export function matchSgpc(sgpc: SgpcHukamnama, lines: readonly AngLine[]): Shaba
   const want = textLetters(sgpc.text);
   const seen = new Set<number>();
   const unique = lines.filter((l) => !seen.has(l.verseId) && seen.add(l.verseId));
-  const best = new Map<string, { pick: ShabadPick; d: number }>();
-  const consider = (pick: ShabadPick, got: string) => {
+  type Candidate = { pick: ShabadPick; d: number; start: number; end: number };
+  const best = new Map<string, Candidate>();
+  const consider = (pick: ShabadPick, got: string, start: number, end: number) => {
     const key = JSON.stringify(pick);
     const d = distance(stripShudh(got), want, tolerance(want) * 3);
-    if (d < (best.get(key)?.d ?? Infinity)) best.set(key, { pick, d });
+    if (d < (best.get(key)?.d ?? Infinity)) best.set(key, { pick, d, start, end });
   };
   unique.forEach((line, i) => {
     const firstOfShabad = unique.findIndex((l) => l.shabadId === line.shabadId);
@@ -110,26 +111,32 @@ export function matchSgpc(sgpc: SgpcHukamnama, lines: readonly AngLine[]): Shaba
     const afterPauri = prev?.shabadId === line.shabadId && PAURI_END.test(prev.gurmukhi);
     if (!atStart && !afterPauri) return;
     // A stretch from a shabad's start keeps its heading.
-    const from = atStart ? unique[firstOfShabad]!.verseId : line.verseId;
+    const start = atStart ? firstOfShabad : i;
+    const from = unique[start]!.verseId;
     let got = "";
     for (let j = i; j < unique.length; j++) {
       const here = unique[j]!;
       got += letters(here.gurmukhi);
       if (got.length > want.length + LENGTH_SLACK) break;
       if (Math.abs(got.length - want.length) > LENGTH_SLACK) continue;
-      // The end of a shabad, known only when the next line is another's.
+      // The end of a shabad, known only when the next line is another's: on the last line we
+      // have, it may run on, so nothing ends there.
       const next = unique[j + 1];
-      const shabadEnd = !!next && next.shabadId !== here.shabadId;
+      if (!next) continue;
       const shabads = [...new Set(unique.slice(i, j + 1).map((l) => l.shabadId))];
-      if (atStart && shabadEnd) consider(shabads, got);
-      else if (PAURI_END.test(here.gurmukhi)) consider({ shabads, from, to: here.verseId }, got);
+      if (atStart && next.shabadId !== here.shabadId) consider(shabads, got, start, j);
+      else if (PAURI_END.test(here.gurmukhi))
+        consider({ shabads, from, to: here.verseId }, got, start, j);
     }
   });
   const ranked = [...best.values()].sort((a, b) => a.d - b.d);
   const [first, second] = ranked;
   if (!first || first.d > tolerance(want)) return null;
-  // Two different sets about as close: don't guess.
-  if (second && second.d <= tolerance(want)) return null;
+  // Two different places about as close: don't guess. One overlapping the best is the same
+  // reading a short line longer or shorter (on a long Hukamnama, where the tolerance is
+  // wider), so the closer stands.
+  const elsewhere = second && (second.start > first.end || second.end < first.start);
+  if (elsewhere && second.d <= tolerance(want)) return null;
   return first.pick;
 }
 

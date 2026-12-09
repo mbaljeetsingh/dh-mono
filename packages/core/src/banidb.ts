@@ -92,10 +92,10 @@ function verse(v: BaniDbVerse): Verse {
  * 150 more it has none for (most in 2003 and September 2022), and some others. Found by SGPC's
  * own text for each day (hs.sgpc.net/archiveView.php). SGPC's text is itself wrong on some days
  * (23 Mar 2019, 13 May 2023), so from 2015 on, where SGPC has a recording, a day is here only if
- * the recording aligns to SGPC's shabad and not to BaniDB's (6 Dec 2026). Some are a stretch of
- * BaniDB's (`ShabadPick`): Oankar and Anand Sahib, whole in BaniDB on 14 dates whose share
- * images then couldn't fit them (9 Dec 2026), and 7 Nov 2026's Sidh Gosht. Before that, where
+ * the recording aligns to SGPC's shabad and not to BaniDB's (6 Dec 2026). Before that, where
  * BaniDB has a shabad and SGPC's text differs, nothing can settle it and BaniDB's is kept.
+ * Some are a stretch of BaniDB's (`ShabadPick`): Oankar and Anand Sahib, whole in BaniDB on 14
+ * dates whose share images then couldn't fit them (9 Dec 2026), and 7 Nov 2026's Sidh Gosht.
  * Temporary: once BaniDB corrects its dates (#40), delete the JSON file, this, `hukamnamaFrom`
  * and `hasWrongShabad`.
  */
@@ -104,7 +104,7 @@ const FIXES: Record<string, ShabadPick | undefined> = fixes;
 /**
  * Which of BaniDB's text a day is: whole shabads, by id, or a stretch of them. A long bani is
  * one shabad in BaniDB (Oankar, Anand Sahib) or a few long blocks (Sidh Gosht), but is read a
- * few pauris a day: 15 Nov 2013 was pauris 38 to 40 of Oankar's 54, where BaniDB's date gave
+ * few pauris a day: 15 Nov 2013 was pauris 38 to 42 of Oankar's 54, where BaniDB's date gave
  * all 399 lines, and 7 Nov 2026 began at pauri 69 of Sidh Gosht, inside BaniDB's 3440. A
  * stretch is the verses `from` to `to` (BaniDB verse ids, both kept) of those shabads, in order.
  */

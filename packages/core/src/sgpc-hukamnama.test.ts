@@ -86,6 +86,24 @@ describe("matchSgpc", () => {
     expect(matchSgpc(sgpc("2026-12-08"), [])).toBeNull();
   });
 
+  it("prefers the closer of two overlapping readings, a short line apart", () => {
+    // A long shabad ending on a short numbered line: the stretch that stops a line earlier
+    // is within a long text's tolerance too, but it is the same reading, not another.
+    const body = days["2013-11-15"]!.lines.filter(
+      (l) => l.verseId >= 39863 && l.verseId <= 39903,
+    ).map((l) => ({ ...l, shabadId: 100 }));
+    const last = { shabadId: 100, verseId: 39904, gurmukhi: "ਸਚੁ ਨਾਮੁ ॥੪੩॥" };
+    const lines = [
+      { shabadId: 99, verseId: 1, gurmukhi: "ਸਬਦੁ ॥੧॥" },
+      { shabadId: 100, verseId: 2, gurmukhi: "ਰਾਮਕਲੀ ਮਹਲਾ ੧ ॥" },
+      ...body,
+      last,
+      { shabadId: 101, verseId: 39905, gurmukhi: "ਸਬਦੁ ॥੧॥" },
+    ];
+    const text = [...body, last].map((l) => l.gurmukhi).join(" ");
+    expect(matchSgpc({ ...sgpc("2013-11-15"), text }, lines)).toEqual([100]);
+  });
+
   it("gives up when two sets of shabads are both close", () => {
     const lines = days["2026-12-08"]!.lines;
     const shabad = lines.filter((l) => l.shabadId === 2397);
