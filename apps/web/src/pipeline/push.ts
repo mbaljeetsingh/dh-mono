@@ -132,15 +132,14 @@ async function send(message: SendMessage, deps: PushDeps): Promise<PushOutcome> 
     }
   });
 
+  // Handed back first, so a failure below still leaves them to the retry, which claims only
+  // these; the rest are marked told.
+  const retry = again.length > 0 && !deps.finalAttempt;
+  if (retry) await release(again);
   if (dead.length) await deps.devices.remove(dead);
   if (toCheck.length) await deps.enqueue({ type: "receipts", tickets: toCheck }, RECEIPT_DELAY_SEC);
   log(`push: ${message.alert} ${message.date}: ${sent.length} sent, ${dead.length} dropped`);
-  // The retry claims only the devices handed back; the rest are marked told.
-  if (again.length && !deps.finalAttempt) {
-    await release(again);
-    return { retryAfterSec: 60 };
-  }
-  return { ack: true };
+  return retry ? { retryAfterSec: 60 } : { ack: true };
 }
 
 async function receipts(message: ReceiptsMessage, deps: PushDeps): Promise<PushOutcome> {
