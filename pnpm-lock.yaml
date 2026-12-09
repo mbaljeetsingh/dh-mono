@@ -60,6 +60,9 @@ catalogs:
     expo-updates:
       specifier: ~58.0.23
       version: 58.0.23
+    fast-check:
+      specifier: ^4.11.0
+      version: 4.11.0
     lucide-react:
       specifier: ^1.85.0
       version: 1.85.0
@@ -239,6 +242,9 @@ importers:
       '@types/react':
         specifier: 'catalog:'
         version: 19.3.3
+      fast-check:
+        specifier: 'catalog:'
+        version: 4.11.0
       lightningcss:
         specifier: 1.30.1
         version: 1.30.1
@@ -318,6 +324,9 @@ importers:
       '@vitejs/plugin-react':
         specifier: 'catalog:'
         version: 6.3.0(@voidzero-dev/vite-plus-core@8.3.8001(@types/node@26.6.11)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(tsx@4.23.15)(typescript@7.0.2)(yaml@2.9.1))(babel-plugin-react-compiler@1.0.0)
+      fast-check:
+        specifier: 'catalog:'
+        version: 4.11.0
       portless:
         specifier: 'catalog:'
         version: 0.15.13
@@ -349,6 +358,9 @@ importers:
       '@types/node':
         specifier: 'catalog:'
         version: 26.6.11
+      fast-check:
+        specifier: 'catalog:'
+        version: 4.11.0
       typescript:
         specifier: 'catalog:'
         version: 7.0.2
@@ -4545,6 +4557,10 @@ packages:
     resolution: {integrity: sha512-zCnTtlxNoAiDc3gqY2aYAWFx7XWWiasuF2K8Me5WbN8otHKTUKBwjPtNpRs/rbUZm7KxWAaNj7P1a/p52GbVug==}
     engines: {node: '>=0.10.0'}
 
+  fast-check@4.11.0:
+    resolution: {integrity: sha512-V4Uc238rhQOdQlc+Gz7JG6SGBtrWnWL8d/6RyiBeCMcNKMhF6DZ0KkAVHJSyNV5r4lA0PmIpZ6iRpTVoz4qjoA==}
+    engines: {node: '>=12.17.0'}
+
   fb-dotslash@0.5.8:
     resolution: {integrity: sha512-XHYLKk9J4BupDxi9bSEhkfss0m+Vr9ChTrjhf9l2iw3jB5C7BnY4GVPoMcqbrTutsKJso6yj2nAB6BI/F2oZaA==}
     engines: {node: '>=20'}
@@ -5491,6 +5507,9 @@ packages:
 
   proper-lockfile@4.1.2:
     resolution: {integrity: sha512-TjNPblN4BwAWMXU8s9AEz4JmQxnD1NNL7bNOY/AKUzyamc379FWASUhc/K1pL2noVb+XmZKLL68cjzLsiOAMaA==}
+
+  pure-rand@8.4.2:
+    resolution: {integrity: sha512-vvuOGgcuPJAirlHvuQw1TrOiw7ptaIXXmIbNuiNOY6lNGJJH49PQ1Kj4nd783nPdQhQdicgOjVI2yI/9BD6/Ng==}
 
   range-parser@1.2.1:
     resolution: {integrity: sha512-Hrgsx+orqoygnmhFbKaHE6c296J+HTAQXoxEF6gNupROmmGJRoyzfG3ccAveqCBrwr/2yxQ5BVd/GTl5agOwSg==}
@@ -10093,6 +10112,10 @@ snapshots:
     dependencies:
       is-extendable: 0.1.1
 
+  fast-check@4.11.0:
+    dependencies:
+      pure-rand: 8.4.2
+
   fb-dotslash@0.5.8: {}
 
   fb-watchman@2.0.4:
@@ -11143,6 +11166,8 @@ snapshots:
       graceful-fs: 4.2.12
       retry: 0.12.0
       signal-exit: 3.0.7
+
+  pure-rand@8.4.2: {}
 
   range-parser@1.2.1: {}
 

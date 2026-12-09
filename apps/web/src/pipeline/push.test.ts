@@ -13,14 +13,21 @@ import {
 const DATE = "2026-12-02";
 const token = (id: number) => `ExponentPushToken[device-${id}]`;
 
-/** Devices 1..n, all pending until marked sent. */
+/** Devices 1..n, none told until claimed. */
 function memoryDevices(n: number) {
   const alive = new Set(Array.from({ length: n }, (_, i) => i + 1));
   const sent = new Set<number>();
   const store: DeviceStore = {
-    pending: async (ids) =>
-      ids.filter((id) => alive.has(id) && !sent.has(id)).map((id) => ({ id, token: token(id) })),
-    markSent: async (ids) => ids.forEach((id) => sent.add(id)),
+    // Like D1's: a select, then a conditional update, with a gap between them where another
+    // batch can run.
+    claim: async (ids) => {
+      const seen = ids.filter((id) => alive.has(id) && !sent.has(id));
+      await new Promise((r) => setTimeout(r, 0));
+      const taken = seen.filter((id) => !sent.has(id));
+      taken.forEach((id) => sent.add(id));
+      return taken.map((id) => ({ id, token: token(id), before: null }));
+    },
+    release: async (claimed) => claimed.forEach((c) => sent.delete(c.id)),
     remove: async (ids) => ids.forEach((id) => alive.delete(id)),
   };
   return { store, alive, sent };
@@ -62,7 +69,7 @@ const message = (deviceIds: number[]): SendMessage => ({
 
 describe("send", () => {
   it("sends one request for the batch, drops dead tokens and queues the receipts check", async () => {
-    const { store, alive, sent } = memoryDevices(3);
+    const { store, alive } = memoryDevices(3);
     const fetch = fakeExpo((url, body) => {
       expect(url).toBe(EXPO_SEND);
       expect(body).toHaveLength(3);
@@ -83,7 +90,6 @@ describe("send", () => {
 
     expect(await handlePush(message([1, 2, 3]), d)).toEqual({ ack: true });
     expect(fetch).toHaveBeenCalledTimes(1);
-    expect([...sent]).toEqual([1, 3]);
     expect([...alive]).toEqual([1, 3]);
     expect(d.queued).toEqual([
       [
@@ -97,6 +103,84 @@ describe("send", () => {
         RECEIPT_DELAY_SEC,
       ],
     ]);
+  });
+
+  it("leaves a device whose ticket is an error marked told, so it isn't sent this day tomorrow", async () => {
+    const { store, sent } = memoryDevices(1);
+    const fetch = fakeExpo(() =>
+      Response.json({ data: [{ status: "error", message: "MessageRateExceeded" }] }),
+    );
+    expect(await handlePush(message([1]), deps({ fetch, devices: store }))).toEqual({ ack: true });
+    expect(await handlePush(message([1]), deps({ devices: store }))).toEqual({ ack: true });
+    expect([...sent]).toEqual([1]);
+  });
+
+  it("takes a device once when two batches for it run at once", async () => {
+    const { store } = memoryDevices(2);
+    const answer = () =>
+      Response.json({
+        data: [
+          { status: "ok", id: "t1" },
+          { status: "ok", id: "t2" },
+        ],
+      });
+    const fetch = fakeExpo(answer);
+    await Promise.all([
+      handlePush(message([1, 2]), deps({ fetch, devices: store })),
+      handlePush(message([1, 2]), deps({ fetch, devices: store })),
+    ]);
+    expect(fetch).toHaveBeenCalledTimes(1);
+  });
+
+  it("hands the devices back when Expo can't be reached, so the queue's retry sends", async () => {
+    const { store, sent } = memoryDevices(1);
+    const fetch = fakeExpo(() => {
+      throw new TypeError("network");
+    });
+    await expect(handlePush(message([1]), deps({ fetch, devices: store }))).rejects.toThrow(
+      "network",
+    );
+    expect(sent.size).toBe(0);
+  });
+
+  it("retries only the devices Expo asked to try again, and keeps them on the last try", async () => {
+    const answer = () =>
+      Response.json({
+        data: [
+          { status: "ok", id: "t1" },
+          { status: "error", message: "slow", details: { error: "MessageRateExceeded" } },
+          { status: "error", message: "too big", details: { error: "MessageTooBig" } },
+        ],
+      });
+    const { store, sent } = memoryDevices(3);
+    const fetch = fakeExpo(answer);
+    expect(await handlePush(message([1, 2, 3]), deps({ fetch, devices: store }))).toEqual({
+      retryAfterSec: 60,
+    });
+    expect([...sent].sort((a, b) => a - b)).toEqual([1, 3]);
+
+    const last = memoryDevices(3);
+    const d = deps({ fetch: fakeExpo(answer), devices: last.store, finalAttempt: true });
+    expect(await handlePush(message([1, 2, 3]), d)).toEqual({ ack: true });
+    expect([...last.sent].sort((a, b) => a - b)).toEqual([1, 2, 3]);
+  });
+
+  it("keeps devices marked when Expo is busy on the queue's last try", async () => {
+    const { store, sent } = memoryDevices(1);
+    const fetch = fakeExpo(() => new Response("", { status: 503 }));
+    await handlePush(message([1]), deps({ fetch, devices: store, finalAttempt: true }));
+    expect([...sent]).toEqual([1]);
+  });
+
+  it("keeps devices marked when something fails after Expo took the request", async () => {
+    const { store, sent } = memoryDevices(1);
+    const fetch = fakeExpo(() => Response.json({ data: [{ status: "ok", id: "t1" }] }));
+    const d = deps({ fetch, devices: store });
+    d.enqueue = async () => {
+      throw new Error("queue down");
+    };
+    await expect(handlePush(message([1]), d)).rejects.toThrow("queue down");
+    expect([...sent]).toEqual([1]);
   });
 
   it("skips devices that already had this day, and sends nothing when none are left", async () => {

@@ -96,17 +96,28 @@ export function alertInWindow(device: AlertDevice, start: Date): Date | null {
 /**
  * `at_time` devices due in this cron window: their time falls in it, and comes at or after
  * the day's publication (earlier ones were told by the publish sweep), within a day of it.
+ * In the publication's own window, a cron that fires late (Cloudflare runs them seconds after
+ * the quarter hour) can run after the day is out; once the publish sweep has run
+ * (`publishSwept`, the poll's alerts/<date>/hukamnama marker), it leaves out the devices the
+ * sweep took, so one device isn't queued twice. The consumer's claim absorbs any repeat that
+ * gets through.
  */
 export function dueInWindow<D extends AlertDevice>(
   devices: readonly D[],
   publishedAt: string | undefined,
   scheduledTime: number,
+  publishSwept = false,
 ): D[] {
   if (!publishedAt) return [];
   const published = Date.parse(publishedAt);
   const start = windowStart(scheduledTime);
   if (start.getTime() - published >= FRESH_MS) return [];
+  const swept =
+    publishSwept && windowStart(published).getTime() === start.getTime()
+      ? new Set(dueAtPublish(devices, new Date(published)))
+      : undefined;
   return devices.filter((d) => {
+    if (swept?.has(d)) return false;
     const at = alertInWindow(d, start);
     return at !== null && at.getTime() >= published && at.getTime() - published < FRESH_MS;
   });
@@ -116,7 +127,8 @@ export function dueInWindow<D extends AlertDevice>(
  * Devices to tell the moment a day is published: every `published` device, every `at_time`
  * device whose time came round in the `LATE_GRACE_MIN` before publication, and every one
  * whose time is still to come in the publication's own 15-minute window. That window's cron
- * ran at its start, before the day was out, so it can't tell them.
+ * usually ran at its start, before the day was out, so it can't tell them; one that fires late,
+ * after it, leaves them to this (`dueInWindow`).
  */
 export function dueAtPublish<D extends AlertDevice>(devices: readonly D[], publishedAt: Date): D[] {
   const windowEnd = windowStart(publishedAt.getTime()).getTime() + WINDOW_MIN * 60_000;

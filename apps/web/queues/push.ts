@@ -25,6 +25,8 @@ export default defineQueue<PushMessage>(async (batch) => {
         enqueue: enqueuePushLater,
         accessToken: env.EXPO_ACCESS_TOKEN,
         dryRun: env.PUSH_DRY_RUN,
+        // attempts counts from 1, so the last of maxRetries retries is attempt maxRetries + 1.
+        finalAttempt: msg.attempts > maxRetries,
       });
       if ("ack" in outcome) msg.ack();
       else msg.retry({ delaySeconds: outcome.retryAfterSec });
