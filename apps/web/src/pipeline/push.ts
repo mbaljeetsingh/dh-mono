@@ -6,6 +6,12 @@
  * about 15 minutes later; either can say the token is dead (`DeviceNotRegistered`: the app
  * was uninstalled or notifications turned off), and those devices are deleted. Receipts
  * are fetched by queueing a `receipts` message with a delay, so nothing waits.
+ *
+ * A device is marked told only after Expo has its message, so a send cut short (the Worker
+ * killed mid-request) is sent again, within the half hour alerts.ts allows: at worst a rare
+ * second ring. Two
+ * producers can queue one device (the poll and the cron near publication); the queue runs one
+ * batch at a time (queues/push.ts), so the second message finds it already marked.
  */
 import type { AlertKind, SendMessage } from "./alerts.ts";
 
@@ -91,22 +97,35 @@ async function send(message: SendMessage, deps: PushDeps): Promise<PushOutcome> 
 
   const sent: number[] = [];
   const dead: number[] = [];
+  const again: number[] = [];
   const toCheck: ReceiptsMessage["tickets"] = [];
   targets.forEach((target, i) => {
     const ticket = tickets[i];
     if (ticket?.status === "ok") {
       sent.push(target.id);
       toCheck.push({ id: ticket.id, deviceId: target.id });
-    } else if (ticket?.details?.error === "DeviceNotRegistered") dead.push(target.id);
-    else
-      log(`push: ticket error for device ${target.id}: ${ticket ? ticket.message : "no ticket"}`);
+      return;
+    }
+    if (ticket?.details?.error === "DeviceNotRegistered") return dead.push(target.id);
+    // Left unmarked when it may work later: Expo's rate limit, our push credentials (fixed
+    // in Expo, not on the phone), or no ticket at all. The message is retried (below), and
+    // only devices still unmarked are sent again. Any other error (MessageTooBig) fails the
+    // same way again, so the device is marked told.
+    const error = ticket?.details?.error;
+    const later = !ticket || error === "MessageRateExceeded" || error === "InvalidCredentials";
+    if (later) again.push(target.id);
+    else sent.push(target.id);
+    log(`push: ticket error for device ${target.id}: ${ticket ? ticket.message : "no ticket"}`);
   });
 
   if (sent.length) await deps.devices.markSent(sent, message.alert, message.date);
   if (dead.length) await deps.devices.remove(dead);
   if (toCheck.length) await deps.enqueue({ type: "receipts", tickets: toCheck }, RECEIPT_DELAY_SEC);
-  log(`push: ${message.alert} ${message.date}: ${sent.length} sent, ${dead.length} dropped`);
-  return { ack: true };
+  log(
+    `push: ${message.alert} ${message.date}: ${sent.length} sent, ${dead.length} dropped, ${again.length} to retry`,
+  );
+  // The queue's retries (maxRetries in queues/push.ts) bound this.
+  return again.length ? { retryAfterSec: 60 } : { ack: true };
 }
 
 async function receipts(message: ReceiptsMessage, deps: PushDeps): Promise<PushOutcome> {

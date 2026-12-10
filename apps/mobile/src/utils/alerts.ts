@@ -22,7 +22,9 @@ export type AlertPrefs = {
 export const DEFAULT_ALERTS: AlertPrefs = {
   enabled: false,
   mode: "published",
-  time: "05:00",
+  // After a normal morning's publication (05:46–06:00 IST in Dec 2026), so a new reader's
+  // "At my time" in India usually brings today's at the time they chose.
+  time: "06:30",
   kathaReady: true,
   calendarDays: true,
 };

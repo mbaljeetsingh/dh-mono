@@ -11,8 +11,12 @@ import { handlePush, type PushMessage } from "../src/pipeline/push.ts";
 import { enqueuePushLater } from "../src/pipeline/push-queue.ts";
 
 export const maxBatchSize = 10;
-/** Each message is one Expo request of up to 100 pushes; Expo allows 600 pushes a second. */
-export const maxConcurrency = 2;
+/**
+ * One batch at a time, so a device queued twice (the poll and the cron near publication) is
+ * marked told by the first message before the second checks it (src/pipeline/push.ts). Each
+ * message is one Expo request of up to 100 pushes, well within Expo's 600 a second.
+ */
+export const maxConcurrency = 1;
 export const maxRetries = 5;
 export const retryDelay = 60;
 

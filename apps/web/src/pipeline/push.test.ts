@@ -99,6 +99,24 @@ describe("send", () => {
     ]);
   });
 
+  it("retries a rate-limited, credentials or missing ticket, and marks one Expo refuses outright", async () => {
+    const { store, sent } = memoryDevices(4);
+    const fetch = fakeExpo(() =>
+      Response.json({
+        data: [
+          { status: "error", message: "slow down", details: { error: "MessageRateExceeded" } },
+          { status: "error", message: "too big", details: { error: "MessageTooBig" } },
+          { status: "error", message: "bad creds", details: { error: "InvalidCredentials" } },
+          // No fourth ticket.
+        ],
+      }),
+    );
+    expect(await handlePush(message([1, 2, 3, 4]), deps({ fetch, devices: store }))).toEqual({
+      retryAfterSec: 60,
+    });
+    expect([...sent]).toEqual([2]);
+  });
+
   it("skips devices that already had this day, and sends nothing when none are left", async () => {
     const { store, sent } = memoryDevices(2);
     sent.add(1);

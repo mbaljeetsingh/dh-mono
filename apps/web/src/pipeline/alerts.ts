@@ -1,26 +1,22 @@
 /**
  * Who gets told, and when. Pure functions: the producers (crons/poll-hukamnama.ts and
- * crons/alerts-at-time.ts) load devices and call these; queues/push.ts sends.
+ * crons/alerts-at-time.ts) load the devices not yet told about the day and call `dueNow`;
+ * queues/push.ts sends, once a day per device.
  *
- * Two alert modes:
- * - `published`: the moment the poll first writes the day.
- * - `at_time`: at the device's chosen local time, the first time it comes round after the
- *   Hukamnama is out. If that time passed shortly before publication (within
- *   `LATE_GRACE_MIN`, say a 4:00 alert in Amritsar on a morning it came out at 4:30), the
- *   device is told at publication instead of waiting almost a day.
+ * One rule, run by the poll the moment a day is out and by the 15-minute cron the rest of
+ * the time: each device has one moment a day (`alertMoment`) and is sent in the half hour after it.
+ * - `published`: as soon as the day is out.
+ * - `at_time`: at the device's chosen time, with the newest Hukamnama, never yesterday's as
+ *   today's. When the time comes and the newest day is older than today both in Amritsar and
+ *   on the phone (a 5:00 alert in Amritsar before the 5:46 publication, or on a morning it is
+ *   out at 9:40), it waits for the new day and goes out when that is published (`heldFor`).
+ *   The app says so under the time. A time that passed in the `LATE_GRACE_MIN` before
+ *   publication is told then too, rather than waiting almost a day.
  */
-import { type Day, observancesOn, rahaoVerses } from "@dh/core";
+import { amritsarDate, type Day, observancesOn, rahaoVerses } from "@dh/core";
 
-export const WINDOW_MIN = 15;
-/** How long an `at_time` alert that came before publication waits for it. */
+/** How long before publication an `at_time` alert's time can have passed and still be told at it. */
 export const LATE_GRACE_MIN = 180;
-/**
- * A day is no longer "today's" for an alert this long after it was published: by then the
- * next day is due (BaniDB takes it at about the same time each morning). An alert that the
- * old day is too stale for and the new one isn't out yet for is sent at publication
- * (`dueAtPublish`), so nobody is sent yesterday's shabad as today's.
- */
-const FRESH_MS = 23 * 3600_000;
 /** Expo takes at most 100 messages per request; one queue message is one request. */
 export const EXPO_BATCH = 100;
 
@@ -33,6 +29,8 @@ export interface AlertDevice {
   alertTime: string | null;
   /** Wants Sangrand and Gurpurab named in the morning alert. */
   calendarDays?: boolean;
+  /** When the device registered (ISO): moments before it bring nothing. */
+  createdAt?: string;
 }
 
 const DAY_MIN = 24 * 60;
@@ -65,70 +63,88 @@ export function isTimeZone(zone: string): boolean {
   }
 }
 
-/** The start of the 15-minute window a cron fire belongs to, however late it fired. */
-export function windowStart(scheduledTime: number): Date {
-  const step = WINDOW_MIN * 60_000;
-  return new Date(Math.floor(scheduledTime / step) * step);
+/** The zone's offset from UTC at `at`, in minutes, from 0 to 1439. */
+function utcOffset(at: Date, timeZone: string): number {
+  return mod(localMinutes(at, timeZone) - Math.floor(at.getTime() / 60_000), DAY_MIN);
 }
 
 /**
- * When, within the window starting at `start`, this device's alert time falls, or null.
- *
- * The window is measured on the device's own clock: from its local time at `start` to its
- * local time 15 minutes later. On the night clocks go forward that span is longer (01:45
- * to 03:00), so a 02:30 alert, a time that never happens that night, still goes out. When
- * they go back the clock runs backwards (01:45 to 01:00) and the window is just 15
- * minutes; the repeated hour can then match twice, which the consumer's per-day dedupe
- * absorbs.
+ * The last moment at or before `at` when the device's clock read `alert` (minutes past
+ * midnight). Counting the minutes back on the clock is out by the change across a clock
+ * change (00:00 in London on 29 Mar 2026 is 00:00Z, not 23:00Z), so the guess is moved by it;
+ * the change is wrapped as a whole, so +11 to +12 (Norfolk Island) is an hour, not 23. A time
+ * the clock skipped that night (01:30 in London) comes out an hour on, as calendars move it
+ * (02:30), or as `at` if that is still to come.
  */
-export function alertInWindow(device: AlertDevice, start: Date): Date | null {
-  const alert = parseAlertTime(device.alertTime);
-  if (device.alertMode !== "at_time" || alert === null) return null;
-  const end = new Date(start.getTime() + WINDOW_MIN * 60_000);
-  const from = localMinutes(start, device.timeZone);
-  let span = mod(localMinutes(end, device.timeZone) - from, DAY_MIN);
-  if (span > 120) span = WINDOW_MIN; // clocks went back
-  const offset = mod(alert - from, DAY_MIN);
-  if (offset >= span) return null;
-  return new Date(start.getTime() + Math.min(offset, WINDOW_MIN - 1) * 60_000);
+export function lastTime(alert: number, at: Date, timeZone: string): Date {
+  const ago = mod(localMinutes(at, timeZone) - alert, DAY_MIN);
+  const guess = new Date(at.getTime() - ago * 60_000);
+  const shift = mod(utcOffset(at, timeZone) - utcOffset(guess, timeZone) + 720, DAY_MIN) - 720;
+  return new Date(Math.min(guess.getTime() + shift * 60_000, at.getTime()));
+}
+
+/** The date at `at` on the device's own calendar, as YYYY-MM-DD. */
+export function localDate(at: Date, timeZone: string): string {
+  return new Intl.DateTimeFormat("en-CA", { timeZone }).format(at);
 }
 
 /**
- * `at_time` devices due in this cron window: their time falls in it, and comes at or after
- * the day's publication (earlier ones were told by the publish sweep), within a day of it.
+ * Whether `date` is yesterday's (or older) at `at`, both in Amritsar and on the device's
+ * calendar, so an alert then must wait for a newer day. Either one alone isn't enough: at
+ * 20:00 in London it is already tomorrow in Amritsar, and at 05:00 in Auckland Amritsar's
+ * evening hasn't ended; both still get the newest day at their time.
  */
-export function dueInWindow<D extends AlertDevice>(
+export function heldFor(date: string, at: Date, timeZone: string): boolean {
+  return date < amritsarDate(at) && date < localDate(at, timeZone);
+}
+
+/** How long after its moment a device can still be sent the day: the cron runs every 15 minutes, seconds late. */
+export const SEND_WITHIN_MIN = 30;
+
+/**
+ * When this device should hear about the day, or null if it shouldn't.
+ * - `published`: at publication.
+ * - `at_time`: at its time, if that came after publication and the day wasn't yesterday's
+ *   by then; at publication, if its time came before it and was held for it (on this Amritsar
+ *   date and this date on the phone) or came in the `LATE_GRACE_MIN` before it.
+ * Rare gaps, accepted: on a late morning, a zone behind India whose time falls between the
+ * usual publication and `LATE_GRACE_MIN` before the late one (Toronto about 19:16 to 20:10
+ * on 8 Dec 2026, out at 23:10 there) misses that day; and
+ * when clocks go back, a time within the change of Amritsar's midnight can skip one.
+ */
+export function alertMoment(
+  d: AlertDevice,
+  date: string,
+  published: number,
+  now: Date,
+): number | null {
+  if (d.alertMode === "published") return published;
+  const alert = parseAlertTime(d.alertTime);
+  if (alert === null) return null;
+  const last = lastTime(alert, now, d.timeZone);
+  if (last.getTime() >= published) return heldFor(date, last, d.timeZone) ? null : last.getTime();
+  const held = amritsarDate(last) >= date && localDate(last, d.timeZone) >= date;
+  return held || published - last.getTime() <= LATE_GRACE_MIN * 60_000 ? published : null;
+}
+
+/**
+ * Devices among `devices` (those not yet told about `day`) to tell now: their moment has
+ * come, in the last `SEND_WITHIN_MIN`, and after they registered. So turning alerts on in the
+ * afternoon, or off and on again, brings nothing until the next moment, and a send Expo
+ * refused isn't tried all day.
+ */
+export function dueNow<D extends AlertDevice>(
   devices: readonly D[],
-  publishedAt: string | undefined,
-  scheduledTime: number,
+  day: { date: string; publishedAt?: string },
+  now: Date,
+  withinMin = SEND_WITHIN_MIN,
 ): D[] {
-  if (!publishedAt) return [];
-  const published = Date.parse(publishedAt);
-  const start = windowStart(scheduledTime);
-  if (start.getTime() - published >= FRESH_MS) return [];
+  if (!day.publishedAt) return [];
+  const published = Date.parse(day.publishedAt);
   return devices.filter((d) => {
-    const at = alertInWindow(d, start);
-    return at !== null && at.getTime() >= published && at.getTime() - published < FRESH_MS;
-  });
-}
-
-/**
- * Devices to tell the moment a day is published: every `published` device, every `at_time`
- * device whose time came round in the `LATE_GRACE_MIN` before publication, and every one
- * whose time is still to come in the publication's own 15-minute window. That window's cron
- * ran at its start, before the day was out, so it can't tell them.
- */
-export function dueAtPublish<D extends AlertDevice>(devices: readonly D[], publishedAt: Date): D[] {
-  const windowEnd = windowStart(publishedAt.getTime()).getTime() + WINDOW_MIN * 60_000;
-  const leftInWindow = Math.ceil((windowEnd - publishedAt.getTime()) / 60_000);
-  return devices.filter((d) => {
-    if (d.alertMode === "published") return true;
-    const alert = parseAlertTime(d.alertTime);
-    if (alert === null) return false;
-    const now = localMinutes(publishedAt, d.timeZone);
-    const ago = mod(now - alert, DAY_MIN);
-    const ahead = mod(alert - now, DAY_MIN);
-    return ago <= LATE_GRACE_MIN || (ahead > 0 && ahead < leftInWindow);
+    const moment = alertMoment(d, day.date, published, now);
+    if (moment === null || (d.createdAt && moment < Date.parse(d.createdAt))) return false;
+    return now.getTime() >= moment && now.getTime() - moment < withinMin * 60_000;
   });
 }
 
@@ -162,6 +178,7 @@ export function alertText(
   alert: AlertKind,
   day: Day,
   calendarDays = false,
+  late = false,
 ): { title: string; body: string } {
   // The titles name Sri Darbar Sahib and stay short: on a Galaxy S23 a grouped notification
   // shows about 25 characters of title beside the time (26 here just fit), and not the app's name.
@@ -176,7 +193,10 @@ export function alertText(
   // the body, since a Gurpurab's name ("Parkash Gurpurab of Sri Guru Tegh Bahadur Sahib Ji")
   // would push the title past what a phone shows.
   const occasion = calendarDays ? calendarTitle(day.date) : null;
-  return { title: "Sri Darbar Sahib Hukamnama", body: occasion ? `${occasion} · ${text}` : text };
+  // `late`: out after LATE_AFTER_IST, so the note readers waited for says why. Neutral: the
+  // delay may be SGPC's, BaniDB's or ours, and "today" isn't today everywhere.
+  const body = [occasion, late ? "Out later than usual" : null, text].filter(Boolean).join(" · ");
+  return { title: "Sri Darbar Sahib Hukamnama", body };
 }
 
 /**
@@ -187,15 +207,16 @@ export function sendMessages(
   alert: AlertKind,
   day: Day,
   devices: readonly Pick<AlertDevice, "id" | "calendarDays">[],
+  late = false,
 ): SendMessage[] {
   // Split by the device's choice only on a day that has a Sangrand or Gurpurab to name.
   const split = alert === "hukamnama" && calendarTitle(day.date) !== null;
   const groups = split
     ? [false, true].map((on) => ({
-        text: alertText(alert, day, on),
+        text: alertText(alert, day, on, late),
         ids: devices.filter((d) => Boolean(d.calendarDays) === on).map((d) => d.id),
       }))
-    : [{ text: alertText(alert, day), ids: devices.map((d) => d.id) }];
+    : [{ text: alertText(alert, day, false, late), ids: devices.map((d) => d.id) }];
   const out: SendMessage[] = [];
   for (const { text, ids } of groups)
     for (let i = 0; i < ids.length; i += EXPO_BATCH)
