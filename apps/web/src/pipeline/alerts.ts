@@ -108,7 +108,8 @@ export const SEND_WITHIN_MIN = 30;
  *   by then; at publication, if its time came before it and was held for it (on this Amritsar
  *   date and this date on the phone) or came in the `LATE_GRACE_MIN` before it.
  * Rare gaps, accepted: on a late morning, a zone behind India whose time falls between the
- * usual and the late publication (Toronto 20:18 to 23:10 on 8 Dec 2026) misses that day; and
+ * usual publication and `LATE_GRACE_MIN` before the late one (Toronto about 19:16 to 20:10
+ * on 8 Dec 2026, out at 23:10 there) misses that day; and
  * when clocks go back, a time within the change of Amritsar's midnight can skip one.
  */
 export function alertMoment(

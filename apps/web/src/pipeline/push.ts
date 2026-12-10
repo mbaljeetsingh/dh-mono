@@ -97,6 +97,7 @@ async function send(message: SendMessage, deps: PushDeps): Promise<PushOutcome> 
 
   const sent: number[] = [];
   const dead: number[] = [];
+  const again: number[] = [];
   const toCheck: ReceiptsMessage["tickets"] = [];
   targets.forEach((target, i) => {
     const ticket = tickets[i];
@@ -106,20 +107,25 @@ async function send(message: SendMessage, deps: PushDeps): Promise<PushOutcome> 
       return;
     }
     if (ticket?.details?.error === "DeviceNotRegistered") return dead.push(target.id);
-    // Left unmarked when it may work later (Expo's rate limit, or no ticket at all): the
-    // 15-minute cron queues it again within its half hour (alerts.ts), and no later. Any
-    // other error (MessageTooBig, InvalidCredentials) fails the same way again, so the device
-    // is marked told.
-    const later = !ticket || ticket.details?.error === "MessageRateExceeded";
-    if (!later) sent.push(target.id);
+    // Left unmarked when it may work later: Expo's rate limit, our push credentials (fixed
+    // in Expo, not on the phone), or no ticket at all. The message is retried (below), and
+    // only devices still unmarked are sent again. Any other error (MessageTooBig) fails the
+    // same way again, so the device is marked told.
+    const error = ticket?.details?.error;
+    const later = !ticket || error === "MessageRateExceeded" || error === "InvalidCredentials";
+    if (later) again.push(target.id);
+    else sent.push(target.id);
     log(`push: ticket error for device ${target.id}: ${ticket ? ticket.message : "no ticket"}`);
   });
 
   if (sent.length) await deps.devices.markSent(sent, message.alert, message.date);
   if (dead.length) await deps.devices.remove(dead);
   if (toCheck.length) await deps.enqueue({ type: "receipts", tickets: toCheck }, RECEIPT_DELAY_SEC);
-  log(`push: ${message.alert} ${message.date}: ${sent.length} sent, ${dead.length} dropped`);
-  return { ack: true };
+  log(
+    `push: ${message.alert} ${message.date}: ${sent.length} sent, ${dead.length} dropped, ${again.length} to retry`,
+  );
+  // The queue's retries (maxRetries in queues/push.ts) bound this.
+  return again.length ? { retryAfterSec: 60 } : { ack: true };
 }
 
 async function receipts(message: ReceiptsMessage, deps: PushDeps): Promise<PushOutcome> {

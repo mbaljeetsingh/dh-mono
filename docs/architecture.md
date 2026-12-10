@@ -153,7 +153,7 @@ Outcomes: `merged`, `current`, `waiting` (the day has no recording of that kind 
 ### 6. Push (`queues/push.ts`, `src/pipeline/push.ts`)
 
 - Batch 10, concurrency 1 (so a device queued by both producers is marked by the first message before the second checks it), 5 retries, 60 s retry delay.
-- Marks a device told only after Expo takes its message: a send cut short is sent again (at worst a second ring, never a lost alert). A rate-limited or missing ticket is left for the cron to queue again within the half hour; other ticket errors are marked told.
+- Marks a device told only after Expo takes its message: a send cut short is sent again (at worst a second ring, never a lost alert). A rate-limited, credentials or missing ticket leaves the device unmarked and the message is retried; other ticket errors are marked told.
 - Skips devices already told about that day or a later one (`last_*_date`, which only moves forward). Sends one Expo request per message with `data: { url: "/<date>", date, alert }`.
 - Deletes tokens Expo calls `DeviceNotRegistered` in a ticket, or in a receipt checked 15 minutes later (a delayed `receipts` message).
 - 429 and 5xx from Expo come back as a retry with `retry-after`.

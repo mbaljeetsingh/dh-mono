@@ -1,7 +1,7 @@
 /**
  * Every 15 minutes: queue the Hukamnama for devices due and not yet told about today's
  * (`dueNow` in src/pipeline/alerts.ts): "at my time" ones whose time came in the last half
- * hour, and any left unmarked by a send in that half hour (a rate-limited or missing ticket).
+ * hour.
  */
 import { parseDay, publishedLate } from "@dh/core";
 import { defineScheduled } from "void";
