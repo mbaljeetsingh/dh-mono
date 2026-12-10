@@ -5,11 +5,11 @@
  * new recording and queues the alerts a new day or new Katha chapters call for. The logic
  * lives in src/poll-hukamnama.ts and src/pipeline/, where it is tested.
  */
-import { amritsarDate } from "@dh/core";
+import { amritsarDate, publishedLate } from "@dh/core";
 import { defineScheduled } from "void";
 
 import env from "../env.ts";
-import { dueAtPublish, sendMessages } from "../src/pipeline/alerts.ts";
+import { dueNow, sendMessages } from "../src/pipeline/alerts.ts";
 import { githubDispatch, requestAlignments } from "../src/pipeline/align-trigger.ts";
 import { candidates } from "../src/pipeline/device-store.ts";
 import { enqueuePush } from "../src/pipeline/push-queue.ts";
@@ -42,8 +42,11 @@ export default defineScheduled(async () => {
   if (amritsarDate(now) === day.date) await startAligner(result.day, now);
 
   if (result.firstPublished && day.publishedAt) {
-    const due = dueAtPublish(await candidates("hukamnama", day.date), new Date(day.publishedAt));
-    await enqueuePush(sendMessages("hukamnama", day, due));
+    const due = dueNow(await candidates("hukamnama", day.date), day, now);
+    // "Out late" only when SGPC itself was late: publishedAt is when the poll first had the
+    // day, which is later than SGPC whenever BaniDB had to stand in (8 Dec 2026).
+    const late = result.source === "sgpc" && publishedLate(day);
+    await enqueuePush(sendMessages("hukamnama", day, due, late));
     await markAlerted(r2, "hukamnama", day.date, now);
     console.log(`poll-hukamnama: queued the Hukamnama alert for ${due.length} device(s)`);
   }

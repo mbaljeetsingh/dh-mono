@@ -142,15 +142,18 @@ Outcomes: `merged`, `current`, `waiting` (the day has no recording of that kind 
 
 ### 5. Alerts (`src/pipeline/alerts.ts`)
 
-- `published` devices are told when the poll publishes the day (`dueAtPublish`), retried each poll until `alerts/<date>/hukamnama` records it was queued. So are `at_time` devices whose time came in the 3 hours before publication (`LATE_GRACE_MIN = 180`), or is still to come in the publication's 15-minute window (that window's cron ran before the day was out).
-- `crons/alerts-at-time.ts` runs every 15 minutes (`*/15 * * * *`): reads `today.json` and queues `at_time` devices whose local time falls in the window, at or after publication, within 23 hours of it (`dueInWindow`), so yesterday's day is never sent as today's. DST is handled by the zone's own rules. It also clears old rate-limit rows.
+- One rule, `dueNow`, over the devices not yet told about today's day. The poll runs it when it publishes the day (retried each poll until `alerts/<date>/hukamnama` records it was queued), and `crons/alerts-at-time.ts` every 15 minutes (`*/15 * * * *`), which also clears old rate-limit rows.
+- `published` devices: any time on the day's Amritsar date.
+- `at_time` devices: once their time has come after publication, unless the day is yesterday's by then both in Amritsar and on the phone (`heldFor`); held ones are told when the next day is published, as are those whose time came in the 3 hours before it (`LATE_GRACE_MIN = 180`). So yesterday's is never sent as today's. DST is handled by the zone's own rules (`lastTime`).
+- A day SGPC published after 07:00 IST (`publishedLate`) opens the publication alert's body with "Out late today".
 - Body: the Rahao line, or Raag and Ang when there is none. Katha: "Follow today's Katha verse by verse: <Raag>, Ang <n>."
 - One queue message holds up to 100 device ids (Expo's per-request limit).
 
 ### 6. Push (`queues/push.ts`, `src/pipeline/push.ts`)
 
-- Batch 10, concurrency 2, 5 retries, 60 s retry delay.
-- Skips devices already told about that day (`last_*_date`). Sends one Expo request per message with `data: { url: "/<date>", date, alert }`.
+- Batch 10, concurrency 1 (so a device queued by both producers is marked by the first message before the second checks it), 5 retries, 60 s retry delay.
+- Marks a device told only after Expo takes its message: a send cut short is sent again (at worst a second ring, never a lost alert). A rate-limited or missing ticket is left for the cron to queue again; other ticket errors are marked told.
+- Skips devices already told about that day or a later one (`last_*_date`, which only moves forward). Sends one Expo request per message with `data: { url: "/<date>", date, alert }`.
 - Deletes tokens Expo calls `DeviceNotRegistered` in a ticket, or in a receipt checked 15 minutes later (a delayed `receipts` message).
 - 429 and 5xx from Expo come back as a retry with `retry-after`.
 - `PUSH_DRY_RUN` defaults to true: it logs a warning and marks devices as sent, without calling Expo.

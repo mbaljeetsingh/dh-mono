@@ -29,9 +29,9 @@ export const devices = sqliteTable("devices", {
   /** Name the day's Sangrand or Gurpurab (SGPC's Jantri, in @dh/core) in the morning alert. */
   calendarDays: integer("calendar_days", { mode: "boolean" }).notNull().default(true),
   /**
-   * The last day each alert went out for. Several producers can pick the same device (the
-   * publish sweep and the 15-minute window meet at the publish minute), so the consumer
-   * skips a device that already has this day.
+   * The last day each alert went out for. Both producers can pick the same device (the poll
+   * at publication and the 15-minute cron), so the consumer skips a device that has this day
+   * or a later one, and the date only moves forward.
    */
   lastHukamnamaDate: text("last_hukamnama_date"),
   lastKathaDate: text("last_katha_date"),

@@ -99,6 +99,23 @@ describe("send", () => {
     ]);
   });
 
+  it("leaves a rate-limited ticket for the cron to retry, and marks one Expo refuses outright", async () => {
+    const { store, sent } = memoryDevices(3);
+    const fetch = fakeExpo(() =>
+      Response.json({
+        data: [
+          { status: "error", message: "slow down", details: { error: "MessageRateExceeded" } },
+          { status: "error", message: "too big", details: { error: "MessageTooBig" } },
+          // No third ticket: left for the cron too.
+        ],
+      }),
+    );
+    expect(await handlePush(message([1, 2, 3]), deps({ fetch, devices: store }))).toEqual({
+      ack: true,
+    });
+    expect([...sent]).toEqual([2]);
+  });
+
   it("skips devices that already had this day, and sends nothing when none are left", async () => {
     const { store, sent } = memoryDevices(2);
     sent.add(1);

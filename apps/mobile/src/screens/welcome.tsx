@@ -15,7 +15,15 @@ import { enableAlerts, syncNow, useAlertPrefs } from "@/hooks/use-alerts";
 import { useToday } from "@/hooks/use-day";
 import { useReadingSettings } from "@/hooks/use-reading-settings";
 import { markWelcomed } from "@/hooks/use-welcome";
-import { PROBLEM, Row, Section, SizeButton, TOGGLES, WHEN } from "@/components/settings-rows";
+import {
+  AT_TIME_NOTE,
+  PROBLEM,
+  Row,
+  Section,
+  SizeButton,
+  TOGGLES,
+  WHEN,
+} from "@/components/settings-rows";
 import { formatTime, shiftTime, TIME_STEP_MIN } from "@/utils/alerts";
 import { clampTextSize, TEXT_SIZE } from "@/utils/reading-settings";
 import { rahaoVerses } from "@/utils/verse-roles";
@@ -204,6 +212,11 @@ function Alerts({ onDone }: { onDone: () => void }) {
                 onPress={() => update({ time: shiftTime(prefs.time, TIME_STEP_MIN) })}
               />
             </View>
+          ) : null}
+          {prefs.mode === "at_time" ? (
+            <Text className="border-t border-border px-4 py-2 text-xs text-subtle-foreground">
+              {AT_TIME_NOTE}
+            </Text>
           ) : null}
         </Section>
         {problem ? (

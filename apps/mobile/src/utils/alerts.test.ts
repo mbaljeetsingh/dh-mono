@@ -39,7 +39,7 @@ describe("parseAlertPrefs", () => {
     expect(parseAlertPrefs(raw)).toEqual({
       enabled: true,
       mode: "at_time",
-      time: "05:00",
+      time: "06:30",
       kathaReady: false,
       calendarDays: true,
     });

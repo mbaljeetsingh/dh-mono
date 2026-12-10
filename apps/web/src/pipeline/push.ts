@@ -6,6 +6,11 @@
  * about 15 minutes later; either can say the token is dead (`DeviceNotRegistered`: the app
  * was uninstalled or notifications turned off), and those devices are deleted. Receipts
  * are fetched by queueing a `receipts` message with a delay, so nothing waits.
+ *
+ * A device is marked told only after Expo has its message, so a send cut short (the Worker
+ * killed mid-request) is sent again: at worst a rare second ring, never a lost alert. Two
+ * producers can queue one device (the poll and the cron near publication); the queue runs one
+ * batch at a time (queues/push.ts), so the second message finds it already marked.
  */
 import type { AlertKind, SendMessage } from "./alerts.ts";
 
@@ -97,9 +102,18 @@ async function send(message: SendMessage, deps: PushDeps): Promise<PushOutcome> 
     if (ticket?.status === "ok") {
       sent.push(target.id);
       toCheck.push({ id: ticket.id, deviceId: target.id });
-    } else if (ticket?.details?.error === "DeviceNotRegistered") dead.push(target.id);
-    else
-      log(`push: ticket error for device ${target.id}: ${ticket ? ticket.message : "no ticket"}`);
+      return;
+    }
+    if (ticket?.details?.error === "DeviceNotRegistered") return dead.push(target.id);
+    // Left unmarked when it may work later (Expo's rate limit, or no ticket at all): the
+    // 15-minute cron finds the device still due and queues it again. Any other error
+    // (MessageTooBig, InvalidCredentials) fails the same way every time, so the device is
+    // marked told rather than tried every 15 minutes all day.
+    const later = !ticket || ticket.details?.error === "MessageRateExceeded";
+    if (!later) sent.push(target.id);
+    log(
+      `push: ticket error for device ${target.id}: ${ticket ? ticket.message : "no ticket"}${later ? " (tried again later)" : ""}`,
+    );
   });
 
   if (sent.length) await deps.devices.markSent(sent, message.alert, message.date);
