@@ -26,9 +26,6 @@ export const WHEN = [
   { value: "at_time", label: "At my time" },
 ] as const satisfies readonly { value: AlertMode; label: string }[];
 
-/** Under "At my time": a late morning's Hukamnama comes when it's out, never yesterday's at the usual time. */
-export const AT_TIME_NOTE = "If it's not out yet, it comes once it's published.";
-
 export const PROBLEM: Record<Exclude<EnableResult, "on">, string> = {
   denied: "Notifications are off for Hukamnama. Turn them on in the phone's Settings.",
   "no-token":

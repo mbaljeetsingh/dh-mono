@@ -87,7 +87,7 @@ describe("windowStart", () => {
 });
 
 describe("dueInWindow", () => {
-  const published = { date: "2026-12-02", publishedAt: "2026-12-01T23:00:00Z" }; // 04:30 IST
+  const published = "2026-12-01T23:00:00Z"; // 04:30 on 2 Dec in Amritsar
   const devices = [at("07:00", "Asia/Kolkata", 1), at("07:00", "Europe/London", 2)];
 
   it("takes devices whose time is in this window and after publication", () => {
@@ -104,7 +104,7 @@ describe("dueInWindow", () => {
 
   it("sends nothing for an unpublished or day-old Hukamnama", () => {
     const fired = Date.parse("2026-12-02T01:30:00Z");
-    expect(dueInWindow(devices, { date: "2026-12-02" }, fired)).toEqual([]);
+    expect(dueInWindow(devices, undefined, fired)).toEqual([]);
     // Next morning's 07:00 London, when BaniDB never moved on.
     expect(dueInWindow(devices, published, Date.parse("2026-12-03T07:00:00Z"))).toEqual([]);
   });
@@ -112,33 +112,18 @@ describe("dueInWindow", () => {
   it("never sends yesterday's shabad as today's in the window the next one comes out in", () => {
     // Out at 04:31 IST yesterday. Today's 04:30 IST window runs before today's is out; a
     // 04:40 alert must wait for it (dueAtPublish) rather than get yesterday's.
-    const yesterday = { date: "2026-12-02", publishedAt: "2026-12-01T23:01:00Z" };
+    const yesterday = "2026-12-01T23:01:00Z";
     const fired = Date.parse("2026-12-02T23:00:00Z");
     expect(dueInWindow([at("04:40", "Asia/Kolkata")], yesterday, fired)).toEqual([]);
-  });
-
-  it("holds an alert whose time comes when the newest day is yesterday's in Amritsar and on the phone", () => {
-    // 7 Dec, out at 05:48 IST. Each device's time, the night before 8 Dec is out.
-    const dec7 = { date: "2026-12-07", publishedAt: "2026-12-07T00:18:00Z" };
-    const due = (alertTime: string, zone: string, when: string) =>
-      dueInWindow([at(alertTime, zone)], dec7, Date.parse(when)).length === 1;
-    // 01:00 on 8 Dec in Amritsar: 7 Dec is yesterday's there. Held for 8 Dec.
-    expect(due("01:00", "Asia/Kolkata", "2026-12-07T19:30:00Z")).toBe(false);
-    // 05:30 on 8 Dec in Sydney, 00:00 in Amritsar: yesterday's in both. Held.
-    expect(due("05:30", "Australia/Sydney", "2026-12-07T18:30:00Z")).toBe(false);
-    // 20:00 on 7 Dec in London, 01:30 on 8 Dec in Amritsar: still 7 Dec on the phone. Sent.
-    expect(due("20:00", "Europe/London", "2026-12-07T20:00:00Z")).toBe(true);
-    // 05:00 on 8 Dec in Auckland, 21:30 on 7 Dec in Amritsar: 7 Dec is still Amritsar's. Sent.
-    expect(due("05:00", "Pacific/Auckland", "2026-12-07T16:00:00Z")).toBe(true);
   });
 });
 
 describe("dueAtPublish", () => {
-  const published = { date: "2026-12-02", publishedAt: "2026-12-01T23:00:00Z" }; // 04:30 IST, 18:00 New York
+  const published = utc("2026-12-01T23:00:00Z"); // 04:30 IST, 18:00 New York
   it("takes every published device and at-time devices whose time just passed", () => {
     const devices: AlertDevice[] = [
       { id: 1, timeZone: "America/New_York", alertMode: "published", alertTime: null },
-      at("04:00", "Asia/Kolkata", 2), // 30 min ago, held for it: told now
+      at("04:00", "Asia/Kolkata", 2), // 30 min ago: told now
       at("04:30", "Asia/Kolkata", 3), // this minute: told now
       at("07:00", "Asia/Kolkata", 4), // later today: the window cron
       at("07:00", "America/New_York", 5), // 11 hours ago: waits for tomorrow 07:00
@@ -150,38 +135,13 @@ describe("dueAtPublish", () => {
 
   it("takes at-time devices still to come in the window it was published in", () => {
     // Out at 04:31 IST: the 04:30 window's cron has already run without it.
-    const late = { date: "2026-12-02", publishedAt: "2026-12-01T23:01:00Z" };
+    const late = utc("2026-12-01T23:01:00Z");
     const devices = [
       at("04:40", "Asia/Kolkata", 1), // later in this window: told now
       at("04:44", "Asia/Kolkata", 2), // its last minute: told now
       at("04:45", "Asia/Kolkata", 3), // the next window's cron
     ];
     expect(dueAtPublish(devices, late).map((d) => d.id)).toEqual([1, 2]);
-  });
-
-  it("on a late morning, tells every device whose time was held for it", () => {
-    // 8 Dec 2026, out at 09:40 IST.
-    const dec8 = { date: "2026-12-08", publishedAt: "2026-12-08T04:10:00Z" };
-    const devices = [
-      at("01:00", "Asia/Kolkata", 1), // held at 01:00 IST
-      at("05:30", "Asia/Kolkata", 2), // held at 05:30 IST
-      at("00:10", "Europe/London", 3), // 05:40 IST on 8 Dec, 8 Dec in London too: held
-      at("05:30", "Australia/Sydney", 4), // 00:00 IST on 8 Dec: held
-      at("20:00", "Europe/London", 5), // 7 Dec in London: had 7 Dec, waits for its time
-      at("05:00", "Australia/Sydney", 6), // 23:30 IST on 7 Dec: had 7 Dec
-      at("19:00", "America/Toronto", 7), // 05:30 IST, but 7 Dec in Toronto: had 7 Dec
-    ];
-    expect(dueAtPublish(devices, dec8).map((d) => d.id)).toEqual([1, 2, 3, 4]);
-  });
-
-  it("tells a device now when the clocks going back would hold its next time past this day", () => {
-    // 4 Apr 2026, out at 03:00 IST, 08:30 on Lord Howe. Its 05:29 came at 23:59 IST on 3 Apr
-    // (3 Apr's); Lord Howe's clocks go back half an hour that night, so its next 05:29 is 00:29
-    // IST on 5 Apr, when 4 Apr is yesterday's in both places.
-    const apr4 = { date: "2026-04-04", publishedAt: "2026-04-03T21:30:00Z" };
-    expect(dueAtPublish([at("05:29", "Australia/Lord_Howe")], apr4)).toHaveLength(1);
-    // Its next 04:00 is 23:00 IST on 4 Apr: told 4 Apr then.
-    expect(dueAtPublish([at("04:00", "Australia/Lord_Howe")], apr4)).toHaveLength(0);
   });
 });
 
@@ -214,15 +174,6 @@ describe("messages", () => {
       title: "Sri Darbar Sahib Katha",
       body: `Today's Katha is ready to follow verse by verse: ${day.shabad.raag.english}, Ang ${day.shabad.ang}.`,
     });
-  });
-
-  it("says the day came out late in the publish sweep's alert, after the day's name", () => {
-    expect(sendMessages("hukamnama", day, [{ id: 1 }], true)[0]?.body).toBe(
-      "Out late today · ਸੰਤਹੁ ਰਾਮਦਾਸ ਸਰੋਵਰੁ ਨੀਕਾ ॥",
-    );
-    expect(alertText("hukamnama", { ...day, date: "2026-12-16" }, true, true).body).toBe(
-      "Poh Sangrand · Out late today · ਸੰਤਹੁ ਰਾਮਦਾਸ ਸਰੋਵਰੁ ਨੀਕਾ ॥",
-    );
   });
 
   it("names a Sangrand or Gurpurab from SGPC's Jantri, and nothing else", () => {

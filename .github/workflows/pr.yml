@@ -31,7 +31,8 @@ jobs:
       # renaming or deleting one that production already ran leaves production and the
       # files disagreeing, with no error until a query fails. A change is a new file.
       # Comment lines may change: a migration Void refused to apply (destructive) is
-      # allowed with `-- void:allow-destructive` (#49).
+      # allowed with `-- void:allow-destructive` (#49). Drizzle's `--> statement-breakpoint`
+      # isn't a comment: it splits the file into statements.
       - name: Applied migrations are never edited
         run: |
           migrations='apps/web/db/migrations/*.sql'
@@ -39,7 +40,7 @@ jobs:
           modified=$(git diff --name-only --diff-filter=M HEAD^1 HEAD -- "$migrations")
           sql=""
           if [ -n "$modified" ]; then
-            sql=$(git diff -U0 HEAD^1 HEAD -- $modified | grep -E '^[+-]' | grep -vE '^(\+\+\+|---) ' | grep -vE '^[+-][[:space:]]*(--.*)?$' || true)
+            sql=$(git diff -U0 HEAD^1 HEAD -- $modified | grep -E '^[+-]' | grep -vE '^(\+\+\+|---) ' | grep -vE '^[+-][[:space:]]*(--([^>].*)?)?$' || true)
           fi
           if [ -n "$moved$sql" ]; then
             echo "::error::An existing D1 migration was changed. Add a new migration instead:"

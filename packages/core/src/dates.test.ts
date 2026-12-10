@@ -1,6 +1,6 @@
 import { expect, it } from "vite-plus/test";
 
-import { publishedLate, amritsarDate, isCalendarDate, shiftDate } from "./dates.ts";
+import { amritsarDate, isCalendarDate, shiftDate } from "./dates.ts";
 
 it("steps a date across months, years and a leap day", () => {
   expect(shiftDate("2026-12-01", -1)).toBe("2026-11-30");
@@ -24,14 +24,4 @@ it("takes only dates the calendar has", () => {
     "2026-1-01",
   ])
     expect(isCalendarDate(d)).toBe(false);
-});
-
-it("counts a day out after 07:00 in Amritsar, on its date or later, as late", () => {
-  expect(publishedLate({ date: "2026-12-09", publishedAt: "2026-12-09T00:18:56.265Z" })).toBe(
-    false,
-  ); // 05:48 IST
-  expect(publishedLate({ date: "2026-12-08", publishedAt: "2026-12-08T04:10:58.355Z" })).toBe(true); // 09:40 IST
-  expect(publishedLate({ date: "2026-12-08", publishedAt: "2026-12-08T01:30:00Z" })).toBe(true); // 07:00 IST
-  expect(publishedLate({ date: "2026-12-08", publishedAt: "2026-12-08T01:29:59Z" })).toBe(false);
-  expect(publishedLate({ date: "2026-12-08" })).toBe(false);
 });

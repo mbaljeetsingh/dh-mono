@@ -9,7 +9,7 @@
  * Opened from a hukamnama.app link, it does what the web page does with the link's
  * `?line=` and `?t=`: scrolls to and marks the line, and cues the recording there.
  */
-import { cueFor, type Day, type DaySearch, publishedLate } from "@dh/core";
+import { cueFor, type Day, type DaySearch } from "@dh/core";
 import { useEffect, useRef, useState, type ComponentRef } from "react";
 import { ScrollView, Text, View, useWindowDimensions, type ScrollViewProps } from "react-native";
 
@@ -130,7 +130,6 @@ export function DayView({
           <Text numberOfLines={1} className="flex-1 text-xs text-subtle-foreground">
             {random ? "" : day.place.name}
             {!random && day.publishedAt ? ` · ${istTime(day.publishedAt)}` : ""}
-            {!random && publishedLate(day) ? " · out late" : ""}
           </Text>
           <DayActions day={day} random={random} />
         </View>

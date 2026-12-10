@@ -10,7 +10,7 @@ import { candidates } from "../src/pipeline/device-store.ts";
 import { clearOldRateLimits } from "../src/pipeline/devices.ts";
 import { enqueuePush } from "../src/pipeline/push-queue.ts";
 import { r2 } from "../src/pipeline/r2.ts";
-import { alertedKey, TODAY_KEY } from "../src/poll-hukamnama.ts";
+import { TODAY_KEY } from "../src/poll-hukamnama.ts";
 
 export const cron = "*/15 * * * *";
 
@@ -21,9 +21,8 @@ export default defineScheduled(async (controller) => {
   const day = parseDay(JSON.parse(raw));
   const due = dueInWindow(
     await candidates("hukamnama", day.date),
-    day,
+    day.publishedAt,
     controller.scheduledTime,
-    (await r2.get(alertedKey("hukamnama", day.date))) !== null,
   );
   if (!due.length) return;
   await enqueuePush(sendMessages("hukamnama", day, due));

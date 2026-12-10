@@ -17,15 +17,7 @@ import { DEV_AUDIO_BASE_KEY } from "@/audio/player";
 import { VerseWords } from "@/components/gurbani";
 import { LayoutPicker } from "@/components/layout-picker";
 import { Segmented } from "@/components/segmented";
-import {
-  AT_TIME_NOTE,
-  PROBLEM,
-  Row,
-  Section,
-  SizeButton,
-  TOGGLES,
-  WHEN,
-} from "@/components/settings-rows";
+import { PROBLEM, Row, Section, SizeButton, TOGGLES, WHEN } from "@/components/settings-rows";
 import { Switch } from "@/components/ui/switch";
 import { enableAlerts, syncNow, useAlertPrefs, useNotificationsBlocked } from "@/hooks/use-alerts";
 import { DEV_API_ORIGIN_KEY, useToday } from "@/hooks/use-day";
@@ -257,11 +249,6 @@ function AlertsSection() {
                 onPress={() => update({ time: shiftTime(prefs.time, TIME_STEP_MIN) })}
               />
             </View>
-          ) : null}
-          {prefs.mode === "at_time" ? (
-            <Text className="border-b border-border px-4 py-2 text-xs text-subtle-foreground">
-              {AT_TIME_NOTE}
-            </Text>
           ) : null}
           <Row
             label="Sangrand and Gurpurab"
