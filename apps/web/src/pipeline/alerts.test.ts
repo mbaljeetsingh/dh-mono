@@ -172,15 +172,15 @@ describe("messages", () => {
     ]);
   });
 
-  it("says the day came out late when SGPC published it late", () => {
+  it("says the day came out later than usual", () => {
     const [plain] = sendMessages("hukamnama", day, [{ id: 1 }], true);
-    expect(plain!.body).toBe("Out late today · ਸੰਤਹੁ ਰਾਮਦਾਸ ਸਰੋਵਰੁ ਨੀਕਾ ॥");
+    expect(plain!.body).toBe("Out later than usual · ਸੰਤਹੁ ਰਾਮਦਾਸ ਸਰੋਵਰੁ ਨੀਕਾ ॥");
     const sangrand = sendMessages(
       "hukamnama",
       { ...day, date: "2026-12-16" },
       [{ id: 1, calendarDays: true }],
       true,
     );
-    expect(sangrand[0]!.body).toBe("Poh Sangrand · Out late today · ਸੰਤਹੁ ਰਾਮਦਾਸ ਸਰੋਵਰੁ ਨੀਕਾ ॥");
+    expect(sangrand[0]!.body).toBe("Poh Sangrand · Out later than usual · ਸੰਤਹੁ ਰਾਮਦਾਸ ਸਰੋਵਰੁ ਨੀਕਾ ॥");
   });
 });

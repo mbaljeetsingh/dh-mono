@@ -8,7 +8,8 @@
  * are fetched by queueing a `receipts` message with a delay, so nothing waits.
  *
  * A device is marked told only after Expo has its message, so a send cut short (the Worker
- * killed mid-request) is sent again: at worst a rare second ring, never a lost alert. Two
+ * killed mid-request) is sent again, within the half hour alerts.ts allows: at worst a rare
+ * second ring. Two
  * producers can queue one device (the poll and the cron near publication); the queue runs one
  * batch at a time (queues/push.ts), so the second message finds it already marked.
  */
@@ -105,9 +106,12 @@ async function send(message: SendMessage, deps: PushDeps): Promise<PushOutcome> 
       return;
     }
     if (ticket?.details?.error === "DeviceNotRegistered") return dead.push(target.id);
-    // Any other ticket error is logged and the device marked told: a send Expo answered is
-    // not queued again (nothing would retry it past its half hour anyway, alerts.ts).
-    sent.push(target.id);
+    // Left unmarked when it may work later (Expo's rate limit, or no ticket at all): the
+    // 15-minute cron queues it again within its half hour (alerts.ts), and no later. Any
+    // other error (MessageTooBig, InvalidCredentials) fails the same way again, so the device
+    // is marked told.
+    const later = !ticket || ticket.details?.error === "MessageRateExceeded";
+    if (!later) sent.push(target.id);
     log(`push: ticket error for device ${target.id}: ${ticket ? ticket.message : "no ticket"}`);
   });
 

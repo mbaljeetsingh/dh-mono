@@ -146,14 +146,14 @@ Outcomes: `merged`, `current`, `waiting` (the day has no recording of that kind 
 - Each device has one moment a day (`alertMoment`) and is sent in the half hour after it (`SEND_WITHIN_MIN = 30`), if it had registered by then (`created_at`): turning alerts on in the afternoon, or off and on, brings nothing until the next moment.
 - `published` devices: the moment is publication.
 - `at_time` devices: their time, if it came after publication and the day isn't yesterday's by then both in Amritsar and on the phone (`heldFor`); publication, if their time came before it and was held for it or came in the 3 hours before it (`LATE_GRACE_MIN = 180`). So yesterday's is never sent as today's. DST is handled by the zone's own rules (`lastTime`).
-- A day SGPC published after 07:00 IST (`publishedLate`) opens the publication alert's body with "Out late today".
+- A day out after 07:00 IST (`publishedLate`) opens the body of the alerts sent in its first half hour with "Out later than usual".
 - Body: the Rahao line, or Raag and Ang when there is none. Katha: "Follow today's Katha verse by verse: <Raag>, Ang <n>."
 - One queue message holds up to 100 device ids (Expo's per-request limit).
 
 ### 6. Push (`queues/push.ts`, `src/pipeline/push.ts`)
 
 - Batch 10, concurrency 1 (so a device queued by both producers is marked by the first message before the second checks it), 5 retries, 60 s retry delay.
-- Marks a device told only after Expo takes its message: a send cut short is sent again (at worst a second ring, never a lost alert). A ticket error other than `DeviceNotRegistered` is logged and the device marked told.
+- Marks a device told only after Expo takes its message: a send cut short is sent again (at worst a second ring, never a lost alert). A rate-limited or missing ticket is left for the cron to queue again within the half hour; other ticket errors are marked told.
 - Skips devices already told about that day or a later one (`last_*_date`, which only moves forward). Sends one Expo request per message with `data: { url: "/<date>", date, alert }`.
 - Deletes tokens Expo calls `DeviceNotRegistered` in a ticket, or in a receipt checked 15 minutes later (a delayed `receipts` message).
 - 429 and 5xx from Expo come back as a retry with `retry-after`.

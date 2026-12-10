@@ -42,11 +42,10 @@ export default defineScheduled(async () => {
   if (amritsarDate(now) === day.date) await startAligner(result.day, now);
 
   if (result.firstPublished && day.publishedAt) {
-    const due = dueNow(await candidates("hukamnama", day.date), day, now);
-    // "Out late" only when SGPC itself was late: publishedAt is when the poll first had the
-    // day, which is later than SGPC whenever BaniDB had to stand in (8 Dec 2026).
-    const late = result.source === "sgpc" && publishedLate(day);
-    await enqueuePush(sendMessages("hukamnama", day, due, late));
+    // No half-hour limit here: this run is retried each poll until it is queued (markAlerted),
+    // however long that takes, as the poll's alert at publication always was.
+    const due = dueNow(await candidates("hukamnama", day.date), day, now, Infinity);
+    await enqueuePush(sendMessages("hukamnama", day, due, publishedLate(day)));
     await markAlerted(r2, "hukamnama", day.date, now);
     console.log(`poll-hukamnama: queued the Hukamnama alert for ${due.length} device(s)`);
   }

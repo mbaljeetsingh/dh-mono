@@ -136,13 +136,14 @@ export function dueNow<D extends AlertDevice>(
   devices: readonly D[],
   day: { date: string; publishedAt?: string },
   now: Date,
+  withinMin = SEND_WITHIN_MIN,
 ): D[] {
   if (!day.publishedAt) return [];
   const published = Date.parse(day.publishedAt);
   return devices.filter((d) => {
     const moment = alertMoment(d, day.date, published, now);
     if (moment === null || (d.createdAt && moment < Date.parse(d.createdAt))) return false;
-    return now.getTime() >= moment && now.getTime() - moment < SEND_WITHIN_MIN * 60_000;
+    return now.getTime() >= moment && now.getTime() - moment < withinMin * 60_000;
   });
 }
 
@@ -191,8 +192,9 @@ export function alertText(
   // the body, since a Gurpurab's name ("Parkash Gurpurab of Sri Guru Tegh Bahadur Sahib Ji")
   // would push the title past what a phone shows.
   const occasion = calendarDays ? calendarTitle(day.date) : null;
-  // `late`: SGPC published it after LATE_AFTER_IST, so the note readers waited for says why.
-  const body = [occasion, late ? "Out late today" : null, text].filter(Boolean).join(" · ");
+  // `late`: out after LATE_AFTER_IST, so the note readers waited for says why. Neutral: the
+  // delay may be SGPC's, BaniDB's or ours, and "today" isn't today everywhere.
+  const body = [occasion, late ? "Out later than usual" : null, text].filter(Boolean).join(" · ");
   return { title: "Sri Darbar Sahib Hukamnama", body };
 }
 

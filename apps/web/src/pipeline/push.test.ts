@@ -99,7 +99,7 @@ describe("send", () => {
     ]);
   });
 
-  it("marks a device told on any ticket error but DeviceNotRegistered, so it isn't sent again", async () => {
+  it("leaves a rate-limited or missing ticket for the cron, and marks one Expo refuses outright", async () => {
     const { store, sent } = memoryDevices(3);
     const fetch = fakeExpo(() =>
       Response.json({
@@ -113,7 +113,7 @@ describe("send", () => {
     expect(await handlePush(message([1, 2, 3]), deps({ fetch, devices: store }))).toEqual({
       ack: true,
     });
-    expect([...sent]).toEqual([1, 2, 3]);
+    expect([...sent]).toEqual([2]);
   });
 
   it("skips devices that already had this day, and sends nothing when none are left", async () => {
