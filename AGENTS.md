@@ -61,7 +61,7 @@ Rules that come with it:
 - **No separate Worker apps.** In Void, crons and queues live in the app that deploys them, so the poll job and push sender are folders in `apps/web`, not apps of their own.
 - **A new package only when a second app needs the code.** Until then it stays in the app.
 - **Packages export their TypeScript source** (`"exports": { ".": "./src/index.ts" }`); Vite and Metro both read it, so there is no build step.
-- **Files are kebab-case; tests sit next to the file they test** (`read-along.ts`, `read-along.test.ts`).
+- **Files are kebab-case; tests sit next to the file they test** (`read-along.ts`, `read-along.test.ts`). A model or simulation test that drives one file through many runs is named after it with `-model` (`downloads-model.test.ts`).
 - **One lint and format config, at the root** (`vite.config.ts`). Package-specific rules go in its `overrides`, never in package configs (Vite+'s rule).
 - **Shared versions go in the pnpm catalog** (`pnpm-workspace.yaml`), referenced as `catalog:`.
 

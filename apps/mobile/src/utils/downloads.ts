@@ -415,12 +415,15 @@ export function createDownloads(deps: DownloadsDeps) {
         persist();
         return true;
       }
+      // The attempt being paused: by the time the pause answers, the day may have been un-saved
+      // and downloaded again, and that new attempt must be left alone.
+      const name = get().unfinished[key]?.name;
       live.delete(key);
       const pausing_ = transfer.pause();
       pausing.set(key, pausing_);
       const resume = await pausing_;
       if (pausing.get(key) === pausing_) pausing.delete(key);
-      if (!get().unfinished[key]) return false;
+      if (name === undefined || get().unfinished[key]?.name !== name) return false;
       patchUnfinished(key, { state: "stopped", resume });
       persist();
       return true;

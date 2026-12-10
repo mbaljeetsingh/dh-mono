@@ -1,0 +1,68 @@
+# The checks deploy.yml runs before a deploy, on every pull request, so a change that fails
+# them is seen before it is merged rather than after, when main can no longer deploy.
+# Plus two that only make sense against main: applied D1 migrations are never edited, and
+# the schema has the migration it needs.
+#
+# To make merging wait for it, add the "checks" job as a required status check in the
+# main ruleset (Settings -> Rules).
+name: pr
+on:
+  pull_request:
+    branches: [main]
+
+# A newer push to the same pull request replaces the run for the older one.
+concurrency:
+  group: pr-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  checks:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      # Depth 2: HEAD is the pull request merged into main, HEAD^1 is main as it was merged.
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 2
+      # `void deploy` applies every migration file that D1 hasn't seen, by name: editing,
+      # renaming or deleting one that production already ran leaves production and the
+      # files disagreeing, with no error until a query fails. A change is a new file.
+      # Comment lines may change: a migration Void refused to apply (destructive) is
+      # allowed with `-- void:allow-destructive` (#49). Drizzle's `--> statement-breakpoint`
+      # isn't a comment: it splits the file into statements.
+      - name: Applied migrations are never edited
+        run: |
+          migrations='apps/web/db/migrations/*.sql'
+          moved=$(git diff --name-status --diff-filter=DRT HEAD^1 HEAD -- "$migrations")
+          modified=$(git diff --name-only --diff-filter=M HEAD^1 HEAD -- "$migrations")
+          sql=""
+          if [ -n "$modified" ]; then
+            sql=$(git diff -U0 HEAD^1 HEAD -- $modified | grep -E '^[+-]' | grep -vE '^(\+\+\+|---) ' | grep -vE '^[+-][[:space:]]*(--([^>].*)?)?$' || true)
+          fi
+          if [ -n "$moved$sql" ]; then
+            echo "::error::An existing D1 migration was changed. Add a new migration instead:"
+            printf '%s\n' "$moved" "$sql"
+            exit 1
+          fi
+      - uses: voidzero-dev/setup-vp@cab1ab9eaff52d4857875f4f2c016e36af8f2c76 # v1.22.0
+        with:
+          node-version-file: .nvmrc
+          cache: true
+      - run: vp install --frozen-lockfile
+      # The type check reads the .void/ types, which are generated and ignored.
+      - run: vp exec void prepare
+        working-directory: apps/web
+      - run: vp run ready
+      # A schema.ts change without its migration deploys code that queries columns D1 lacks.
+      - name: The schema has its migration
+        working-directory: apps/web
+        run: |
+          vp exec void db generate
+          if [ -n "$(git status --porcelain db)" ]; then
+            echo "::error::db/schema.ts changed without a migration: run \`pnpm exec void db generate\` in apps/web and commit it."
+            git status --porcelain db
+            exit 1
+          fi
