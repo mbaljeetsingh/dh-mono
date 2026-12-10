@@ -21,7 +21,7 @@ export default defineScheduled(async (controller) => {
   const day = parseDay(JSON.parse(raw));
   const due = dueInWindow(
     await candidates("hukamnama", day.date),
-    day.publishedAt,
+    day,
     controller.scheduledTime,
     (await r2.get(alertedKey("hukamnama", day.date))) !== null,
   );

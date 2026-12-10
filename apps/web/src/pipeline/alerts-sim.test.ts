@@ -4,6 +4,7 @@
  * crons/alerts-at-time.ts), with candidates() leaving out devices the consumer has already
  * marked told for that date. Publication times differ every morning, crons fire a little
  * late, and zones change their clocks, which the examples in alerts.test.ts hold fixed.
+ * Late mornings are in: one can come out up to 7 hours later than the one before.
  */
 import fc from "fast-check";
 import { describe, expect, it } from "vite-plus/test";
@@ -78,10 +79,9 @@ function simulate(
     let due: AlertDevice[];
     if (e.publish) {
       current = e.publish;
-      due = dueAtPublish(candidates(current.date, e.at), new Date(current.publishedAt));
+      due = dueAtPublish(candidates(current.date, e.at), asDay(current));
     } else if (current) {
-      const publishedAt = new Date(current.publishedAt).toISOString();
-      due = dueInWindow(candidates(current.date, e.at), publishedAt, e.at, true);
+      due = dueInWindow(candidates(current.date, e.at), asDay(current), e.at, true);
     } else continue;
     const source = e.publish ? "publish" : "window";
     for (const d of due) log.push({ deviceId: d.id, date: current.date, at: e.at, source });
@@ -93,19 +93,44 @@ function simulate(
 const offset = (at: number, zone: string) =>
   mod(localMinutes(new Date(at), zone) - Math.floor(at / MIN), 1440);
 const iso = (at: number) => new Date(at).toISOString();
+const asDay = (d: SimDay) => ({ date: d.date, publishedAt: iso(d.publishedAt) });
+/** The date in Amritsar, and on the device's calendar, at that moment; written out again here. */
+const amritsar = (at: number) => iso(at + 330 * MIN).slice(0, 10);
+const local = (at: number, zone: string) =>
+  new Intl.DateTimeFormat("en-CA", { timeZone: zone }).format(new Date(at));
+/**
+ * When the device's alert time last came at or before `at`: `ago` minutes back on its
+ * clock, or up to an hour either side of that across a clock change. A time the clock skipped
+ * that night counts as the jump (or `at`, if it's still to come).
+ */
+const lastAt = (d: AlertDevice, at: number, ago: number) => {
+  const alert = parseAlertTime(d.alertTime)!;
+  const found = [-60, -45, -30, 0, 30, 45, 60]
+    .map((shift) => at - (ago + shift) * MIN)
+    .filter((t) => t <= at && localMinutes(new Date(t), d.timeZone) === alert);
+  if (found.length) return Math.max(...found);
+  const guess = at - ago * MIN;
+  const jump = mod(offset(at, d.timeZone) - offset(guess, d.timeZone) + 720, 1440) - 720;
+  return Math.min(guess + jump * MIN, at);
+};
+/** The day is yesterday's (or older) both in Amritsar and on the device's calendar. */
+const yesterdays = (date: string, at: number, zone: string) =>
+  date < amritsar(at) && date < local(at, zone);
 
 /**
  * Why a device was queued twice for one day, or null when nothing explains it.
  * - "clocks went back": the repeated autumn hour matches the alert time again (alertInWindow
  *   leaves it to the consumer's per-day dedupe).
- * - "next morning": told at publication because its time had just passed, then its time comes
- *   round again within the 23 hours; the consumer marked it told hours before.
+ * - "next morning": told at publication because its time had just passed or was held for it,
+ *   then its time comes round again before the next day is out (as soon as 13 hours on: held
+ *   at 00:00 IST, out at 10:00, an hour lost to a clock change); the consumer marked it told
+ *   hours before.
  */
 function whyTwice(first: Queued, later: Queued, device: AlertDevice) {
   const zone = device.timeZone;
   if (mod(offset(later.at, zone) - offset(first.at, zone) + 720, 1440) - 720 < 0)
     return "clocks went back";
-  if (first.source === "publish" && later.at - first.at >= 19 * HOUR) return "next morning";
+  if (first.source === "publish" && later.at - first.at >= 12 * HOUR) return "next morning";
   return null;
 }
 
@@ -130,6 +155,8 @@ function broken(
       q.source === "window" ? alertInWindow(byId.get(q.deviceId)!, windowStart(q.at)) : null;
     if (q.source === "window" && !(time && time.getTime() >= published))
       out.push(`1 time before publication: ${what}`);
+    if (time && yesterdays(q.date, time.getTime(), byId.get(q.deviceId)!.timeZone))
+      out.push(`6 yesterday's as today's: ${what}`);
     // The cron's own window, not when it fired: a fire seconds late is still that window's.
     const scheduled = q.source === "window" ? windowStart(q.at).getTime() : q.at;
     if (scheduled - published >= FRESH_MS) out.push(`2 stale (23 h): ${what}`);
@@ -185,10 +212,10 @@ const STARTS = [
 const addDays = (date: string, n: number) =>
   new Date(Date.parse(date) + n * 24 * HOUR).toISOString().slice(0, 10);
 
-/** Seconds past midnight in Amritsar, 03:00 to 08:00; often just after a quarter hour, where a late cron fire lands after it. */
+/** Seconds past midnight in Amritsar, 03:00 to 10:00 (8 Dec 2026's came out at 09:40); often just after a quarter hour, where a late cron fire lands after it. */
 const publishTime = fc
   .tuple(
-    fc.integer({ min: 0, max: 19 }),
+    fc.integer({ min: 0, max: 27 }),
     fc.oneof(fc.integer({ min: 0, max: 59 }), fc.integer({ min: 0, max: 899 })),
   )
   .map(([quarter, s]) => 3 * 3600 + quarter * 900 + s);
@@ -268,7 +295,7 @@ function springsForwardUnseen(day: SimDay, d: AlertDevice, opts: SimOptions) {
 
 describe("alert scheduling over several mornings", () => {
   it(
-    "1, 2, 3, 5: never early, never stale, once a day but for the known repeats",
+    "1, 2, 3, 5, 6: never early, never stale, once a day but for the known repeats, never yesterday's",
     () => {
       fc.assert(
         fc.property(scenario(false), ({ days, devices, opts }) => {
@@ -281,7 +308,7 @@ describe("alert scheduling over several mornings", () => {
   );
 
   it(
-    "4: tells every device about every regular morning: at publication if its time just passed",
+    "4: tells every device about every regular morning: at publication if its time was held or just passed",
     () => {
       fc.assert(
         fc.property(scenario(true), ({ days, devices, opts }) => {
@@ -293,12 +320,17 @@ describe("alert scheduling over several mornings", () => {
               const told = log.filter((q) => q.deviceId === d.id && q.date === day.date);
               const atPublish = told[0]?.source === "publish" && told[0].at === day.publishedAt;
               // "published" devices, and "at my time" ones whose time came round in the
-              // LATE_GRACE_MIN (180) before publication, by the device's clock.
+              // LATE_GRACE_MIN (180) before publication, by the device's clock, or was held for
+              // it: it came on this Amritsar date, when the day before was yesterday's on the
+              // device's calendar too.
               const ago = mod(
                 localMinutes(new Date(day.publishedAt), d.timeZone) - parseAlertTime(d.alertTime)!,
                 1440,
               );
-              const ok = d.alertMode === "published" || ago <= 180 ? atPublish : told.length > 0;
+              const last = lastAt(d, day.publishedAt, ago);
+              const held = amritsar(last) === day.date && local(last, d.timeZone) >= day.date;
+              const ok =
+                d.alertMode === "published" || ago <= 180 || held ? atPublish : told.length > 0;
               if (!ok && !springsForwardUnseen(day, d, opts))
                 missed.push(
                   `device ${d.id} (${d.alertMode} ${d.alertTime} ${d.timeZone}) not told ${day.date} when due`,
@@ -364,33 +396,32 @@ describe("known repeats and misses", () => {
     const days = [day("2026-03-29", "2026-03-29T00:45:01Z")];
     expect(simulate(days, [at("01:00", "Europe/London")])).toHaveLength(1);
   });
+});
 
-  // A late morning: 2 Dec out at 09:00 IST, 28 hours after 1 Dec. The 05:30 device's time
-  // came 3.5 hours before, past LATE_GRACE_MIN, so that morning it hears nothing and waits for
-  // its time to come round ("at_time" in alerts.ts). What it hears then is the current rule,
-  // pinned so a change to it is deliberate.
+describe("late mornings", () => {
+  // 2 Dec out at 09:00 IST, 28 hours after 1 Dec. At 05:30 on 2 Dec the newest is 1 Dec,
+  // yesterday's in Amritsar and on the phone, so the 05:30 alert is held for 2 Dec.
   const late = [
     day("2026-12-01", "2026-11-30T23:30:00Z"),
     day("2026-12-02", "2026-12-02T03:30:00Z"),
   ];
-  const amritsar = at("05:30", "Asia/Kolkata");
+  const kolkata = at("05:30", "Asia/Kolkata");
 
-  it("after a late morning, skips that day when the next one is out before the device's time", () => {
-    const log = simulate([...late, day("2026-12-03", "2026-12-02T23:30:00Z")], [amritsar]);
+  it("tells a device whose time came before a late day at its publication", () => {
+    const log = simulate([...late, day("2026-12-03", "2026-12-02T23:30:00Z")], [kolkata]);
     expect(told(log)).toEqual([
       ["2026-12-01", "2026-12-01T00:00:00.000Z", "window"],
+      ["2026-12-02", "2026-12-02T03:30:00.000Z", "publish"],
       ["2026-12-03", "2026-12-03T00:00:00.000Z", "window"],
     ]);
   });
 
-  it("after a late morning, sends that day on the next Amritsar morning, half an hour before the new one", () => {
-    // 3 Dec is out at 06:00 IST. At 05:30 the latest is still 2 Dec, only 20.5 hours old, so
-    // FRESH (23 h from publication) lets it go out on the morning of 3 Dec, though FRESH
-    // assumes days come out about 24 hours apart. 3 Dec follows at 06:00 (LATE_GRACE_MIN).
-    const log = simulate([...late, day("2026-12-03", "2026-12-03T00:30:00Z")], [amritsar]);
+  it("never sends the late day again the next morning while the new one isn't out", () => {
+    // 3 Dec out at 06:00 IST: at 05:30 the newest is still 2 Dec, held again, told at 06:00.
+    const log = simulate([...late, day("2026-12-03", "2026-12-03T00:30:00Z")], [kolkata]);
     expect(told(log)).toEqual([
       ["2026-12-01", "2026-12-01T00:00:00.000Z", "window"],
-      ["2026-12-02", "2026-12-03T00:00:00.000Z", "window"],
+      ["2026-12-02", "2026-12-02T03:30:00.000Z", "publish"],
       ["2026-12-03", "2026-12-03T00:30:00.000Z", "publish"],
     ]);
   });

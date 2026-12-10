@@ -12,6 +12,18 @@ export function amritsarDate(at: Date): string {
 }
 
 /**
+ * Past this time in Amritsar, a day's Hukamnama counts as out late. SGPC's usually comes out
+ * before 06:00 IST (05:48 on 9 Dec 2026); some mornings it is hours later.
+ */
+export const LATE_AFTER_IST = "07:00";
+
+/** Out after `LATE_AFTER_IST` on its own Amritsar date (or on a later one). */
+export function publishedLate(day: { date: string; publishedAt?: string }): boolean {
+  if (!day.publishedAt) return false;
+  return Date.parse(day.publishedAt) >= Date.parse(`${day.date}T${LATE_AFTER_IST}:00+05:30`);
+}
+
+/**
  * A real calendar date as YYYY-MM-DD. The pattern alone lets 2026-02-30 and 2026-12-00
  * through (and `Date.parse` takes the first), and BaniDB answers 500 for them.
  */
