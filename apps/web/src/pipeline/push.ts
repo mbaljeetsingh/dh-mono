@@ -105,15 +105,10 @@ async function send(message: SendMessage, deps: PushDeps): Promise<PushOutcome> 
       return;
     }
     if (ticket?.details?.error === "DeviceNotRegistered") return dead.push(target.id);
-    // Left unmarked when it may work later (Expo's rate limit, or no ticket at all): the
-    // 15-minute cron finds the device still due and queues it again. Any other error
-    // (MessageTooBig, InvalidCredentials) fails the same way every time, so the device is
-    // marked told rather than tried every 15 minutes all day.
-    const later = !ticket || ticket.details?.error === "MessageRateExceeded";
-    if (!later) sent.push(target.id);
-    log(
-      `push: ticket error for device ${target.id}: ${ticket ? ticket.message : "no ticket"}${later ? " (tried again later)" : ""}`,
-    );
+    // Any other ticket error is logged and the device marked told: a send Expo answered is
+    // not queued again (nothing would retry it past its half hour anyway, alerts.ts).
+    sent.push(target.id);
+    log(`push: ticket error for device ${target.id}: ${ticket ? ticket.message : "no ticket"}`);
   });
 
   if (sent.length) await deps.devices.markSent(sent, message.alert, message.date);

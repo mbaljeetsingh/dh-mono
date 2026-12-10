@@ -4,8 +4,8 @@
  * queues/push.ts sends, once a day per device.
  *
  * One rule, run by the poll the moment a day is out and by the 15-minute cron the rest of
- * the time:
- * - `published`: as soon as the day is out, on its Amritsar date.
+ * the time: each device has one moment a day (`alertMoment`) and is sent in the half hour after it.
+ * - `published`: as soon as the day is out.
  * - `at_time`: at the device's chosen time, with the newest Hukamnama, never yesterday's as
  *   today's. When the time comes and the newest day is older than today both in Amritsar and
  *   on the phone (a 5:00 alert in Amritsar before the 5:46 publication, or on a morning it is
@@ -29,6 +29,8 @@ export interface AlertDevice {
   alertTime: string | null;
   /** Wants Sangrand and Gurpurab named in the morning alert. */
   calendarDays?: boolean;
+  /** When the device registered (ISO): moments before it bring nothing. */
+  createdAt?: string;
 }
 
 const DAY_MIN = 24 * 60;
@@ -96,15 +98,39 @@ export function heldFor(date: string, at: Date, timeZone: string): boolean {
   return date < amritsarDate(at) && date < localDate(at, timeZone);
 }
 
+/** How long after its moment a device can still be sent the day: the cron runs every 15 minutes, seconds late. */
+export const SEND_WITHIN_MIN = 30;
+
 /**
- * Devices among `devices` (those not yet told about `day`) to tell now.
- * - `published`: any time on the day's Amritsar date.
- * - `at_time`: when its time last came after publication and the day wasn't yesterday's
- *   then; or, if it came before publication, when it was held for this day (it came on this
- *   Amritsar date and this date on the phone) or came in the `LATE_GRACE_MIN` before it.
+ * When this device should hear about the day, or null if it shouldn't.
+ * - `published`: at publication.
+ * - `at_time`: at its time, if that came after publication and the day wasn't yesterday's
+ *   by then; at publication, if its time came before it and was held for it (on this Amritsar
+ *   date and this date on the phone) or came in the `LATE_GRACE_MIN` before it.
  * Rare gaps, accepted: on a late morning, a zone behind India whose time falls between the
  * usual and the late publication (Toronto 20:18 to 23:10 on 8 Dec 2026) misses that day; and
  * when clocks go back, a time within the change of Amritsar's midnight can skip one.
+ */
+export function alertMoment(
+  d: AlertDevice,
+  date: string,
+  published: number,
+  now: Date,
+): number | null {
+  if (d.alertMode === "published") return published;
+  const alert = parseAlertTime(d.alertTime);
+  if (alert === null) return null;
+  const last = lastTime(alert, now, d.timeZone);
+  if (last.getTime() >= published) return heldFor(date, last, d.timeZone) ? null : last.getTime();
+  const held = amritsarDate(last) >= date && localDate(last, d.timeZone) >= date;
+  return held || published - last.getTime() <= LATE_GRACE_MIN * 60_000 ? published : null;
+}
+
+/**
+ * Devices among `devices` (those not yet told about `day`) to tell now: their moment has
+ * come, in the last `SEND_WITHIN_MIN`, and after they registered. So turning alerts on in the
+ * afternoon, or off and on again, brings nothing until the next moment, and a send Expo
+ * refused isn't tried all day.
  */
 export function dueNow<D extends AlertDevice>(
   devices: readonly D[],
@@ -113,15 +139,10 @@ export function dueNow<D extends AlertDevice>(
 ): D[] {
   if (!day.publishedAt) return [];
   const published = Date.parse(day.publishedAt);
-  if (now.getTime() < published) return [];
   return devices.filter((d) => {
-    if (d.alertMode === "published") return amritsarDate(now) === day.date;
-    const alert = parseAlertTime(d.alertTime);
-    if (alert === null) return false;
-    const last = lastTime(alert, now, d.timeZone);
-    if (last.getTime() >= published) return !heldFor(day.date, last, d.timeZone);
-    const held = amritsarDate(last) >= day.date && localDate(last, d.timeZone) >= day.date;
-    return held || published - last.getTime() <= LATE_GRACE_MIN * 60_000;
+    const moment = alertMoment(d, day.date, published, now);
+    if (moment === null || (d.createdAt && moment < Date.parse(d.createdAt))) return false;
+    return now.getTime() >= moment && now.getTime() - moment < SEND_WITHIN_MIN * 60_000;
   });
 }
 

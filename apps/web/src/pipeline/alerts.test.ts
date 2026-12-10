@@ -27,7 +27,7 @@ const ids = (devices: AlertDevice[], day: { date: string; publishedAt?: string }
 describe("dueNow", () => {
   const dec2 = { date: "2026-12-02", publishedAt: "2026-12-01T23:00:00Z" }; // 04:30 IST, 18:00 New York
 
-  it("tells published devices on the day's Amritsar date, and nobody before it is out", () => {
+  it("tells published devices in the half hour after publication, and nobody before it", () => {
     const published: AlertDevice = {
       id: 1,
       timeZone: "America/New_York",
@@ -35,8 +35,8 @@ describe("dueNow", () => {
       alertTime: null,
     };
     expect(ids([published], dec2, "2026-12-01T23:00:00Z")).toEqual([1]);
-    expect(ids([published], dec2, "2026-12-02T18:00:00Z")).toEqual([1]); // 23:30 IST, a retry
-    expect(ids([published], dec2, "2026-12-02T18:30:00Z")).toEqual([]); // 00:00 IST on 3 Dec
+    expect(ids([published], dec2, "2026-12-01T23:29:00Z")).toEqual([1]); // a retry
+    expect(ids([published], dec2, "2026-12-01T23:30:00Z")).toEqual([]);
     expect(ids([published], dec2, "2026-12-01T22:59:00Z")).toEqual([]);
     expect(ids([published], { date: "2026-12-02" }, "2026-12-02T00:00:00Z")).toEqual([]);
   });
@@ -45,7 +45,8 @@ describe("dueNow", () => {
     const device = [at("07:00", "Asia/Kolkata")];
     expect(ids(device, dec2, "2026-12-02T01:29:00Z")).toEqual([]); // 06:59 IST
     expect(ids(device, dec2, "2026-12-02T01:30:40Z")).toEqual([1]); // 07:00 IST, cron 40 s late
-    expect(ids(device, dec2, "2026-12-02T05:00:00Z")).toEqual([1]); // later that day, still not told
+    expect(ids(device, dec2, "2026-12-02T01:59:00Z")).toEqual([1]); // 29 minutes on, a retry
+    expect(ids(device, dec2, "2026-12-02T02:00:00Z")).toEqual([]); // past the half hour
   });
 
   it("at publication, tells devices held for it and those whose time just passed", () => {
@@ -101,6 +102,17 @@ describe("dueNow", () => {
     expect(lastTime(90, utc("2026-03-29T02:17:00Z"), "Europe/London")).toEqual(
       utc("2026-03-29T01:30:00Z"),
     );
+  });
+
+  it("brings nothing for a moment before the device registered", () => {
+    // Turned on at 15:00 IST with 07:00 chosen, or turned off and on again: tomorrow's 07:00.
+    const late: AlertDevice = { ...at("07:00", "Asia/Kolkata"), createdAt: "2026-12-02T09:30:00Z" };
+    expect(ids([late], dec2, "2026-12-02T09:45:00Z")).toEqual([]);
+    const early: AlertDevice = {
+      ...at("07:00", "Asia/Kolkata"),
+      createdAt: "2026-12-02T01:00:00Z",
+    };
+    expect(ids([early], dec2, "2026-12-02T01:30:00Z")).toEqual([1]);
   });
 
   it("ignores a bad time", () => {

@@ -64,6 +64,7 @@ export async function candidates(alert: AlertKind, date: string): Promise<AlertD
       alertMode: devices.alertMode,
       alertTime: devices.alertTime,
       calendarDays: devices.calendarDays,
+      createdAt: devices.createdAt,
     })
     .from(devices)
     .where(
