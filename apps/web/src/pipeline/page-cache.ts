@@ -6,15 +6,19 @@
  * current id's keys. Every deploy (each merge to main) so left the last build's pages in
  * KV for good: by 21 Dec 2026, 61 dead copies (12,216 keys) and a $0.50 storage charge.
  * A cached page is only rewritten when a visit finds it stale (a day old), so pages of the
- * current build that nobody has opened in a week are dropped too; they render again on
- * their next visit, from the day in R2 (the aligner's timings are untouched).
+ * current build not rewritten for two days are dropped too; they render again on their next
+ * visit, from the day in R2 (the aligner's timings are untouched).
  */
 
 /** Void's key shapes (`isrKey`, `hostRegistryKey` in @void/isr's runtime, self-hosted). */
 export const PAGE_PREFIX = "__void_direct__/isr/v3/";
 export const HOST_PREFIX = "void-isr-hosts/";
 
-export const MAX_AGE_MS = 7 * 24 * 60 * 60 * 1000;
+/**
+ * A page is about 172 KB, so 1 GB holds some 5,800, and about 1,200 a day were written in
+ * December 2026: a week of them is 1.4 GB, two days 0.4 GB.
+ */
+export const MAX_AGE_MS = 2 * 24 * 60 * 60 * 1000;
 /**
  * Another build's page written this recently is left for the next run. A run keeps the build
  * id it started with, so if a deploy lands mid-run, the new build's first pages look like
@@ -52,8 +56,8 @@ function writtenAt(metadata: unknown): number | null {
 }
 
 /**
- * A page goes when another build wrote it over an hour ago, or this build wrote it over a
- * week ago. A page with no write time is kept unless it is another build's.
+ * A page goes when another build wrote it over an hour ago, or this build wrote it over
+ * two days ago. A page with no write time is kept unless it is another build's.
  */
 export function isStalePage(
   name: string,

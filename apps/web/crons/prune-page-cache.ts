@@ -1,6 +1,6 @@
 /**
- * Every hour: drop cached pages left by earlier builds, and this build's pages nobody has
- * opened in a week, so Void's page cache stays under KV's free 1 GB. Why Void needs the help
+ * Every hour: drop cached pages left by earlier builds, and this build's pages not
+ * rewritten for two days, so Void's page cache stays under KV's free 1 GB. Why Void needs the help
  * is in src/pipeline/page-cache.ts, where the rule is tested.
  */
 import { defineScheduled } from "void";

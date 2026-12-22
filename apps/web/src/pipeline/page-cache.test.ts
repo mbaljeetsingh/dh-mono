@@ -65,10 +65,10 @@ describe("isStalePage", () => {
     expect(isStalePage(page(OLD, "2003-12-10"), meta(0), LIVE, NOW)).toBe(false);
     expect(isStalePage(page(OLD, "2003-12-10"), meta(GRACE_MS), LIVE, NOW)).toBe(false);
   });
-  it("keeps this build's page written within the week", () => {
+  it("keeps this build's page written within two days", () => {
     expect(isStalePage(page(LIVE, "2003-12-10"), meta(MAX_AGE_MS - 1), LIVE, NOW)).toBe(false);
   });
-  it("drops this build's page not rewritten for over a week", () => {
+  it("drops this build's page not rewritten for over two days", () => {
     expect(isStalePage(page(LIVE, "2003-12-10"), meta(MAX_AGE_MS + 1), LIVE, NOW)).toBe(true);
   });
   it("keeps this build's page with no write time", () => {
@@ -84,7 +84,7 @@ describe("prunePageCache", () => {
   it("deletes old builds' pages and host lists, old pages of this build, nothing else", async () => {
     const { kv, store } = memoryKv([
       [page(LIVE, "2003-12-10"), meta(DAY)],
-      [page(LIVE, "2004-12-02"), meta(8 * DAY)],
+      [page(LIVE, "2004-12-02"), meta(3 * DAY)],
       [page(OLD, "2003-12-10"), meta(DAY)],
       [page(OLD, "2002-12-09"), meta(3 * DAY)],
       [`${HOST_PREFIX}${LIVE}/hukamnama.app`, undefined],
