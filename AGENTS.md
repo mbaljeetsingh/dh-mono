@@ -73,12 +73,12 @@ Rules that come with it:
 vp install                 # after pulling
 vp check                   # format + lint + type-check, whole repo
 vp run -r test             # tests in every package
-vp run ready               # check and test (build joins once apps exist): run before every push
+vp run ready               # check and test: run before every push
 ```
 
 In `apps/web`, `pnpm dev` serves the site at https://hukamnama.localhost through [portless](https://portless.sh), as kp-mono does (`/` is the newest day, `/YYYY-MM-DD` any day held). Crons don't fire in dev: the dev server prints a `curl` with a trigger token for `/__void/scheduled`, and the poll then writes to local R2 under `.void/`.
 
-Reading settings never touch a cookie (it would bypass Void's cache): the server renders every view and translation, and a `<head>` script writes the reader's choices onto `<html>` for CSS to apply before first paint (`src/lib/settings.ts`). Lines light only when the recording's Last-Modified matches the timings (`src/lib/recording.ts`); SGPC replaces the files at midnight IST, so to try read-along later in the day, save that morning's copies first (`curl -R -o apps/web/.dev-audio/recitation-YYYY-MM-DD.mp3 <url>`, likewise `katha-…`). The dev server serves them at `/dev-audio/` and the page falls back to them when they match; they are gitignored and never deployed.
+Reading settings never touch a cookie (it would bypass Void's cache): the server renders every view and translation, and a `<head>` script writes the reader's choices onto `<html>` for CSS to apply before first paint (`src/lib/settings.ts`). Lines light only when the recording's Last-Modified matches the timings (`src/lib/recording.ts`); SGPC sometimes uploads a day's file again, so to keep a day you can always test read-along on, save copies while the timings match (`curl -R -o apps/web/.dev-audio/recitation-YYYY-MM-DD.mp3 <url>`, likewise `katha-…`). The dev server serves them at `/dev-audio/` and the page falls back to them when they match; they are gitignored and never deployed.
 
 The mobile app needs a dev build (MMKV is a native module, so Expo Go can't run it). From `apps/mobile`, with a UTF-8 locale (`LANG=en_US.UTF-8`); CocoaPods fails under any other:
 
@@ -96,7 +96,7 @@ Offline: any day's recordings can be downloaded, each on its own (the ↓ at the
 
 ## The pipeline
 
-**Recordings.** Every day has its own dated files at SGPC, never overwritten: `hukamnamaaudio/SGPCNETddmmyy.mp3` (recitation, back to at least 2018) and `kathaaudio/kathaddmmyy.mp3` (Katha, back to at least 2015). `@dh/core`'s `sgpcAudioUrl` builds them and `recordingFor(day, kind)` gives any day its recording, stored or not. We stream from SGPC and keep no audio on our servers; the app keeps only the recordings a person downloads (see Offline above). SGPC now and then uploads a day's file again (15 Jun 2025's carries 19 Jun), so timings are tied to the file by `lastModified`, never by the date it falls on.
+**Recordings.** Every day has its own dated files at SGPC: `hukamnamaaudio/SGPCNETddmmyy.mp3` (recitation, back to at least 2018) and `kathaaudio/kathaddmmyy.mp3` (Katha, back to at least 2015). `@dh/core`'s `sgpcAudioUrl` builds them and `recordingFor(day, kind)` gives any day its recording, stored or not. We stream from SGPC and keep no audio on our servers; the app keeps only the recordings a person downloads (see Offline above). SGPC now and then uploads a day's file again (15 Jun 2025's carries 19 Jun), so timings are tied to the file by `lastModified`, never by the date it falls on.
 
 **One writer per file.** Day files are written only by `src/poll-hukamnama.ts`: `pollHukamnama` (run by `crons/poll-hukamnama.ts`) writes today's day and `today.json`; `refreshDay` (run by `crons/archive.ts`) writes past days, and never the day `today.json` is on. Anything else with something for a day leaves it beside the day for them to fold in:
 
@@ -163,8 +163,8 @@ Void needs Node `^24.22.0 || >=26.12.0`; `.nvmrc` pins 24.22.3 (`nvm install`).
 
 ## Conventions
 
-- **Comments explain why**, often the incident or fact that forced the code (SGPC overwriting the same MP3 URL daily, for example). Keep them accurate when the code under them changes.
-- **Rules live in `@dh/core`**, data access will live in `@dh/api`. Apps don't re-derive either.
+- **Comments explain why**, often the incident or fact that forced the code (SGPC uploading a day's file again, for example). Keep them accurate when the code under them changes.
+- **Rules live in `@dh/core`**. Apps don't re-derive them.
 - **Sources are always named.** Every translation carries its BaniDB source key; the UI shows it.
 - **Audio timings are only trusted when `timingsMatch()`** says they belong to the file at the URL right now.
 - Imports inside packages use explicit `.ts` extensions; packages export their TypeScript source directly (no build step).
