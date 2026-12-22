@@ -3,6 +3,7 @@ import { describe, expect, it } from "vite-plus/test";
 import {
   buildIdOf,
   type CacheKv,
+  GRACE_MS,
   HOST_PREFIX,
   isStalePage,
   MAX_AGE_MS,
@@ -56,8 +57,13 @@ describe("buildIdOf", () => {
 });
 
 describe("isStalePage", () => {
-  it("drops another build's page however fresh", () => {
-    expect(isStalePage(page(OLD, "2003-12-10"), meta(0), LIVE, NOW)).toBe(true);
+  it("drops another build's page written over an hour ago, or with no write time", () => {
+    expect(isStalePage(page(OLD, "2003-12-10"), meta(GRACE_MS + 1), LIVE, NOW)).toBe(true);
+    expect(isStalePage(page(OLD, "2003-12-10"), undefined, LIVE, NOW)).toBe(true);
+  });
+  it("keeps another build's page written in the last hour: a deploy may have landed mid-run", () => {
+    expect(isStalePage(page(OLD, "2003-12-10"), meta(0), LIVE, NOW)).toBe(false);
+    expect(isStalePage(page(OLD, "2003-12-10"), meta(GRACE_MS), LIVE, NOW)).toBe(false);
   });
   it("keeps this build's page written within the week", () => {
     expect(isStalePage(page(LIVE, "2003-12-10"), meta(MAX_AGE_MS - 1), LIVE, NOW)).toBe(false);
@@ -89,6 +95,31 @@ describe("prunePageCache", () => {
     expect([...store.keys()].sort()).toEqual([
       page(LIVE, "2003-12-10"),
       `${HOST_PREFIX}${LIVE}/hukamnama.app`,
+    ]);
+  });
+
+  it("keeps a newer build's fresh pages and host list when a deploy lands mid-run", async () => {
+    const NEW = "8750ac49-54f7-4ccd-9ac1-c39c9c1f6f76";
+    const { kv, store } = memoryKv([
+      [page(LIVE, "2003-12-10"), meta(DAY)],
+      [page(NEW, "2003-12-10"), meta(60_000)],
+      [`${HOST_PREFIX}${LIVE}/hukamnama.app`, undefined],
+      [`${HOST_PREFIX}${NEW}/hukamnama.app`, undefined],
+    ]);
+    expect(await prunePageCache(kv, LIVE, NOW)).toEqual({ deleted: 0, complete: true });
+    expect(store.size).toBe(4);
+  });
+
+  it("keeps an old build's host list while any of its pages are left", async () => {
+    const { kv, store } = memoryKv([
+      [page(OLD, "2003-12-10"), meta(DAY)],
+      [page(OLD, "2004-01-01"), meta(60_000)],
+      [`${HOST_PREFIX}${OLD}/hukamnama.app`, undefined],
+    ]);
+    expect(await prunePageCache(kv, LIVE, NOW)).toEqual({ deleted: 1, complete: true });
+    expect([...store.keys()].sort()).toEqual([
+      page(OLD, "2004-01-01"),
+      `${HOST_PREFIX}${OLD}/hukamnama.app`,
     ]);
   });
 

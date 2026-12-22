@@ -16,6 +16,12 @@ export const HOST_PREFIX = "void-isr-hosts/";
 
 export const MAX_AGE_MS = 7 * 24 * 60 * 60 * 1000;
 /**
+ * Another build's page written this recently is left for the next run. A run keeps the build
+ * id it started with, so if a deploy lands mid-run, the new build's first pages look like
+ * another build's: they are kept until a run that knows the new id.
+ */
+export const GRACE_MS = 60 * 60 * 1000;
+/**
  * KV allows 1,000 operations per invocation (lists and deletes alike); leave room. The first
  * run after a backlog stops at this and the next runs carry on.
  */
@@ -46,8 +52,8 @@ function writtenAt(metadata: unknown): number | null {
 }
 
 /**
- * A page goes when another build wrote it, or this build wrote it over a week ago. A page
- * with no write time is kept unless it is another build's.
+ * A page goes when another build wrote it over an hour ago, or this build wrote it over a
+ * week ago. A page with no write time is kept unless it is another build's.
  */
 export function isStalePage(
   name: string,
@@ -57,16 +63,17 @@ export function isStalePage(
 ): boolean {
   const id = buildIdOf(name, PAGE_PREFIX);
   if (id === null) return false;
-  if (id !== currentId) return true;
   const written = writtenAt(metadata);
+  if (id !== currentId) return written === null || now - written > GRACE_MS;
   return written !== null && now - written > MAX_AGE_MS;
 }
 
 export type Pruned = { deleted: number; complete: boolean };
 
 /**
- * Deletes stale pages, then other builds' host lists, within `budget` KV operations.
- * `complete` is false when the budget ran out first.
+ * Deletes stale pages, then the host lists of builds with no pages left, within `budget` KV
+ * operations. `complete` is false when the budget ran out first. Void writes a build's host
+ * list once per isolate, so a list is only dropped once every page under its id is gone.
  */
 export async function prunePageCache(
   kv: CacheKv,
@@ -76,9 +83,10 @@ export async function prunePageCache(
 ): Promise<Pruned> {
   let ops = 0;
   let deleted = 0;
+  const idsWithPages = new Set([currentId]);
   for (const [prefix, stale] of [
     [PAGE_PREFIX, (name: string, meta: unknown) => isStalePage(name, meta, currentId, now)],
-    [HOST_PREFIX, (name: string) => buildIdOf(name, HOST_PREFIX) !== currentId],
+    [HOST_PREFIX, (name: string) => !idsWithPages.has(buildIdOf(name, HOST_PREFIX) ?? "")],
   ] as const) {
     let cursor: string | undefined;
     do {
@@ -86,7 +94,11 @@ export async function prunePageCache(
       const page = await kv.list({ prefix, cursor, limit: 1000 });
       ops++;
       for (const key of page.keys) {
-        if (!stale(key.name, key.metadata)) continue;
+        if (!stale(key.name, key.metadata)) {
+          const id = prefix === PAGE_PREFIX ? buildIdOf(key.name, PAGE_PREFIX) : null;
+          if (id) idsWithPages.add(id);
+          continue;
+        }
         if (ops >= budget) return { deleted, complete: false };
         await kv.delete(key.name);
         ops++;
