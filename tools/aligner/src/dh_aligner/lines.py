@@ -22,7 +22,7 @@ ORDINAL = {
     "੩": "ਤੀਜਾ",
     "੪": "ਚਉਥਾ",
     "੫": "ਪੰਜਵਾਂ",
-    "੯": "ਨੌਵਾਂ",
+    "੯": "ਨਾਵਾਂ",  # not ਨੌਵਾਂ: with that, the heading was dropped on every Mahala 9 day
 }
 _MAHALA = re.compile(r"(ਮਹਲਾ|ਮਃ)\s*([੧-੯])")
 
@@ -33,12 +33,21 @@ EXTRA = [
     "ਵਾਹਿਗੁਰੂ ਜੀ ਕਾ ਖਾਲਸਾ ਵਾਹਿਗੁਰੂ ਜੀ ਕੀ ਫਤਹਿ",
 ]
 
+_CHHANT = re.compile(r"ਛੰਤੁ?(?=\s|$)")
+
 
 def spoken(text):
     return _MAHALA.sub(lambda m: f"ਮਹਲਾ {ORDINAL.get(m.group(2), m.group(2))}", text)
 
 
-def match_lines(verses):
+def recited(text):
+    """`spoken`, with the heading "ਛੰਤ" as the model writes it: "ਸੰਤ", every time. Not
+    for the Katha, where that is the word "saint" and any mention of one would pass for
+    the heading."""
+    return _CHHANT.sub("ਸੰਤ", spoken(text))
+
+
+def match_lines(verses, spoken=spoken):
     """[{line_idx, text}] for matching: every verse as read, then EXTRA.
     Indices >= len(verses) are not verses and never reach the output."""
     lines = [{"line_idx": i, "text": spoken(v["gurmukhi"])} for i, v in enumerate(verses)]
