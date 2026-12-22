@@ -2,11 +2,12 @@
 with the Last-Modified the timings will be checked against."""
 
 import os
-import shutil
 import subprocess
 import tempfile
+import time
 import urllib.request
 from email.utils import parsedate_to_datetime
+from http.client import HTTPException
 
 import numpy as np
 import soundfile as sf
@@ -14,6 +15,12 @@ import soundfile as sf
 from .runtime import SR
 
 UA = "dh-aligner/0.1"
+# SGPC's server sometimes stops partway: on 11 Dec 2026 one Katha download held its run
+# for 29 minutes, until the job's own timeout. So STALL_SEC without a byte is a failure,
+# and so is FETCH_MAX_SEC in all, for a server that trickles. Of 50 runs measured, most
+# downloads took under 10 s and the slowest that finished took 222 s.
+STALL_SEC, FETCH_MAX_SEC = 60, 5 * 60
+FETCH_TRIES = 2
 
 
 def iso(http_date):
@@ -30,17 +37,36 @@ def fetch(src, workdir):
     if not src.startswith(("http://", "https://")):
         return src, None
     path = os.path.join(workdir, os.path.basename(src.split("?")[0]) or "audio.mp3")
+    for left in range(FETCH_TRIES - 1, -1, -1):
+        try:
+            lm = download(src, path)
+            return path, iso(lm) if lm else None
+        except (OSError, HTTPException) as e:  # refused, reset, timed out or cut short
+            if not left:
+                raise
+            print(f"  download failed ({e}); trying again", flush=True)
+
+
+def download(src, path):
+    """`src` whole at `path`, or an error, never a hang. Returns its Last-Modified."""
+    deadline = time.monotonic() + FETCH_MAX_SEC
     req = urllib.request.Request(src, headers={"User-Agent": UA})
-    with urllib.request.urlopen(req, timeout=120) as r, open(path + ".part", "wb") as f:
+    with urllib.request.urlopen(req, timeout=STALL_SEC) as r, open(path + ".part", "wb") as f:
+        # read1, not read: read waits for a full block, so a trickle would never
+        # get back to the deadline.
+        while block := r.read1(1 << 16):
+            f.write(block)
+            if time.monotonic() > deadline:
+                raise TimeoutError(f"{src} was still arriving after {FETCH_MAX_SEC} s")
         lm = r.headers.get("Last-Modified")
         want = r.headers.get("Content-Length")
-        shutil.copyfileobj(r, f)
     # A dropped connection can end the copy early with no error; a short file
     # would give timings that stop partway and look plausible.
-    if want and os.path.getsize(path + ".part") != int(want):
-        raise RuntimeError(f"downloaded {os.path.getsize(path + '.part')} of {want} bytes from {src}")
+    got = os.path.getsize(path + ".part")
+    if want and got != int(want):
+        raise OSError(f"downloaded {got} of {want} bytes from {src}")
     os.replace(path + ".part", path)
-    return path, iso(lm) if lm else None
+    return lm
 
 
 def decode(path):

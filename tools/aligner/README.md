@@ -35,6 +35,7 @@ uv run align --day day.json --kind recitation --out recitation.json
 uv run align --day day.json --kind katha --out katha.json
 vpx scripts/validate.ts --day day.json --recitation recitation.json --katha katha.json [--out merged.json]
 vpx scripts/validate.ts                                # checks the fixtures in fixtures/
+uv run python -m unittest dh_aligner.test_recitation   # the rules around the model; no download
 ```
 
 `align` downloads SGPC's file for `--kind` (or `--audio <file-or-url>`) and
@@ -74,13 +75,20 @@ per day (`hukamnamaaudio/SGPCNETddmmyy.mp3`, `kathaaudio/kathaddmmyy.mp3`).
    heading is matched as it is read ("ਮਹਲਾ ੫" as "ਮਹਲਾ ਪੰਜਵਾਂ"). These
    are what the 1 Dec probe needed cut by hand; here the same mechanism
    handles them every day.
-2. A CTC forced alignment places those verses on the 40 ms frames, each held
+2. Two corrections to what the matcher says was read (`right_copy`, `fill`). A line
+   that stands in the Hukamnama several times ("ਸਲੋਕੁ ॥" before each Salok, a
+   Chhant's refrain) goes to the copy that leads into the verse read next, not
+   always the first. And in each hole where a verse was passed over, or where the
+   reader went back, the verses that could stand there are tried in the CTC
+   alignment, and kept where the audio bears them out.
+3. A CTC forced alignment places those verses on the 40 ms frames, each held
    within 8 s of where the matcher put it, with a gap state between lines for
    pauses and anything else said. Each line gets a fit score (how close its
    letters sit to the model's own best guess). On 2 Dec real lines fit
    0.54-1.0 and a verse forced onto the wrong speech 0.00-0.02, so below 0.3 a
-   line is dropped.
-3. A line starts at the voice onset of its first word and lasts until the next
+   line is dropped, unless the words heard there are its own (`was_read`): the
+   model's spelling alone can take a verse read clearly down to 0.11.
+4. A line starts at the voice onset of its first word and lasts until the next
    line starts, unless the reader stops for more than 3.5 s (before the
    Fateh, at the end), when it ends where the voice does.
 
@@ -119,9 +127,14 @@ into the verse that followed, as intended.
 
 **Known limits**
 
-- Tuned on one day of audio. `FIT_MIN`, `JOIN`, `MIN_WORDS` and the gap costs
-  are each explained where they are set, but none is measured across days.
-  Run a week of days and read the stderr tables before trusting the numbers.
+- `JOIN`, `MIN_WORDS` and the gap costs were tuned on one day of audio and are
+  not measured across days. What counts as read (`was_read`) and the corrections
+  before it were, in Dec 2026: on 19 days not used to tune them, verses never lit
+  went from 42 to 2.
+- A one-word heading the model mishears ("ਪਉੜੀ" as "ਭਾੜੀ") stays unlit, as does a
+  short verse it garbles ("ਸਦ ਕੁਰਬਾਣੈ ਜਾਉ").
+- A verse can also be unlit because it wasn't read: on 24 Oct 2026 the text holds
+  two shabads and the reader stopped after the first.
 - A Katha quote is found only if its window scores at least 0.45 on the
   window matcher; a quote buried in a window of talk can be missed.
 - A misheard first letter shortens a quote's run (on 2 Dec "ਤਨੁ" heard as

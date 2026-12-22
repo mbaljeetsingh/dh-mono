@@ -1,7 +1,7 @@
 # The checks deploy.yml runs before a deploy, on every pull request, so a change that fails
 # them is seen before it is merged rather than after, when main can no longer deploy.
 # Plus two that only make sense against main: applied D1 migrations are never edited, and
-# the schema has the migration it needs.
+# the schema has the migration it needs. And the aligner's tests, which no deploy needs.
 #
 # To make merging wait for it, add the "checks" job as a required status check in the
 # main ruleset (Settings -> Rules).
@@ -56,6 +56,12 @@ jobs:
       - run: vp exec void prepare
         working-directory: apps/web
       - run: vp run ready
+      # The aligner's rules, in Python, which `ready` doesn't cover. They need neither the
+      # ASR model nor its runtime, so not the whole environment align.yml installs.
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+      - name: The aligner's tests
+        working-directory: tools/aligner/src
+        run: uv run --no-project --with numpy --with rapidfuzz python -m unittest dh_aligner.test_recitation
       # A schema.ts change without its migration deploys code that queries columns D1 lacks.
       - name: The schema has its migration
         working-directory: apps/web
