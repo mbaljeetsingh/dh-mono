@@ -297,6 +297,38 @@ describe("carrying a Katha on", () => {
     expect(places).toEqual({});
   });
 
+  it("checks the place when SGPC answers only later, and by then may leave it", async () => {
+    const other = "Tue, 01 Dec 2026 09:00:00 GMT";
+    const openOffline = async () => {
+      const answers = [Promise.reject(new Error("offline")), Promise.resolve(other)];
+      places[day.date] = place;
+      store = newStore({ lastModifiedOf: () => answers.shift()! });
+      store.getState().open(katha);
+      await flush();
+    };
+    await openOffline();
+    playingAt(1504);
+    store.getState().update(katha);
+    await flush();
+    expect(fake.calls.at(-1)).toBe("seek 0");
+    expect(places).toEqual({});
+
+    // Listened to for a while already: it isn't sent back, and its place is in the new file.
+    await openOffline();
+    playingAt(1600);
+    store.getState().update(katha);
+    await flush();
+    expect(store.getState().position).toBe(1600);
+    expect(places[day.date]).toEqual({ ...place, at: 1600, lastModified: other });
+  });
+
+  it("carries on past the length the day still has of a shorter file", () => {
+    places[day.date] = place;
+    store.getState().open({ ...katha, audio: { ...katha.audio, durationSec: 1200 } });
+    expect(fake.calls).toEqual([`load ${katha.url} @1502`, "play"]);
+    expect(store.getState().position).toBe(1502);
+  });
+
   it("starts over when asked, and forgets the place", async () => {
     places[day.date] = place;
     store.getState().open(katha);

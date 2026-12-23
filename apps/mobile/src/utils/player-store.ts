@@ -11,7 +11,7 @@
  * costs one render per line, not ten a second.
  */
 import type { Audio, Day, KathaPlace } from "@dh/core";
-import { heldVerseAt, sameFile, timingIndexAt, timingsMatch } from "@dh/core";
+import { CARRIED_ON_SEC, heldVerseAt, sameFile, timingIndexAt, timingsMatch } from "@dh/core";
 import { createStore } from "zustand/vanilla";
 
 export type TrackKind = "recitation" | "katha";
@@ -151,6 +151,8 @@ export function createPlayerStore(deps: PlayerDeps) {
     /** This recording has been heard since it was opened. One only cued by a link leaves no place. */
     let heard = false;
     let keptAt = 0;
+    /** The place this Katha carried on from. It holds only in the file it was made in. */
+    let carried: KathaPlace | null = null;
     let picture: string | null = null;
     /** Running while it's asked to play and can't be heard yet. */
     let waiting: ReturnType<typeof setTimeout> | undefined;
@@ -186,6 +188,21 @@ export function createPlayerStore(deps: PlayerDeps) {
       const file = lastModified ?? track.audio.lastModified;
       if (duration > 0 && position > 0 && file)
         listened.keep({ date: track.day.date, at: position, duration, lastModified: file });
+    }
+
+    /** Which file it is, once SGPC has said: checks the timings against it, and the place. */
+    function identify(track: Track, lastModified: string | null) {
+      const { track: current, position, carriedOn } = get();
+      // A different track may have been opened while this was in flight.
+      if (!current || !sameTrack(current, track)) return;
+      relight(position, { lastModified, trusted: timingsMatch(current.audio, lastModified) });
+      if (!carried || !lastModified || sameFile(carried, lastModified)) return;
+      // SGPC has put up another file since: a place in the old one means nothing here.
+      carried = null;
+      listened.drop(track.day.date);
+      if (carriedOn !== null && position < carriedOn + CARRIED_ON_SEC) get().seek(0);
+      // Moved by the listener, or known only after a while of listening: left where it is.
+      else remember();
     }
 
     /** Recompute the lit line at `position`, and retitle the lock screen if it moved. */
@@ -231,11 +248,14 @@ export function createPlayerStore(deps: PlayerDeps) {
         const from = startAt ?? place?.at ?? 0;
         heard = false;
         keptAt = from;
+        carried = place;
         picture = null;
         set({
           track,
           position: from,
-          duration: track.audio.durationSec ?? place?.duration ?? 0,
+          // The place's first: it is of the file last played, and the day may still have the
+          // length of a shorter one from before it, past whose end the place would seem to be.
+          duration: place?.duration ?? track.audio.durationSec ?? 0,
           playing: false,
           starting: false,
           failed: false,
@@ -255,18 +275,7 @@ export function createPlayerStore(deps: PlayerDeps) {
         });
 
         deps.lastModifiedOf(track.url).then(
-          (lastModified) => {
-            // A different track may have been opened while this was in flight.
-            const current = get().track;
-            if (!current || !sameTrack(current, track)) return;
-            const trusted = timingsMatch(current.audio, lastModified);
-            relight(get().position, { lastModified, trusted });
-            // SGPC has put up another file since: a place in the old one means nothing here.
-            if (place && lastModified && !sameFile(place, lastModified)) {
-              listened.drop(track.day.date);
-              if (get().carriedOn !== null) get().seek(0);
-            }
-          },
+          (lastModified) => identify(track, lastModified),
           () => {
             if (sameTrack(get().track, track)) set({ lastModified: null, trusted: false });
           },
@@ -284,14 +293,7 @@ export function createPlayerStore(deps: PlayerDeps) {
         // have just arrived would never light.
         if (lastModified === null)
           deps.lastModifiedOf(track.url).then(
-            (answer) => {
-              const current = get().track;
-              if (!current || !sameTrack(current, track)) return;
-              relight(get().position, {
-                lastModified: answer,
-                trusted: timingsMatch(current.audio, answer),
-              });
-            },
+            (answer) => identify(track, answer),
             () => {},
           );
       },

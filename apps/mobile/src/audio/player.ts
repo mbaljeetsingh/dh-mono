@@ -99,9 +99,10 @@ export const playerStore = createPlayerStore({
       ? { title: line, artist: `${what} · Sri Darbar Sahib` }
       : { title: `${what} · ${longDate(track.day.date)}`, artist: "Sri Darbar Sahib, Amritsar" };
   },
-  // The day's line image. One file, written over by the next: nothing else needs an old one.
-  pictureOf: (track) =>
-    fetchImage(`/api/share/${track.day.date}/line`, "now-playing.png", PICTURE_WAIT_MS),
+  // The day's line image. A file for each day (60 KB, in the cache): with one for all, a slow
+  // download of the last day's could land in this one's.
+  pictureOf: ({ day: { date } }) =>
+    fetchImage(`/api/share/${date}/line`, `now-playing-${date}.png`, PICTURE_WAIT_MS),
 });
 
 export function usePlayer<T>(selector: (state: PlayerState) => T): T {

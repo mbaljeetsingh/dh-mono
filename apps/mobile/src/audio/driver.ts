@@ -91,6 +91,8 @@ export function createNativeAudioDriver(
           return;
         }
         loading = null;
+        // Moved back to the top while it loaded, with the play it was holding.
+        if (load.play) next.play();
       }
       report(status);
     });

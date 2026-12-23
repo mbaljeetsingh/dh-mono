@@ -355,31 +355,23 @@ export function MiniPlayer({ onOpenNowPlaying }: { onOpenNowPlaying: () => void 
             Try again
           </Button>
         ) : (
-          <>
-            <Button
-              variant="ghost"
-              size="icon"
-              onClick={() => player.toggle()}
-              aria-label={playing ? "Pause" : "Play"}
-            >
-              {starting ? (
-                <LoaderCircle className="animate-spin" />
-              ) : playing ? (
-                <Pause />
-              ) : (
-                <Play />
-              )}
-            </Button>
-            <Button
-              variant="ghost"
-              size="icon"
-              onClick={() => player.close()}
-              aria-label="Stop and close player"
-            >
-              <X />
-            </Button>
-          </>
+          <Button
+            variant="ghost"
+            size="icon"
+            onClick={() => player.toggle()}
+            aria-label={playing ? "Pause" : "Play"}
+          >
+            {starting ? <LoaderCircle className="animate-spin" /> : playing ? <Pause /> : <Play />}
+          </Button>
         )}
+        <Button
+          variant="ghost"
+          size="icon"
+          onClick={() => player.close()}
+          aria-label="Stop and close player"
+        >
+          <X />
+        </Button>
       </div>
     </div>
   );
