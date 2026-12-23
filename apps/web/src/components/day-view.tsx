@@ -13,6 +13,7 @@ import { ListenPanel, MiniPlayer } from "@/components/listen";
 import { MonthCalendar } from "@/components/month-calendar";
 import { NowPlaying } from "@/components/now-playing";
 import { OnThisDay } from "@/components/on-this-day";
+import { SameDays } from "@/components/same-days";
 import { SettingsSheet } from "@/components/settings-sheet";
 import { ShareButton } from "@/components/share-button";
 import { ThemeToggle } from "@/components/theme-toggle";
@@ -121,12 +122,13 @@ export function DayView({ page, search }: { page: DayPage; search: DaySearch }) 
           )}
         </main>
 
-        <aside className="flex flex-col gap-6 border-t px-4 py-6 lg:sticky lg:top-[53px] lg:order-1 lg:max-h-[calc(100dvh-53px)] lg:self-start lg:overflow-y-auto lg:scroll-quiet lg:border-t-0">
+        <aside className="order-2 flex flex-col gap-6 border-t px-4 py-6 lg:sticky lg:top-[53px] lg:order-1 lg:max-h-[calc(100dvh-53px)] lg:self-start lg:overflow-y-auto lg:scroll-quiet lg:border-t-0">
           <MonthCalendar date={day.date} range={range} />
         </aside>
 
         {/* Desktop: one pinned column. Phones: `contents` lets its parts take their own
-            places in the stack, Listen above the shabad and the rest below it. */}
+            places in the stack: Listen above the shabad, its other days right below it, and
+            the rest below the calendar. */}
         <aside className="contents lg:sticky lg:top-[53px] lg:order-3 lg:flex lg:max-h-[calc(100dvh-53px)] lg:flex-col lg:gap-4 lg:self-start lg:overflow-y-auto lg:scroll-quiet lg:px-4 lg:py-6">
           <div className="order-first border-b px-4 py-3 lg:order-none lg:border-0 lg:p-0">
             <ListenPanel
@@ -134,6 +136,9 @@ export function DayView({ page, search }: { page: DayPage; search: DaySearch }) 
               recordings={recordings}
               onOpenNowPlaying={() => setNowPlaying(true)}
             />
+          </div>
+          <div className="order-1 border-t px-4 py-6 empty:hidden lg:order-none lg:border-0 lg:p-0">
+            <SameDays key={day.date} date={day.date} />
           </div>
           <div className="order-last flex flex-col gap-4 border-t px-4 py-6 lg:order-none lg:border-0 lg:p-0 empty:hidden">
             <OnThisDay days={page.onThisDay} />

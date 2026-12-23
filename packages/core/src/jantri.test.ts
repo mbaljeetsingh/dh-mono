@@ -1,6 +1,7 @@
 import { expect, it } from "vite-plus/test";
 
 import {
+  dayLabel,
   dayName,
   JANTRIS,
   moonOn,
@@ -106,6 +107,10 @@ it("says Masya and Puranmashi beside the date, not as the day's name", () => {
   expect(moonOn("2026-12-08")).toBe("Masya");
   expect(moonOn("2026-12-23")).toBe("Puranmashi");
   expect(moonOn("2026-12-22")).toBeNull();
+  // In a list there is no date line to say it beside, so it's the label of a day with no name.
+  expect(dayLabel("2026-12-08")).toEqual({ kind: "masya", text: "Masya" });
+  expect(dayLabel("2026-12-23")).toEqual(dayName("2026-12-23"));
+  expect(dayLabel("2026-12-15")).toBeNull();
 });
 
 it("lists a month in date order", () => {

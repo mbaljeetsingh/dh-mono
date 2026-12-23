@@ -1,6 +1,13 @@
 import { expect, it } from "vite-plus/test";
 
-import { publishedLate, amritsarDate, isCalendarDate, shiftDate } from "./dates.ts";
+import {
+  amritsarDate,
+  datesByYear,
+  isCalendarDate,
+  monthDates,
+  publishedLate,
+  shiftDate,
+} from "./dates.ts";
 
 it("steps a date across months, years and a leap day", () => {
   expect(shiftDate("2026-12-01", -1)).toBe("2026-11-30");
@@ -34,4 +41,18 @@ it("counts a day out after 07:00 in Amritsar, on its date or later, as late", ()
   expect(publishedLate({ date: "2026-12-08", publishedAt: "2026-12-08T01:30:00Z" })).toBe(true); // 07:00 IST
   expect(publishedLate({ date: "2026-12-08", publishedAt: "2026-12-08T01:29:59Z" })).toBe(false);
   expect(publishedLate({ date: "2026-12-08" })).toBe(false);
+});
+
+it("lists a month's dates newest first, none past the newest day", () => {
+  expect(monthDates("2026-12", "2026-12-03")).toEqual(["2026-12-03", "2026-12-02", "2026-12-01"]);
+  const february = monthDates("2024-02", "2026-12-03");
+  expect([february[0], february.length]).toEqual(["2024-02-29", 29]);
+});
+
+it("groups dates by year, in their order", () => {
+  expect(datesByYear(["2026-12-11", "2026-04-01", "2025-10-03"])).toEqual([
+    { year: "2026", dates: ["2026-12-11", "2026-04-01"] },
+    { year: "2025", dates: ["2025-10-03"] },
+  ]);
+  expect(datesByYear([])).toEqual([]);
 });

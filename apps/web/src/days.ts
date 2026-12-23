@@ -1,168 +1,19 @@
 /**
- * Where pages get their days. Everything goes through `getDay` and `getToday`, which run
- * only on the server.
- *
- * Days come from R2 (`days/YYYY-MM-DD.json`, `today.json`), written by the poll (today) and
- * `refreshDay` (past days). A past day nobody has asked for yet is built on its first view
- * with `refreshDay`, the same function the archive cron uses, so every date since 2002 can
- * be opened. Until R2 holds anything (a fresh local setup), the two recorded fixture days
- * stand in.
+ * The pages' days: functions the browser calls and the server runs. What they run is in
+ * days.server.ts.
  */
-import {
-  amritsarDate,
-  ARCHIVE_START,
-  type Day,
-  type DaySummary,
-  daySummary,
-  hasWrongShabad,
-  isCalendarDate,
-  parseDay,
-  recordingFor,
-} from "@dh/core";
-import fixture20261201 from "@dh/core/fixtures/day-2026-12-01.json";
 import { createServerFn } from "@tanstack/react-start";
 
-// 2 Dec as the aligner left it: the day without audio, and its recitation and Katha
-// timings beside it. Joined here, rather than copied into a new fixture, so the recorded
-// files stay as they were written.
-import day20261202 from "../../../tools/aligner/fixtures/day-2026-12-02.json";
-import katha20261202 from "../../../tools/aligner/fixtures/katha-2026-12-02.json";
-import recitation20261202 from "../../../tools/aligner/fixtures/recitation-2026-12-02.json";
-import { isPastDate } from "@/pipeline/archive";
-import { r2 } from "@/pipeline/r2";
-import { dayKey, readDay, refreshDay, TODAY_KEY } from "@/poll-hukamnama";
+import { dayPage, recordingCheck, todayPage } from "@/days.server";
 
-/** Stand-ins for a fresh local setup whose R2 is still empty. */
-const fixtureDays: Day[] = [
-  parseDay(fixture20261201),
-  parseDay({ ...day20261202, audio: { recitation: recitation20261202, katha: katha20261202 } }),
-];
-
-/** A day we already hold, without building anything. One with the wrong shabad is built again. */
-async function storedDay(date: string): Promise<Day | null> {
-  const held = await readDay(r2, dayKey(date)).catch(() => null);
-  if (held && !hasWrongShabad(held)) return held;
-  return fixtureDays.find((d) => d.date === date) ?? null;
-}
-
-/** A day, built on first view if it's a past day nobody has opened yet. */
-async function dayFor(date: string): Promise<Day | null> {
-  const held = await storedDay(date);
-  if (held) return held;
-  if (!isPastDate(date, new Date())) return null;
-  // The day today.json is on belongs to the morning poll (one writer per file), even in the
-  // hours after Amritsar midnight before the poll moves on: serve what's held, build nothing.
-  const today = (await readDay(r2, TODAY_KEY).catch(() => null))?.date;
-  if (today && date >= today) return readDay(r2, dayKey(date)).catch(() => null);
-  try {
-    const result = await refreshDay(date, { fetch, store: r2, now: new Date() });
-    return result.missing ? null : result.day;
-  } catch {
-    // BaniDB unreachable: show "not found" now; the next view tries again.
-    return null;
-  }
-}
-
-async function today(): Promise<Day | null> {
-  const held = await readDay(r2, TODAY_KEY).catch(() => null);
-  return held ?? fixtureDays.toSorted((a, b) => b.date.localeCompare(a.date))[0] ?? null;
-}
-
-/** A day in a list. Everything but its date is missing for a day not fetched yet. */
-export type DayRow = { date: string } & Partial<DaySummary>;
-
-/**
- * The same date in every earlier year of the archive, newest first. Years we hold carry
- * their Rahao line; the page fetches the rest from `/api/days/<date>`, which builds each
- * one, so the list fills in as it's read and is whole from then on.
- */
-async function onThisDay(date: string): Promise<DayRow[]> {
-  const year = Number(date.slice(0, 4));
-  const first = Number(ARCHIVE_START.slice(0, 4));
-  const dates = Array.from({ length: year - first }, (_, i) => `${year - 1 - i}${date.slice(4)}`)
-    // 29 Feb only exists in leap years.
-    .filter(isCalendarDate);
-  const days = await Promise.all(dates.map(storedDay));
-  return dates.map((d, i) => (days[i] ? daySummary(days[i]) : { date: d }));
-}
-
-/** The dates that can be opened: every day of the archive, up to the newest held. */
-export type DateRange = { first: string; last: string };
-
-export type DayPage = {
-  day: Day;
-  range: DateRange;
-  /** The same date in earlier years, newest first. */
-  onThisDay: DayRow[];
-};
-
-async function page(day: Day): Promise<DayPage> {
-  // The last openable date is the newest day held, not the clock's: before the morning's
-  // poll, today has no Hukamnama yet and "next" or "Today" would lead nowhere.
-  const last = [(await today())?.date, day.date]
-    .filter((d): d is string => !!d)
-    .toSorted()
-    .at(-1)!;
-  return { day, range: { first: ARCHIVE_START, last }, onThisDay: await onThisDay(day.date) };
-}
+export type { DateRange, DayPage, DayRow } from "@/days.server";
 
 export const getDay = createServerFn({ method: "GET" })
   .validator((date: string) => date)
-  .handler(async ({ data: date }): Promise<DayPage | null> => {
-    if (!isCalendarDate(date)) return null;
-    const day = await dayFor(date);
-    return day ? page(day) : null;
-  });
+  .handler(({ data: date }) => dayPage(date));
 
-export const getToday = createServerFn({ method: "GET" }).handler(
-  async (): Promise<DayPage | null> => {
-    const day = await today();
-    return day ? page(day) : null;
-  },
-);
+export const getToday = createServerFn({ method: "GET" }).handler(() => todayPage());
 
-export type RecordingCheck = {
-  /** The Last-Modified of the file at each of the day's URLs right now, or null. */
-  recitation: string | null;
-  katha: string | null;
-  /** Today's date in Amritsar, by the server's clock. */
-  today: string;
-};
-
-async function lastModified(url: string | undefined): Promise<string | null> {
-  if (!url) return null;
-  try {
-    const res = await fetch(url, { method: "HEAD" });
-    return res.ok ? res.headers.get("last-modified") : null;
-  } catch {
-    return null;
-  }
-}
-
-/**
- * The Last-Modified of a day's recordings, for `recordingState`. On the server because
- * SGPC sends no CORS headers, so the browser can't read them. Takes a date, not a URL, so
- * it only ever asks about the URLs of our own days. Void doesn't cache server function
- * calls, so this is fresh each time.
- */
 export const checkRecordings = createServerFn({ method: "GET" })
   .validator((date: string) => date)
-  .handler(async ({ data: date }): Promise<RecordingCheck | null> => {
-    const day = isCalendarDate(date) ? await storedDay(date) : null;
-    if (!day) return null;
-    const [recitation, katha] = await Promise.all([
-      // Every day has its dated files at SGPC, held in the day or not.
-      lastModified(recordingFor(day, "recitation").url),
-      lastModified(recordingFor(day, "katha").url),
-    ]);
-    return { recitation, katha, today: amritsarDate(new Date()) };
-  });
-
-/** A day for the app's JSON (`/api/days/<date>`): the same lookup the pages use. */
-export async function dayJson(date: string): Promise<Day | null> {
-  return isCalendarDate(date) ? dayFor(date) : null;
-}
-
-export async function todayJson(): Promise<Day | null> {
-  return today();
-}
+  .handler(({ data: date }) => recordingCheck(date));

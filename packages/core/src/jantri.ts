@@ -154,9 +154,11 @@ export function nanakshahiMonths(from: string, to: string): Nanakshahi | null {
   return { pa: text("pa", gurmukhiNumber), en: text("en", String) };
 }
 
+const isMoon = ({ kind }: Observance) => kind === "masya" || kind === "puranmashi";
+
 /** Masya or Puranmashi, if the day is one: said beside its date, never as its name. */
 export function moonOn(date: string): string | null {
-  return observancesOn(date).find((o) => o.kind === "masya" || o.kind === "puranmashi")?.en ?? null;
+  return observancesOn(date).find(isMoon)?.en ?? null;
 }
 
 /** What names a day, first to last: a Gurpurab or Sangrand before a historical day or a Bhagat's. */
@@ -177,4 +179,10 @@ export function dayName(date: string): DayName | null {
   if (!first) return null;
   const more = names.length - 1;
   return { kind: first.kind, text: more ? `${first.en} and ${more} more` : first.en };
+}
+
+/** What a list writes beside a day: its name, or its moon when it has none. */
+export function dayLabel(date: string): DayName | null {
+  const moon = observancesOn(date).find(isMoon);
+  return dayName(date) ?? (moon ? { kind: moon.kind, text: moon.en } : null);
 }
