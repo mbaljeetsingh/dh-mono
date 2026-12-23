@@ -94,6 +94,8 @@ function verse(v: BaniDbVerse): Verse {
  * (23 Mar 2019, 13 May 2023), so from 2015 on, where SGPC has a recording, a day is here only if
  * the recording aligns to SGPC's shabad and not to BaniDB's (6 Dec 2026). Before that, where
  * BaniDB has a shabad and SGPC's text differs, nothing can settle it and BaniDB's is kept.
+ * Thirteen from 2016 to 2018 are ones BaniDB cuts short: SGPC's recording reads on for minutes
+ * after BaniDB's last line, and SGPC's text has the pauri (or more) it reads (23 Dec 2026).
  * Some are a stretch of BaniDB's (`ShabadPick`): Oankar and Anand Sahib, whole in BaniDB on 14
  * dates whose share images then couldn't fit them (9 Dec 2026), and 7 Nov 2026's Sidh Gosht.
  * Temporary: once BaniDB corrects its dates (#40), delete the JSON file, this, `hukamnamaFrom`
