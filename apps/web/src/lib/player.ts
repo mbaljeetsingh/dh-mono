@@ -20,11 +20,17 @@ import {
 } from "@dh/core";
 import { useSyncExternalStore } from "react";
 
+import { dropKathaPlace, kathaPlace, keepKathaPlace } from "./katha-places.ts";
+
 /**
  * How often to report position. The browser's `timeupdate` fires around 4 Hz and at its
  * own discretion, too coarse for line timings; kp-mono's player and app both use 100 ms.
  */
 const STATUS_INTERVAL_MS = 100;
+/** Nothing heard this long after asking to play: say so, rather than wait for ever. */
+const START_WITHIN_MS = 15_000;
+/** How often the place in a Katha is kept while it plays. */
+const KEEP_EVERY_SEC = 5;
 
 export type TrackKind = "recitation" | "katha";
 
@@ -38,6 +44,8 @@ export type Track = {
   day: Day;
   kind: TrackKind;
   url: string;
+  /** The file's, as the page last checked it: a Katha's place belongs to one upload. */
+  lastModified: string | null;
   title: string;
   /** Present only when they belong to the file at `url` (`recordingState` said "timed"). */
   lines?: readonly LineTiming[];
@@ -54,8 +62,13 @@ export type PlayerState = {
   duration: number;
   /** Between asking to play and the audio actually playing. */
   starting: boolean;
-  /** The last load failed (SGPC moved or replaced the file, or the network dropped). */
+  /**
+   * It couldn't be played (SGPC moved the file, or the network dropped). `play` tries again
+   * from the same place.
+   */
   failed: boolean;
+  /** Where this Katha was carried on from, until the listener moves it. */
+  carriedOn: number | null;
 };
 
 const initial: PlayerState = {
@@ -65,6 +78,7 @@ const initial: PlayerState = {
   duration: 0,
   starting: false,
   failed: false,
+  carriedOn: null,
 };
 
 let state = initial;
@@ -107,13 +121,53 @@ export function litVerse(s: PlayerState, date: string): number | null {
 let el: HTMLAudioElement | null = null;
 let timer: ReturnType<typeof setInterval> | null = null;
 let announcedVerse: number | null | undefined;
+/**
+ * Where the file being loaded is to start, or null once it's there. A browser can't move a
+ * file before it knows its length; and as one value, the next recording opened replaces it,
+ * where a listener left waiting on the last one sent that one's minute to the next.
+ */
+let startAt: number | null = null;
+/** This recording has been heard since it was opened: one only cued by a link leaves no place. */
+let heard = false;
+let keptAt = 0;
+/** Running while it's asked to play and can't be heard yet. */
+let waiting: ReturnType<typeof setTimeout> | undefined;
+/** Counts the asks to play, so one cut short by the next doesn't speak for it. */
+let asks = 0;
 
 function report() {
   if (!el) return;
-  const position = el.currentTime;
+  const position = startAt ?? el.currentTime;
   const duration = Number.isFinite(el.duration) ? el.duration : state.duration;
   set({ position, duration, playing: !el.paused });
   announceLine();
+  if (state.playing && Math.abs(position - keptAt) >= KEEP_EVERY_SEC) remember();
+}
+
+/** Keep where a Katha is, for next time. */
+function remember() {
+  const { track, position, duration } = state;
+  if (!track || !heard) return;
+  keptAt = position;
+  if (track.kind === "katha" && track.lastModified && position > 0 && duration > 0)
+    keepKathaPlace({
+      date: track.date,
+      at: position,
+      duration,
+      lastModified: track.lastModified,
+    });
+}
+
+function stopWaiting() {
+  clearTimeout(waiting);
+  if (state.starting) set({ starting: false });
+}
+
+function fail() {
+  stopWaiting();
+  // So it doesn't start by itself, later, under "couldn't be loaded".
+  el?.pause();
+  set({ failed: true, playing: false });
 }
 
 function audio(): HTMLAudioElement {
@@ -123,20 +177,30 @@ function audio(): HTMLAudioElement {
   // `crossOrigin` is deliberately not set: it would make the browser require CORS
   // headers, which SGPC doesn't send, and plain playback needs none.
   el.addEventListener("playing", () => {
-    set({ starting: false, failed: false });
+    heard = true;
+    stopWaiting();
+    set({ failed: false });
     if (!timer) timer = setInterval(report, STATUS_INTERVAL_MS);
     report();
   });
   const stop = () => {
+    // Asked to play again since it paused.
+    if (!el?.paused) return;
     if (timer) clearInterval(timer);
     timer = null;
+    stopWaiting();
     // One last report so the UI settles on the true paused position.
     report();
+    remember();
   };
   el.addEventListener("pause", stop);
   el.addEventListener("ended", stop);
-  el.addEventListener("loadedmetadata", report);
-  el.addEventListener("error", () => set({ failed: true, starting: false, playing: false }));
+  el.addEventListener("loadedmetadata", () => {
+    if (startAt) el!.currentTime = startAt;
+    startAt = null;
+    report();
+  });
+  el.addEventListener("error", fail);
   mediaSessionHandlers();
   return el;
 }
@@ -156,6 +220,7 @@ function announce() {
       title: verse !== null ? (t.verses[verse] ?? t.title) : t.title,
       artist: `${t.title} · Sri Darbar Sahib`,
       album: "Hukamnama · Sri Darbar Sahib",
+      artwork: [{ src: `/api/share/${t.date}/line`, sizes: "1080x1080", type: "image/png" }],
     });
   } catch {
     // A missing or refused widget must not stop the audio.
@@ -205,24 +270,33 @@ function sameTrack(a: Track | null, b: Track) {
 
 export const player = {
   /**
-   * Load a track (or keep it, if it's already loaded) at `at` seconds. `play: false` cues
-   * it without sound: what a shared link does, since browsers block autoplay.
+   * Load a track (or keep it, if it's already loaded) at `at` seconds; without it, a Katha
+   * carries on from where it was left. `play: false` cues it without sound: what a shared
+   * link does, since browsers block autoplay.
    */
   open(track: Track, { at, play = true }: { at?: number; play?: boolean } = {}) {
     const a = audio();
     if (!sameTrack(state.track, track)) {
-      set({ ...initial, track, position: at ?? 0, duration: 0 });
+      remember();
+      stopWaiting();
+      const place =
+        at === undefined && track.kind === "katha"
+          ? kathaPlace(track.date, track.lastModified)
+          : null;
+      const from = at ?? place?.at ?? 0;
+      heard = false;
+      keptAt = from;
+      startAt = from;
+      set({
+        ...initial,
+        track,
+        position: from,
+        duration: place?.duration ?? 0,
+        carriedOn: place && from,
+      });
       a.src = track.url;
       announcedVerse = undefined;
       announce();
-      if (at) {
-        // Assigning src resets the clock; the seek lands once the file is seekable.
-        const seek = () => {
-          a.currentTime = at;
-          report();
-        };
-        a.addEventListener("loadedmetadata", seek, { once: true });
-      }
     } else {
       // The same file with timings that arrived since it started: keep playing, light lines.
       set({ track });
@@ -232,10 +306,21 @@ export const player = {
   },
   play() {
     if (!el || !state.track) return;
-    set({ starting: el.paused, failed: false });
+    if (state.failed) {
+      // A file that failed doesn't come back by itself: load it again, to start where it was.
+      startAt = state.position;
+      el.src = state.track.url;
+    }
+    if (el.paused) {
+      stopWaiting();
+      set({ starting: true, failed: false });
+      waiting = setTimeout(fail, START_WITHIN_MS);
+    }
+    const ask = ++asks;
     // A refused play (autoplay policy) must not leave the transport claiming to play.
     void el.play().catch(() => {
-      set({ starting: false });
+      if (ask !== asks) return;
+      stopWaiting();
       report();
     });
   },
@@ -250,9 +335,17 @@ export const player = {
   seek(seconds: number) {
     if (!el) return;
     const to = Math.max(0, state.duration ? Math.min(seconds, state.duration) : seconds);
-    el.currentTime = to;
-    set({ position: to });
+    if (startAt === null) el.currentTime = to;
+    else startAt = to;
+    set({ position: to, carriedOn: null });
     report();
+  },
+  /** From the beginning, forgetting the place. */
+  startOver() {
+    if (!el || !state.track) return;
+    dropKathaPlace(state.track.date);
+    this.seek(0);
+    if (el.paused) this.play();
   },
   nudge(by: number) {
     this.seek(state.position + by);
@@ -268,6 +361,9 @@ export const player = {
   },
   /** Stop and forget the track: the mini player goes away. */
   close() {
+    remember();
+    stopWaiting();
+    startAt = null;
     if (el) {
       el.pause();
       el.removeAttribute("src");

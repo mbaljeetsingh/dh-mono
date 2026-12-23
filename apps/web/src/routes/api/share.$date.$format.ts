@@ -29,6 +29,16 @@ export const Route = createFileRoute("/api/share/$date/$format")({
         // A link shared before the day's images are drawn still gets a picture.
         if (!object && valid(params) && params.format === "preview")
           return Response.redirect(`${SITE}/brand/cover.png`, 302);
+        // The lock screen's picture while a day plays: days from before December 2026 have none
+        // of their own. Kept a while, as a browser asks again with every line.
+        if (!object && valid(params) && params.format === "line")
+          return new Response(null, {
+            status: 302,
+            headers: {
+              location: `${SITE}/brand/social-avatar.png`,
+              "cache-control": "public, max-age=300",
+            },
+          });
         if (!object) return new Response(null, { status: 404 });
         // Five minutes: a day's images are drawn again when its text is corrected.
         return new Response(object.body, {
