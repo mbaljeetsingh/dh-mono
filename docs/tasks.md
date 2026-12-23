@@ -22,6 +22,7 @@ As of 6 Dec 2026. `[x]` done, `[ ]` next; in-progress items are marked **In prog
 - [x] Player with read-along, Now Playing, line sheet, settings (Lines/Page, Reset), share menu, On this day, Important days from the Jantri.
 - [x] Past-day read-along: `POST /api/days/<date>/prepare` on open, 30-second re-check, lines light without a reload.
 - [x] Enable the store badges. Done when: `STORE_URLS` in `src/lib/stores.ts` holds both listing URLs.
+- [x] From Kirtan Player's redesign (24 Dec 2026), on the site and in the app: what day it is on Today, the same Hukamnama on other days, the month by its Gurbani, a Katha that keeps its place, a clearer Now Playing, and a message when a recording won't load.
 - [x] Fix stale comments _(found in code)_: `day.ts` header (single writer, immutable, CLI/MCP), align.yml's `date` input ("Must be today"), "once R2 exists" in align.yml and `render.ts`.
 
 ## Mobile

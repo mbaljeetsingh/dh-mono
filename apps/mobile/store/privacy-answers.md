@@ -18,8 +18,8 @@ Privacy policy URL for both stores: `https://hukamnama.app/privacy/`
 Turning alerts off sends `DELETE /api/devices`, which removes the row. Expo's
 push service delivers the notifications (to APNs and FCM) as a processor.
 
-Settings, saved lines and fetched days live on the device only (MMKV). On-device
-data is not "collected" in either store's sense.
+Settings, saved lines, fetched days and where each Katha was left live on the
+device only (MMKV). On-device data is not "collected" in either store's sense.
 
 Other traffic, none of it carrying personal data: audio from sgpc.net, days from
 hukamnama.app, a random shabad from api.banidb.com (Random, `src/utils/random-shabad.ts`).
