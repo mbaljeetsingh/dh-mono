@@ -58,6 +58,8 @@ export interface DayStore {
   /** Keys under a prefix. Only the archive needs it. */
   list?(prefix: string, limit?: number): Promise<string[]>;
   delete?(key: string): Promise<void>;
+  /** Writes the days' rows in the day index (src/pipeline/day-index.ts). */
+  index?(days: readonly Day[]): Promise<void>;
 }
 
 export interface PollDeps {
@@ -124,6 +126,8 @@ export async function pollHukamnama({ fetch, store, now }: PollDeps): Promise<Po
     wrote.push(TODAY_KEY);
   }
 
+  await indexDay(store, day);
+
   const onItsDay = amritsarDate(now) === day.date;
   const notYet = async (alert: "hukamnama" | "katha") =>
     (await store.get(alertedKey(alert, day.date))) === null;
@@ -167,7 +171,21 @@ export async function refreshDay(date: string, deps: PollDeps): Promise<RefreshR
   const { day, outcomes } = await build(dayFromBaniDb(body), stored, deps);
   const changed = !stored || JSON.stringify(stored) !== JSON.stringify(day);
   if (changed) await store.put(dayKey(day.date), JSON.stringify(day));
+  await indexDay(store, day);
   return { date, missing: false, day, wrote: changed, timings: outcomes };
+}
+
+/**
+ * The day's row in the day index. Written on every run, changed or not, so one that failed is
+ * made good by the next. Only two lists read it, so a failure is logged: the day, its page and
+ * the morning's alert must not wait on it.
+ */
+async function indexDay(store: DayStore, day: Day): Promise<void> {
+  try {
+    await store.index?.([day]);
+  } catch (error) {
+    console.error(`day index: ${day.date} not written`, error);
+  }
 }
 
 /**

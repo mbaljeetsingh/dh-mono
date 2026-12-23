@@ -1,7 +1,8 @@
-/** The app's R2 bucket as the small get/put/list/delete the pipeline needs. */
+/** The app's R2 bucket as the small get/put/list/delete the pipeline needs, and the day index. */
 import { storage } from "void/storage";
 
 import type { DayStore } from "../poll-hukamnama.ts";
+import { indexDays } from "./day-index.ts";
 
 export const r2: Required<DayStore> = {
   async get(key) {
@@ -20,4 +21,5 @@ export const r2: Required<DayStore> = {
   async delete(key) {
     await storage.delete(key);
   },
+  index: indexDays,
 };
