@@ -10,8 +10,8 @@
  * which change a few times a minute, rather than `position`, so a lit line
  * costs one render per line, not ten a second.
  */
-import type { Audio, Day } from "@dh/core";
-import { heldVerseAt, timingIndexAt, timingsMatch } from "@dh/core";
+import type { Audio, Day, KathaPlace } from "@dh/core";
+import { heldVerseAt, sameFile, timingIndexAt, timingsMatch } from "@dh/core";
 import { createStore } from "zustand/vanilla";
 
 export type TrackKind = "recitation" | "katha";
@@ -29,9 +29,12 @@ export interface Track {
 export interface NowPlayingInfo {
   title: string;
   artist: string;
+  /** The day's picture, once it's known to load (`PlayerDeps.pictureOf`). */
+  artworkUrl?: string;
 }
 
 export interface AudioDriver {
+  /** Load and wait at `startAt`: nothing is heard, or reported, before the jump there lands. */
   load(url: string, startAt: number, info: NowPlayingInfo): void;
   play(): void;
   pause(): void;
@@ -46,8 +49,19 @@ export interface DriverStatus {
   playing: boolean;
 }
 
+/** What this phone keeps of what was listened to (src/audio/listened.ts). */
+export interface Listened {
+  /** Where a day's Katha was left, if it wasn't finished. */
+  place(date: string): KathaPlace | null;
+  keep(place: KathaPlace): void;
+  drop(date: string): void;
+  /** The day's Hukamnama has been listened to. */
+  heard(date: string): void;
+}
+
 export interface PlayerDeps {
   driver: AudioDriver;
+  listened: Listened;
   /**
    * The Last-Modified of the file at `url` right now (a HEAD request on the
    * phone). The player can't report response headers, and SGPC sometimes
@@ -56,13 +70,31 @@ export interface PlayerDeps {
   lastModifiedOf(url: string): Promise<string | null>;
   /** The lock-screen text for a track, with the line being read if one is lit. */
   describe(track: Track, verse: number | null): NowPlayingInfo;
+  /**
+   * The day's picture for the lock screen, or null if it can't be had now. Only one that has
+   * loaded here: given one that fails, iOS asks for it again on every status, ten a second.
+   */
+  pictureOf(track: Track): Promise<string | null>;
 }
+
+/** Nothing heard this long after asking to play: say so, rather than wait for ever. */
+const START_WITHIN_MS = 15_000;
+const KEEP_EVERY_SEC = 5;
+/** The Hukamnama counts as listened to from here, the Katha's place too (@dh/core's keepPlace). */
+const HEARD_SEC = 30;
 
 export interface PlayerState {
   track: Track | null;
   position: number;
   duration: number;
+  /** Asked to play and not paused since, whether or not it can be heard yet. */
   playing: boolean;
+  /** Playing, but nothing of this recording has been heard yet: it's loading. */
+  starting: boolean;
+  /** It couldn't be played (no file, no connection). `play` tries again from the same place. */
+  failed: boolean;
+  /** Where this Katha was carried on from, until the listener moves it. */
+  carriedOn: number | null;
   /** Undefined until the HEAD request answers; null if it couldn't tell. */
   lastModified: string | null | undefined;
   /** The timings belong to the loaded file, so lines and chapters may light. */
@@ -72,6 +104,10 @@ export interface PlayerState {
   /** Index into the Katha's chapters, when trusted. */
   chapter: number | null;
 
+  /**
+   * Load a recording, or keep the one loaded. A link's moment or a line's time is given as
+   * `startAt`; without it a Katha carries on from where it was left.
+   */
   open(track: Track, options?: { startAt?: number; play?: boolean }): void;
   /**
    * The same recording with what a newer copy of its Day brought (timings that arrived while
@@ -82,7 +118,10 @@ export interface PlayerState {
   pause(): void;
   toggle(): void;
   seek(seconds: number): void;
+  /** From the beginning, forgetting the place. */
+  startOver(): void;
   onStatus(status: DriverStatus): void;
+  onError(): void;
 }
 
 export function sameTrack(a: Track | null, b: Track | null): boolean {
@@ -106,16 +145,56 @@ export function litAt(
 }
 
 export function createPlayerStore(deps: PlayerDeps) {
-  const { driver } = deps;
+  const { driver, listened } = deps;
 
   return createStore<PlayerState>()((set, get) => {
+    /** This recording has been heard since it was opened. One only cued by a link leaves no place. */
+    let heard = false;
+    let keptAt = 0;
+    let picture: string | null = null;
+    /** Running while it's asked to play and can't be heard yet. */
+    let waiting: ReturnType<typeof setTimeout> | undefined;
+
+    // Every title carries the picture: iOS takes it off with one that doesn't.
+    const info = (track: Track, verse: number | null): NowPlayingInfo => ({
+      ...deps.describe(track, verse),
+      ...(picture && { artworkUrl: picture }),
+    });
+
+    function stopWaiting() {
+      clearTimeout(waiting);
+      waiting = undefined;
+    }
+
+    function fail() {
+      stopWaiting();
+      // So it doesn't start by itself, later, under "couldn't be loaded".
+      driver.pause();
+      set({ playing: false, starting: false, failed: true });
+    }
+
+    /** Keep where this is, for next time. */
+    function remember() {
+      const { track, position, duration, lastModified } = get();
+      if (!track || !heard) return;
+      keptAt = position;
+      if (track.kind === "recitation") {
+        if (position >= HEARD_SEC) listened.heard(track.day.date);
+        return;
+      }
+      // Without an answer from SGPC, the file the day was made from is the likeliest.
+      const file = lastModified ?? track.audio.lastModified;
+      if (duration > 0 && position > 0 && file)
+        listened.keep({ date: track.day.date, at: position, duration, lastModified: file });
+    }
+
     /** Recompute the lit line at `position`, and retitle the lock screen if it moved. */
     function relight(position: number, patch: Partial<PlayerState> = {}) {
       const s = { ...get(), ...patch };
       const lit = litAt(s.track, s.trusted, position);
       const verseMoved = lit.verse !== get().verse;
       set({ ...patch, position, ...lit });
-      if (verseMoved && s.track) driver.announce(deps.describe(s.track, lit.verse));
+      if (verseMoved && s.track) driver.announce(info(s.track, lit.verse));
     }
 
     return {
@@ -123,12 +202,16 @@ export function createPlayerStore(deps: PlayerDeps) {
       position: 0,
       duration: 0,
       playing: false,
+      starting: false,
+      failed: false,
+      carriedOn: null,
       lastModified: undefined,
       trusted: false,
       verse: null,
       chapter: null,
 
-      open(track, { startAt = 0, play = true } = {}) {
+      open(track, options = {}) {
+        const { startAt, play = true } = options;
         if (sameTrack(get().track, track)) {
           // The same file, perhaps with timings that arrived since it was opened (the Day
           // was refreshed): take them, and check them against the file's Last-Modified.
@@ -137,22 +220,39 @@ export function createPlayerStore(deps: PlayerDeps) {
             track,
             trusted: lastModified !== undefined && timingsMatch(track.audio, lastModified),
           });
-          get().seek(startAt);
+          if (startAt !== undefined) get().seek(startAt);
           if (play) get().play();
           return;
         }
+        remember();
+        stopWaiting();
+        const place =
+          startAt === undefined && track.kind === "katha" ? listened.place(track.day.date) : null;
+        const from = startAt ?? place?.at ?? 0;
+        heard = false;
+        keptAt = from;
+        picture = null;
         set({
           track,
-          position: startAt,
-          duration: track.audio.durationSec ?? 0,
+          position: from,
+          duration: track.audio.durationSec ?? place?.duration ?? 0,
           playing: false,
+          starting: false,
+          failed: false,
+          carriedOn: place && from,
           lastModified: undefined,
           trusted: false,
           verse: null,
           chapter: null,
         });
-        driver.load(track.url, startAt, deps.describe(track, null));
-        if (play) driver.play();
+        driver.load(track.url, from, info(track, null));
+        if (play) get().play();
+
+        void deps.pictureOf(track).then((url) => {
+          if (!url || !sameTrack(get().track, track)) return;
+          picture = url;
+          driver.announce(info(track, get().verse));
+        });
 
         deps.lastModifiedOf(track.url).then(
           (lastModified) => {
@@ -161,6 +261,11 @@ export function createPlayerStore(deps: PlayerDeps) {
             if (!current || !sameTrack(current, track)) return;
             const trusted = timingsMatch(current.audio, lastModified);
             relight(get().position, { lastModified, trusted });
+            // SGPC has put up another file since: a place in the old one means nothing here.
+            if (place && lastModified && !sameFile(place, lastModified)) {
+              listened.drop(track.day.date);
+              if (get().carriedOn !== null) get().seek(0);
+            }
           },
           () => {
             if (sameTrack(get().track, track)) set({ lastModified: null, trusted: false });
@@ -192,14 +297,23 @@ export function createPlayerStore(deps: PlayerDeps) {
       },
 
       play() {
-        if (!get().track) return;
+        const { track, failed, position, duration, verse } = get();
+        if (!track) return;
+        // At its end the player only sits there, which would pass for a file that won't load.
+        if (duration > 0 && position >= duration - 1) get().seek(0);
+        // A file that failed doesn't come back by itself: load it afresh, where it was.
+        if (failed) driver.load(track.url, get().position, info(track, verse));
         driver.play();
-        set({ playing: true });
+        set({ playing: true, starting: !heard || failed, failed: false });
+        stopWaiting();
+        waiting = setTimeout(fail, START_WITHIN_MS);
       },
 
       pause() {
+        stopWaiting();
         driver.pause();
-        set({ playing: false });
+        set({ playing: false, starting: false });
+        remember();
       },
 
       toggle() {
@@ -213,13 +327,33 @@ export function createPlayerStore(deps: PlayerDeps) {
         driver.seek(t);
         // Moved now rather than on the next status, so the lit line and the
         // seek bar don't jump back for a tenth of a second.
-        relight(t);
+        relight(t, { carriedOn: null });
+      },
+
+      startOver() {
+        const { track } = get();
+        if (!track) return;
+        listened.drop(track.day.date);
+        get().seek(0);
+        if (!get().playing) get().play();
       },
 
       onStatus({ position, duration, playing }) {
-        const patch: Partial<PlayerState> = { playing };
+        const paused = get().playing && !playing && waiting === undefined;
+        const patch: Partial<PlayerState> = { playing: playing || waiting !== undefined };
+        if (playing) {
+          heard = true;
+          stopWaiting();
+          Object.assign(patch, { starting: false, failed: false });
+        }
         if (duration > 0) patch.duration = duration;
         relight(position, patch);
+        // Also when something else paused it: a call, the lock screen, the end of the file.
+        if (paused || (playing && Math.abs(position - keptAt) >= KEEP_EVERY_SEC)) remember();
+      },
+
+      onError() {
+        if (get().track) fail();
       },
     };
   });

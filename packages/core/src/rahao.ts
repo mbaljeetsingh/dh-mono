@@ -27,6 +27,20 @@ export function isHeading(gurmukhi: string): boolean {
   return /ਮਹਲਾ|ਮਃ/.test(gurmukhi) && !PADA_END.test(gurmukhi) && gurmukhi.split(" ").length <= 5;
 }
 
+/** Opening lines that aren't Gurbani's text: the Raag/Mahalla heading (ਧਨਾਸਰੀ ਛੰਤ ਮਹਲਾ ੪ ਘਰੁ ੧) and ੴ. */
+const OPENING = /ਮਹਲਾ|ਮਃ|ੴ|ਸਲੋਕੁ|ਸਲੋਕ/;
+
+/**
+ * The line to show a shabad by when there's room for one: the first of the Rahao, its
+ * central thought, else the first after the headings.
+ */
+export function leadVerse(verses: readonly Pick<Verse, "gurmukhi">[]): number {
+  const rahao = Math.min(...rahaoVerses(verses));
+  if (Number.isFinite(rahao)) return rahao;
+  const first = verses.findIndex((v) => !OPENING.test(v.gurmukhi) || PADA_END.test(v.gurmukhi));
+  return first < 0 ? verses.length - 1 : first;
+}
+
 /**
  * The Rahao, or the first pada of a Salok or Pauri, which has none: the part to show when
  * there's no room for the whole shabad. Whole, because one line's translation often stops

@@ -19,6 +19,14 @@ export function wordsWithVisraam(verse: Pick<Verse, "gurmukhi" | "visraam">): Wo
   });
 }
 
+/**
+ * A verse's closing mark, "॥" or "॥੧॥". A row may break at the space before it, which left it
+ * alone on a row of its own, so it is joined to its word with a no-break space.
+ */
+export function isVerseMark(word: string): boolean {
+  return /^॥[॥੦-੯]*$/.test(word);
+}
+
 const MATRAS = "ਾਿੀੁੂੇੈੋੌੰਂੱਁਃ਼ੑੵ";
 const VIRAMA = "੍";
 

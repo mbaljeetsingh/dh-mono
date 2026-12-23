@@ -36,6 +36,7 @@ export function PageText({
     <Text
       className="font-gurmukhi-bold text-verse"
       style={{ fontSize: size, lineHeight: Math.round(size * 1.7), textAlign: "justify" }}
+      accessibilityLanguage="pa"
     >
       {verses.slice(from).map((verse, i) => {
         const index = from + i;
@@ -67,6 +68,7 @@ export function PageText({
               verse={verse}
               visraam={settings.visraam && !dim}
               larivaar={settings.larivaar}
+              justified
             />
             {index < verses.length - 1 ? " " : ""}
           </Text>

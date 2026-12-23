@@ -139,6 +139,7 @@ export function Settings() {
         <Text
           className="text-center font-gurmukhi-heavy text-verse"
           style={{ fontSize: settings.textSize, lineHeight: Math.round(settings.textSize * 1.5) }}
+          accessibilityLanguage="pa"
         >
           <VerseWords verse={preview} visraam={settings.visraam} larivaar={settings.larivaar} />
         </Text>

@@ -114,8 +114,20 @@ function SavedRow({
   return (
     <View className="gap-2 rounded-xl border border-border bg-card p-4">
       <View className="flex-row gap-3">
-        <Pressable onPress={open} className="flex-1 gap-1" accessibilityRole="button">
-          <Text className="font-gurmukhi-bold text-lg leading-7 text-verse">{item.gurmukhi}</Text>
+        <Pressable
+          onPress={open}
+          className="flex-1 gap-1"
+          // Each text its own element on iOS, as in the Lines view, for its language.
+          accessible={Platform.OS !== "ios"}
+          accessibilityRole="button"
+        >
+          <Text
+            className="font-gurmukhi-bold text-lg leading-7 text-verse"
+            accessibilityLanguage="pa"
+            accessibilityRole="button"
+          >
+            {item.gurmukhi}
+          </Text>
           {item.english ? (
             <Text className="text-sm text-muted-foreground">{item.english}</Text>
           ) : null}

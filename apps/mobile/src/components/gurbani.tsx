@@ -15,19 +15,32 @@ const VISRAAM_CLASS = {
   secondary: "text-visraam-secondary",
 } as const;
 
+/** global.css's dark visraam colours, for Now Playing: classes follow the app's theme, not that screen. */
+const VISRAAM_DARK = { main: "#e09a45", secondary: "#6fbf66" } as const;
+
 export function VerseWords({
   verse,
   visraam,
   larivaar,
+  justified,
+  dark = false,
 }: {
   verse: Pick<Verse, "gurmukhi" | "visraam">;
   visraam: boolean;
   larivaar: boolean;
+  /** Set in a justified block (the Page view). */
+  justified?: boolean;
+  /** On Now Playing, which is dark whatever the theme. */
+  dark?: boolean;
 }) {
-  return verseRuns(verse, { larivaar }).map((run, i) => {
-    const mark = visraam && run.visraam ? VISRAAM_CLASS[run.visraam] : undefined;
+  return verseRuns(verse, { larivaar, justified }).map((run, i) => {
+    const mark = visraam ? run.visraam : undefined;
     return mark ? (
-      <Text key={i} className={mark}>
+      <Text
+        key={i}
+        className={dark ? undefined : VISRAAM_CLASS[mark]}
+        style={dark ? { color: VISRAAM_DARK[mark] } : undefined}
+      >
         {run.text}
       </Text>
     ) : (

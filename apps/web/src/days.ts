@@ -11,9 +11,11 @@
 import {
   amritsarDate,
   ARCHIVE_START,
+  type Day,
+  type DaySummary,
+  daySummary,
   hasWrongShabad,
   isCalendarDate,
-  type Day,
   parseDay,
   recordingFor,
 } from "@dh/core";
@@ -26,7 +28,6 @@ import { createServerFn } from "@tanstack/react-start";
 import day20261202 from "../../../tools/aligner/fixtures/day-2026-12-02.json";
 import katha20261202 from "../../../tools/aligner/fixtures/katha-2026-12-02.json";
 import recitation20261202 from "../../../tools/aligner/fixtures/recitation-2026-12-02.json";
-import { type DaySummary, summary } from "@/lib/day-summary";
 import { isPastDate } from "@/pipeline/archive";
 import { r2 } from "@/pipeline/r2";
 import { dayKey, readDay, refreshDay, TODAY_KEY } from "@/poll-hukamnama";
@@ -67,31 +68,32 @@ async function today(): Promise<Day | null> {
   return held ?? fixtureDays.toSorted((a, b) => b.date.localeCompare(a.date))[0] ?? null;
 }
 
+/** A day in a list. Everything but its date is missing for a day not fetched yet. */
+export type DayRow = { date: string } & Partial<DaySummary>;
+
 /**
  * The same date in every earlier year of the archive, newest first. Years we hold carry
  * their Rahao line; the page fetches the rest from `/api/days/<date>`, which builds each
  * one, so the list fills in as it's read and is whole from then on.
  */
-async function onThisDay(date: string): Promise<DaySummary[]> {
+async function onThisDay(date: string): Promise<DayRow[]> {
   const year = Number(date.slice(0, 4));
   const first = Number(ARCHIVE_START.slice(0, 4));
   const dates = Array.from({ length: year - first }, (_, i) => `${year - 1 - i}${date.slice(4)}`)
     // 29 Feb only exists in leap years.
     .filter(isCalendarDate);
   const days = await Promise.all(dates.map(storedDay));
-  return dates.map((d, i) => (days[i] ? summary(days[i]) : { date: d }));
+  return dates.map((d, i) => (days[i] ? daySummary(days[i]) : { date: d }));
 }
 
 /** The dates that can be opened: every day of the archive, up to the newest held. */
-export type { DaySummary };
-
 export type DateRange = { first: string; last: string };
 
 export type DayPage = {
   day: Day;
   range: DateRange;
   /** The same date in earlier years, newest first. */
-  onThisDay: DaySummary[];
+  onThisDay: DayRow[];
 };
 
 async function page(day: Day): Promise<DayPage> {

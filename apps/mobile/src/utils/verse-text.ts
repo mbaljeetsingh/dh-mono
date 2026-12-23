@@ -7,13 +7,20 @@
  * colours stay on their words (joining the whole line first, as `larivaar`
  * comes, would lose the word indices the marks are keyed by).
  */
-import { wordsWithVisraam, wrappableLarivaar, type Verse, type WordPart } from "@dh/core";
+import {
+  isVerseMark,
+  wordsWithVisraam,
+  wrappableLarivaar,
+  type Verse,
+  type WordPart,
+} from "@dh/core";
 
 // By code point: the formatter turns escapes for invisible characters into the
 // characters themselves, which no one can then see in the source.
 const ZWSP = String.fromCharCode(0x200b);
 /** Word joiner: forbids a line break without adding any width. */
 const WJ = String.fromCharCode(0x2060);
+const NBSP = String.fromCharCode(0xa0);
 
 /** A verse-end mark such as "॥" or "॥੨॥", which must never be split. */
 const MARK = /^[॥੦-੯]+$/;
@@ -26,7 +33,7 @@ function unbreakable(mark: string): string {
 
 export function verseRuns(
   verse: Pick<Verse, "gurmukhi" | "visraam">,
-  { larivaar }: { larivaar: boolean },
+  { larivaar, justified = false }: { larivaar: boolean; justified?: boolean },
 ): WordPart[] {
   const words = wordsWithVisraam(verse);
   return words.map((word, i) => {
@@ -36,11 +43,13 @@ export function verseRuns(
       : larivaar
         ? wrappableLarivaar(word.text)
         : word.text;
-    // The mark may start a line. Gluing it to the word before (a no-break
-    // space) was tried: on a justified page iOS then pushed the pair to the
-    // next line and letter-spaced the short line left behind, pulling the
-    // akhars of every word on it apart.
-    const glue = !next ? "" : larivaar && !MARK.test(next.text) ? ZWSP : " ";
+    if (!next) return { ...word, text: body };
+    // An end mark stays with its word: ॥ alone on a row reads as a mistake. On a
+    // justified page it may start a row: held to its word there, iOS pushed the
+    // pair to the next line and letter-spaced the short line left behind,
+    // pulling the akhars of every word on it apart.
+    const held = !justified && isVerseMark(next.text);
+    const glue = held ? NBSP : larivaar && !MARK.test(next.text) ? ZWSP : " ";
     return { ...word, text: body + glue };
   });
 }

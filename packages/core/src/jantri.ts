@@ -114,3 +114,67 @@ export function observancesOn(date: string): Observance[] {
 export function observancesBetween(from: string, to: string): Observance[] {
   return OBSERVANCES.filter((o) => (o.until ?? o.date) >= from && o.date <= to);
 }
+
+const MONTHS = JANTRIS.flatMap((j) => j.months.map((m) => ({ ...m, samvat: j.samvat })));
+
+/**
+ * The day after the last Jantri held. A month ends where the next one starts, but the last
+ * one has no next: a Nanakshahi year begins on the same date each year (1 Chet, 14 March).
+ */
+const JANTRIS_END = JANTRIS.at(-1)!.months[0]!.start.replace(/^\d+/, (y) => String(Number(y) + 1));
+
+/** A Nanakshahi date or month in both scripts; `en` is what a screen reader says. */
+export interface Nanakshahi {
+  pa: string;
+  en: string;
+}
+
+/** 23 Dec 2026 → "੮ ਪੋਹ ੫੫੮" and "8 Poh 558", or null outside the Jantris held. */
+export function nanakshahiDate(date: string): Nanakshahi | null {
+  const m = date < JANTRIS_END ? MONTHS.filter((x) => x.start <= date).at(-1) : undefined;
+  if (!m) return null;
+  const day = Math.round((Date.parse(date) - Date.parse(m.start)) / 86_400_000) + 1;
+  return {
+    pa: `${gurmukhiNumber(day)} ${m.pa} ${gurmukhiNumber(m.samvat)}`,
+    en: `${day} ${m.en} ${m.samvat}`,
+  };
+}
+
+/** The Nanakshahi months from `from` to `to`: December 2026 is "ਮੱਘਰ – ਪੋਹ ੫੫੮". */
+export function nanakshahiMonths(from: string, to: string): Nanakshahi | null {
+  const held = MONTHS.filter(
+    (m, i) => m.start <= to && (MONTHS[i + 1]?.start ?? JANTRIS_END) > from,
+  );
+  if (held.length === 0) return null;
+  // The year once, unless a new one begins in between ("ਫੱਗਣ ੫੫੭ – ਚੇਤ ੫੫੮").
+  const text = (name: "pa" | "en", year: (samvat: number) => string) =>
+    held
+      .map((m, i) => (m.samvat === held[i + 1]?.samvat ? m[name] : `${m[name]} ${year(m.samvat)}`))
+      .join(" – ");
+  return { pa: text("pa", gurmukhiNumber), en: text("en", String) };
+}
+
+/** Masya or Puranmashi, if the day is one: said beside its date, never as its name. */
+export function moonOn(date: string): string | null {
+  return observancesOn(date).find((o) => o.kind === "masya" || o.kind === "puranmashi")?.en ?? null;
+}
+
+/** What names a day, first to last: a Gurpurab or Sangrand before a historical day or a Bhagat's. */
+const NAMES: readonly ObservanceKind[] = ["gurpurab", "sangrand", "historical", "bhagat"];
+
+export interface DayName {
+  kind: ObservanceKind;
+  /** "Parivar Vichhora at Sarsa Nangal and 1 more". */
+  text: string;
+}
+
+/** The one name to call a day by, or null for an ordinary day and outside the Jantris held. */
+export function dayName(date: string): DayName | null {
+  const names = observancesOn(date)
+    .filter((o) => NAMES.includes(o.kind))
+    .sort((a, b) => NAMES.indexOf(a.kind) - NAMES.indexOf(b.kind));
+  const first = names[0];
+  if (!first) return null;
+  const more = names.length - 1;
+  return { kind: first.kind, text: more ? `${first.en} and ${more} more` : first.en };
+}

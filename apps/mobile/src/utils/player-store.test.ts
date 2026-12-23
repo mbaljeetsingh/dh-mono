@@ -1,11 +1,12 @@
-import { parseDay } from "@dh/core";
+import { type KathaPlace, parseDay } from "@dh/core";
 import fixture from "@dh/core/fixtures/day-2026-12-01.json" with { type: "json" };
-import { beforeEach, describe, expect, it } from "vite-plus/test";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vite-plus/test";
 
 import {
   createPlayerStore,
   type AudioDriver,
   type NowPlayingInfo,
+  type PlayerDeps,
   type PlayerStore,
   type Track,
 } from "./player-store.ts";
@@ -40,21 +41,44 @@ function fakeDriver() {
 let fake: ReturnType<typeof fakeDriver>;
 let headers: Record<string, string | null>;
 let store: PlayerStore;
+/** What the phone would hold: the places kept, and the days whose Hukamnama was heard. */
+let places: Record<string, KathaPlace>;
+let heard: string[];
+let picture: string | null;
 
 const flush = () => new Promise((r) => setTimeout(r, 0));
 
-beforeEach(() => {
-  fake = fakeDriver();
-  headers = { ...SAME_FILE };
-  store = createPlayerStore({
+const newStore = (deps: Partial<PlayerDeps> = {}) =>
+  createPlayerStore({
     driver: fake.driver,
+    listened: {
+      place: (date) => places[date] ?? null,
+      keep: (place) => (places[place.date] = place),
+      drop: (date) => delete places[date],
+      heard: (date) => heard.push(date),
+    },
     lastModifiedOf: async (url) => headers[url] ?? null,
     describe: (track, verse) => ({
       title: verse === null ? `Hukamnama ${track.day.date}` : track.day.verses[verse]!.gurmukhi,
       artist: track.kind,
     }),
+    pictureOf: async () => picture,
+    ...deps,
   });
+
+const playingAt = (position: number, duration = 3623) =>
+  store.getState().onStatus({ position, duration, playing: true });
+
+beforeEach(() => {
+  fake = fakeDriver();
+  headers = { ...SAME_FILE };
+  places = {};
+  heard = [];
+  picture = null;
+  store = newStore();
 });
+
+afterEach(() => vi.useRealTimers());
 
 describe("opening a track", () => {
   it("loads, plays, and lights nothing until the file is checked", async () => {
@@ -131,11 +155,9 @@ describe("opening a track", () => {
 
   it("ignores a late answer for a track that was replaced", async () => {
     let answer!: (v: string) => void;
-    const slow = createPlayerStore({
-      driver: fake.driver,
+    const slow = newStore({
       lastModifiedOf: (url) =>
         url === recitation.url ? new Promise((r) => (answer = r)) : Promise.resolve(null),
-      describe: () => ({ title: "", artist: "" }),
     });
     slow.getState().open(recitation);
     slow.getState().open(katha);
@@ -197,6 +219,158 @@ describe("following the Katha", () => {
     store.getState().onStatus({ position: 20, duration: 3623, playing: true });
     expect(store.getState().chapter).toBe(1);
     expect(store.getState().verse).toBe(1);
+  });
+});
+
+describe("carrying a Katha on", () => {
+  const FILE = SAME_FILE[katha.url]!;
+  const place = { date: day.date, at: 1502, duration: 3623, lastModified: FILE };
+
+  it("starts where it was left, unless a time is asked for", async () => {
+    places[day.date] = place;
+    store.getState().open(katha);
+    expect(fake.calls).toEqual([`load ${katha.url} @1502`, "play"]);
+    expect(store.getState()).toMatchObject({ position: 1502, carriedOn: 1502 });
+    await flush();
+    expect(store.getState().carriedOn).toBe(1502);
+
+    store = newStore();
+    store.getState().open(katha, { startAt: 1220 });
+    expect(store.getState()).toMatchObject({ position: 1220, carriedOn: null });
+    // The Hukamnama is always read from the top.
+    store.getState().open(recitation);
+    expect(store.getState()).toMatchObject({ position: 0, carriedOn: null });
+  });
+
+  it("carries on where it is when the one playing is opened again", async () => {
+    places[day.date] = place;
+    store.getState().open(katha, { startAt: 200 });
+    await flush();
+    playingAt(210);
+    fake.calls.length = 0;
+    store.getState().open(katha);
+    expect(fake.calls).toEqual(["play"]);
+    expect(store.getState().position).toBe(210);
+  });
+
+  it("keeps the place every 5 seconds, and when it stops", async () => {
+    store.getState().open(katha);
+    await flush();
+    playingAt(100);
+    expect(places[day.date]).toEqual({ ...place, at: 100 });
+    playingAt(104);
+    expect(places[day.date]!.at).toBe(100);
+    playingAt(105);
+    expect(places[day.date]!.at).toBe(105);
+    playingAt(107);
+    store.getState().pause();
+    expect(places[day.date]!.at).toBe(107);
+
+    // Paused by something else: a call, the lock screen.
+    store.getState().play();
+    playingAt(108);
+    store.getState().onStatus({ position: 109, duration: 3623, playing: false });
+    expect(store.getState().playing).toBe(false);
+    expect(places[day.date]!.at).toBe(109);
+
+    // Another recording takes its place.
+    store.getState().play();
+    playingAt(111);
+    store.getState().open(recitation);
+    expect(places[day.date]!.at).toBe(111);
+  });
+
+  it("keeps no place for a Katha a link only pointed at", async () => {
+    store.getState().open(katha, { startAt: 1220, play: false });
+    await flush();
+    store.getState().onStatus({ position: 1220, duration: 3623, playing: false });
+    store.getState().open(recitation);
+    expect(places).toEqual({});
+  });
+
+  it("starts from the top when SGPC has put up another file", async () => {
+    places[day.date] = { ...place, lastModified: "Tue, 01 Dec 2026 02:00:00 GMT" };
+    store.getState().open(katha);
+    await flush();
+    expect(fake.calls.at(-1)).toBe("seek 0");
+    expect(store.getState()).toMatchObject({ position: 0, carriedOn: null });
+    expect(places).toEqual({});
+  });
+
+  it("starts over when asked, and forgets the place", async () => {
+    places[day.date] = place;
+    store.getState().open(katha);
+    await flush();
+    playingAt(1504);
+    store.getState().startOver();
+    expect(fake.calls.at(-1)).toBe("seek 0");
+    expect(store.getState()).toMatchObject({ position: 0, carriedOn: null, playing: true });
+    expect(places).toEqual({});
+  });
+
+  it("notes the Hukamnama as heard once 30 seconds of it have played", async () => {
+    store.getState().open(recitation);
+    await flush();
+    playingAt(29, 417);
+    expect(heard).toEqual([]);
+    playingAt(34, 417);
+    expect(heard).toEqual([day.date]);
+    expect(places).toEqual({});
+  });
+});
+
+describe("a recording that won't play", () => {
+  beforeEach(() => vi.useFakeTimers());
+
+  it("says so after 15 seconds of nothing, and tries again from the same place", () => {
+    store.getState().open(katha, { startAt: 1220 });
+    expect(store.getState()).toMatchObject({ playing: true, starting: true });
+    // Loaded but not heard: still starting, and still asked to play.
+    store.getState().onStatus({ position: 1220, duration: 3623, playing: false });
+    expect(store.getState()).toMatchObject({ playing: true, starting: true });
+    vi.advanceTimersByTime(15_000);
+    expect(store.getState()).toMatchObject({ playing: false, starting: false, failed: true });
+    expect(fake.calls.at(-1)).toBe("pause");
+
+    fake.calls.length = 0;
+    store.getState().toggle();
+    expect(fake.calls).toEqual([`load ${katha.url} @1220`, "play"]);
+    expect(store.getState()).toMatchObject({ playing: true, starting: true, failed: false });
+    playingAt(1220);
+    vi.advanceTimersByTime(15_000);
+    expect(store.getState()).toMatchObject({ playing: true, starting: false, failed: false });
+  });
+
+  it("says so at once when the player reports an error, and stops when paused", () => {
+    store.getState().open(recitation);
+    store.getState().onError();
+    expect(store.getState()).toMatchObject({ playing: false, failed: true });
+
+    store.getState().open(katha);
+    expect(store.getState().failed).toBe(false);
+    store.getState().pause();
+    vi.advanceTimersByTime(15_000);
+    expect(store.getState()).toMatchObject({ playing: false, starting: false, failed: false });
+  });
+
+  it("plays again from the top at the end, rather than seem not to load", () => {
+    store.getState().open(recitation);
+    playingAt(416, 417);
+    store.getState().onStatus({ position: 417, duration: 417, playing: false });
+    store.getState().toggle();
+    expect(fake.calls.slice(-2)).toEqual(["seek 0", "play"]);
+  });
+});
+
+it("gives the lock screen the day's picture with every title, once the phone has it", async () => {
+  picture = "file:///cache/now-playing.png";
+  store.getState().open(recitation);
+  await flush();
+  expect(fake.announced.at(-1)?.artworkUrl).toBe(picture);
+  playingAt(20, 417);
+  expect(fake.announced.at(-1)).toMatchObject({
+    title: day.verses[0]!.gurmukhi,
+    artworkUrl: picture,
   });
 });
 

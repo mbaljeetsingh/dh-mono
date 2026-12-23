@@ -120,6 +120,7 @@ function Reading() {
         <Text
           className="text-center font-gurmukhi-heavy text-verse"
           style={{ fontSize: settings.textSize, lineHeight: Math.round(settings.textSize * 1.5) }}
+          accessibilityLanguage="pa"
         >
           <VerseWords verse={verse} visraam={settings.visraam} larivaar={settings.larivaar} />
         </Text>

@@ -9,7 +9,7 @@
  * Opened from a hukamnama.app link, it does what the web page does with the link's
  * `?line=` and `?t=`: scrolls to and marks the line, and cues the recording there.
  */
-import { cueFor, type Day, type DaySearch } from "@dh/core";
+import { cueFor, dayName, moonOn, nanakshahiDate, type Day, type DaySearch } from "@dh/core";
 import { useEffect, useRef, useState, type ComponentRef } from "react";
 import { ScrollView, Text, View, useWindowDimensions, type ScrollViewProps } from "react-native";
 
@@ -127,10 +127,7 @@ export function DayView({
     >
       <View ref={content} className="gap-3 px-4 pb-28">
         <View className="flex-row items-center">
-          <Text numberOfLines={1} className="flex-1 text-xs text-subtle-foreground">
-            {random ? "" : day.place.name}
-            {!random && day.publishedAt ? ` · ${istTime(day.publishedAt)}` : ""}
-          </Text>
+          <View className="min-w-0 flex-1">{random ? null : <WhatDay day={day} />}</View>
           <DayActions day={day} random={random} />
         </View>
 
@@ -164,6 +161,7 @@ export function DayView({
                 <Text
                   className="text-center font-gurmukhi-bold text-verse"
                   style={{ fontSize: Math.round(settings.textSize * 0.8) }}
+                  accessibilityLanguage="pa"
                 >
                   <VerseWords
                     verse={day.verses[0]!}
@@ -187,5 +185,38 @@ export function DayView({
         {random ? null : <OnThisDay key={day.date} date={day.date} />}
       </View>
     </ScrollView>
+  );
+}
+
+/**
+ * What day it is in SGPC's Jantri: a Gurpurab, Sangrand or other day by its name, then the
+ * Nanakshahi date and when the Hukamnama was put up. A day from before the Jantris we hold
+ * says where it is from instead.
+ */
+function WhatDay({ day }: { day: Day }) {
+  const name = dayName(day.date);
+  const nanakshahi = nanakshahiDate(day.date);
+  const rest = [moonOn(day.date), day.publishedAt && istTime(day.publishedAt)].filter(Boolean);
+  return (
+    <>
+      {name ? (
+        <Text numberOfLines={2} className="text-sm font-semibold leading-[18px] text-foreground">
+          {name.text}
+        </Text>
+      ) : null}
+      <Text
+        numberOfLines={1}
+        // Taller than the text needs: Gurmukhi's vowel signs are cut off in 16.
+        className="text-xs leading-5 text-subtle-foreground"
+        accessibilityLabel={[nanakshahi?.en ?? day.place.name, ...rest].join(", ")}
+      >
+        {nanakshahi ? (
+          <Text className="font-gurmukhi text-[13px]">{nanakshahi.pa}</Text>
+        ) : (
+          day.place.name
+        )}
+        {rest.map((text) => ` · ${text}`)}
+      </Text>
+    </>
   );
 }

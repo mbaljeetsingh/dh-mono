@@ -35,14 +35,18 @@ const LOCK_SCREEN: AudioLockScreenOptions = {
   seekForwardIntervalSeconds: 15,
 };
 
-export function createNativeAudioDriver(onStatus: (status: DriverStatus) => void): AudioDriver {
+export function createNativeAudioDriver(
+  onStatus: (status: DriverStatus) => void,
+  onError: () => void,
+): AudioDriver {
   let player: AudioPlayer | null = null;
   /*
-   * A seek asked for before the file reports itself loaded is dropped, and
-   * playback would start at 0:00. Held here and applied on the first loaded
-   * status instead.
+   * From a load until the file is ready and the jump to its start has landed. A
+   * jump asked for sooner is dropped, and playing before it would be heard from
+   * 0:00. Nothing is reported until then: a late status still has the last
+   * recording's clock, which would be kept as this Katha's place.
    */
-  let pendingSeek: number | null = null;
+  let loading: { startAt: number; play: boolean; jumping: boolean } | null = null;
 
   void setAudioModeAsync({
     playsInSilentMode: true,
@@ -57,26 +61,45 @@ export function createNativeAudioDriver(onStatus: (status: DriverStatus) => void
       { uri: url },
       { updateInterval: UPDATE_INTERVAL_MS, keepAudioSessionActive: true },
     );
+    const report = (now: { currentTime: number; duration: number; playing: boolean }) =>
+      onStatus({
+        position: now.currentTime ?? 0,
+        duration: Number.isFinite(now.duration) ? (now.duration ?? 0) : 0,
+        playing: now.playing ?? false,
+      });
     next.addListener("playbackStatusUpdate", (status) => {
-      if (!status.isLoaded) return;
-      if (pendingSeek !== null) {
-        const t = pendingSeek;
-        pendingSeek = null;
-        void next.seekTo(t);
+      // Said once, on a status that isn't loaded: no file there, or no connection.
+      if (status.error) {
+        loading = null;
+        onError();
         return;
       }
-      onStatus({
-        position: status.currentTime ?? 0,
-        duration: Number.isFinite(status.duration) ? (status.duration ?? 0) : 0,
-        playing: status.playing ?? false,
-      });
+      if (!status.isLoaded) return;
+      if (loading) {
+        const load = loading;
+        // Asked of the player itself: a late status from the last file says loaded too.
+        if (load.jumping || !next.isLoaded) return;
+        if (load.startAt > 0) {
+          load.jumping = true;
+          void next.seekTo(load.startAt).finally(() => {
+            if (loading !== load) return;
+            loading = null;
+            // A link's recording waits here paused, and would say nothing more until played.
+            report(next);
+            if (load.play) next.play();
+          });
+          return;
+        }
+        loading = null;
+      }
+      report(status);
     });
     return next;
   }
 
   return {
     load(url, startAt, info) {
-      pendingSeek = startAt > 0 ? startAt : null;
+      loading = { startAt, play: false, jumping: false };
       if (player) {
         // Paused first: iOS resumes a source swapped in while the old one
         // played, and no later pause cancels that (kp-mono).
@@ -88,15 +111,17 @@ export function createNativeAudioDriver(onStatus: (status: DriverStatus) => void
       player.setActiveForLockScreen(true, info, LOCK_SCREEN);
     },
     play() {
-      player?.play();
+      if (loading && loading.startAt > 0) loading.play = true;
+      // From the top there's nothing to wait for, and a phone locked right after the tap plays.
+      else player?.play();
     },
     pause() {
+      if (loading) loading.play = false;
       player?.pause();
     },
     seek(seconds) {
-      if (!player) return;
-      if (player.isLoaded) void player.seekTo(seconds);
-      else pendingSeek = seconds;
+      if (loading && !loading.jumping) loading.startAt = seconds;
+      else void player?.seekTo(seconds);
     },
     announce(info: NowPlayingInfo) {
       player?.updateLockScreenMetadata(info);

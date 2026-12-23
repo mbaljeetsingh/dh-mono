@@ -6,13 +6,10 @@
  * the line just read stays up and lit (@dh/core's heldVerseAt, as on the web).
  */
 import { timingIndexAt, type Day } from "@dh/core";
-import { palettes } from "@dh/tokens/colors";
-import { Text, View } from "react-native";
 
 import { usePlayer } from "@/audio/player";
-import { LitWash } from "@/components/lit-wash";
 
-const c = palettes.dark;
+import { Stage } from "./stage";
 
 export function LineStage({ day }: { day: Day }) {
   const lines = usePlayer((s) => s.track?.audio.lines) ?? [];
@@ -21,53 +18,15 @@ export function LineStage({ day }: { day: Day }) {
   );
   const lit = usePlayer((s) => s.verse !== null);
 
+  // Until the reading starts, its first line waits here, not yet lit.
   const i = Math.max(entry, 0);
-  const current = lines[i]?.verse ?? 0;
-  const before = entry > 0 ? lines[i - 1]?.verse : undefined;
-  const after = entry >= 0 ? lines[i + 1]?.verse : lines[0]?.verse;
-  const verse = day.verses[current]!;
-
   return (
-    <View className="flex-1 justify-center gap-6 px-6">
-      <Dim text={before === undefined ? "" : day.verses[before]?.gurmukhi} />
-      <View className="gap-2 py-3 pl-4 pr-3">
-        <LitWash lit={lit} colors={c} />
-        <Text
-          style={{ color: c.verse, fontSize: 30, lineHeight: 46 }}
-          className="font-gurmukhi-bold"
-          accessibilityLiveRegion="polite"
-        >
-          {verse.gurmukhi}
-        </Text>
-        {verse.translations.en ? (
-          <Text style={{ color: c.verseTranslation }} className="text-base leading-6">
-            {verse.translations.en.text}
-          </Text>
-        ) : null}
-      </View>
-      <Dim
-        text={
-          after === undefined || (after === current && entry < 0) ? "" : day.verses[after]?.gurmukhi
-        }
-      />
-    </View>
-  );
-}
-
-function Dim({ text }: { text: string | undefined }) {
-  return (
-    <Text
-      numberOfLines={2}
-      style={{
-        color: c.mutedForeground,
-        opacity: 0.55,
-        fontSize: 19,
-        lineHeight: 30,
-        minHeight: 30,
-      }}
-      className="px-4 font-gurmukhi-bold"
-    >
-      {text ?? ""}
-    </Text>
+    <Stage
+      day={day}
+      verse={lines[i]?.verse ?? 0}
+      lit={lit}
+      before={lines[i - 1]}
+      after={lines[i + 1]}
+    />
   );
 }

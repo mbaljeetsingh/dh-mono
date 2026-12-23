@@ -9,6 +9,7 @@
 import { recordingFor, timingsMatch, type Cue, type Day } from "@dh/core";
 import { useStore } from "zustand";
 
+import { fetchImage } from "@/hooks/use-share";
 import { longDate } from "@/utils/format-date";
 import {
   createPlayerStore,
@@ -20,6 +21,7 @@ import { mmkv } from "@/utils/storage";
 
 import { isLocal, keptUri, localLastModified } from "./downloads";
 import { createNativeAudioDriver } from "./driver";
+import { listened } from "./listened";
 
 /**
  * Dev only: a server holding copies of the day's audio, for when SGPC's file
@@ -73,6 +75,9 @@ async function check(url: string): Promise<{ ok: boolean; lastModified: string |
   return res ? { ok: res.ok, lastModified: res.headers.get("last-modified") } : null;
 }
 
+/** Longer than Share waits for its image: nobody is held up by this one. */
+const PICTURE_WAIT_MS = 30_000;
+
 async function lastModifiedOf(url: string): Promise<string | null> {
   const answer = await check(url);
   if (!answer) throw new Error("couldn't reach the recording");
@@ -80,7 +85,11 @@ async function lastModifiedOf(url: string): Promise<string | null> {
 }
 
 export const playerStore = createPlayerStore({
-  driver: createNativeAudioDriver((status) => playerStore.getState().onStatus(status)),
+  driver: createNativeAudioDriver(
+    (status) => playerStore.getState().onStatus(status),
+    () => playerStore.getState().onError(),
+  ),
+  listened,
   lastModifiedOf,
   // The lock screen's title is the line being read (blueprint screen 9).
   describe: (track, verse) => {
@@ -90,6 +99,9 @@ export const playerStore = createPlayerStore({
       ? { title: line, artist: `${what} · Sri Darbar Sahib` }
       : { title: `${what} · ${longDate(track.day.date)}`, artist: "Sri Darbar Sahib, Amritsar" };
   },
+  // The day's line image. One file, written over by the next: nothing else needs an old one.
+  pictureOf: (track) =>
+    fetchImage(`/api/share/${track.day.date}/line`, "now-playing.png", PICTURE_WAIT_MS),
 });
 
 export function usePlayer<T>(selector: (state: PlayerState) => T): T {
@@ -120,6 +132,7 @@ export const player = {
   play: () => playerStore.getState().play(),
   pause: () => playerStore.getState().pause(),
   seek: (seconds: number) => playerStore.getState().seek(seconds),
+  startOver: () => playerStore.getState().startOver(),
 };
 
 /** The verse lit for this Day (by recitation or Katha), or null. */

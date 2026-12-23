@@ -29,26 +29,25 @@ export function Random() {
 
   return (
     <View className="flex-1 bg-background" style={{ paddingTop: insets.top }}>
-      <View className="flex-row items-center gap-3 px-4 pb-2 pt-2">
-        <View className="flex-1">
-          <Text className="text-2xl font-bold text-foreground" accessibilityRole="header">
-            Random
-          </Text>
-          <Text className="text-xs text-subtle-foreground">
-            A shabad from Sri Guru Granth Sahib Ji
-          </Text>
-        </View>
-        <Pressable
-          accessibilityRole="button"
-          accessibilityLabel="Another shabad"
-          hitSlop={10}
-          disabled={loading}
-          onPress={() => void takeRandom()}
-          className="p-1"
-        >
-          <Shuffle size={22} color={colors.mutedForeground} />
-        </Pressable>
+      <View className="px-4 pb-2 pt-2">
+        <Text className="text-2xl font-bold text-foreground" accessibilityRole="header">
+          Random
+        </Text>
+        <Text className="text-xs text-subtle-foreground">
+          A shabad from Sri Guru Granth Sahib Ji
+        </Text>
       </View>
+      <Pressable
+        accessibilityRole="button"
+        accessibilityState={{ disabled: loading }}
+        disabled={loading}
+        onPress={() => void takeRandom()}
+        className="mx-4 mb-2 h-11 flex-row items-center justify-center gap-2 rounded-full bg-primary active:opacity-80"
+        style={loading ? { opacity: 0.6 } : undefined}
+      >
+        <Shuffle size={18} color={colors.primaryForeground} />
+        <Text className="text-[15px] font-semibold text-primary-foreground">Another shabad</Text>
+      </Pressable>
       {error ? (
         <Text className="px-8 py-4 text-center text-base text-muted-foreground">{error}</Text>
       ) : null}
