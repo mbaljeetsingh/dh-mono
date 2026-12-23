@@ -165,10 +165,9 @@ export function useHeldDay(date: string | undefined): Day | null {
   return day;
 }
 
-/** Whether a date is already on the phone (bold in the Calendar). */
-export function useHeldDates(): Set<string> {
-  const days = useStore(daysStore, (s) => s.days);
-  return new Set(Object.keys(days));
+/** The days already on the phone, by date (bold in the Calendar). */
+export function useHeldDays(): Readonly<Record<string, Day>> {
+  return useStore(daysStore, (s) => s.days);
 }
 
 /**

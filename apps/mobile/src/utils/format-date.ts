@@ -28,10 +28,20 @@ function parts(isoDate: string) {
   return { y, m, d, weekday };
 }
 
+/** "2026-12-01" → "Tue". */
+export function weekday(isoDate: string): string {
+  return WEEKDAYS[parts(isoDate).weekday]!;
+}
+
+/** "2026-12-01" → "1 Dec". */
+export function dayAndMonth(isoDate: string): string {
+  const { m, d } = parts(isoDate);
+  return `${d} ${MONTHS[m - 1]}`;
+}
+
 /** "2026-12-01" → "Tue, 1 Dec". */
 export function shortDate(isoDate: string): string {
-  const { m, d, weekday } = parts(isoDate);
-  return `${WEEKDAYS[weekday]}, ${d} ${MONTHS[m - 1]}`;
+  return `${weekday(isoDate)}, ${dayAndMonth(isoDate)}`;
 }
 
 /** "2026-12-01" → "1 December 2026". */

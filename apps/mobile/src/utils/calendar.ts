@@ -5,7 +5,17 @@
  * Dates are YYYY-MM-DD strings throughout and built from their parts, never
  * through the phone's time zone (see format-date.ts).
  */
-import { type Observance, observancesBetween, observancesOn as coreObservancesOn } from "@dh/core";
+import {
+  type Day,
+  dayLabel,
+  type DayName,
+  type DaySummary,
+  daySummary,
+  monthDates,
+  type Observance,
+  observancesBetween,
+  observancesOn as coreObservancesOn,
+} from "@dh/core";
 
 export type { Observance, ObservanceKind } from "@dh/core";
 
@@ -24,6 +34,11 @@ export interface Month {
 export function monthOf(date: string): Month {
   const [year, month] = date.split("-").map(Number) as [number, number];
   return { year, month };
+}
+
+/** "2026-12", as the site names a month. */
+export function isoMonth({ year, month }: Month): string {
+  return `${year}-${pad(month)}`;
 }
 
 export function addMonths({ year, month }: Month, n: number): Month {
@@ -61,6 +76,31 @@ export function observancesOn(date: string): Observance[] {
 export function observancesInMonth({ year, month }: Month): Observance[] {
   const last = new Date(Date.UTC(year, month, 0)).getUTCDate();
   return observancesBetween(isoDate(year, month, 1), isoDate(year, month, last));
+}
+
+/** A day in the month's list. `day` is missing when neither the site nor the phone has said. */
+export interface MonthRow {
+  date: string;
+  day: DaySummary | undefined;
+  label: DayName | null;
+}
+
+/**
+ * Every day of the month up to today, newest first: its line from the site's list, or, while
+ * that isn't here (offline), from the day itself if it's on the phone.
+ */
+export function monthRows(
+  month: Month,
+  today: string,
+  list: readonly DaySummary[],
+  held: Readonly<Record<string, Day>>,
+): MonthRow[] {
+  const listed = new Map(list.map((day) => [day.date, day]));
+  return monthDates(isoMonth(month), today).map((date) => ({
+    date,
+    day: listed.get(date) ?? (held[date] && daySummary(held[date])),
+    label: dayLabel(date),
+  }));
 }
 
 const MONTHS_LONG = [

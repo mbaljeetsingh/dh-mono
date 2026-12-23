@@ -1,9 +1,12 @@
 import { describe, expect, it } from "vite-plus/test";
 
+import { FIXTURE_DAYS } from "./days.ts";
 import {
   addMonths,
+  isoMonth,
   monthGrid,
   monthOf,
+  monthRows,
   monthTitle,
   observancesInMonth,
   observancesOn,
@@ -65,5 +68,36 @@ describe("observances", () => {
     const dates = dec.map((o) => o.date);
     expect(dates).toEqual([...dates].sort());
     expect(dates).toContain("2026-12-16");
+  });
+});
+
+describe("monthRows", () => {
+  const DEC = { year: 2026, month: 12 };
+  const held = Object.fromEntries(FIXTURE_DAYS.map((d) => [d.date, d]));
+  const listed = {
+    date: "2026-12-03",
+    line: "ਜਨ ਕਉ ਨਾਮੁ ਵਡਾਈ ਸੋਭ ॥",
+    ang: 680,
+    raag: "",
+    writer: "",
+  };
+
+  it("lists every day up to today, newest first, from the site's list and the phone", () => {
+    expect(isoMonth(DEC)).toBe("2026-12");
+    const rows = monthRows(DEC, "2026-12-04", [listed], held);
+    expect(rows.map((r) => [r.date, r.day?.ang])).toEqual([
+      ["2026-12-04", undefined],
+      ["2026-12-03", 680],
+      ["2026-12-02", held["2026-12-02"]!.shabad.ang],
+      ["2026-12-01", 623],
+    ]);
+  });
+
+  it("names a day by its Gurpurab, or its moon", () => {
+    const label = (date: string) =>
+      monthRows(DEC, "2026-12-23", [], {}).find((r) => r.date === date)?.label?.text;
+    expect(label("2026-12-08")).toBe("Masya");
+    expect(label("2026-12-16")).toBe("Poh Sangrand");
+    expect(label("2026-12-15")).toBeUndefined();
   });
 });

@@ -3,8 +3,8 @@
  * or as one justified Page: Today, and any day from the Calendar, Random or Saved.
  *
  * While its audio plays, the verse being read lights and is kept in view,
- * unless the reader has just scrolled themselves. Below it, "On this day" lists
- * the same date in earlier years.
+ * unless the reader has just scrolled themselves. Below it are the other days the
+ * same Hukamnama came, and "On this day", the same date in earlier years.
  *
  * Opened from a hukamnama.app link, it does what the web page does with the link's
  * `?line=` and `?t=`: scrolls to and marks the line, and cues the recording there.
@@ -26,6 +26,7 @@ import { isHeading, rahaoVerses } from "@/utils/verse-roles";
 import { DayActions, ListenRow } from "./listen-row";
 import { OnThisDay } from "./on-this-day";
 import { PageText } from "./page-text";
+import { SameDays } from "./same-days";
 import { VerseLine } from "./verse-line";
 
 /** After the reader scrolls, leave the page where they put it for this long. */
@@ -182,6 +183,7 @@ export function DayView({
         </AngPage>
 
         {/* Keyed by date, so "Show all" starts folded again when Today moves on. */}
+        {random ? null : <SameDays key={`same-${day.date}`} date={day.date} />}
         {random ? null : <OnThisDay key={day.date} date={day.date} />}
       </View>
     </ScrollView>

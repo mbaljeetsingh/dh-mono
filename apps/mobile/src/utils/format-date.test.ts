@@ -1,9 +1,11 @@
 import { expect, it } from "vite-plus/test";
 
-import { istTime, longDate, shortDate } from "./format-date.ts";
+import { dayAndMonth, istTime, longDate, shortDate, weekday } from "./format-date.ts";
 
 it("reads the calendar date from its parts, whatever the phone's zone", () => {
   expect(shortDate("2026-12-01")).toBe("Tue, 1 Dec");
+  expect(weekday("2026-12-01")).toBe("Tue");
+  expect(dayAndMonth("2026-12-01")).toBe("1 Dec");
   expect(longDate("2026-12-01")).toBe("1 December 2026");
 });
 
