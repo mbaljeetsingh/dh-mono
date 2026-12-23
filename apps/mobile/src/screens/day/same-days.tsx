@@ -7,7 +7,7 @@ import { datesByYear, SameDays as SameDates } from "@dh/core";
 import { useRouter } from "expo-router";
 import { ChevronDown } from "lucide-react-native";
 import { useState } from "react";
-import { Pressable, Text, View } from "react-native";
+import { Pressable, Text, useWindowDimensions, View } from "react-native";
 
 import { useSiteList } from "@/hooks/use-site-list";
 import { useColors } from "@/hooks/use-theme";
@@ -19,6 +19,7 @@ const RECENT_YEARS = 2;
 
 export function SameDays({ date }: { date: string }) {
   const colors = useColors();
+  const { fontScale } = useWindowDimensions();
   const { list: dates } = useSiteList(`days/${date}/same`, SameDates);
   const [all, setAll] = useState(false);
   const [earlier, setEarlier] = useState(false);
@@ -39,7 +40,10 @@ export function SameDays({ date }: { date: string }) {
         <View className="mt-3 gap-2">
           {years.slice(0, earlier ? undefined : RECENT_YEARS).map((y) => (
             <View key={y.year} className="flex-row">
-              <Text className="w-11 text-[13px] font-semibold leading-9 tabular-nums text-subtle-foreground">
+              <Text
+                className="text-[13px] font-semibold leading-[36px] tabular-nums text-subtle-foreground"
+                style={{ width: 40 * fontScale }}
+              >
                 {y.year}
               </Text>
               <View className="flex-1 flex-row flex-wrap gap-2">
@@ -53,7 +57,7 @@ export function SameDays({ date }: { date: string }) {
             <Pressable
               accessibilityRole="button"
               onPress={() => setEarlier(true)}
-              className="h-9 flex-row items-center gap-1 self-start active:opacity-60"
+              className="min-h-[36px] flex-row items-center gap-1 self-start active:opacity-60"
             >
               <Text className="text-[14px] font-semibold text-primary">Earlier years</Text>
               <ChevronDown size={16} color={colors.primary} />
@@ -69,7 +73,7 @@ export function SameDays({ date }: { date: string }) {
             <Pressable
               accessibilityRole="button"
               onPress={() => setAll(true)}
-              className="h-9 justify-center px-3 active:opacity-60"
+              className="min-h-[36px] justify-center px-3 active:opacity-60"
             >
               <Text className="text-[14px] font-semibold text-primary">Show all</Text>
             </Pressable>
@@ -87,7 +91,7 @@ function DayPill({ date, text }: { date: string; text: string }) {
       accessibilityRole="link"
       accessibilityLabel={longDate(date)}
       onPress={() => router.push({ pathname: "/day/[date]", params: { date } })}
-      className="h-9 justify-center rounded-full border border-border bg-background px-3 active:bg-muted"
+      className="min-h-[36px] justify-center rounded-full border border-border bg-background px-3 active:bg-muted"
     >
       <Text className="text-[14px] font-medium tabular-nums text-foreground">{text}</Text>
     </Pressable>

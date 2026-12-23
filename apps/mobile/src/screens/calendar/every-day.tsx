@@ -4,7 +4,7 @@
  */
 import { MonthDays, summaryDetail } from "@dh/core";
 import { useRouter } from "expo-router";
-import { Pressable, Text, View } from "react-native";
+import { Pressable, Text, useWindowDimensions, View } from "react-native";
 
 import { useHeldDays, useTodayDate } from "@/hooks/use-day";
 import { useSiteList } from "@/hooks/use-site-list";
@@ -19,6 +19,7 @@ export function EveryDay({ month }: { month: Month }) {
   const colors = useColors();
   const today = useTodayDate();
   const held = useHeldDays();
+  const { fontScale } = useWindowDimensions();
   const { list, loading } = useSiteList(`months/${isoMonth(month)}`, MonthDays);
   const rows = monthRows(month, today, list, held);
   // An old month the site hasn't listed yet: a column of bare dates says nothing the grid doesn't.
@@ -33,7 +34,7 @@ export function EveryDay({ month }: { month: Month }) {
           onPress={() => router.push({ pathname: "/day/[date]", params: { date } })}
           className="flex-row gap-3 border-b border-border px-1 py-3 active:bg-muted"
         >
-          <View className="w-9 items-center">
+          <View className="items-center" style={{ width: 36 * fontScale }}>
             <Text className="text-[18px] font-semibold leading-6 tabular-nums text-foreground">
               {Number(date.slice(8))}
             </Text>
