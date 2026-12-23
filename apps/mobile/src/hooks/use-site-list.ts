@@ -17,8 +17,11 @@ export function useSiteList<T>(
   /** After `/api/`: `months/2026-12`. */
   path: string,
   shape: { parse(json: unknown): T[] },
+  /** Asked again when this changes, with the screen still in front: a new day in the month. */
+  version = "",
 ): { list: readonly T[]; loading: boolean } {
   const key = `dh:${path}`;
+  const asking = `${path} ${version}`;
   const [kept] = useMMKVString(key, mmkv);
   const [asked, setAsked] = useState<string | null>(null);
   const ask = useCallback(() => {
@@ -30,12 +33,12 @@ export function useSiteList<T>(
       } catch {
         // Offline, or the site can't answer: what was kept stays.
       }
-      if (live) setAsked(path);
+      if (live) setAsked(asking);
     })();
     return () => {
       live = false;
     };
-  }, [path, key, shape]);
+  }, [path, key, shape, asking]);
   useFocusEffect(ask);
   const list = useMemo(() => {
     try {
@@ -44,5 +47,5 @@ export function useSiteList<T>(
       return [];
     }
   }, [kept, shape]);
-  return { list, loading: kept === undefined && asked !== path };
+  return { list, loading: kept === undefined && asked !== asking };
 }

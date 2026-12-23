@@ -44,6 +44,12 @@ export function shortDate(isoDate: string): string {
   return `${weekday(isoDate)}, ${dayAndMonth(isoDate)}`;
 }
 
+/** A day's title: "Fri, 11 Dec", or "Fri, 30 May 2025" when it isn't in the year `today` is. */
+export function titleDate(isoDate: string, today: string): string {
+  const year = isoDate.slice(0, 4);
+  return year === today.slice(0, 4) ? shortDate(isoDate) : `${shortDate(isoDate)} ${year}`;
+}
+
 /** "2026-12-01" → "1 December 2026". */
 export function longDate(isoDate: string): string {
   const { y, m, d } = parts(isoDate);

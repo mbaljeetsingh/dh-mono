@@ -39,6 +39,8 @@ export function DayView({ page, search }: { page: DayPage; search: DaySearch }) 
   // neighbours are just the calendar's.
   const prev = shiftDate(day.date, -1);
   const next = shiftDate(day.date, 1);
+  // Narrow screens leave out the year, unless the day is from another one.
+  const otherYear = day.date.slice(0, 4) !== range.last.slice(0, 4);
 
   // `?t=` and `?line=`: cue the audio (never play: browsers block it) once the recording
   // is known to be the right one.
@@ -76,8 +78,18 @@ export function DayView({ page, search }: { page: DayPage; search: DaySearch }) 
               <ChevronLeft />
             </DayLink>
             <time dateTime={day.date} className="truncate text-sm text-muted-foreground">
-              <span className="sm:hidden">{shortDate(day.date, false)}</span>
-              <span className="hidden sm:inline md:hidden">{shortDate(day.date, true)}</span>
+              <span className="sm:hidden">
+                {shortDate(day.date, false)}
+                {/* On its own row: a phone has no room for it beside the date. */}
+                {otherYear && (
+                  <span className="block text-center text-[0.6875rem] leading-3">
+                    {day.date.slice(0, 4)}
+                  </span>
+                )}
+              </span>
+              <span className="hidden sm:inline md:hidden">
+                {shortDate(day.date, true, otherYear)}
+              </span>
               <span className="hidden md:inline">
                 {longDate(day.date)} · {day.place.name}
               </span>

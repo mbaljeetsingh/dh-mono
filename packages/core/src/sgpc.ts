@@ -2,8 +2,8 @@
  * Where SGPC keeps each day's recordings.
  *
  * SGPC publishes a dated file per day that is never overwritten: the recitation
- * at `hukamnamaaudio/SGPCNETddmmyy.mp3` (back to at least 2018) and the Katha
- * at `kathaaudio/kathaddmmyy.mp3` (back to at least 2015), both checked in Dec
+ * at `hukamnamaaudio/SGPCNETddmmyy.mp3` (from February 2016) and the Katha at
+ * `kathaaudio/kathaddmmyy.mp3` (from 2014 or before), both checked in Dec
  * 2026. So a day's recording, and timings made from it, stay valid for good,
  * and past days can be played too. We stream from SGPC; nothing is copied.
  */

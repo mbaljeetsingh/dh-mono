@@ -34,7 +34,7 @@ export function SameDays({ date }: { date: string }) {
         This Hukamnama on other days
       </Text>
       <Text className="mt-0.5 text-[13.5px] leading-[19px] text-muted-foreground">
-        Each has its own recitation, and most have their own Katha.
+        Each day since 2016 has its own recitation and Katha.
       </Text>
       {all ? (
         <View className="mt-3 gap-2">

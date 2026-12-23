@@ -20,7 +20,7 @@ export function EveryDay({ month }: { month: Month }) {
   const today = useTodayDate();
   const held = useHeldDays();
   const { fontScale } = useWindowDimensions();
-  const { list, loading } = useSiteList(`months/${isoMonth(month)}`, MonthDays);
+  const { list, loading } = useSiteList(`months/${isoMonth(month)}`, MonthDays, today);
   const rows = monthRows(month, today, list, held);
   // An old month the site hasn't listed yet: a column of bare dates says nothing the grid doesn't.
   if (!loading && !rows.some((row) => row.day || row.label)) return null;
