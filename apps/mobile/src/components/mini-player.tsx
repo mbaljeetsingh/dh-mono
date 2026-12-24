@@ -99,6 +99,8 @@ export function MiniPlayer({ floating = false }: { floating?: boolean }) {
         {failed ? (
           <Pressable
             accessibilityRole="button"
+            // Said here too: Android would go on calling it Pause, the button it takes over from.
+            accessibilityLabel="Try again"
             onPress={player.play}
             hitSlop={6}
             className="h-9 justify-center rounded-full bg-primary px-4 active:opacity-80"
