@@ -178,7 +178,7 @@ export async function refreshDay(date: string, deps: PollDeps): Promise<RefreshR
 /**
  * The day's row in the day index. Written on every run, changed or not, so one that failed is
  * made good by the next. Only two lists read it, so a failure is logged: the day, its page and
- * the morning's alert must not wait on it.
+ * the morning's alert must not fail with it.
  */
 async function indexDay(store: DayStore, day: Day): Promise<void> {
   try {

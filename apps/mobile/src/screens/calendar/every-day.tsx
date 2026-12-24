@@ -30,7 +30,9 @@ export function EveryDay({ month }: { month: Month }) {
         <Pressable
           key={date}
           accessibilityRole="link"
-          accessibilityLabel={label ? `${longDate(date)}, ${label.text}` : longDate(date)}
+          accessibilityLabel={[longDate(date), day?.line, day && summaryDetail(day), label?.text]
+            .filter(Boolean)
+            .join(", ")}
           onPress={() => router.push({ pathname: "/day/[date]", params: { date } })}
           className="flex-row gap-3 border-b border-border px-1 py-3 active:bg-muted"
         >

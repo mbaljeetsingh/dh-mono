@@ -11,6 +11,7 @@ import {
 } from "@dh/core";
 import { Link } from "@tanstack/react-router";
 import { ChevronDown, ChevronRight, ListOrdered } from "lucide-react";
+import { useEffect, useRef } from "react";
 
 import { Gurbani, VerseWords } from "@/components/ang-page";
 import { Transport, usePlayerNote } from "@/components/listen";
@@ -124,6 +125,11 @@ function Stage({ day, kind }: { day: Day; kind: "recitation" | "katha" }) {
   const index = usePlayer((s) => stopIndex(s, kind));
   const settings = useSettings();
   const rahao = rahaoVerses(day.verses);
+  // A new line starts at the top of the stage, however far down the last one was read.
+  const stage = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    stage.current?.scrollTo(0, 0);
+  }, [index]);
 
   if (!stops?.length) {
     return (
@@ -157,7 +163,10 @@ function Stage({ day, kind }: { day: Day; kind: "recitation" | "katha" }) {
   return (
     // A long line with its meanings can be taller than a phone: then it scrolls (and nothing
     // shrinks, or the big line would lie over the ones around it).
-    <div className="mx-auto flex w-full max-w-3xl flex-1 flex-col justify-center-safe gap-5 overflow-y-auto px-6 text-center *:shrink-0">
+    <div
+      ref={stage}
+      className="mx-auto flex w-full max-w-3xl flex-1 flex-col justify-center-safe gap-5 overflow-y-auto px-6 text-center *:shrink-0"
+    >
       <StopButton day={day} stop={stops[index - 1]} />
       <div aria-live="polite" className="flex min-h-[8rem] flex-col justify-center gap-3">
         {caption && <p className="text-xs text-subtle-foreground">{caption}</p>}

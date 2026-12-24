@@ -19,6 +19,7 @@ import { useHeldDay, useToday, useTurnedDate } from "@/hooks/use-day";
 import { useColors } from "@/hooks/use-theme";
 import { longDate, shortDate } from "@/utils/format-date";
 import { nextUp } from "@/utils/next-up";
+import { isIdle } from "@/utils/player-store";
 
 /** iOS 26 and later: the tab bar has a bottom accessory to hold the player. */
 export const HAS_TAB_ACCESSORY =
@@ -28,7 +29,9 @@ export function MiniPlayer({ floating = false }: { floating?: boolean }) {
   const colors = useColors();
   const router = useRouter();
   const today = useToday();
-  const track = usePlayer((s) => s.track);
+  const loaded = usePlayer((s) => s.track);
+  // A Hukamnama heard to its end is done with: a Katha that's waiting takes its place.
+  const idle = usePlayer(isIdle);
   const playing = usePlayer((s) => s.playing);
   const starting = usePlayer((s) => s.starting);
   const failed = usePlayer((s) => s.failed);
@@ -39,9 +42,10 @@ export function MiniPlayer({ floating = false }: { floating?: boolean }) {
   // Today it may be a Katha to carry on instead (nextUp), once its day is on the phone.
   const turnedDate = useTurnedDate();
   const turned = useHeldDay(turnedDate ?? undefined);
-  const place = useListened((s) => (track || turnedDate ? null : nextUp(today.date, s)));
+  const place = useListened((s) => (!idle || turnedDate ? null : nextUp(today.date, s)));
   const kathaDay = useHeldDay(place?.date);
   const carryOn = place && kathaDay ? place : null;
+  const track = carryOn ? null : loaded;
   const offered = turnedDate ? turned : today;
   const offer = carryOn
     ? trackFor(kathaDay!, "katha")

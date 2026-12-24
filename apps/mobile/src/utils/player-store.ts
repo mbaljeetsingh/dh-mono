@@ -128,6 +128,16 @@ export function sameTrack(a: Track | null, b: Track | null): boolean {
   return !!a && !!b && a.day.date === b.day.date && a.kind === b.kind && a.url === b.url;
 }
 
+/** It has played to its end, where the player only sits: playing it again starts it over. */
+function ended({ position, duration }: PlayerState): boolean {
+  return duration > 0 && position >= duration - 1;
+}
+
+/** Nothing to go on with: nothing loaded, or a Hukamnama heard to its end. */
+export function isIdle(s: PlayerState): boolean {
+  return !s.track || (s.track.kind === "recitation" && !s.playing && ended(s));
+}
+
 /** Which verse and chapter are lit at `t`, if the timings can be trusted. */
 export function litAt(
   track: Track | null,
@@ -299,10 +309,10 @@ export function createPlayerStore(deps: PlayerDeps) {
       },
 
       play() {
-        const { track, failed, position, duration, verse } = get();
+        const { track, failed, verse } = get();
         if (!track) return;
-        // At its end the player only sits there, which would pass for a file that won't load.
-        if (duration > 0 && position >= duration - 1) get().seek(0);
+        // Left at its end, it would pass for a file that won't load.
+        if (ended(get())) get().seek(0);
         // A file that failed doesn't come back by itself: load it afresh, where it was.
         if (failed) driver.load(track.url, get().position, info(track, verse));
         driver.play();

@@ -5,7 +5,7 @@
  */
 import { formatTime, type Day } from "@dh/core";
 import { palettes } from "@dh/tokens/colors";
-import { useState } from "react";
+import { type ComponentRef, useEffect, useRef, useState } from "react";
 import { Pressable, ScrollView, Text, useWindowDimensions, View } from "react-native";
 
 import { player } from "@/audio/player";
@@ -48,6 +48,12 @@ export function Stage({
   const verse = day.verses[index]!;
   const { en, pa } = verse.translations;
 
+  // A new line starts at its top, however far down the last one was read.
+  const scroll = useRef<ComponentRef<typeof ScrollView>>(null);
+  useEffect(() => {
+    scroll.current?.scrollTo({ y: 0, animated: false });
+  }, [index]);
+
   // A long line and its meanings can need the whole stage: the stops either side then
   // keep one row, or go, and past that the line itself scrolls.
   const room = (height - lineHeight) / 2 - GAP - STOP_TOP * fontScale;
@@ -61,6 +67,7 @@ export function Stage({
     >
       {rows > 0 ? <StopButton day={day} stop={before} rows={rows} above /> : null}
       <ScrollView
+        ref={scroll}
         style={{ flexGrow: 0, flexShrink: 1 }}
         alwaysBounceVertical={false}
         onContentSizeChange={(_width, h) => setLineHeight(h)}

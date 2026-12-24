@@ -4,6 +4,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vite-plus/test"
 
 import {
   createPlayerStore,
+  isIdle,
   type AudioDriver,
   type NowPlayingInfo,
   type PlayerDeps,
@@ -392,6 +393,19 @@ describe("a recording that won't play", () => {
     store.getState().toggle();
     expect(fake.calls.slice(-2)).toEqual(["seek 0", "play"]);
   });
+});
+
+it("has nothing to go on with again once the Hukamnama is heard to its end, not when paused", () => {
+  expect(isIdle(store.getState())).toBe(true);
+  store.getState().open(recitation);
+  playingAt(200, 417);
+  store.getState().pause();
+  expect(isIdle(store.getState())).toBe(false);
+  store.getState().play();
+  playingAt(416, 417);
+  expect(isIdle(store.getState())).toBe(false);
+  store.getState().onStatus({ position: 417, duration: 417, playing: false });
+  expect(isIdle(store.getState())).toBe(true);
 });
 
 it("gives the lock screen the day's picture with every title, once the phone has it", async () => {
