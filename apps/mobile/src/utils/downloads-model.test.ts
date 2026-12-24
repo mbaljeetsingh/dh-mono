@@ -413,7 +413,8 @@ it(
       fcParams,
     );
   },
-  deep ? 0 : undefined,
+  // It takes 2 to 5 seconds on GitHub's machines, and 5 is where a test is given up by default.
+  deep ? 0 : 30_000,
 );
 
 /** A scheduler driven by hand, for a counterexample written out: each answer comes when called. */
