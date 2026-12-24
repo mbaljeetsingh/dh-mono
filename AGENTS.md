@@ -98,7 +98,7 @@ Offline: any day's recordings can be downloaded, each on its own (the ↓ at the
 
 ## The pipeline
 
-**Recordings.** Every day has its own dated files at SGPC: `hukamnamaaudio/SGPCNETddmmyy.mp3` (recitation, from February 2016) and `kathaaudio/kathaddmmyy.mp3` (Katha, from 2014 or before). `@dh/core`'s `sgpcAudioUrl` builds them and `recordingFor(day, kind)` gives any day its recording, stored or not. We stream from SGPC and keep no audio on our servers; the app keeps only the recordings a person downloads (see Offline above). SGPC now and then uploads a day's file again (15 Jun 2025's carries 19 Jun), so timings are tied to the file by `lastModified`, never by the date it falls on.
+**Recordings.** Every day has its own dated files at SGPC: `hukamnamaaudio/SGPCNETddmmyy.mp3` (recitation, from January 2016) and `kathaaudio/kathaddmmyy.mp3` (Katha, from January 2013). `@dh/core`'s `sgpcAudioUrl` builds them and `recordingFor(day, kind)` gives any day its recording, stored or not. We stream from SGPC and keep no audio on our servers; the app keeps only the recordings a person downloads (see Offline above). SGPC now and then uploads a day's file again (15 Jun 2025's carries 19 Jun), so timings are tied to the file by `lastModified`, never by the date it falls on.
 
 **One writer per file.** Day files are written only by `src/poll-hukamnama.ts`: `pollHukamnama` (run by `crons/poll-hukamnama.ts`) writes today's day and `today.json`; `refreshDay` (run by `crons/archive.ts`) writes past days, and never the day `today.json` is on. Anything else with something for a day leaves it beside the day for them to fold in:
 
