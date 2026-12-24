@@ -14,6 +14,7 @@ import { Platform, Pressable, ScrollView, Text, View } from "react-native";
 import { useMMKVBoolean } from "react-native-mmkv";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
+import { ScreenTitle } from "@/components/screen-title";
 import { Segmented } from "@/components/segmented";
 import { useHeldDays, useTodayDate } from "@/hooks/use-day";
 import { useColors } from "@/hooks/use-theme";
@@ -80,9 +81,7 @@ export function Calendar() {
         contentContainerClassName="gap-5 px-4 pb-28 pt-2"
       >
         <View className="flex-row items-center justify-between">
-          <Text className="text-2xl font-bold text-foreground" accessibilityRole="header">
-            Calendar
-          </Text>
+          <ScreenTitle>Calendar</ScreenTitle>
           <Pressable
             accessibilityLabel="Go to today"
             disabled={atLast}

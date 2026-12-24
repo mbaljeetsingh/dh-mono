@@ -195,7 +195,7 @@ Outcomes: `merged`, `current`, `waiting` (the day has no recording of that kind 
 
 ## Web app (`apps/web`)
 
-- TanStack Start with Void on Cloudflare Workers. Tailwind 4 and shadcn on Base UI (`components.json`). Mukta Mahee for Gurmukhi, Geist for Latin.
+- TanStack Start with Void on Cloudflare Workers. Tailwind 4 and shadcn on Base UI (`components.json`). Mukta Mahee for Gurmukhi and for titles, the reader's own system font for the rest, as in the app and Kirtan Player.
 - Routes: `/` (newest day), `/$date`, and the API routes above. `routeTree.gen.ts` is generated.
 - Caching (`void.config.ts`): `revalidate` 60 s for `/`, a day for everything else (today's dated page sets its own, shorter). `/2026-12-01` is prerendered.
 - `src/days.server.ts` is the only way pages and `/api/days` get a `Day`: R2, then a past day built on first view, then the fixtures while R2 is empty. It also HEADs SGPC's files (`checkRecordings`), since SGPC sends no CORS headers. Pages call it through the server functions in `src/days.ts`; the `.server` name keeps its code (and `void/db`, which has no browser version) out of what readers download.

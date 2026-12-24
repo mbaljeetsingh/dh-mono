@@ -5,11 +5,11 @@ import "@/hooks/use-theme";
 // Creates the one player at launch, so the lock screen and the mini player find it.
 import "@/audio/player";
 
-import {
-  MuktaMahee_500Medium,
-  MuktaMahee_700Bold,
-  MuktaMahee_800ExtraBold,
-} from "@expo-google-fonts/mukta-mahee";
+// By weight: the package's index would bundle all seven.
+import { MuktaMahee_500Medium } from "@expo-google-fonts/mukta-mahee/500Medium";
+import { MuktaMahee_600SemiBold } from "@expo-google-fonts/mukta-mahee/600SemiBold";
+import { MuktaMahee_700Bold } from "@expo-google-fonts/mukta-mahee/700Bold";
+import { MuktaMahee_800ExtraBold } from "@expo-google-fonts/mukta-mahee/800ExtraBold";
 import { useFonts } from "expo-font";
 import { DarkTheme, DefaultTheme, Stack, ThemeProvider } from "expo-router";
 import * as SplashScreen from "expo-splash-screen";
@@ -35,6 +35,7 @@ void SplashScreen.preventAutoHideAsync();
  */
 const FONTS = {
   "MuktaMahee-Medium": MuktaMahee_500Medium,
+  "MuktaMahee-SemiBold": MuktaMahee_600SemiBold,
   "MuktaMahee-Bold": MuktaMahee_700Bold,
   "MuktaMahee-ExtraBold": MuktaMahee_800ExtraBold,
 };
@@ -82,7 +83,12 @@ export default function RootLayout() {
       >
         {/* `auto` follows Appearance, which the theme choice sets. */}
         <StatusBar style="auto" />
-        <Stack screenOptions={{ contentStyle: { backgroundColor: colors.background } }}>
+        <Stack
+          screenOptions={{
+            contentStyle: { backgroundColor: colors.background },
+            headerTitleStyle: { fontFamily: "MuktaMahee-SemiBold", fontSize: 20 },
+          }}
+        >
           {/* The title is what the back button on Settings reads. */}
           <Stack.Screen name="(tabs)" options={{ headerShown: false, title: "Today" }} />
           <Stack.Screen

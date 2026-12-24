@@ -16,6 +16,7 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { AngSkeleton } from "@/components/ang-skeleton";
 import { BrandMark } from "@/components/brand-mark";
+import { ScreenTitle } from "@/components/screen-title";
 import { backToTodayStore, turnedDayStore, useDayLookup, useToday } from "@/hooks/use-day";
 import { useDaySwipe } from "@/hooks/use-day-swipe";
 import { usePageMode } from "@/hooks/use-page-mode";
@@ -99,9 +100,7 @@ export function Today({ link }: { link?: DaySearch }) {
       <View className="flex-row items-center gap-3 px-4 pb-2 pt-2">
         <BrandMark size={36} />
         <View className="flex-1">
-          <Text className="text-2xl font-bold text-foreground" accessibilityRole="header">
-            {shortDate(shown)}
-          </Text>
+          <ScreenTitle>{shortDate(shown)}</ScreenTitle>
           {isToday ? (
             <Text numberOfLines={1} className="text-xs text-subtle-foreground">
               {hint && focused

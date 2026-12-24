@@ -34,7 +34,7 @@ export function SameDays({ date }: { date: string }) {
   return (
     <View className="mt-2 rounded-2xl bg-muted p-4">
       <Text
-        className="text-[17px] font-semibold leading-[22px] text-foreground"
+        className="-my-[4px] font-display text-[18px] leading-[30px] text-foreground"
         accessibilityRole="header"
       >
         This Hukamnama on other days

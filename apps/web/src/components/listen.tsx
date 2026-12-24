@@ -117,7 +117,7 @@ function TrackRow({ day, rec }: { day: Day; rec: Recording }) {
         title={why}
         aria-label={`${playing ? "Pause" : "Play"} ${label}${detail ? `, ${detail}` : ""}`}
         className={cn(
-          "relative flex w-full items-center gap-3 rounded-lg border bg-background p-2.5 text-left max-lg:gap-2 max-lg:rounded-full max-lg:p-1 max-lg:pr-3.5 transition-colors hover:bg-muted focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-55 disabled:hover:bg-background",
+          "relative flex w-full items-center gap-3 rounded-lg border bg-background p-2.5 text-left max-lg:gap-2 max-lg:rounded-full max-lg:p-1 max-lg:pr-2.5 transition-colors hover:bg-muted focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-55 disabled:hover:bg-background",
           active && "border-primary/50",
         )}
       >

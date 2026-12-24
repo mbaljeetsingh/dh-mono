@@ -11,6 +11,7 @@ import { BackHandler, Image, Linking, Pressable, ScrollView, Text, View } from "
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { VerseWords } from "@/components/gurbani";
+import { ScreenTitle } from "@/components/screen-title";
 import { Segmented } from "@/components/segmented";
 import { enableAlerts, syncNow, useAlertPrefs } from "@/hooks/use-alerts";
 import { useToday } from "@/hooks/use-day";
@@ -98,7 +99,10 @@ function Hello() {
         className="size-32 rounded-[29px]"
         accessibilityIgnoresInvertColors
       />
-      <Text className="text-3xl font-bold text-foreground">Hukamnama</Text>
+      {/* ScreenTitle's way, a size up: the font's own line, and margins that give the extra back. */}
+      <Text className="-my-[9px] font-display text-[30px] leading-[50px] text-foreground">
+        Hukamnama
+      </Text>
       <Text className="text-center text-base leading-6 text-muted-foreground">
         The daily Hukamnama from Sri Darbar Sahib, Amritsar, read as it sits on the Ang, with its
         own recitation and Katha. Every line lights as it is read.
@@ -114,7 +118,9 @@ function Reading() {
   const translation = settings.englishTranslation ? verse.translations?.en?.text : undefined;
   return (
     <ScrollView className="flex-1" contentContainerClassName="gap-5 px-4 pb-6 pt-4">
-      <Text className="px-2 text-2xl font-bold text-foreground">How would you like to read?</Text>
+      <View className="px-2">
+        <ScreenTitle>How would you like to read?</ScreenTitle>
+      </View>
       <View className="items-center gap-2 rounded-xl bg-card px-4 py-4">
         <Text
           className="text-center font-gurmukhi-heavy text-verse"
@@ -183,7 +189,9 @@ function Alerts({ onDone }: { onDone: () => void }) {
   return (
     <>
       <ScrollView className="flex-1" contentContainerClassName="gap-5 px-4 pb-6 pt-4">
-        <Text className="px-2 text-2xl font-bold text-foreground">A note each morning?</Text>
+        <View className="px-2">
+          <ScreenTitle>A note each morning?</ScreenTitle>
+        </View>
         <Text className="px-2 text-base leading-6 text-muted-foreground">
           The Hukamnama is published at Sri Darbar Sahib early each morning, India time. We can tell
           you the moment it's out, or at a time that suits you. On Sangrand and Gurpurabs, the note
