@@ -11,7 +11,7 @@
  * NativeWind classes follow Appearance, so colours here come from
  * `palettes.dark` as style props; classes are used for layout and type only.
  */
-import { skipPosition, skipStops, type Day } from "@dh/core";
+import { formatTime, justCarriedOn, leadVerse, skipPosition, skipStops, type Day } from "@dh/core";
 import { palettes } from "@dh/tokens/colors";
 import { useRouter } from "expo-router";
 import { StatusBar } from "expo-status-bar";
@@ -26,7 +26,7 @@ import {
   SkipBack,
   SkipForward,
 } from "lucide-react-native";
-import { Pressable, Text, View } from "react-native";
+import { ActivityIndicator, Pressable, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { player, playerStore, usePlayer } from "@/audio/player";
@@ -135,32 +135,65 @@ export function NowPlaying() {
   );
 }
 
-/** "Hukamnama · 2 December 2026" and "Line 6 of 11 · Ang 671". Tap for that day's page. */
+/**
+ * "Hukamnama · 2 December 2026" and "Line 6 of 11 · Ang 671". Tap for that day's page. When a
+ * Katha has just carried on, or a recording can't be loaded, the second row says that instead,
+ * with what can be done about it at its end.
+ */
 function Caption({ day, katha }: { day: Day; katha: boolean }) {
   const verse = usePlayer((s) => s.verse);
+  const failed = usePlayer((s) => s.failed);
+  const carriedOn = usePlayer((s) => (justCarriedOn(s.carriedOn, s.position) ? s.carriedOn : null));
   const router = useRouter();
   const today = useTodayDate();
+  const line = verse === null ? "" : `Line ${verse + 1} of ${day.verses.length} · `;
+  return (
+    // As tall with a button as without, so nothing moves when it goes.
+    <View className="min-h-11 flex-row items-center gap-3">
+      <Pressable
+        accessibilityRole="link"
+        accessibilityHint="Opens this day's Hukamnama"
+        onPress={() => {
+          // Back to the tabs first, so the day never stacks on another copy of itself.
+          router.dismissAll();
+          if (day.date === today) router.navigate("/");
+          else router.push({ pathname: "/day/[date]", params: { date: day.date } });
+        }}
+        className="min-w-0 flex-1 gap-0.5 active:opacity-70"
+      >
+        <View className="flex-row items-center gap-1">
+          <Text style={{ color: c.foreground }} className="text-base font-semibold">
+            {katha ? "Katha" : "Hukamnama"} · {longDate(day.date)}
+          </Text>
+          <ChevronRight size={18} color={c.mutedForeground} />
+        </View>
+        <Text style={{ color: c.mutedForeground }} className="text-xs">
+          {failed
+            ? "The recording couldn't be loaded."
+            : carriedOn !== null
+              ? `Carried on from ${formatTime(carriedOn)}`
+              : `${line}Ang ${day.shabad.ang} · ${day.shabad.raag.english}`}
+        </Text>
+      </Pressable>
+      {failed ? (
+        <CaptionButton label="Try again" onPress={player.play} />
+      ) : carriedOn !== null ? (
+        <CaptionButton label="Start over" onPress={player.startOver} />
+      ) : null}
+    </View>
+  );
+}
+
+function CaptionButton({ label, onPress }: { label: string; onPress: () => void }) {
   return (
     <Pressable
-      accessibilityRole="link"
-      accessibilityHint="Opens this day's Hukamnama"
-      onPress={() => {
-        // Back to the tabs first, so the day never stacks on another copy of itself.
-        router.dismissAll();
-        if (day.date === today) router.navigate("/");
-        else router.push({ pathname: "/day/[date]", params: { date: day.date } });
-      }}
-      className="gap-0.5 active:opacity-70"
+      accessibilityRole="button"
+      onPress={onPress}
+      className="h-10 justify-center rounded-full px-4 active:opacity-70"
+      style={{ backgroundColor: c.muted }}
     >
-      <View className="flex-row items-center gap-1">
-        <Text style={{ color: c.foreground }} className="text-base font-semibold">
-          {katha ? "Katha" : "Hukamnama"} · {longDate(day.date)}
-        </Text>
-        <ChevronRight size={18} color={c.mutedForeground} />
-      </View>
-      <Text style={{ color: c.mutedForeground }} className="text-xs">
-        {verse === null ? "" : `Line ${verse + 1} of ${day.verses.length} · `}Ang {day.shabad.ang} ·{" "}
-        {day.shabad.raag.english}
+      <Text style={{ color: c.foreground }} className="text-sm font-semibold">
+        {label}
       </Text>
     </Pressable>
   );
@@ -174,6 +207,7 @@ function Caption({ day, katha }: { day: Day; katha: boolean }) {
  */
 function Transport({ trusted }: { trusted: boolean }) {
   const playing = usePlayer((s) => s.playing);
+  const starting = usePlayer((s) => s.starting);
   const track = usePlayer((s) => s.track);
   const starts = trusted && track ? skipStops(track.audio) : [];
   const byLine = starts.length > 0;
@@ -204,7 +238,11 @@ function Transport({ trusted }: { trusted: boolean }) {
         className="size-16 items-center justify-center rounded-full"
         style={{ backgroundColor: c.foreground }}
       >
-        <Toggle size={26} color={c.background} />
+        {starting ? (
+          <ActivityIndicator color={c.background} />
+        ) : (
+          <Toggle size={26} color={c.background} />
+        )}
       </Pressable>
       <Pressable
         accessibilityLabel={byLine ? (katha ? "Next chapter" : "Next line") : "Forward 15 seconds"}
@@ -228,7 +266,7 @@ function Untimed({ day, katha }: { day: Day; katha: boolean }) {
         style={{ color: c.verse }}
         className="text-center font-gurmukhi-bold text-2xl leading-10"
       >
-        {day.verses[1]?.gurmukhi ?? day.verses[0]!.gurmukhi}
+        {day.verses[leadVerse(day.verses)]!.gurmukhi}
       </Text>
       <Text style={{ color: c.mutedForeground }} className="text-center text-sm">
         {lastModified === undefined

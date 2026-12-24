@@ -1,17 +1,28 @@
 import { Dialog } from "@base-ui/react/dialog";
-import { type Day, rahaoVerses, shareContent } from "@dh/core";
+import {
+  type Chapter,
+  chapterAt,
+  type Day,
+  formatTime,
+  leadVerse,
+  rahaoVerses,
+  shareContent,
+  timingIndexAt,
+  type Translation,
+  translatorName,
+} from "@dh/core";
 import { Link } from "@tanstack/react-router";
 import { ChevronDown, ChevronRight, ListOrdered } from "lucide-react";
+import { useEffect, useRef } from "react";
 
-import { Gurbani } from "@/components/ang-page";
-import { Transport } from "@/components/listen";
+import { Gurbani, VerseWords } from "@/components/ang-page";
+import { Transport, usePlayerNote } from "@/components/listen";
 import { SeekBar } from "@/components/seek-bar";
 import { ShareButton } from "@/components/share-button";
 import { Button } from "@/components/ui/button";
 import { Popover, PopoverContent, PopoverTitle, PopoverTrigger } from "@/components/ui/popover";
 import { getPlayerState, litVerse, player, usePlayer } from "@/lib/player";
 import { longDate } from "@/lib/shabad";
-import { chapterAt, formatTime, timingIndexAt } from "@dh/core";
 import { useSettings } from "@/lib/use-settings";
 import { cn } from "@/lib/utils";
 
@@ -98,10 +109,16 @@ function stopIndex(s: ReturnType<typeof getPlayerState>, kind: "recitation" | "k
 /** One stretch on the stage: a verse of the shabad, or (Katha) a labelled stretch. */
 type Stop = { start: number; verse?: number; label?: string };
 
+const FULL_READING = "Reading the full shabad";
+/** The aligner's own label for the Giani reading the whole shabad is longer. */
+const nameOf = (stop: Pick<Chapter, "label">) =>
+  stop.label && /in full/i.test(stop.label) ? FULL_READING : stop.label;
+
 /**
- * The stage, the same for both recordings: one big line, the ones before and after dimmed.
- * For the recitation that's the line being read (the reading's order, repeats and all); for
- * the Katha it's the line the Giani is explaining. The full list sits behind a button.
+ * The stage, the same for both recordings: one big line, the ones before and after dimmed,
+ * each a button that goes there. For the recitation that's the line being read (the reading's
+ * order, repeats and all); for the Katha it's the line the Giani is explaining. The full list
+ * sits behind a button.
  */
 function Stage({ day, kind }: { day: Day; kind: "recitation" | "katha" }) {
   const stops = usePlayer((s): readonly Stop[] | undefined =>
@@ -110,6 +127,11 @@ function Stage({ day, kind }: { day: Day; kind: "recitation" | "katha" }) {
   const index = usePlayer((s) => stopIndex(s, kind));
   const settings = useSettings();
   const rahao = rahaoVerses(day.verses);
+  // A new line starts at the top of the stage, however far down the last one was read.
+  const stage = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    stage.current?.scrollTo(0, 0);
+  }, [index]);
 
   if (!stops?.length) {
     return (
@@ -119,31 +141,35 @@ function Stage({ day, kind }: { day: Day; kind: "recitation" | "katha" }) {
           prepared for this recording. The lines light here once it's ready, usually within minutes;
           the audio plays as usual.
         </p>
+        <Caption day={day} />
       </div>
     );
   }
 
   const current = index >= 0 ? stops[index]! : null;
-  // The Katha opens with the Giani reading the whole shabad (a labelled chapter with no one
-  // verse). Show the Rahao line for it, the shabad's centre, under a small caption, rather
-  // than an English label where the Gurbani goes.
-  const fullReading =
-    !!current?.label && current.verse === undefined && /in full/i.test(current.label);
-  const shownIndex =
-    current?.verse !== undefined ? current.verse : fullReading ? ([...rahao][0] ?? null) : null;
+  // Until the Giani takes up a line, the Rahao, the shabad's centre, holds the Katha's stage:
+  // while it is still beginning (a minute or more on some days), and while he reads the whole
+  // shabad through (a labelled chapter with no one verse).
+  const shownIndex = current?.verse ?? (kind === "katha" ? leadVerse(day.verses) : null);
   const verse = shownIndex !== null ? day.verses[shownIndex] : undefined;
+  const { en, pa } = verse?.translations ?? {};
   const caption =
-    kind !== "katha" || !current
+    kind !== "katha"
       ? null
-      : current.verse !== undefined
-        ? "Now explaining"
-        : fullReading
-          ? "Reading the full shabad"
-          : current.label;
+      : !current
+        ? "The Katha begins shortly…"
+        : current.verse !== undefined
+          ? "Now explaining"
+          : nameOf(current);
 
   return (
-    <div className="mx-auto flex w-full max-w-3xl flex-1 flex-col justify-center gap-6 overflow-hidden px-6 text-center">
-      <Dim day={day} stop={index >= 1 ? stops[index - 1]! : null} />
+    // A long line with its meanings can be taller than a phone: then it scrolls (and nothing
+    // shrinks, or the big line would lie over the ones around it).
+    <div
+      ref={stage}
+      className="mx-auto flex w-full max-w-3xl flex-1 flex-col justify-center-safe gap-5 overflow-y-auto px-6 text-center *:shrink-0"
+    >
+      <StopButton day={day} stop={stops[index - 1]} />
       <div aria-live="polite" className="flex min-h-[8rem] flex-col justify-center gap-3">
         {caption && <p className="text-xs text-subtle-foreground">{caption}</p>}
         {verse ? (
@@ -154,43 +180,83 @@ function Stage({ day, kind }: { day: Day; kind: "recitation" | "katha" }) {
               rahao={rahao.has(shownIndex!)}
               className="animate-in text-[calc(2rem*var(--gurbani-scale,1))] leading-snug duration-200 fade-in sm:text-[calc(2.5rem*var(--gurbani-scale,1))]"
             />
-            {settings.english && verse.translations.en && (
-              <p className="mx-auto max-w-[44ch] text-base text-muted-foreground sm:text-lg">
-                {verse.translations.en.text}
-              </p>
-            )}
+            {settings.english && en && <Meaning t={en} lang="en" />}
+            {settings.punjabi && pa && <Meaning t={pa} lang="pa" />}
           </>
-        ) : current?.label ? null : (
-          <p className="text-muted-foreground">
-            {kind === "recitation" ? "The reading begins shortly…" : "The Katha begins shortly…"}
-          </p>
+        ) : (
+          <p className="text-muted-foreground">The reading begins shortly…</p>
         )}
       </div>
-      <Dim day={day} stop={stops[index + 1] ?? null} />
-      <p className="text-xs text-subtle-foreground">
-        {current?.verse !== undefined ? `Line ${current.verse + 1} of ${day.verses.length} · ` : ""}
-        Ang {day.shabad.ang} · {longDate(day.date)}
-      </p>
+      <StopButton day={day} stop={stops[index + 1]} />
+      <Caption day={day} />
     </div>
   );
 }
 
-function Dim({ day, stop }: { day: Day; stop: Stop | null }) {
-  const text = stop?.verse !== undefined ? day.verses[stop.verse]?.gurmukhi : stop?.label;
-  if (!text) return <div className="min-h-[2.5rem]" />;
+/** What the line means, and whose words those are. */
+function Meaning({ t, lang }: { t: Translation; lang: "en" | "pa" }) {
+  const by = translatorName(t.source);
   return (
     <p
-      lang={stop?.verse !== undefined ? "pa" : "en"}
-      aria-hidden
+      lang={lang}
       className={cn(
-        "line-clamp-2 min-h-[2.5rem] opacity-35",
-        stop?.verse !== undefined
-          ? "font-gurmukhi text-lg font-semibold text-verse sm:text-xl"
-          : "text-base",
+        "mx-auto max-w-[44ch] text-base text-muted-foreground sm:text-lg",
+        lang === "pa" && "font-gurmukhi",
       )}
     >
-      {text}
+      {t.text}
+      {by && (
+        <span lang="en" className="ml-1.5 font-sans text-xs whitespace-nowrap">
+          ({by})
+        </span>
+      )}
     </p>
+  );
+}
+
+function StopButton({ day, stop }: { day: Day; stop: Stop | undefined }) {
+  const verse = stop?.verse !== undefined ? day.verses[stop.verse] : undefined;
+  if (!stop) return <div className="min-h-15" />;
+  return (
+    <button
+      type="button"
+      onClick={() => player.seek(stop.start)}
+      className="mx-auto flex min-h-15 flex-col items-center rounded-lg px-4 py-1 text-muted-foreground opacity-78 transition-opacity hover:opacity-100 focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none"
+    >
+      <span className="text-xs tabular-nums">{formatTime(stop.start)}</span>
+      <span
+        lang={verse && "pa"}
+        className={cn(
+          "line-clamp-2",
+          verse ? "gurbani font-gurmukhi text-lg font-semibold sm:text-xl" : "text-base",
+        )}
+      >
+        {verse ? <VerseWords verse={{ ...verse, visraam: [] }} /> : nameOf(stop)}
+      </span>
+    </button>
+  );
+}
+
+/**
+ * Where this is, or what has just happened to the recording and what can be done about it. As
+ * tall either way, so the lines above don't move.
+ */
+function Caption({ day }: { day: Day }) {
+  const verse = usePlayer((s) => litVerse(s, day.date));
+  const failed = usePlayer((s) => s.failed);
+  const note = usePlayerNote();
+  return (
+    <div className="flex min-h-8 shrink-0 items-center justify-center gap-3 text-xs text-subtle-foreground">
+      <p role={failed ? "alert" : undefined}>
+        {note?.text ??
+          `${verse === null ? "" : `Line ${verse + 1} of ${day.verses.length} · `}Ang ${day.shabad.ang} · ${longDate(day.date)}`}
+      </p>
+      {note && (
+        <Button variant="secondary" size="sm" className="rounded-full" onClick={note.act}>
+          {note.button}
+        </Button>
+      )}
+    </div>
   );
 }
 

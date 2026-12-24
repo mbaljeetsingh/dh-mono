@@ -4,6 +4,7 @@ import { describe, expect, it, vi } from "vite-plus/test";
 
 import { dayKey, TODAY_KEY } from "../poll-hukamnama.ts";
 import {
+  backfillIndex,
   handlePrepare,
   isPastDate,
   markPending,
@@ -18,6 +19,8 @@ const DATE = "2026-12-01";
 // 3 Dec, mid-morning in Amritsar: 1 Dec is a past day.
 const NOW = new Date("2026-12-03T05:00:00Z");
 const RECITATION_MODIFIED = "Tue, 01 Dec 2026 00:33:57 GMT";
+/** A date whose shabad is fixed in banidb-fixes.json. */
+const WRONG_IN_BANIDB = "2003-12-08";
 
 function memory(initial: Record<string, string> = {}) {
   const files = new Map(Object.entries(initial));
@@ -26,6 +29,7 @@ function memory(initial: Record<string, string> = {}) {
     put: vi.fn(async (k: string, v: string) => void files.set(k, v)),
     list: async (prefix: string) => [...files.keys()].filter((k) => k.startsWith(prefix)),
     delete: async (k: string) => void files.delete(k),
+    index: vi.fn(async (_days: readonly Day[]) => {}),
   };
   const read = (k: string): Day => parseDay(JSON.parse(files.get(k)!));
   return { files, store, read };
@@ -230,6 +234,47 @@ describe("sweep", () => {
   it("steps back across months and years", () => {
     expect(previousDate("2026-03-01")).toBe("2026-02-28");
     expect(previousDate("2024-01-01")).toBe("2023-12-31");
+  });
+});
+
+describe("backfillIndex", () => {
+  const indexed = (store: ReturnType<typeof memory>["store"]) =>
+    store.index.mock.calls.flatMap(([days]) => days.map((d) => d.date));
+
+  it("gives every day held its row once, newest first, down to the start of the archive", async () => {
+    const held = ["2026-12-03", "2026-12-01", "2026-01-15", "2002-01-01"];
+    const { store } = memory(Object.fromEntries(held.map((d) => [dayKey(d), today(d)])));
+    expect(await backfillIndex(store, NOW)).toBe(2);
+    let runs = 1;
+    while (indexed(store).length < held.length && runs < 100) {
+      await backfillIndex(store, NOW);
+      runs++;
+    }
+    expect(indexed(store)).toEqual(held);
+    // 9,103 days at 300 a run.
+    expect(runs).toBe(31);
+
+    store.index.mockClear();
+    expect(await backfillIndex(store, NOW)).toBe(0);
+    expect(store.index).not.toHaveBeenCalled();
+  });
+
+  it("has a day with BaniDB's wrong shabad built again rather than indexed", async () => {
+    const { store, files } = memory({
+      [dayKey(WRONG_IN_BANIDB)]: today(WRONG_IN_BANIDB),
+      "sweep/index-next": WRONG_IN_BANIDB,
+    });
+    expect(await backfillIndex(store, NOW)).toBe(0);
+    expect(indexed(store)).toEqual([]);
+    expect(files.has(pendingKey("text", WRONG_IN_BANIDB))).toBe(true);
+  });
+
+  it("does the same days again when the database couldn't be written", async () => {
+    const { store } = memory({ [dayKey(DATE)]: today(DATE) });
+    store.index.mockRejectedValueOnce(new Error("D1 is down"));
+    await expect(backfillIndex(store, NOW)).rejects.toThrow("D1 is down");
+    expect(await backfillIndex(store, NOW)).toBe(1);
+    expect(indexed(store)).toEqual([DATE, DATE]);
   });
 });
 

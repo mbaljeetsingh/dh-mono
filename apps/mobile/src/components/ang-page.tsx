@@ -20,11 +20,11 @@ export function AngMeta({ shabad }: { shabad: Day["shabad"] }) {
   const colors = useColors();
   return (
     <View className="items-center gap-1">
-      <Text className="font-gurmukhi text-sm text-muted-foreground">
+      <Text className="font-gurmukhi text-sm text-muted-foreground" accessibilityLanguage="pa">
         ਅੰਗ {toGurmukhiDigits(shabad.ang)} · {shabad.raag.gurmukhi}
       </Text>
       {shabad.writer.gurmukhi ? (
-        <Text className="font-gurmukhi text-sm text-muted-foreground">
+        <Text className="font-gurmukhi text-sm text-muted-foreground" accessibilityLanguage="pa">
           {shabad.writer.gurmukhi}
         </Text>
       ) : (

@@ -3,17 +3,22 @@ import {
   type Day,
   type Translation,
   type Verse,
+  type WordPart,
+  dayName,
   isHeading,
+  isVerseMark,
+  moonOn,
+  nanakshahiDate,
   rahaoVerses,
   sourceName,
   toGurmukhiDigits,
+  translatorName,
   wordsWithVisraam,
 } from "@dh/core";
 import { Ellipsis } from "lucide-react";
 import { Fragment, useEffect, useRef } from "react";
 
 import { litVerse, usePlayer } from "@/lib/player";
-import { translatorName } from "@/lib/sources";
 import { cn } from "@/lib/utils";
 
 /**
@@ -63,6 +68,7 @@ export function AngPage({
       className="ang-leaf mx-auto flex w-full max-w-[640px] flex-col gap-3 px-4 pt-0 pb-6 sm:px-10"
     >
       <header className="flex flex-col items-center gap-2">
+        <WhatDay date={day.date} />
         <p className="shabad-info flex flex-wrap justify-center gap-x-2.5 px-6 sm:px-0 font-gurmukhi text-sm font-medium text-muted-foreground">
           <span lang="pa">ਅੰਗ {toGurmukhiDigits(shabad.ang)}</span>
           <span aria-hidden>·</span>
@@ -174,6 +180,30 @@ export function AngPage({
 }
 
 /**
+ * What day it is in SGPC's Jantri: a Gurpurab, Sangrand or other day by its name, then the
+ * Nanakshahi date. Nothing for days before the Jantris we hold. Kept clear of the download
+ * and share buttons at the page's corners.
+ */
+function WhatDay({ date }: { date: string }) {
+  const name = dayName(date);
+  const nanakshahi = nanakshahiDate(date);
+  const moon = moonOn(date);
+  if (!nanakshahi) return null;
+  return (
+    <div className="flex flex-col items-center gap-0.5 px-7 text-center sm:px-4">
+      {name && <p className="text-sm leading-snug font-semibold text-balance">{name.text}</p>}
+      <p className="text-xs text-subtle-foreground">
+        <span aria-hidden lang="pa" className="font-gurmukhi text-[0.8rem]">
+          {nanakshahi.pa}
+        </span>
+        <span className="sr-only">{nanakshahi.en}</span>
+        {moon && ` · ${moon}`}
+      </p>
+    </div>
+  );
+}
+
+/**
  * Keep the lit line in view while it plays, without fighting the reader: only when it has
  * left the screen, and not within a few seconds of the reader scrolling themselves.
  */
@@ -200,10 +230,7 @@ function useFollow(leaf: React.RefObject<HTMLElement | null>, lit: number | null
   }, [leaf, lit]);
 }
 
-/**
- * A verse in bold Khalsa blue, visraam words coloured: amber the main pause, green the
- * shorter. Word gaps are their own spans so Larivaar can close them up with CSS.
- */
+/** A verse in bold Khalsa blue, visraam words coloured. */
 export function Gurbani({
   verse,
   rahao = false,
@@ -216,7 +243,6 @@ export function Gurbani({
   className?: string;
 }) {
   const Tag = inline ? "span" : "p";
-  const words = wordsWithVisraam(verse);
   return (
     <Tag
       lang="pa"
@@ -226,18 +252,54 @@ export function Gurbani({
         className,
       )}
     >
-      {words.map((w, i) => (
-        <Fragment key={i}>
-          {i > 0 && <span className="w-sep"> </span>}
-          {w.visraam ? (
-            <span className={w.visraam === "main" ? "vis-main" : "vis-secondary"}>{w.text}</span>
-          ) : (
-            w.text
-          )}
-        </Fragment>
-      ))}
+      <VerseWords verse={verse} justified={inline} />
     </Tag>
   );
+}
+
+/**
+ * A verse's words: amber the main pause, green the shorter. Word gaps are their own spans so
+ * Larivaar can close them up with CSS. A closing ॥ keeps to its word's row, except in the
+ * Ang's justified block.
+ */
+export function VerseWords({
+  verse,
+  justified = false,
+}: {
+  verse: Pick<Verse, "gurmukhi" | "visraam">;
+  justified?: boolean;
+}) {
+  // Each word with the marks that close it.
+  const words: WordPart[][] = [];
+  for (const word of wordsWithVisraam(verse)) {
+    const last = words.at(-1);
+    if (last && !justified && isVerseMark(word.text)) last.push(word);
+    else words.push([word]);
+  }
+  const gap = <span className="w-sep"> </span>;
+  return words.map(([word, ...marks], i) => (
+    <Fragment key={i}>
+      {i > 0 && gap}
+      {marks.length ? (
+        <span className="whitespace-nowrap">
+          <Word {...word!} />
+          {marks.map((mark, m) => (
+            <Fragment key={m}>
+              {gap}
+              <Word {...mark} />
+            </Fragment>
+          ))}
+        </span>
+      ) : (
+        <Word {...word!} />
+      )}
+    </Fragment>
+  ));
+}
+
+function Word({ text, visraam }: WordPart) {
+  if (!visraam) return text;
+  return <span className={visraam === "main" ? "vis-main" : "vis-secondary"}>{text}</span>;
 }
 
 function TranslationLine({

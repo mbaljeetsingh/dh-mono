@@ -3,7 +3,7 @@
  * told. Change this file, then `pnpm exec void db generate` and commit the migration.
  */
 import { sql } from "void/db";
-import { integer, sqliteTable, text } from "void/schema-d1";
+import { index, integer, sqliteTable, text } from "void/schema-d1";
 
 const timestamps = {
   createdAt: text("created_at")
@@ -47,5 +47,23 @@ export const rateLimits = sqliteTable("rate_limits", {
   windowStart: integer("window_start").notNull(),
   count: integer("count").notNull(),
 });
+
+/**
+ * One row for each day held in R2, made from its day file (src/pipeline/day-index.ts): what
+ * the calendar's list and "This Hukamnama on other days" show without opening a file a day.
+ */
+export const dayIndex = sqliteTable(
+  "day_index",
+  {
+    date: text("date").primaryKey(),
+    /** The day's BaniDB verse ids, joined by commas: the same Hukamnama has the same ones. */
+    verses: text("verses").notNull(),
+    line: text("line").notNull(),
+    ang: integer("ang").notNull(),
+    raag: text("raag").notNull(),
+    writer: text("writer").notNull(),
+  },
+  (table) => [index("day_index_verses").on(table.verses)],
+);
 
 export type Device = typeof devices.$inferSelect;

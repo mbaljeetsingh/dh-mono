@@ -1,13 +1,12 @@
+import { nanakshahiMonths } from "@dh/core";
 import { useNavigate } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
+import type { MonthCaptionProps } from "react-day-picker";
+import { enUS } from "react-day-picker/locale";
 
 import { Button } from "@/components/ui/button";
-import {
-  DAY_DOT_CLASS,
-  dotsByKind,
-  MonthObservances,
-  observancesInMonth,
-} from "@/components/month-observances";
+import { MonthList } from "@/components/month-list";
+import { DAY_DOT_CLASS, dotsByKind, observancesInMonth } from "@/components/month-observances";
 import { Calendar } from "@/components/ui/calendar";
 import type { DateRange } from "@/days";
 
@@ -30,7 +29,6 @@ export function MonthCalendar({ date, range }: { date: string; range: DateRange 
 
   const observances = observancesInMonth(month);
   const dots = dotsByKind(observances);
-  const monthLabel = month.toLocaleDateString("en-GB", { month: "long", year: "numeric" });
 
   return (
     <section aria-labelledby="calendar-heading" className="flex flex-col gap-2">
@@ -70,14 +68,42 @@ export function MonthCalendar({ date, range }: { date: string; range: DateRange 
         // the clock's day is greyed out, and a ring on it looked like a mistake.
         today={last}
         weekStartsOn={1}
+        // Named, or the month names are the browser's: "Sept" for a reader in India where the
+        // server wrote "Sep", and React then draws the whole page again.
+        locale={enUS}
         showOutsideDays={false}
         className="w-full bg-transparent p-0 [--cell-size:--spacing(6.5)]"
+        components={{ MonthCaption }}
+        // As tall with the Nanakshahi months as without, so browsing the years moves nothing.
+        classNames={{
+          month_caption: "flex h-11 flex-col items-center justify-center px-(--cell-size)",
+          nav: "absolute inset-x-0 top-0 flex h-11 w-full items-center justify-between",
+        }}
         // A dot under each date with a Gurpurab, Sangrand, Masya, Puranmashi or Bhagat's day.
         modifiers={dots}
         modifiersClassNames={DAY_DOT_CLASS}
       />
-      <MonthObservances list={observances} monthLabel={monthLabel} last={range.last} />
+      <MonthList month={toIso(month).slice(0, 7)} last={range.last} observances={observances} />
     </section>
+  );
+}
+
+/** The month and year, over the Nanakshahi months they cover. */
+function MonthCaption({ calendarMonth, displayIndex: _, children, ...props }: MonthCaptionProps) {
+  const month = toIso(calendarMonth.date).slice(0, 7);
+  const nanakshahi = nanakshahiMonths(`${month}-01`, `${month}-31`);
+  return (
+    <div {...props}>
+      {children}
+      {nanakshahi && (
+        <p className="text-xs text-subtle-foreground">
+          <span aria-hidden lang="pa" className="font-gurmukhi">
+            {nanakshahi.pa}
+          </span>
+          <span className="sr-only">{nanakshahi.en}</span>
+        </p>
+      )}
+    </div>
   );
 }
 

@@ -16,9 +16,16 @@
  * never the end of the run. It writes days only through `refreshDay`, and never the day
  * `today.json` is on: that day belongs to the morning poll.
  */
-import { amritsarDate, ARCHIVE_START, type Day, isCalendarDate } from "@dh/core";
+import { amritsarDate, ARCHIVE_START, type Day, hasWrongShabad, isCalendarDate } from "@dh/core";
 
-import { type DayStore, type PollDeps, readDay, refreshDay, TODAY_KEY } from "../poll-hukamnama.ts";
+import {
+  dayKey,
+  type DayStore,
+  type PollDeps,
+  readDay,
+  refreshDay,
+  TODAY_KEY,
+} from "../poll-hukamnama.ts";
 import { type Dispatch, requestAlignments } from "./align-trigger.ts";
 import { hasTimings, KINDS } from "./timings.ts";
 
@@ -166,6 +173,35 @@ export async function sweep(store: Pick<DayStore, "get" | "put">, now: Date): Pr
     await store.put(cursor, date);
   }
   return queued;
+}
+
+const INDEX_CURSOR = "sweep/index-next";
+/** Days read from R2 each run: the whole archive in about five hours. */
+const INDEX_PER_RUN = 300;
+/** Of those, at once: a few MB of day files, not the run's 30. */
+const INDEX_AT_ONCE = 50;
+
+/**
+ * Rows in the day index for the days stored before there was one: every date once, newest
+ * first, from R2 alone. A day written since, or not held yet, gets its row when it's written.
+ */
+export async function backfillIndex(store: Required<DayStore>, now: Date): Promise<number> {
+  let date = (await store.get(INDEX_CURSOR)) ?? amritsarDate(now);
+  let indexed = 0;
+  for (let read = 0; read < INDEX_PER_RUN && date >= ARCHIVE_START; read += INDEX_AT_ONCE) {
+    const dates: string[] = [];
+    for (; dates.length < INDEX_AT_ONCE && date >= ARCHIVE_START; date = previousDate(date))
+      dates.push(date);
+    const held = await Promise.all(dates.map((d) => readDay(store, dayKey(d))));
+    const days = held.filter((day) => day !== null);
+    // BaniDB's wrong shabad, from before its date was fixed: built again, which indexes it.
+    for (const day of days.filter(hasWrongShabad)) await markPending(store, "text", day.date, now);
+    const right = days.filter((day) => !hasWrongShabad(day));
+    await store.index(right);
+    await store.put(INDEX_CURSOR, date);
+    indexed += right.length;
+  }
+  return indexed;
 }
 
 export function previousDate(date: string): string {

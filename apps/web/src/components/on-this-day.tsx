@@ -1,9 +1,9 @@
-import type { Day } from "@dh/core";
+import { type Day, daySummary } from "@dh/core";
 import { Link } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 
 import { Button } from "@/components/ui/button";
-import { type DaySummary, summary } from "@/lib/day-summary";
+import type { DayRow } from "@/days";
 import { longDate } from "@/lib/shabad";
 
 /** Years shown before "Show all": each one not held yet costs a BaniDB call (once, ever). */
@@ -15,8 +15,8 @@ const RECENT_YEARS = 5;
  * on the server and keeps it), so the list fills in as it's read and every later reader
  * gets it straight from storage. A year BaniDB has nothing for drops out.
  */
-export function OnThisDay({ days }: { days: DaySummary[] }) {
-  const [loaded, setLoaded] = useState<Record<string, DaySummary | null>>({});
+export function OnThisDay({ days }: { days: DayRow[] }) {
+  const [loaded, setLoaded] = useState<Record<string, DayRow | null>>({});
   const [all, setAll] = useState(false);
   const key = days[0]?.date.slice(4);
   useEffect(() => {
@@ -33,7 +33,7 @@ export function OnThisDay({ days }: { days: DaySummary[] }) {
         const at = next;
         const found = await fetch(`/api/days/${at}`)
           .then((r) => (r.ok ? (r.json() as Promise<Day>) : null))
-          .then((day) => (day ? summary(day) : null))
+          .then((day) => (day ? daySummary(day) : null))
           .catch(() => undefined);
         // undefined (network trouble): keep the placeholder; null: no Hukamnama that day.
         if (live && found !== undefined) setLoaded((l) => ({ ...l, [at]: found }));
@@ -48,7 +48,7 @@ export function OnThisDay({ days }: { days: DaySummary[] }) {
 
   const rows = visible
     .map((d) => (!d.line && d.date in loaded ? loaded[d.date] : d))
-    .filter((d): d is DaySummary => d !== null);
+    .filter((d): d is DayRow => d !== null);
   if (rows.length === 0) return null;
   return (
     <section aria-labelledby="on-this-day" className="flex flex-col gap-2">

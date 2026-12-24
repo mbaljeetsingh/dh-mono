@@ -4,6 +4,7 @@
  * (the site builds each on its first request and keeps it), so the list fills in as it's
  * read. A year BaniDB has nothing for drops out.
  */
+import { leadVerse } from "@dh/core";
 import { useRouter } from "expo-router";
 import { useMemo, useState } from "react";
 import { Pressable, Text, View } from "react-native";
@@ -11,7 +12,6 @@ import { Pressable, Text, View } from "react-native";
 import { useOnThisDay } from "@/hooks/use-day";
 import { longDate } from "@/utils/format-date";
 import { onThisDayDates } from "@/utils/on-this-day";
-import { featuredVerse } from "@/utils/verse-roles";
 
 /** Years shown before "Show all": each one not held yet costs a BaniDB call (once, ever). */
 const RECENT_YEARS = 5;
@@ -45,7 +45,7 @@ export function OnThisDay({ date }: { date: string }) {
             </Text>
             {day ? (
               <Text numberOfLines={1} className="flex-1 font-gurmukhi text-base text-verse">
-                {day.verses[featuredVerse(day.verses)]!.gurmukhi}
+                {day.verses[leadVerse(day.verses)]!.gurmukhi}
               </Text>
             ) : (
               <View className="h-3.5 flex-1 rounded bg-muted" />

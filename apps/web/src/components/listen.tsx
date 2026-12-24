@@ -1,4 +1,4 @@
-import type { Day } from "@dh/core";
+import { type Day, formatTime, justCarriedOn, timeLeft } from "@dh/core";
 import {
   LoaderCircle,
   Maximize2,
@@ -13,9 +13,9 @@ import {
 
 import { SeekBar } from "@/components/seek-bar";
 import { Button } from "@/components/ui/button";
+import { useKathaPlace } from "@/lib/katha-places";
 import { getPlayerState, litVerse, player, type TrackKind, usePlayer } from "@/lib/player";
 import { shortDate } from "@/lib/shabad";
-import { formatTime } from "@dh/core";
 import { playable, type Recording, type Recordings, trackFor } from "@/lib/use-recordings";
 import { cn } from "@/lib/utils";
 
@@ -29,6 +29,24 @@ export function playRecording(day: Day, rec: Recording, at?: number) {
   }
   player.open(trackFor(day, rec), { at });
 }
+
+/**
+ * What has just happened to the recording, if it needs saying: it couldn't be loaded, or a
+ * Katha has carried on from where it was left. With the button that does something about it.
+ */
+export function usePlayerNote(): { text: string; button: string; act: () => void } | null {
+  const failed = usePlayer((s) => s.failed);
+  const carriedOn = usePlayer((s) => (justCarriedOn(s.carriedOn, s.position) ? s.carriedOn : null));
+  if (failed) return { text: FAILED, button: "Try again", act: () => player.play() };
+  if (carriedOn === null) return null;
+  return {
+    text: `Carried on from ${formatTime(carriedOn)}`,
+    button: "Start over",
+    act: () => player.startOver(),
+  };
+}
+
+const FAILED = "The recording couldn't be loaded.";
 
 /**
  * The right column on desktop (below the page on phones): the day's two recordings, and
@@ -79,12 +97,12 @@ function TrackRow({ day, rec }: { day: Day; rec: Recording }) {
   const label = LABELS[rec.kind];
   const minutes = rec.audio.durationSec ? Math.round(rec.audio.durationSec / 60) : null;
   const available = playable(rec);
+  const kept = useKathaPlace(day.date, rec.lastModified);
+  const place = rec.kind === "katha" && available ? kept : null;
   const unavailable = rec.state === null ? "Checking…" : !available ? "Not available yet" : null;
-  const detail =
-    unavailable ??
-    [minutes ? `${minutes} min` : null, rec.state === "timed" ? "follow along" : null]
-      .filter(Boolean)
-      .join(" · ");
+  const length = place ? timeLeft(place) : minutes ? `${minutes} min` : null;
+  const follow = rec.state === "timed" ? "follow along" : null;
+  const detail = unavailable ?? [length, follow].filter(Boolean).join(" · ");
   const why =
     rec.state === "gone"
       ? `Sri Darbar Sahib hasn't put up the ${label.toLowerCase()} recording for this day`
@@ -99,7 +117,7 @@ function TrackRow({ day, rec }: { day: Day; rec: Recording }) {
         title={why}
         aria-label={`${playing ? "Pause" : "Play"} ${label}${detail ? `, ${detail}` : ""}`}
         className={cn(
-          "flex w-full items-center gap-3 rounded-lg border bg-background p-2.5 text-left max-lg:gap-2 max-lg:rounded-full max-lg:p-1 max-lg:pr-3.5 transition-colors hover:bg-muted focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-55 disabled:hover:bg-background",
+          "relative flex w-full items-center gap-3 rounded-lg border bg-background p-2.5 text-left max-lg:gap-2 max-lg:rounded-full max-lg:p-1 max-lg:pr-3.5 transition-colors hover:bg-muted focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-55 disabled:hover:bg-background",
           active && "border-primary/50",
         )}
       >
@@ -119,8 +137,32 @@ function TrackRow({ day, rec }: { day: Day; rec: Recording }) {
         </span>
         <span className="flex min-w-0 flex-col">
           <span className="text-sm font-semibold">{label}</span>
-          {detail && <span className="truncate text-xs text-muted-foreground">{detail}</span>}
+          {detail && (
+            <span className="truncate text-xs text-muted-foreground">
+              {/* A phone's pill has room for one of the two. */}
+              {place && follow ? (
+                <>
+                  {length}
+                  <span className="max-lg:hidden"> · {follow}</span>
+                </>
+              ) : (
+                detail
+              )}
+            </span>
+          )}
         </span>
+        {place && (
+          // Under the words, inside a phone pill's rounded ends.
+          <span
+            aria-hidden
+            className="absolute right-5.5 bottom-px left-11 h-0.5 overflow-hidden rounded-full bg-secondary lg:right-3.5 lg:bottom-1.25 lg:left-14.5"
+          >
+            <span
+              className="block h-full rounded-full bg-primary"
+              style={{ width: `${(place.at / place.duration) * 100}%` }}
+            />
+          </span>
+        )}
       </button>
     </li>
   );
@@ -131,21 +173,37 @@ function Stage({ pageDate, onOpenNowPlaying }: { pageDate: string; onOpenNowPlay
   const track = usePlayer((s) => s.track);
   const verse = usePlayer((s) => (s.track ? litVerse(s, s.track.date) : null));
   const failed = usePlayer((s) => s.failed);
+  const note = usePlayerNote();
   if (!track) return null;
   const { kind, day } = track;
   const line = verse !== null ? day.verses[verse] : null;
+  const date = shortDate(day.date, false, true);
 
   return (
     // Phones have the mini player at the bottom instead.
     <div className="dark flex flex-col gap-2.5 rounded-xl bg-background p-3.5 text-foreground shadow-sm ring-1 ring-white/10 max-lg:hidden">
       <div className="flex items-center justify-between gap-2">
-        <p className="text-[0.7rem] text-subtle-foreground">
-          Now playing · {LABELS[kind]}
-          {/* Another day's recording says which day; this day's says where it is. */}
-          {day.date !== pageDate
-            ? ` · ${shortDate(day.date, false, true)}`
-            : verse !== null && (kind === "recitation" ? ` · line ${verse + 1}` : " · explaining")}
+        <p className="min-w-0 flex-1 text-[0.7rem] text-subtle-foreground">
+          {failed ? (
+            `${LABELS[kind]} · ${date}`
+          ) : note ? (
+            note.text
+          ) : (
+            <>
+              Now playing · {LABELS[kind]}
+              {/* Another day's recording says which day; this day's says where it is. */}
+              {day.date !== pageDate
+                ? ` · ${date}`
+                : verse !== null &&
+                  (kind === "recitation" ? ` · line ${verse + 1}` : " · explaining")}
+            </>
+          )}
         </p>
+        {note && (
+          <Button variant="secondary" size="xs" className="rounded-full" onClick={note.act}>
+            {note.button}
+          </Button>
+        )}
         <Button
           variant="ghost"
           size="icon-xs"
@@ -159,7 +217,11 @@ function Stage({ pageDate, onOpenNowPlaying }: { pageDate: string; onOpenNowPlay
       {/* Always two lines tall, whatever is in it, so the card never grows and shrinks
           from line to line. */}
       <div className="flex h-[2.6rem] items-center">
-        {line ? (
+        {failed ? (
+          <p role="alert" className="text-sm font-semibold">
+            {FAILED}
+          </p>
+        ) : line ? (
           <p
             lang="pa"
             className="line-clamp-2 font-gurmukhi text-[0.95rem] leading-[1.3rem] font-semibold text-verse"
@@ -167,11 +229,7 @@ function Stage({ pageDate, onOpenNowPlaying }: { pageDate: string; onOpenNowPlay
             {line.gurmukhi}
           </p>
         ) : (
-          <p className="line-clamp-2 text-sm text-muted-foreground">
-            {failed
-              ? "The recording couldn't be loaded."
-              : `Sri Darbar Sahib, ${shortDate(day.date, false, true)}`}
-          </p>
+          <p className="line-clamp-2 text-sm text-muted-foreground">Sri Darbar Sahib, {date}</p>
         )}
       </div>
       <SeekBar label={`${LABELS[kind]} position`} />
@@ -252,20 +310,29 @@ export function MiniPlayer({ onOpenNowPlaying }: { onOpenNowPlaying: () => void 
   const track = usePlayer((s) => s.track);
   const playing = usePlayer((s) => s.playing);
   const starting = usePlayer((s) => s.starting);
+  const failed = usePlayer((s) => s.failed);
   const progress = usePlayer((s) => (s.duration ? s.position / s.duration : 0));
   const verse = usePlayer((s) => (s.track ? litVerse(s, s.track.date) : null));
   const position = usePlayer((s) => Math.floor(s.position));
   if (!track) return null;
   // The track carries its own verses, so the line is right even on another day's page.
   const line = verse !== null ? track.verses[verse] : undefined;
+  const date = shortDate(track.date, false, true);
   const label = (
     <>
       <span className="text-[0.7rem] text-subtle-foreground">
-        {track.title} · {shortDate(track.date, false, true)} · {formatTime(position)}
+        {track.title} · {date}
+        {!failed && ` · ${formatTime(position)}`}
       </span>
-      <span lang="pa" className="truncate font-gurmukhi text-sm font-semibold text-verse">
-        {line ?? "Sri Darbar Sahib"}
-      </span>
+      {failed ? (
+        <span role="alert" className="truncate text-sm font-semibold">
+          {FAILED}
+        </span>
+      ) : (
+        <span lang="pa" className="truncate font-gurmukhi text-sm font-semibold text-verse">
+          {line ?? "Sri Darbar Sahib"}
+        </span>
+      )}
     </>
   );
 
@@ -277,18 +344,24 @@ export function MiniPlayer({ onOpenNowPlaying }: { onOpenNowPlaying: () => void 
           type="button"
           onClick={onOpenNowPlaying}
           className="flex min-w-0 flex-1 flex-col text-left focus-visible:outline-none"
-          aria-label={`Open Now Playing: ${track.title}, ${shortDate(track.date, false, true)}`}
+          aria-label={`Open Now Playing: ${track.title}, ${date}`}
         >
           {label}
         </button>
-        <Button
-          variant="ghost"
-          size="icon"
-          onClick={() => player.toggle()}
-          aria-label={playing ? "Pause" : "Play"}
-        >
-          {starting ? <LoaderCircle className="animate-spin" /> : playing ? <Pause /> : <Play />}
-        </Button>
+        {failed ? (
+          <Button className="rounded-full px-4" onClick={() => player.play()}>
+            Try again
+          </Button>
+        ) : (
+          <Button
+            variant="ghost"
+            size="icon"
+            onClick={() => player.toggle()}
+            aria-label={playing ? "Pause" : "Play"}
+          >
+            {starting ? <LoaderCircle className="animate-spin" /> : playing ? <Pause /> : <Play />}
+          </Button>
+        )}
         <Button
           variant="ghost"
           size="icon"

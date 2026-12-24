@@ -23,6 +23,8 @@ export type Recording = {
   /** null while the check is running. */
   state: RecordingState | null;
   url: string;
+  /** The file's Last-Modified now; null while the check is running, or without a file. */
+  lastModified: string | null;
 };
 
 export type Recordings = Partial<Record<TrackKind, Recording>>;
@@ -88,7 +90,7 @@ export function useRecordings(day: Day): Recordings {
     const out: Recordings = {};
     for (const kind of KINDS) {
       const audio = recordingFor(day, kind);
-      out[kind] = { kind, audio, state: null, url: audio.url };
+      out[kind] = { kind, audio, state: null, url: audio.url, lastModified: null };
     }
     return out;
   };
@@ -104,13 +106,14 @@ export function useRecordings(day: Day): Recordings {
       const out: Recordings = {};
       for (const kind of KINDS) {
         const audio = recordingFor(day, kind);
-        let state = recordingState(audio, check?.[kind] ?? null);
+        let lastModified = check?.[kind] ?? null;
+        let state = recordingState(audio, lastModified);
         let url = audio.url;
         if (state !== "timed") {
           const copy = await devCopy(day.date, kind, audio);
-          if (copy) [state, url] = ["timed", copy];
+          if (copy) [state, url, lastModified] = ["timed", copy, audio.lastModified ?? null];
         }
-        out[kind] = { kind, audio, state, url };
+        out[kind] = { kind, audio, state, url, lastModified };
       }
       if (live) setRecordings(out);
       // Already playing this day: hand the player the timings it may have just gained.
@@ -159,6 +162,7 @@ export function trackFor(day: Day, rec: Recording): Track {
     day,
     kind: rec.kind,
     url: rec.url,
+    lastModified: rec.lastModified,
     title: rec.kind === "recitation" ? "Hukamnama" : "Katha",
     lines: timed ? rec.audio.lines : undefined,
     chapters: timed ? rec.audio.chapters : undefined,

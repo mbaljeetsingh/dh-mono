@@ -6,9 +6,7 @@
  * without loading anything, and so a line saved from a random shabad (which has no
  * date to load again) still reads in full.
  */
-import type { Day } from "@dh/core";
-
-import { featuredVerse } from "./verse-roles.ts";
+import { leadVerse, type Day } from "@dh/core";
 
 export const SAVED_KEY = "dh:saved";
 
@@ -67,7 +65,7 @@ export function toggleDay(
 ): SavedItem[] {
   const key = dayKey(day, fromRandom);
   if (isSaved(items, key)) return items.filter((i) => i.key !== key);
-  const verse = day.verses[featuredVerse(day.verses)]!;
+  const verse = day.verses[leadVerse(day.verses)]!;
   return [
     {
       kind: "day",

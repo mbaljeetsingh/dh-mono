@@ -9,6 +9,7 @@
 import { recordingFor, timingsMatch, type Cue, type Day } from "@dh/core";
 import { useStore } from "zustand";
 
+import { fetchImage } from "@/hooks/use-share";
 import { longDate } from "@/utils/format-date";
 import {
   createPlayerStore,
@@ -20,6 +21,7 @@ import { mmkv } from "@/utils/storage";
 
 import { isLocal, keptUri, localLastModified } from "./downloads";
 import { createNativeAudioDriver } from "./driver";
+import { listened } from "./listened";
 
 /**
  * Dev only: a server holding copies of the day's audio, for when SGPC's file
@@ -32,22 +34,21 @@ export const DEV_AUDIO_BASE_KEY = "dh:dev-audio-base";
 
 const FILE_PREFIX: Record<TrackKind, string> = { recitation: "hukamnama", katha: "katha" };
 
+/** Where a recording plays from: the phone, if it's kept there (a saved day's download), or SGPC. */
+function urlOf({ day, kind, audio }: Omit<Track, "url">): string {
+  const devBase = __DEV__ ? mmkv.getString(DEV_AUDIO_BASE_KEY)?.trim() : undefined;
+  return devBase
+    ? `${devBase.replace(/\/$/, "")}/${FILE_PREFIX[kind]}-${day.date}.mp3`
+    : (keptUri(day.date, kind, audio) ?? audio.url);
+}
+
 /**
  * What to load for a day's recitation or Katha: the stored recording with its timings, or
  * just the day's dated SGPC file. Every day has one (a missing file fails to load and the
- * player says so). A recording kept on the phone (a saved day's download) plays from there.
+ * player says so).
  */
 export function trackFor(day: Day, kind: TrackKind): Track | null {
   const audio = recordingFor(day, kind);
-  const devBase = __DEV__ ? mmkv.getString(DEV_AUDIO_BASE_KEY)?.trim() : undefined;
-  if (devBase) {
-    return {
-      day,
-      kind,
-      audio,
-      url: `${devBase.replace(/\/$/, "")}/${FILE_PREFIX[kind]}-${day.date}.mp3`,
-    };
-  }
   // The recording already in the player stays as loaded, streamed or from the phone, so a
   // download finishing mid-play doesn't make the next tap reload it (and dim the lines).
   const current = playerStore.getState().track;
@@ -58,7 +59,7 @@ export function trackFor(day: Day, kind: TrackKind): Track | null {
   ) {
     return { day, kind, audio, url: current.url };
   }
-  return { day, kind, audio, url: keptUri(day.date, kind, audio) ?? audio.url };
+  return { day, kind, audio, url: urlOf({ day, kind, audio }) };
 }
 
 /**
@@ -73,6 +74,9 @@ async function check(url: string): Promise<{ ok: boolean; lastModified: string |
   return res ? { ok: res.ok, lastModified: res.headers.get("last-modified") } : null;
 }
 
+/** Longer than Share waits for its image: nobody is held up by this one. */
+const PICTURE_WAIT_MS = 30_000;
+
 async function lastModifiedOf(url: string): Promise<string | null> {
   const answer = await check(url);
   if (!answer) throw new Error("couldn't reach the recording");
@@ -80,8 +84,13 @@ async function lastModifiedOf(url: string): Promise<string | null> {
 }
 
 export const playerStore = createPlayerStore({
-  driver: createNativeAudioDriver((status) => playerStore.getState().onStatus(status)),
+  driver: createNativeAudioDriver(
+    (status) => playerStore.getState().onStatus(status),
+    () => playerStore.getState().onError(),
+  ),
+  listened,
   lastModifiedOf,
+  urlOf,
   // The lock screen's title is the line being read (blueprint screen 9).
   describe: (track, verse) => {
     const line = verse === null ? undefined : track.day.verses[verse]?.gurmukhi;
@@ -90,6 +99,10 @@ export const playerStore = createPlayerStore({
       ? { title: line, artist: `${what} · Sri Darbar Sahib` }
       : { title: `${what} · ${longDate(track.day.date)}`, artist: "Sri Darbar Sahib, Amritsar" };
   },
+  // The day's line image. A file for each day (60 KB, in the cache): with one for all, a slow
+  // download of the last day's could land in this one's.
+  pictureOf: ({ day: { date } }) =>
+    fetchImage(`/api/share/${date}/line`, `now-playing-${date}.png`, PICTURE_WAIT_MS),
 });
 
 export function usePlayer<T>(selector: (state: PlayerState) => T): T {
@@ -120,6 +133,7 @@ export const player = {
   play: () => playerStore.getState().play(),
   pause: () => playerStore.getState().pause(),
   seek: (seconds: number) => playerStore.getState().seek(seconds),
+  startOver: () => playerStore.getState().startOver(),
 };
 
 /** The verse lit for this Day (by recitation or Katha), or null. */

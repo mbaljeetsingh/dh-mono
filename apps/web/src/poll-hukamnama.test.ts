@@ -140,6 +140,23 @@ describe("pollHukamnama", () => {
     expect(put).not.toHaveBeenCalled();
   });
 
+  it("gives the day its row in the day index each run, and never waits on it", async () => {
+    const { store, read } = memoryStore();
+    const index = vi.fn(async (_days: readonly Day[]) => {});
+    index.mockRejectedValueOnce(new Error("D1 is down"));
+    const log = vi.spyOn(console, "error").mockImplementation(() => {});
+    const poll = () => pollHukamnama({ fetch: fakeFetch(), store: { ...store, index }, now: NOW });
+
+    // The row failed; the day is out and its alert goes.
+    expect((await poll()).firstPublished).toBe(true);
+    expect(read(TODAY_KEY).date).toBe(DATE);
+    expect(log).toHaveBeenCalledOnce();
+    // Nothing has changed since, and the row is still written.
+    expect((await poll()).wrote).toEqual([]);
+    expect(index.mock.calls.map(([days]) => days.map((d) => d.date))).toEqual([[DATE], [DATE]]);
+    log.mockRestore();
+  });
+
   it("leaves out a recording SGPC has not uploaded yet", async () => {
     const { store, read } = memoryStore();
     await pollHukamnama({

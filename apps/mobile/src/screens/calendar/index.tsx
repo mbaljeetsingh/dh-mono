@@ -1,20 +1,25 @@
 /**
  * Calendar (blueprint screen 11): month by month back to 2002, with the Sikh
- * calendar marked on it. Any date up to today opens its Hukamnama (fetched on
- * first open); dates already on the phone are bold. Nothing after today.
+ * calendar marked on it, and under it the month as a list. Any date up to today
+ * opens its Hukamnama (fetched on first open); dates already on the phone are
+ * bold. Nothing after today.
  *
  * The marks are SGPC's Jantri (`@dh/core`), Darbar Sahib's own calendar.
  */
-import { ARCHIVE_START } from "@dh/core";
+import { ARCHIVE_START, nanakshahiMonths } from "@dh/core";
 import { useRouter } from "expo-router";
 import { ChevronLeft, ChevronRight } from "lucide-react-native";
 import { useState } from "react";
 import { Platform, Pressable, ScrollView, Text, View } from "react-native";
+import { useMMKVBoolean } from "react-native-mmkv";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
+import { Segmented } from "@/components/segmented";
+import { useHeldDays, useTodayDate } from "@/hooks/use-day";
 import { useColors } from "@/hooks/use-theme";
 import {
   addMonths,
+  isoMonth,
   monthGrid,
   monthOf,
   monthTitle,
@@ -22,9 +27,12 @@ import {
   observancesOn,
   type ObservanceKind,
 } from "@/utils/calendar";
-import { useHeldDates, useTodayDate } from "@/hooks/use-day";
 import { shortDate } from "@/utils/format-date";
-import type { Palette } from "@dh/tokens/colors";
+import { mmkv } from "@/utils/storage";
+
+import { EveryDay } from "./every-day";
+import { ImportantDays } from "./important-days";
+import { markColor } from "./mark-color";
 
 const WEEKDAYS = ["M", "T", "W", "T", "F", "S", "S"];
 
@@ -35,31 +43,24 @@ const LEGEND: { kind: ObservanceKind; label: string }[] = [
   { kind: "bhagat", label: "Bhagat Sahiban" },
 ];
 
-/** The same colours as the website's calendar. Historical days get no dot. */
-function markColor(kind: ObservanceKind, c: Palette): string | null {
-  if (kind === "gurpurab") return c.primary;
-  if (kind === "sangrand") return c.highlight;
-  if (kind === "masya" || kind === "puranmashi") return c.mutedForeground;
-  if (kind === "bhagat") return c.success;
-  return null;
-}
+/** The list under the calendar, as last chosen. */
+const IMPORTANT_ONLY_KEY = "dh:important-days-only";
+const LISTS = [
+  { value: "every", label: "Every day" },
+  { value: "important", label: "Important days" },
+] as const;
 
 export function Calendar() {
   const insets = useSafeAreaInsets();
   const router = useRouter();
   const colors = useColors();
-  const held = useHeldDates();
+  const held = useHeldDays();
   const today = useTodayDate();
   const [month, setMonth] = useState(monthOf(today));
   const weeks = monthGrid(month);
   const days = observancesInMonth(month);
-  const monthKey = `${month.year}-${month.month}`;
-  // Historical days (often a dozen a month) fold behind a button, as on the website, so
-  // the Gurpurabs aren't lost among them; opening them holds for that month only.
-  const [allFor, setAllFor] = useState<string | null>(null);
-  const all = allFor === monthKey;
-  const historical = days.filter((o) => o.kind === "historical").length;
-  const shown = all ? days : days.filter((o) => o.kind !== "historical");
+  const nanakshahi = nanakshahiMonths(`${isoMonth(month)}-01`, `${isoMonth(month)}-31`);
+  const [importantOnly = false, setImportantOnly] = useMMKVBoolean(IMPORTANT_ONLY_KEY, mmkv);
   const first = monthOf(ARCHIVE_START);
   const last = monthOf(today);
   const atFirst = month.year === first.year && month.month === first.month;
@@ -103,9 +104,18 @@ export function Calendar() {
           >
             <ChevronLeft size={20} color={colors.foreground} />
           </Pressable>
-          <Text className="flex-1 text-center text-lg font-semibold text-foreground">
-            {monthTitle(month)}
-          </Text>
+          {/* As tall with the Nanakshahi months as without, so the grid stays put. */}
+          <View className="min-h-12 flex-1 items-center justify-center">
+            <Text className="text-lg font-semibold text-foreground">{monthTitle(month)}</Text>
+            {nanakshahi ? (
+              <Text
+                className="font-gurmukhi text-[14px] leading-5 text-muted-foreground"
+                accessibilityLabel={nanakshahi.en}
+              >
+                {nanakshahi.pa}
+              </Text>
+            ) : null}
+          </View>
           <Pressable
             accessibilityLabel="Next month"
             hitSlop={10}
@@ -130,7 +140,7 @@ export function Calendar() {
             <View key={w} className="flex-row">
               {week.map((date, i) => {
                 if (!date) return <View key={i} className="h-12 flex-1" />;
-                const has = held.has(date);
+                const has = date in held;
                 const open = date >= ARCHIVE_START && date <= today;
                 // One dot per kind (Masya and Puranmashi share one), at most three.
                 const colors_ = [
@@ -151,6 +161,9 @@ export function Calendar() {
                     accessibilityState={{ disabled: !open }}
                   >
                     <View
+                      // Android leaves out a view that draws nothing, and gives it no rounding when it
+                      // has to add it later: a new day's date was a square until the app restarted.
+                      collapsable={false}
                       className="size-8 items-center justify-center rounded-full"
                       style={
                         isToday
@@ -201,71 +214,24 @@ export function Calendar() {
             </View>
           ))}
         </View>
+
+        {/* Only the Jantris SGPC still hosts are held (from March 2025): no choice before. */}
+        {days.length > 0 ? (
+          <Segmented
+            options={LISTS}
+            value={importantOnly ? "important" : "every"}
+            onChange={(list) => setImportantOnly(list === "important")}
+          />
+        ) : null}
+        {importantOnly && days.length > 0 ? (
+          <ImportantDays key={isoMonth(month)} days={days} />
+        ) : (
+          <EveryDay month={month} />
+        )}
         <Text className="text-xs text-subtle-foreground">
           From SGPC's Nanakshahi Jantri. Days in bold are already on this phone; any day up to today
           opens.
         </Text>
-
-        {/* Only the Jantris SGPC still hosts are held (from March 2025): no list before. */}
-        {days.length > 0 ? (
-          <View className="gap-2">
-            <Text className="text-xs font-semibold uppercase tracking-wider text-subtle-foreground">
-              Important days
-            </Text>
-            <View className="gap-px overflow-hidden rounded-xl bg-border">
-              {shown.map((o) => {
-                // As on the website: a day with its Hukamnama opens it; one ahead is plain.
-                const open = o.date >= ARCHIVE_START && o.date <= today;
-                const span =
-                  o.until && o.until.slice(0, 7) === o.date.slice(0, 7)
-                    ? `–${Number(o.until.slice(8))}`
-                    : "";
-                return (
-                  <Pressable
-                    key={o.date + o.en}
-                    disabled={!open}
-                    accessibilityRole={open ? "link" : undefined}
-                    accessibilityLabel={`${shortDate(o.date)}, ${o.en}`}
-                    onPress={() =>
-                      router.push({ pathname: "/day/[date]", params: { date: o.date } })
-                    }
-                    className="flex-row items-center gap-3 bg-card px-4 py-3 active:bg-muted"
-                    style={{ opacity: open ? 1 : 0.7 }}
-                  >
-                    <Text className="w-10 text-sm font-semibold tabular-nums text-subtle-foreground">
-                      {Number(o.date.slice(8))}
-                      {span}
-                    </Text>
-                    <View
-                      className="size-2 rounded-full"
-                      style={{ backgroundColor: markColor(o.kind, colors) ?? colors.border }}
-                    />
-                    <Text
-                      className="flex-1 text-base"
-                      style={{
-                        color: o.kind === "historical" ? colors.mutedForeground : colors.foreground,
-                      }}
-                    >
-                      {o.en}
-                    </Text>
-                  </Pressable>
-                );
-              })}
-            </View>
-            {!all && historical > 0 ? (
-              <Pressable
-                onPress={() => setAllFor(monthKey)}
-                accessibilityRole="button"
-                hitSlop={8}
-                className="self-start px-1 py-1"
-              >
-                <Text className="text-sm font-semibold text-primary">
-                  Show {historical} historical {historical === 1 ? "day" : "days"}
-                </Text>
-              </Pressable>
-            ) : null}
-          </View>
-        ) : null}
       </ScrollView>
     </View>
   );

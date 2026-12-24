@@ -17,7 +17,7 @@ import { useDaySwipe } from "@/hooks/use-day-swipe";
 import { usePageMode } from "@/hooks/use-page-mode";
 import { DayView } from "@/screens/day/day-view";
 import { searchFromParams } from "@/utils/deep-link";
-import { shortDate } from "@/utils/format-date";
+import { titleDate } from "@/utils/format-date";
 
 export default function DayRoute() {
   const params = useLocalSearchParams<{ date: string }>();
@@ -39,7 +39,7 @@ export default function DayRoute() {
     // Swipeable while it loads, so a slow day can be passed by.
     return (
       <View className="flex-1 bg-background">
-        <Stack.Screen options={{ title: date ? shortDate(date) : "" }} />
+        <Stack.Screen options={{ title: date ? titleDate(date, today) : "" }} />
         <GestureDetector gesture={swipe.gesture}>
           <Animated.View className="flex-1" style={swipe.style}>
             <ScrollView contentInsetAdjustmentBehavior="automatic" scrollEnabled={false}>
@@ -59,7 +59,7 @@ export default function DayRoute() {
           className="flex-1 items-center justify-center bg-background px-8"
           style={swipe.style}
         >
-          <Stack.Screen options={{ title: date ? shortDate(date) : "" }} />
+          <Stack.Screen options={{ title: date ? titleDate(date, today) : "" }} />
           <Text className="text-center text-base text-muted-foreground">
             {status === "missing"
               ? "There's no Hukamnama recorded for this day."
@@ -72,7 +72,7 @@ export default function DayRoute() {
 
   return (
     <View className="flex-1 bg-background">
-      <Stack.Screen options={{ title: shortDate(day.date) }} />
+      <Stack.Screen options={{ title: titleDate(day.date, today) }} />
       <GestureDetector gesture={swipe.gesture}>
         <Animated.View className="flex-1" style={swipe.style}>
           <DayView

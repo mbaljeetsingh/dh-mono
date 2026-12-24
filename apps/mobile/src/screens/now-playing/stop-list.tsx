@@ -86,6 +86,7 @@ function StopSheet({
                   onClose();
                 }}
                 accessibilityState={{ selected: on }}
+                accessibilityLanguage={s.verse !== undefined ? "pa" : undefined}
                 className="flex-row items-center gap-3 rounded-lg px-2 py-2.5"
                 style={on ? { backgroundColor: c.verseActiveFrom } : undefined}
               >

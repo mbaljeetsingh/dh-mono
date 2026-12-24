@@ -39,3 +39,22 @@ export function shiftDate(date: string, days: number): string {
   d.setUTCDate(d.getUTCDate() + days);
   return d.toISOString().slice(0, 10);
 }
+
+/** The dates of a month (`2026-12`) up to `last`, newest first: the calendar's list. */
+export function monthDates(month: string, last: string): string[] {
+  const dates: string[] = [];
+  for (let date = `${month}-01`; date.startsWith(month) && date <= last; date = shiftDate(date, 1))
+    dates.unshift(date);
+  return dates;
+}
+
+/** Dates by their year, in the order given. */
+export function datesByYear(dates: readonly string[]): { year: string; dates: string[] }[] {
+  const years: { year: string; dates: string[] }[] = [];
+  for (const date of dates) {
+    const year = date.slice(0, 4);
+    if (years.at(-1)?.year !== year) years.push({ year, dates: [] });
+    years.at(-1)!.dates.push(date);
+  }
+  return years;
+}

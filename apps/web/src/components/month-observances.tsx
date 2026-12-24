@@ -5,7 +5,7 @@
  */
 import { type Observance, type ObservanceKind, observancesBetween } from "@dh/core";
 import { Link } from "@tanstack/react-router";
-import { useEffect, useState } from "react";
+import { useState } from "react";
 
 import { Button } from "@/components/ui/button";
 
@@ -72,32 +72,17 @@ export function dotsByKind(list: Observance[]): Partial<Record<ObservanceKind, D
  */
 export function MonthObservances({
   list,
-  monthLabel,
   last,
 }: {
   list: Observance[];
-  monthLabel: string;
   /** The newest day with a Hukamnama: later dates aren't links. */
   last: string;
 }) {
   const [all, setAll] = useState(false);
-  useEffect(() => setAll(false), [monthLabel]);
-  // Only the Jantris SGPC still hosts are held (from March 2025): no section before that.
-  if (list.length === 0) return null;
   const historical = list.filter((o) => o.kind === "historical").length;
   const shown = all ? list : list.filter((o) => o.kind !== "historical");
   return (
-    <section
-      aria-labelledby="this-month"
-      aria-description={monthLabel}
-      className="mt-5 flex flex-col gap-2"
-    >
-      <h2
-        id="this-month"
-        className="text-[0.7rem] font-semibold tracking-widest text-subtle-foreground uppercase"
-      >
-        Important days
-      </h2>
+    <>
       <ul className="flex flex-col gap-1">
         {shown.map((o) => (
           <li key={`${o.date}-${o.en}`}>
@@ -133,8 +118,7 @@ export function MonthObservances({
           Show {historical} historical {historical === 1 ? "day" : "days"}
         </Button>
       )}
-      <p className="text-[0.7rem] text-subtle-foreground">From SGPC's Nanakshahi Jantri.</p>
-    </section>
+    </>
   );
 }
 

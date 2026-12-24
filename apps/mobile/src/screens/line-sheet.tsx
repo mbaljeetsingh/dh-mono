@@ -52,10 +52,10 @@ export function LineSheet({ day, index, random }: { day: Day; index: number; ran
   });
 
   const translations = [
-    en && { label: "English", source: en.source, text: en.text },
-    pa && { label: "ਪੰਜਾਬੀ ਟੀਕਾ", source: pa.source, text: pa.text, gurmukhi: true },
-    hi && { label: "हिन्दी", source: hi.source, text: hi.text },
-    es && { label: "Español", source: es.source, text: es.text },
+    en && { label: "English", source: en.source, text: en.text, language: "en" },
+    pa && { label: "ਪੰਜਾਬੀ ਟੀਕਾ", source: pa.source, text: pa.text, gurmukhi: true, language: "pa" },
+    hi && { label: "हिन्दी", source: hi.source, text: hi.text, language: "hi" },
+    es && { label: "Español", source: es.source, text: es.text, language: "es" },
   ].filter((row) => !!row);
 
   const transliterations = [
@@ -73,7 +73,10 @@ export function LineSheet({ day, index, random }: { day: Day; index: number; ran
       automaticallyAdjustKeyboardInsets
     >
       <View className="items-center gap-1">
-        <Text className="text-center font-gurmukhi-bold text-2xl leading-9 text-primary">
+        <Text
+          className="text-center font-gurmukhi-bold text-2xl leading-9 text-primary"
+          accessibilityLanguage="pa"
+        >
           <VerseWords verse={verse} visraam={settings.visraam} larivaar={settings.larivaar} />
         </Text>
         {tr.en ? (
@@ -131,6 +134,7 @@ export function LineSheet({ day, index, random }: { day: Day; index: number; ran
                   ? "font-gurmukhi text-base leading-6 text-muted-foreground"
                   : "text-base leading-6 text-foreground"
               }
+              accessibilityLanguage={row.language}
             >
               {row.text}
             </Text>

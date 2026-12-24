@@ -28,7 +28,7 @@ React is pinned to one version for both apps (`react: 19.3.0` in the catalog), b
 
 ## The Day contract
 
-`packages/core/src/day.ts`. One JSON document per date; every surface reads it and nothing else.
+`packages/core/src/day.ts`. One JSON document per date; every surface reads it and nothing else, but for the two lists made from the day index (D1, below).
 
 | Field                             | Meaning                                                                                                                                                                                                              |
 | --------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -56,8 +56,9 @@ Day files have one writer at a time: `pollHukamnama` for today, `refreshDay` for
 | `today.json`                                                          | The poll only; never moved back to an older day                                                                | Every surface       |
 | `timings/<date>/<kind>.json`                                          | `PUT /api/timings/<date>/<kind>` (align.yml)                                                                   | Poll, `refreshDay`  |
 | `timings/<date>/<kind>.requested`                                     | `requestAlignments`, once GitHub accepts a dispatch; holds the file and text it was started for, and how often | `requestAlignments` |
-| `pending/align/<date>`, `pending/merge/<date>`, `pending/text/<date>` | `/prepare`, the upload endpoint, the sweep                                                                     | Archive cron        |
+| `pending/align/<date>`, `pending/merge/<date>`, `pending/text/<date>` | `/prepare`, the upload endpoint, the sweep, `backfillIndex` (a day held with the wrong shabad)                 | Archive cron        |
 | `sweep/align-next`, `sweep/text-next`                                 | The nightly sweep (cursors)                                                                                    | The sweep           |
+| `sweep/index-next`                                                    | `backfillIndex` in the archive cron, while it fills the day index (cursor)                                     | Archive cron        |
 | `share/<date>/{status,post,line}.png`                                 | Planned. Nothing writes it yet                                                                                 | Nothing yet         |
 
 ### D1 (`dh-web-db`, `apps/web/db/schema.ts`)
@@ -66,8 +67,9 @@ Day files have one writer at a time: `pollHukamnama` for today, `refreshDay` for
 | ------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------- |
 | `devices`     | `token` (unique Expo token), `platform`, `time_zone` (IANA), `alert_mode` (`published` \| `at_time`), `alert_time` (`HH:MM`), `katha_ready`, `calendar_days`, `last_hukamnama_date`, `last_katha_date`, timestamps | One row per phone. The last-sent dates let the consumer skip a device already told about a day                                         |
 | `rate_limits` | `key`, `window_start`, `count`                                                                                                                                                                                     | Fixed-window counters: device writes per hashed IP, and alignments started from page views. D1 rather than KV because D1 is consistent |
+| `day_index`   | `date`, `verses` (BaniDB verse ids, indexed), `line`, `ang`, `raag`, `writer`                                                                                                                                      | One row per day, made from its day file by the poll and `refreshDay`. For `/api/months/<month>` and `/api/days/<date>/same` only       |
 
-Migrations: `db/migrations/20261202113451_nervous_the_hunter.sql`, then `20261204145255_many_alex_power.sql` (drops the unused `calendar_days`). Change `schema.ts`, then `pnpm exec void db generate`.
+Migrations: `db/migrations/20261202113451_nervous_the_hunter.sql`, then `20261204145255_many_alex_power.sql` (drops the unused `calendar_days`), and so on, one per change (`20261223181916_same_carlie_cooper.sql` adds the day index). Change `schema.ts`, then `pnpm exec void db generate`.
 
 ### KV
 
@@ -169,6 +171,7 @@ Outcomes: `merged`, `current`, `waiting` (the day has no recording of that kind 
   - `merge`: fold an upload into the past day.
   - `text`: write the day's text and recordings.
 - `POST /api/days/<date>/prepare` (the web calls it when a reader opens a past day without timings): marks `pending/align/<date>` and, while the site-wide budget of 12 an hour in D1 allows, starts align.yml at once. Returns 202.
+- Each run also fills the day index from the files R2 already had, 300 days at a time, newest first, until it reaches `ARCHIVE_START` (`backfillIndex`).
 - The nightly sweep (the archive run in 19:00–19:09 UTC, 00:30 in Amritsar) queues the next 8 days for aligning and 200 for text, walking back from yesterday, and stores its cursors.
 - A date BaniDB has no Hukamnama for is dropped.
 - The web page checks every 30 s for new timings on a past day and lights the lines without a reload.
@@ -179,6 +182,8 @@ Outcomes: `merged`, `current`, `waiting` (the day has no recording of that kind 
 | ------------------------------------- | ----------- | --------------------------------------------------------------------------------------------------------- |
 | `/api/days/<date>`, `/api/days/today` | GET         | The `Day` as JSON. `cache-control` 60 s for today, 600 s for a past day; CORS `*`. 404 if BaniDB has none |
 | `/api/days/<date>/prepare`            | POST        | Queue a past day for aligning; start now within budget                                                    |
+| `/api/days/<date>/same`               | GET         | The other dates with the same verses, newest first, from the day index                                    |
+| `/api/months/<YYYY-MM>`               | GET         | The month's days (line, Ang, Raag, writer), newest first, from the day index                              |
 | `/api/timings/<date>/<kind>`          | PUT         | The aligner's upload                                                                                      |
 | `/api/devices`                        | PUT, DELETE | Register or update a device; unregister by `{ token }`                                                    |
 
@@ -192,10 +197,11 @@ Outcomes: `merged`, `current`, `waiting` (the day has no recording of that kind 
 
 - TanStack Start with Void on Cloudflare Workers. Tailwind 4 and shadcn on Base UI (`components.json`). Mukta Mahee for Gurmukhi, Geist for Latin.
 - Routes: `/` (newest day), `/$date`, and the API routes above. `routeTree.gen.ts` is generated.
-- Caching (`void.config.ts`): `revalidate` 60 s for `/`, an hour for everything else. `/2026-12-01` is prerendered.
-- `src/days.ts` is the only way pages and `/api/days` get a `Day`: R2, then a past day built on first view, then the fixtures while R2 is empty. It also HEADs SGPC's files (`checkRecordings`), since SGPC sends no CORS headers.
+- Caching (`void.config.ts`): `revalidate` 60 s for `/`, a day for everything else (today's dated page sets its own, shorter). `/2026-12-01` is prerendered.
+- `src/days.server.ts` is the only way pages and `/api/days` get a `Day`: R2, then a past day built on first view, then the fixtures while R2 is empty. It also HEADs SGPC's files (`checkRecordings`), since SGPC sends no CORS headers. Pages call it through the server functions in `src/days.ts`; the `.server` name keeps its code (and `void/db`, which has no browser version) out of what readers download.
+- The calendar's list and "This Hukamnama on other days" are fetched by the browser (`src/lib/use-list.ts`), never put in the HTML: a past day's page is cached for a day.
 - Reading settings never touch a cookie (a cookie would bypass Void's cache). The server renders every view and translation; a `<head>` script writes the reader's choices from localStorage onto `<html>` before first paint (`src/lib/settings.ts`).
-- `src/lib/`: `player.ts` (one `<audio>`, Media Session), `recording.ts` (play and light only when Last-Modified matches), `timeline.ts` (deep links, `?t=`, `?line=`, `audio=katha`, are `@dh/core`'s), `stores.ts` (store URLs, empty until listings are live).
+- `src/lib/`: `player.ts` (one `<audio>`, Media Session), `recording.ts` (play and light only when Last-Modified matches), `katha-places.ts` (where a Katha was left), `timeline.ts` (deep links, `?t=`, `?line=`, `audio=katha`, are `@dh/core`'s), `stores.ts` (store URLs, empty until listings are live).
 - Dev: `pnpm dev` serves https://hukamnama.localhost through portless. Crons are triggered by a printed `curl` to `/__void/scheduled`. In dev, Void gives a framework-mode server no queue producer, so sends are logged; POST them to `/__void/queue` to run the consumer.
 
 ## Mobile app (`apps/mobile`)
@@ -203,8 +209,8 @@ Outcomes: `merged`, `current`, `waiting` (the day has no recording of that kind 
 - Expo SDK 58 (`expo ~58.1.0`), Expo Router with typed routes, React Compiler on, NativeWind v5 (`src/global.css` imports `@dh/tokens/tokens-native.css`), React Native Reusables copies in `src/components/ui`, MMKV, Zustand, expo-audio with background playback.
 - Name "Hukamnama", slug `hukamnama`, scheme `hukamnama`, bundle and package `com.beejaysoft.hukamnama`, EAS owner `beejaysoft`. `ios/` and `android/` are generated by prebuild.
 - Routes (`src/app/`): `(tabs)/index` (Today), `(tabs)/calendar`, `(tabs)/random`, `(tabs)/saved`, `day/[date]`, `line/[verse]` (sheet), `now-playing`, `settings`, `welcome` (first run). Screen bodies live in `src/screens/`.
-- Days: `src/utils/days.ts` fetches `/api/days/<date>` and `/api/days/today` from https://hukamnama.app, or `EXPO_PUBLIC_API_ORIGIN`, or in a dev build the Developer setting. Every day fetched is kept in MMKV; until then the fixtures stand in.
-- Audio: `src/audio/` holds the one player (expo-audio driver and the store instance) and the downloads of saved days' recordings (`utils/downloads.ts` holds their rules; a kept file plays from the phone, checked against the Last-Modified kept with it). Lines light only when `timingsMatch`. `scripts/serve-audio.ts` serves saved copies for testing past days.
+- Days: `src/utils/days.ts` fetches `/api/days/<date>` and `/api/days/today` from https://hukamnama.app, or `EXPO_PUBLIC_API_ORIGIN`, or in a dev build the Developer setting. Every day fetched is kept in MMKV; until then the fixtures stand in. The calendar's list and a Hukamnama's other days (`src/hooks/use-site-list.ts`) are kept there too, and asked for each time their screen comes to the front.
+- Audio: `src/audio/` holds the one player (expo-audio driver and the store instance) and the downloads of saved days' recordings (`utils/downloads.ts` holds their rules; a kept file plays from the phone, checked against the Last-Modified kept with it). `listened.ts` keeps where each Katha was left (the rules are `@dh/core`'s `katha-place.ts`) and the newest Hukamnama heard, after which the idle player offers a Katha to carry on. Lines light only when `timingsMatch`. `scripts/serve-audio.ts` serves saved copies for testing past days.
 - Random calls BaniDB `/v2/random` directly and maps it through `dayFromBaniDb`.
 - Alerts: `src/hooks/use-alerts.ts` and `src/utils/alerts.ts` add expo-notifications, a Settings → Alerts section (when published, or at a time in 15-minute steps; Katha is ready), registration with `PUT /api/devices` whenever choices, token or time zone change, and a tap handler that opens Today or that day. The system prompt appears only when the person turns alerts on.
 - Builds: `eas.json` has `development` (dev client, simulator), `preview` (internal) and `production` (store, auto-increment, Android submit to the internal track as a draft). The app needs a dev build: MMKV is native, so Expo Go cannot run it.

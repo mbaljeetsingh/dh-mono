@@ -4,6 +4,7 @@
  * and every Continue leave the defaults standing. The notification prompt comes only after
  * the person picks "Turn on alerts", never at launch.
  */
+import { leadVerse } from "@dh/core";
 import { router } from "expo-router";
 import { useEffect, useState } from "react";
 import { BackHandler, Image, Linking, Pressable, ScrollView, Text, View } from "react-native";
@@ -26,7 +27,6 @@ import {
 } from "@/components/settings-rows";
 import { formatTime, shiftTime, TIME_STEP_MIN } from "@/utils/alerts";
 import { clampTextSize, TEXT_SIZE } from "@/utils/reading-settings";
-import { rahaoVerses } from "@/utils/verse-roles";
 
 // The first-run reading choices are the translations and size; the rest stay in Settings.
 const FIRST_RUN_TOGGLES = TOGGLES.filter((t) =>
@@ -110,8 +110,7 @@ function Hello() {
 function Reading() {
   const [settings, update] = useReadingSettings();
   const day = useToday();
-  const index = [...rahaoVerses(day.verses)].sort((a, b) => a - b)[0] ?? 0;
-  const verse = day.verses[index]!;
+  const verse = day.verses[leadVerse(day.verses)]!;
   const translation = settings.englishTranslation ? verse.translations?.en?.text : undefined;
   return (
     <ScrollView className="flex-1" contentContainerClassName="gap-5 px-4 pb-6 pt-4">
@@ -120,6 +119,7 @@ function Reading() {
         <Text
           className="text-center font-gurmukhi-heavy text-verse"
           style={{ fontSize: settings.textSize, lineHeight: Math.round(settings.textSize * 1.5) }}
+          accessibilityLanguage="pa"
         >
           <VerseWords verse={verse} visraam={settings.visraam} larivaar={settings.larivaar} />
         </Text>

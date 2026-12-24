@@ -46,7 +46,7 @@ export function Random() {
           onPress={() => void takeRandom()}
           className="p-1"
         >
-          <Shuffle size={22} color={colors.mutedForeground} />
+          <Shuffle size={22} color={colors.primary} />
         </Pressable>
       </View>
       {error ? (

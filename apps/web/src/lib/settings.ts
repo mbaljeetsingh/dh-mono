@@ -26,6 +26,8 @@ export type Settings = {
   /** Index into TEXT_SIZES. */
   textSize: number;
   appearance: Appearance;
+  /** The list under the calendar: only the month's important days, or every day. */
+  importantDaysOnly: boolean;
 };
 
 export const TEXT_SIZES = [
@@ -46,6 +48,7 @@ export const DEFAULT_SETTINGS: Settings = {
   visraam: true,
   textSize: 1,
   appearance: "system",
+  importantDaysOnly: false,
 };
 
 /** Stored JSON to settings. Anything missing or malformed falls back to its default. */

@@ -6,7 +6,7 @@ import { createFileRoute } from "@tanstack/react-router";
 
 import { amritsarDate } from "@dh/core";
 
-import { dayJson, todayJson } from "@/days";
+import { dayJson, todayJson } from "@/days.server";
 
 export const Route = createFileRoute("/api/days/$date")({
   server: {

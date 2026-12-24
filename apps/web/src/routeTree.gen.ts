@@ -13,7 +13,9 @@ import { Route as IndexRouteImport } from './routes/index'
 import { Route as DateRouteImport } from './routes/$date'
 import { Route as ApiDevicesRouteImport } from './routes/api/devices'
 import { Route as ApiDaysDateRouteImport } from './routes/api/days.$date'
+import { Route as ApiMonthsMonthRouteImport } from './routes/api/months.$month'
 import { Route as ApiDaysDatePrepareRouteImport } from './routes/api/days.$date.prepare'
+import { Route as ApiDaysDateSameRouteImport } from './routes/api/days.$date.same'
 import { Route as ApiShareDateFormatRouteImport } from './routes/api/share.$date.$format'
 import { Route as ApiTimingsDateKindRouteImport } from './routes/api/timings.$date.$kind'
 import { Route as ApiTimingsDateKindMismatchRouteImport } from './routes/api/timings.$date.$kind.mismatch'
@@ -38,9 +40,19 @@ const ApiDaysDateRoute = ApiDaysDateRouteImport.update({
   path: '/api/days/$date',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiMonthsMonthRoute = ApiMonthsMonthRouteImport.update({
+  id: '/api/months/$month',
+  path: '/api/months/$month',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiDaysDatePrepareRoute = ApiDaysDatePrepareRouteImport.update({
   id: '/prepare',
   path: '/prepare',
+  getParentRoute: () => ApiDaysDateRoute,
+} as any)
+const ApiDaysDateSameRoute = ApiDaysDateSameRouteImport.update({
+  id: '/same',
+  path: '/same',
   getParentRoute: () => ApiDaysDateRoute,
 } as any)
 const ApiShareDateFormatRoute = ApiShareDateFormatRouteImport.update({
@@ -65,7 +77,9 @@ export interface FileRoutesByFullPath {
   '/$date': typeof DateRoute
   '/api/devices': typeof ApiDevicesRoute
   '/api/days/$date': typeof ApiDaysDateRouteWithChildren
+  '/api/months/$month': typeof ApiMonthsMonthRoute
   '/api/days/$date/prepare': typeof ApiDaysDatePrepareRoute
+  '/api/days/$date/same': typeof ApiDaysDateSameRoute
   '/api/share/$date/$format': typeof ApiShareDateFormatRoute
   '/api/timings/$date/$kind': typeof ApiTimingsDateKindRouteWithChildren
   '/api/timings/$date/$kind/mismatch': typeof ApiTimingsDateKindMismatchRoute
@@ -75,7 +89,9 @@ export interface FileRoutesByTo {
   '/$date': typeof DateRoute
   '/api/devices': typeof ApiDevicesRoute
   '/api/days/$date': typeof ApiDaysDateRouteWithChildren
+  '/api/months/$month': typeof ApiMonthsMonthRoute
   '/api/days/$date/prepare': typeof ApiDaysDatePrepareRoute
+  '/api/days/$date/same': typeof ApiDaysDateSameRoute
   '/api/share/$date/$format': typeof ApiShareDateFormatRoute
   '/api/timings/$date/$kind': typeof ApiTimingsDateKindRouteWithChildren
   '/api/timings/$date/$kind/mismatch': typeof ApiTimingsDateKindMismatchRoute
@@ -86,7 +102,9 @@ export interface FileRoutesById {
   '/$date': typeof DateRoute
   '/api/devices': typeof ApiDevicesRoute
   '/api/days/$date': typeof ApiDaysDateRouteWithChildren
+  '/api/months/$month': typeof ApiMonthsMonthRoute
   '/api/days/$date/prepare': typeof ApiDaysDatePrepareRoute
+  '/api/days/$date/same': typeof ApiDaysDateSameRoute
   '/api/share/$date/$format': typeof ApiShareDateFormatRoute
   '/api/timings/$date/$kind': typeof ApiTimingsDateKindRouteWithChildren
   '/api/timings/$date/$kind/mismatch': typeof ApiTimingsDateKindMismatchRoute
@@ -98,7 +116,9 @@ export interface FileRouteTypes {
     | '/$date'
     | '/api/devices'
     | '/api/days/$date'
+    | '/api/months/$month'
     | '/api/days/$date/prepare'
+    | '/api/days/$date/same'
     | '/api/share/$date/$format'
     | '/api/timings/$date/$kind'
     | '/api/timings/$date/$kind/mismatch'
@@ -108,7 +128,9 @@ export interface FileRouteTypes {
     | '/$date'
     | '/api/devices'
     | '/api/days/$date'
+    | '/api/months/$month'
     | '/api/days/$date/prepare'
+    | '/api/days/$date/same'
     | '/api/share/$date/$format'
     | '/api/timings/$date/$kind'
     | '/api/timings/$date/$kind/mismatch'
@@ -118,7 +140,9 @@ export interface FileRouteTypes {
     | '/$date'
     | '/api/devices'
     | '/api/days/$date'
+    | '/api/months/$month'
     | '/api/days/$date/prepare'
+    | '/api/days/$date/same'
     | '/api/share/$date/$format'
     | '/api/timings/$date/$kind'
     | '/api/timings/$date/$kind/mismatch'
@@ -129,6 +153,7 @@ export interface RootRouteChildren {
   DateRoute: typeof DateRoute
   ApiDevicesRoute: typeof ApiDevicesRoute
   ApiDaysDateRoute: typeof ApiDaysDateRouteWithChildren
+  ApiMonthsMonthRoute: typeof ApiMonthsMonthRoute
   ApiShareDateFormatRoute: typeof ApiShareDateFormatRoute
   ApiTimingsDateKindRoute: typeof ApiTimingsDateKindRouteWithChildren
 }
@@ -163,11 +188,25 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiDaysDateRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/months/$month': {
+      id: '/api/months/$month'
+      path: '/api/months/$month'
+      fullPath: '/api/months/$month'
+      preLoaderRoute: typeof ApiMonthsMonthRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/days/$date/prepare': {
       id: '/api/days/$date/prepare'
       path: '/prepare'
       fullPath: '/api/days/$date/prepare'
       preLoaderRoute: typeof ApiDaysDatePrepareRouteImport
+      parentRoute: typeof ApiDaysDateRoute
+    }
+    '/api/days/$date/same': {
+      id: '/api/days/$date/same'
+      path: '/same'
+      fullPath: '/api/days/$date/same'
+      preLoaderRoute: typeof ApiDaysDateSameRouteImport
       parentRoute: typeof ApiDaysDateRoute
     }
     '/api/share/$date/$format': {
@@ -196,10 +235,12 @@ declare module '@tanstack/react-router' {
 
 interface ApiDaysDateRouteChildren {
   ApiDaysDatePrepareRoute: typeof ApiDaysDatePrepareRoute
+  ApiDaysDateSameRoute: typeof ApiDaysDateSameRoute
 }
 
 const ApiDaysDateRouteChildren: ApiDaysDateRouteChildren = {
   ApiDaysDatePrepareRoute: ApiDaysDatePrepareRoute,
+  ApiDaysDateSameRoute: ApiDaysDateSameRoute,
 }
 
 const ApiDaysDateRouteWithChildren = ApiDaysDateRoute._addFileChildren(
@@ -222,6 +263,7 @@ const rootRouteChildren: RootRouteChildren = {
   DateRoute: DateRoute,
   ApiDevicesRoute: ApiDevicesRoute,
   ApiDaysDateRoute: ApiDaysDateRouteWithChildren,
+  ApiMonthsMonthRoute: ApiMonthsMonthRoute,
   ApiShareDateFormatRoute: ApiShareDateFormatRoute,
   ApiTimingsDateKindRoute: ApiTimingsDateKindRouteWithChildren,
 }

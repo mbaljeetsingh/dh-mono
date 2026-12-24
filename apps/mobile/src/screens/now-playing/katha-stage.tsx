@@ -3,89 +3,39 @@
  * line the Giani is explaining, with the chapters before and after dimmed. The
  * chapter list itself is behind the button beside the transport (StopList).
  *
- * The Katha opens with the whole shabad read through (a labelled chapter with
- * no single verse). For it the stage shows the Rahao line, the shabad's centre,
- * under "Reading the full shabad", rather than an English label where the
- * Gurbani goes.
+ * Until a line is being explained, the Rahao line, the shabad's centre, holds
+ * the stage: while the Katha is still beginning (a minute or more on some
+ * days), and while the Giani reads the whole shabad through (a labelled
+ * chapter with no single verse).
  */
-import type { Chapter, Day } from "@dh/core";
-import { palettes } from "@dh/tokens/colors";
-import { Text, View } from "react-native";
+import { leadVerse, type Chapter, type Day } from "@dh/core";
 
 import { usePlayer } from "@/audio/player";
-import { LitWash } from "@/components/lit-wash";
-import { featuredVerse } from "@/utils/verse-roles";
 
-const c = palettes.dark;
+import { Stage, type Stop } from "./stage";
 
-const isFullReading = (ch: Chapter | undefined) =>
-  !!ch?.label && ch.verse === undefined && /in full/i.test(ch.label);
+const FULL_READING = "Reading the full shabad";
+
+/** A chapter as the stage names it: the aligner's own label for the reading is longer. */
+const named = (ch: Chapter | undefined): Stop | undefined =>
+  ch?.label && /in full/i.test(ch.label) ? { ...ch, label: FULL_READING } : ch;
 
 export function KathaStage({ day }: { day: Day }) {
   const chapters = usePlayer((s) => s.track?.audio.chapters) ?? [];
-  const current = usePlayer((s) => s.chapter);
-
-  const chapter = current === null ? undefined : chapters[current];
-  const fullReading = isFullReading(chapter);
-  const shown =
-    chapter?.verse !== undefined ? chapter.verse : fullReading ? featuredVerse(day.verses) : null;
-  const verse = shown === null ? undefined : day.verses[shown];
-  const caption = !chapter
-    ? "The Katha begins shortly…"
-    : chapter.verse !== undefined
-      ? "Now explaining"
-      : fullReading
-        ? "Reading the full shabad"
-        : (chapter.label ?? "");
-
-  const before = current !== null && current > 0 ? chapters[current - 1] : undefined;
-  const after = current === null ? chapters[0] : chapters[current + 1];
+  const index = usePlayer((s) => s.chapter);
+  const chapter = index === null ? undefined : named(chapters[index]);
+  const explaining = chapter?.verse !== undefined;
 
   return (
-    <View className="flex-1 justify-center gap-6 px-6">
-      <Dim day={day} chapter={before} />
-      <View className="gap-2 py-3 pl-4 pr-3">
-        <LitWash lit={chapter?.verse !== undefined} colors={c} />
-        <Text style={{ color: c.subtleForeground }} className="text-xs">
-          {caption}
-        </Text>
-        {verse ? (
-          <>
-            <Text
-              style={{ color: c.verse, fontSize: 30, lineHeight: 46 }}
-              className="font-gurmukhi-bold"
-              accessibilityLiveRegion="polite"
-            >
-              {verse.gurmukhi}
-            </Text>
-            {verse.translations.en ? (
-              <Text style={{ color: c.verseTranslation }} className="text-base leading-6">
-                {verse.translations.en.text}
-              </Text>
-            ) : null}
-          </>
-        ) : null}
-      </View>
-      <Dim day={day} chapter={after} />
-    </View>
-  );
-}
-
-function Dim({ day, chapter }: { day: Day; chapter: Chapter | undefined }) {
-  const gurmukhi = chapter?.verse !== undefined ? day.verses[chapter.verse]?.gurmukhi : undefined;
-  return (
-    <Text
-      numberOfLines={2}
-      style={{
-        color: c.mutedForeground,
-        opacity: 0.55,
-        fontSize: gurmukhi ? 19 : 15,
-        lineHeight: 30,
-        minHeight: 30,
-      }}
-      className={gurmukhi ? "px-4 font-gurmukhi-bold" : "px-4"}
-    >
-      {gurmukhi ?? (isFullReading(chapter) ? "Reading the full shabad" : (chapter?.label ?? ""))}
-    </Text>
+    <Stage
+      day={day}
+      verse={chapter?.verse ?? leadVerse(day.verses)}
+      caption={
+        explaining ? "Now explaining" : chapter ? chapter.label : "The Katha begins shortly…"
+      }
+      lit={explaining}
+      before={index === null ? undefined : named(chapters[index - 1])}
+      after={named(chapters[index === null ? 0 : index + 1])}
+    />
   );
 }

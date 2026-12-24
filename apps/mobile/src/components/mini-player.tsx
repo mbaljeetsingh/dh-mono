@@ -7,15 +7,19 @@
  * before 26) the slot doesn't exist and it floats as a card (kp-mono's
  * MiniPlayer.tsx, where a TestFlight tester on iOS 18 had no transport at all).
  */
+import { timeLeft } from "@dh/core";
 import { useRouter } from "expo-router";
 import { Pause, Play } from "lucide-react-native";
 import { useEffect, useState } from "react";
-import { Keyboard, Platform, Pressable, Text, View } from "react-native";
+import { ActivityIndicator, Keyboard, Platform, Pressable, Text, View } from "react-native";
 
+import { useListened } from "@/audio/listened";
 import { player, trackFor, usePlayer } from "@/audio/player";
 import { useHeldDay, useToday, useTurnedDate } from "@/hooks/use-day";
 import { useColors } from "@/hooks/use-theme";
-import { longDate, shortDate } from "@/utils/format-date";
+import { titleDate } from "@/utils/format-date";
+import { nextUp } from "@/utils/next-up";
+import { isIdle } from "@/utils/player-store";
 
 /** iOS 26 and later: the tab bar has a bottom accessory to hold the player. */
 export const HAS_TAB_ACCESSORY =
@@ -25,21 +29,46 @@ export function MiniPlayer({ floating = false }: { floating?: boolean }) {
   const colors = useColors();
   const router = useRouter();
   const today = useToday();
+  const loaded = usePlayer((s) => s.track);
+  // A Hukamnama heard to its end is done with: a Katha that's waiting takes its place.
+  const idle = usePlayer(isIdle);
+  const playing = usePlayer((s) => s.playing);
+  const starting = usePlayer((s) => s.starting);
+  const failed = usePlayer((s) => s.failed);
+  const verse = usePlayer((s) => s.verse);
+
   // With nothing playing it offers the day on screen: Today's, or the one swiped to there
-  // (and nothing else while that one loads, so play never starts a day not on screen).
+  // (and nothing else while that one loads, so play never starts a day not on screen). On
+  // Today it may be a Katha to carry on instead (nextUp), once its day is on the phone.
   const turnedDate = useTurnedDate();
   const turned = useHeldDay(turnedDate ?? undefined);
-  const offered = turnedDate ? turned : today;
-  const offer = offered ? trackFor(offered, "recitation") : null;
-  const track = usePlayer((s) => s.track);
-  const playing = usePlayer((s) => s.playing);
-  const verse = usePlayer((s) => s.verse);
+  const place = useListened((s) => (!idle || turnedDate ? null : nextUp(today.date, s)));
+  const kathaDay = useHeldDay(place?.date);
+  const carryOn = place && kathaDay ? place : null;
+  const track = carryOn ? null : loaded;
+  const offered = carryOn ? kathaDay : turnedDate ? turned : today;
 
   const line = track && verse !== null ? track.day.verses[verse]?.gurmukhi : undefined;
   const what = track?.kind === "katha" ? "Katha" : "Hukamnama";
+  const which = (date: string) => (date === today.date ? "Today" : titleDate(date, today.date));
+
+  const [title, detail] = track
+    ? failed
+      ? ["The recording couldn't be loaded.", `${what} · ${which(track.day.date)}`]
+      : line
+        ? // Which day's recording: it keeps playing while other days are opened.
+          [line, `${what} · ${which(track.day.date)}`]
+        : [`${what} · ${titleDate(track.day.date, today.date)}`, "Sri Darbar Sahib, Amritsar"]
+    : carryOn
+      ? ["Carry on the Katha", `${which(carryOn.date)} · ${timeLeft(carryOn)}`]
+      : [
+          turned ? `Hukamnama · ${titleDate(turned.date, today.date)}` : "Today's Hukamnama",
+          "Listen to the recitation from Sri Darbar Sahib",
+        ];
 
   const onPlay = () => {
     if (track) return player.toggle();
+    const offer = offered && trackFor(offered, carryOn ? "katha" : "recitation");
     if (offer) player.open(offer);
   };
 
@@ -56,49 +85,48 @@ export function MiniPlayer({ floating = false }: { floating?: boolean }) {
           <Text
             numberOfLines={1}
             className={
-              line
+              line && !failed
                 ? "font-gurmukhi-bold text-[15px] text-foreground"
                 : "text-sm font-semibold text-foreground"
             }
           >
-            {line ??
-              (track
-                ? `${what} · ${shortDate(track.day.date)}`
-                : turned
-                  ? `Hukamnama · ${shortDate(turned.date)}`
-                  : "Today's Hukamnama")}
+            {title}
           </Text>
           <Text numberOfLines={1} className="text-xs text-muted-foreground">
-            {/* Which day's recording: it keeps playing while other days are opened. */}
-            {track && !line
-              ? "Sri Darbar Sahib, Amritsar"
-              : track
-                ? `${what} · ${
-                    track.day.date === today.date
-                      ? "Today"
-                      : track.day.date.slice(0, 4) === today.date.slice(0, 4)
-                        ? shortDate(track.day.date)
-                        : longDate(track.day.date)
-                  }`
-                : "Listen to the recitation from Sri Darbar Sahib"}
+            {detail}
           </Text>
         </Pressable>
-        <Pressable
-          accessibilityRole="button"
-          accessibilityLabel={playing ? "Pause" : "Play"}
-          onPress={onPlay}
-          disabled={!track && !offer}
-          hitSlop={6}
-          className="size-10 items-center justify-center rounded-full active:bg-muted"
-        >
-          {playing ? (
-            <Pause size={22} color={colors.foreground} />
-          ) : (
-            <Play size={22} color={colors.foreground} />
-          )}
-        </Pressable>
+        {failed ? (
+          <Pressable
+            accessibilityRole="button"
+            // Said here too: Android would go on calling it Pause, the button it takes over from.
+            accessibilityLabel="Try again"
+            onPress={player.play}
+            hitSlop={6}
+            className="h-9 justify-center rounded-full bg-primary px-4 active:opacity-80"
+          >
+            <Text className="text-sm font-semibold text-primary-foreground">Try again</Text>
+          </Pressable>
+        ) : (
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel={playing ? "Pause" : "Play"}
+            onPress={onPlay}
+            disabled={!track && !offered}
+            hitSlop={6}
+            className="size-10 items-center justify-center rounded-full active:bg-muted"
+          >
+            {starting ? (
+              <ActivityIndicator size="small" color={colors.foreground} />
+            ) : playing ? (
+              <Pause size={22} color={colors.foreground} />
+            ) : (
+              <Play size={22} color={colors.foreground} />
+            )}
+          </Pressable>
+        )}
       </View>
-      {track ? <Progress /> : null}
+      {track && !failed ? <Progress /> : null}
     </View>
   );
 }

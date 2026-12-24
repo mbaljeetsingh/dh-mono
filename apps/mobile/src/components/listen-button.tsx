@@ -4,11 +4,14 @@
  *
  * Every recording SGPC has also carries its download (DownloadControl): ↓ to keep it on the
  * phone (saving the day, if it isn't yet), ✓ once it's here, to remove it.
+ *
+ * A Katha that was left part-way says how much of it is left, and carries on from there.
  */
-import { recordingFor, type Day } from "@dh/core";
+import { placeIn, recordingFor, timeLeft, type Day } from "@dh/core";
 import { Pause, Play } from "lucide-react-native";
 import { ActivityIndicator, Pressable, Text, View } from "react-native";
 
+import { useListened } from "@/audio/listened";
 import { player, trackFor, usePlayer } from "@/audio/player";
 import { DownloadControl, downloadNote } from "@/components/download-control";
 import { useDownloadView } from "@/hooks/use-downloads";
@@ -35,7 +38,8 @@ export function ListenButton({
       s.track.kind === kind,
   );
   const playing = usePlayer((s) => s.playing);
-  const starting = usePlayer((s) => s.playing && s.position === 0);
+  const starting = usePlayer((s) => s.starting);
+  const place = useListened((s) => (kind === "katha" ? placeIn(s.places, day.date) : null));
   const audio = recordingFor(day, kind);
   const label = kind === "recitation" ? "Hukamnama" : "Katha";
   // Disabled, saying so, when SGPC doesn't have this day's file (yet). A recording the day
@@ -55,9 +59,8 @@ export function ListenButton({
 
   const on = active && playing;
   const PlayIcon = on ? Pause : Play;
-  const second = missing
-    ? "Not available yet"
-    : (note ?? (audio.durationSec ? `${Math.round(audio.durationSec / 60)} min` : null));
+  const length = audio.durationSec ? `${Math.round(audio.durationSec / 60)} min` : null;
+  const second = missing ? "Not available yet" : (note ?? (place ? timeLeft(place) : length));
   return (
     <View
       className={cn(
@@ -68,7 +71,7 @@ export function ListenButton({
     >
       <Pressable
         accessibilityRole="button"
-        accessibilityLabel={`${on ? "Pause" : "Play"} ${label}`}
+        accessibilityLabel={`${on ? "Pause" : "Play"} ${label}${place ? `, ${timeLeft(place)}` : ""}`}
         accessibilityHint={
           missing ? `Sri Darbar Sahib hasn't put up the ${label} recording yet` : undefined
         }
@@ -112,6 +115,22 @@ export function ListenButton({
       </Pressable>
       {offer ? (
         <DownloadControl day={day} kind={kind} view={view} size={compact ? 20 : 22} />
+      ) : null}
+      {place ? (
+        // Under the words, inside the button's rounded ends.
+        <View
+          pointerEvents="none"
+          className={cn(
+            "absolute bottom-px h-0.5 overflow-hidden rounded-full bg-secondary",
+            compact ? "left-11" : "left-12",
+            offer ? "right-10" : "right-5",
+          )}
+        >
+          <View
+            className="h-full rounded-full bg-primary"
+            style={{ width: `${(place.at / place.duration) * 100}%` }}
+          />
+        </View>
       ) : null}
     </View>
   );

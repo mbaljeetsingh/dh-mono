@@ -27,7 +27,10 @@ export async function shareDay(day: Day) {
   if (sharing) return;
   sharing = true;
   try {
-    const uri = await downloadImage(day.date);
+    // Builds from before expo-sharing get this code as an update, and importing it there crashes.
+    const canShareFiles = requireOptionalNativeModule("ExpoSharing");
+    const { path, filename } = dayImage(day.date);
+    const uri = canShareFiles && (await fetchImage(path, filename, WAIT_MS));
     if (!uri) return share(day);
     const text = messageOf(day);
     if (Platform.OS === "ios") {
@@ -47,12 +50,14 @@ export async function shareDay(day: Day) {
   }
 }
 
-async function downloadImage(date: string): Promise<string | null> {
-  // Builds from before expo-sharing get this code as an update, and importing it there crashes.
-  if (!requireOptionalNativeModule("ExpoSharing")) return null;
-  const { path, filename } = dayImage(date);
+/** One of the website's images, on the phone; null if it can't be had in time. */
+export async function fetchImage(
+  path: string,
+  filename: string,
+  waitMs: number,
+): Promise<string | null> {
   const abort = new AbortController();
-  const timer = setTimeout(() => abort.abort(), WAIT_MS);
+  const timer = setTimeout(() => abort.abort(), waitMs);
   try {
     // Fetched each time: the image is drawn again when the day's text is corrected.
     const file = await File.downloadFileAsync(apiOrigin() + path, new File(Paths.cache, filename), {

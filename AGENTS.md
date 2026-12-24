@@ -9,7 +9,7 @@
 - **System by default** (follows the phone or browser), with Light and Dark to choose. Share images are always light. Now Playing always uses the dark palette.
 - **Ornament lives on share images only.** The "Darbar" frame (a thin amber rule, small rosette corners, lotus divider; `packages/share-card/src/frame.ts`) is drawn on the WhatsApp Status and other share images. The web and the app show no border at all, just the Gurbani on the background. The frame stays thin: the Gurbani needs the room. All ornament is our own SVG, never stock art.
 - **Share images are drawn by Chromium, not Satori in the Worker.** Satori's Worker-capable build mis-shapes Gurmukhi (sihari, pairin), and the build that shapes it right can't load its HarfBuzz in a Worker. The test is in `packages/share-card/README.md`. The PNGs are made in the morning GitHub Action (`tools/share-render`) and belong in R2 at `share/YYYY-MM-DD/{status,post,line,preview}.png`.
-- **One file per day is the contract.** Every surface reads `Day` (`packages/core/src/day.ts`) and nothing else. Only the poll cron (`apps/web/crons/`) talks to BaniDB and to SGPC's Hukamnama text, except the app's Random tab, which fetches `/v2/random` itself until an API serves it. The GitHub Actions tools (`tools/`) read days from the site (`/api/days/<date>`), so their text is the day's; run by hand without `ORIGIN`, they ask BaniDB through `@dh/core`'s `banidbUrlFor`.
+- **One file per day is the contract.** Every surface reads `Day` (`packages/core/src/day.ts`) and nothing else, but for two lists that would mean opening every day's file: the days of a month, and the other days of a Hukamnama. Those come from the day index (see The pipeline), which is only ever made from day files. Only the poll cron (`apps/web/crons/`) talks to BaniDB and to SGPC's Hukamnama text, except the app's Random tab, which fetches `/v2/random` itself until an API serves it. The GitHub Actions tools (`tools/`) read days from the site (`/api/days/<date>`), so their text is the day's; run by hand without `ORIGIN`, they ask BaniDB through `@dh/core`'s `banidbUrlFor`.
 
 ## Layout
 
@@ -20,18 +20,20 @@ apps/
   web/              TanStack Start + Void. One Cloudflare deployment holds everything server-side:
     src/routes/       pages and API routes (TanStack Start); routeTree.gen.ts is generated
     src/components/   page parts; ui/ is shadcn on Base UI (components.json)
-    src/days.ts       the only way pages and /api/days/<date|today> get a Day: R2, a past day built
+    src/days.server.ts the only way pages and /api/days/<date|today> get a Day: R2, a past day built
                       on first view (refreshDay), the fixtures while R2 is empty,
-                      and `checkRecordings`, the HEAD of SGPC's files (no CORS, so not from the browser)
-    src/lib/          the page's rules, each with its test: player.ts (one <audio>, Media Session),
-                      settings.ts (localStorage → attributes on <html>), recording.ts (play/light gate);
-                      the timeline (lit line, skips) and deep links (`?t=`, `?line=`, `audio=katha`) are @dh/core's
+                      and `checkRecordings`, the HEAD of SGPC's files (no CORS, so not from the browser).
+                      Pages call it through days.ts, so none of it is sent to the browser
+    src/lib/          the page's rules: player.ts (one <audio>, Media Session), settings.ts
+                      (localStorage → attributes on <html>), recording.ts (play/light gate),
+                      katha-places.ts (where a Katha was left, localStorage); the timeline (lit line, skips),
+                      Katha places' rules and deep links (`?t=`, `?line=`, `audio=katha`) are @dh/core's
     src/poll-hukamnama.ts  the poll's logic and its tests, kept out of crons/ (every file there is a job)
-    src/pipeline/     timings merge, aligner trigger, alert timing, Expo sending, device API (tested)
+    src/pipeline/     timings merge, aligner trigger, alert timing, Expo sending, device API (tested), day index
     crons/            scheduled jobs, thin wrappers over src/: the morning poll, the 15-minute alerts,
                       the archive (past days, and the nightly sweep)
     queues/           queue consumers: push.ts sends through Expo
-    db/               schema.ts + migrations/ (D1: devices, rate limits)
+    db/               schema.ts + migrations/ (D1: devices, rate limits, the day index)
     env.ts            validated server values (`void/env`); all optional, see "The pipeline"
     void.config.ts    Void overrides only (caching, prerender); resources are inferred from code
     void.lock.json    written by Void, committed; .void/ and .cloudflare/ are generated and ignored
@@ -39,8 +41,8 @@ apps/
     src/app/          routes only: every file is a route ((tabs)/, day/[date], line/[verse] sheet, now-playing, settings, welcome)
     src/screens/      screen bodies the routes render; private parts colocated
     src/components/   reusable UI (mini player, lit-line wash); React Native Reusables copies in components/ui/
-    src/audio/        the one player (expo-audio driver) and downloads (expo-file-system), store instances outside every screen
-    src/hooks/        theme, reading settings, which Day, saved items, share
+    src/audio/        the one player (expo-audio driver), downloads (expo-file-system) and where each Katha was left, store instances outside every screen
+    src/hooks/        theme, reading settings, which Day, the site's two lists, saved items, share
     src/utils/        plain TypeScript, tested with `vp test` (no React Native imports): player store, downloads, days (fetched from /api/days, kept in MMKV), calendar, saved
     scripts/          serve-audio.ts: local copies of a day's audio for testing read-along after SGPC moves on
     src/global.css    NativeWind's theme: imports @dh/tokens/tokens-native.css
@@ -92,11 +94,11 @@ Lines light only when the file at the audio URL is the one the timings were made
 
 The app gets its days from https://hukamnama.app, or `EXPO_PUBLIC_API_ORIGIN` if set (a staging build), or in a dev build from Settings → Developer → Day server (for example the local `pnpm dev`). Until a day is fetched it has the fixtures. Every day it fetches is kept in MMKV.
 
-Offline: any day's recordings can be downloaded, each on its own (the ↓ at the end of its button, on the day's page and its Saved card); downloading saves the day, since recordings are kept only for saved days. They go to the app's cache folder (not backed up; the phone may clear it, and the app then shows ↓ again), and play from there with the Last-Modified SGPC gave at download, so lines light offline. Un-saving a day asks, then deletes them. A download pauses when the app goes to the background and carries on when it's back; one cut off without a pause starts again on ↻. Tapping ↻ asks: resume, or delete what came.
+Offline: any day's recordings can be downloaded, each on its own (the ↓ at the end of its button, on the day's page and its Saved card); downloading saves the day, since recordings are kept only for saved days. They go to the app's cache folder (not backed up; the phone may clear it, and the app then shows ↓ again), and play from there with the Last-Modified SGPC gave at download, so lines light offline. Un-saving a day asks, then deletes them. The two lists open offline as last fetched, and the calendar's fills in from the days opened since the app started. A download pauses when the app goes to the background and carries on when it's back; one cut off without a pause starts again on ↻. Tapping ↻ asks: resume, or delete what came.
 
 ## The pipeline
 
-**Recordings.** Every day has its own dated files at SGPC: `hukamnamaaudio/SGPCNETddmmyy.mp3` (recitation, back to at least 2018) and `kathaaudio/kathaddmmyy.mp3` (Katha, back to at least 2015). `@dh/core`'s `sgpcAudioUrl` builds them and `recordingFor(day, kind)` gives any day its recording, stored or not. We stream from SGPC and keep no audio on our servers; the app keeps only the recordings a person downloads (see Offline above). SGPC now and then uploads a day's file again (15 Jun 2025's carries 19 Jun), so timings are tied to the file by `lastModified`, never by the date it falls on.
+**Recordings.** Every day has its own dated files at SGPC: `hukamnamaaudio/SGPCNETddmmyy.mp3` (recitation, from February 2016) and `kathaaudio/kathaddmmyy.mp3` (Katha, from 2014 or before). `@dh/core`'s `sgpcAudioUrl` builds them and `recordingFor(day, kind)` gives any day its recording, stored or not. We stream from SGPC and keep no audio on our servers; the app keeps only the recordings a person downloads (see Offline above). SGPC now and then uploads a day's file again (15 Jun 2025's carries 19 Jun), so timings are tied to the file by `lastModified`, never by the date it falls on.
 
 **One writer per file.** Day files are written only by `src/poll-hukamnama.ts`: `pollHukamnama` (run by `crons/poll-hukamnama.ts`) writes today's day and `today.json`; `refreshDay` (run by `crons/archive.ts`) writes past days, and never the day `today.json` is on. Anything else with something for a day leaves it beside the day for them to fold in:
 
@@ -107,10 +109,11 @@ Offline: any day's recordings can be downloaded, each on its own (the ↓ at the
 | `timings/<date>/<kind>.json` (`kind` = `recitation` \| `katha`) | `PUT /api/timings/<date>/<kind>` (from align.yml)               | poll, archive |
 | `timings/<date>/<kind>.requested`                               | poll or archive, once GitHub accepts a dispatch                 | poll, archive |
 | `mismatch/<date>/<kind>.json`                                   | `PUT /api/timings/<date>/<kind>/mismatch` (from align.yml)      | poll, archive |
-| `pending/{align,merge,text}/<date>`                             | `POST /api/days/<date>/prepare`, the upload endpoint, the sweep | the archive   |
+| `pending/{align,merge,text}/<date>`                             | `POST …/prepare`, the upload endpoint, the sweep or the archive | the archive   |
 | `alerts/<date>/{hukamnama,katha}`                               | the poll, once that day's alert is queued                       | the poll      |
 | `sgpc/<date>`                                                   | the poll, when SGPC's text matched shabads in BaniDB            | poll, archive |
 | `sweep/align-next`, `sweep/text-next`                           | the nightly sweep (its cursors)                                 | the sweep     |
+| `sweep/index-next`                                              | the archive, while it fills the day index (its cursor)          | the archive   |
 
 The poll and the archive merge an upload only when its `url` and `lastModified` are exactly the day's audio's (`mergeTimings` in `src/pipeline/timings.ts`): an upload for an earlier upload of the file is never merged; one for a recording not seen yet waits for a later run. It must also be made from the day's text: the aligner names it (`text`, the day's verse ids), so a run started before the text changed (BaniDB's shabads, then SGPC's) is never merged, and the run started for the new text replaces it. The poll runs every 2 minutes 22:00–01:58 UTC, every 5 minutes to 07:55 UTC, because the Katha recording lands hours after the Hukamnama (03:47 UTC on 2 Dec 2026) and timings follow it by minutes, and every 15 minutes to 12:45 UTC, so late timings (and their "Katha is ready") still arrive that day.
 
@@ -131,6 +134,8 @@ The poll and the archive merge an upload only when its `url` and `lastModified` 
 - `text`: backfill; writes the day's text and recordings.
 - The nightly sweep (19:00 UTC, 00:30 in Amritsar) queues the next 8 days for aligning and 200 for text, walking back from yesterday to 2002-01-01, and remembers where it stopped.
 - A date BaniDB has no Hukamnama for is dropped.
+
+**The day index** (`day_index` in D1, `src/pipeline/day-index.ts`): a row per day, with its verses, its line, Ang, Raag and writer, written each time the poll or the archive looks at that day. Two lists read it and nothing else does: `/api/months/<YYYY-MM>` (the list under the calendar) and `/api/days/<date>/same` (the other days with the same verses). The browser and the app fetch them; the page's HTML never holds them, since it is cached for a day. A row that can't be written is logged and holds nothing up. `backfillIndex` fills it once from the files R2 already had, 300 days an archive run, newest first; to fill it again, delete `sweep/index-next`. A month from years the sweep hasn't reached yet has no list, only its calendar.
 
 **Devices** (`/api/devices`, no accounts): `PUT` registers or updates by Expo push token (`token`, `platform`, `timeZone`, `alertMode` `published`|`at_time`, `alertTime` `HH:MM`, `kathaReady`, `calendarDays`); `DELETE` with `{ token }` unregisters. Zod validation, 2 KB bodies, 30 writes an hour per IP (an IPv6 /64 counts as one; salted hash) in D1. With `calendarDays` on (the default), the morning alert's body opens with the day's Sangrand or Gurpurab from SGPC's Jantri (`calendarTitle` in `src/pipeline/alerts.ts`): one notification, not a second one.
 
