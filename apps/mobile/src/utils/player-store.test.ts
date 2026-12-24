@@ -458,6 +458,13 @@ describe("a recording that won't play", () => {
     expect(fake.calls.slice(-2)).toEqual(["seek 0", "play"]);
   });
 
+  it("plays from the top when it was left at its end without being heard", () => {
+    store.getState().open(recitation, { startAt: 9999, play: false });
+    store.getState().onStatus({ position: 326, duration: 326, playing: false });
+    store.getState().play();
+    expect(fake.calls.slice(-2)).toEqual(["seek 0", "play"]);
+  });
+
   it("goes to the moment asked for, past the length the day still has of a shorter file", () => {
     const short = { ...katha, audio: { ...katha.audio, durationSec: 1200 } };
     store.getState().open(short, { startAt: 1500 });

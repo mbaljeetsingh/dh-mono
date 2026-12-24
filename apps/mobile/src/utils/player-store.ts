@@ -162,6 +162,8 @@ export function createPlayerStore(deps: PlayerDeps) {
   return createStore<PlayerState>()((set, get) => {
     /** This recording has been heard since it was opened. One only cued by a link leaves no place. */
     let heard = false;
+    /** The player has said how long it is. Until then it's the day's word, maybe of an earlier upload. */
+    let measured = false;
     let keptAt = 0;
     /** The place this Katha carried on from. It holds only in the file it was made in. */
     let carried: KathaPlace | null = null;
@@ -277,6 +279,7 @@ export function createPlayerStore(deps: PlayerDeps) {
           startAt === undefined && track.kind === "katha" ? listened.place(track.day.date) : null;
         const from = startAt ?? place?.at ?? 0;
         heard = false;
+        measured = false;
         keptAt = from;
         carried = place;
         picture = null;
@@ -324,7 +327,7 @@ export function createPlayerStore(deps: PlayerDeps) {
         const { track: loaded, failed, verse } = get();
         if (!loaded) return;
         // Left at its end, it would pass for a file that won't load.
-        if (heard && ended(get())) get().seek(0);
+        if (measured && ended(get())) get().seek(0);
         if (trouble === "broken") {
           trouble = null;
           const track = { ...loaded, url: deps.urlOf(loaded) };
@@ -380,7 +383,10 @@ export function createPlayerStore(deps: PlayerDeps) {
           stopWaiting();
           Object.assign(patch, { starting: false, failed: false });
         }
-        if (duration > 0) patch.duration = duration;
+        if (duration > 0) {
+          measured = true;
+          patch.duration = duration;
+        }
         relight(position, patch);
         // Also when something else paused it: a call, the lock screen, the end of the file.
         if (paused || (playing && Math.abs(position - keptAt) >= KEEP_EVERY_SEC)) remember();
