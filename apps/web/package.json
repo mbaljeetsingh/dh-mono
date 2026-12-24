@@ -14,7 +14,6 @@
     "@base-ui/react": "catalog:",
     "@dh/core": "workspace:*",
     "@dh/tokens": "workspace:*",
-    "@fontsource-variable/geist": "catalog:",
     "@fontsource/mukta-mahee": "catalog:",
     "@tanstack/react-router": "catalog:",
     "@tanstack/react-start": "catalog:",

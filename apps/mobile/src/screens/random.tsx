@@ -8,6 +8,7 @@ import { Pressable, RefreshControl, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { AngSkeleton } from "@/components/ang-skeleton";
+import { ScreenTitle } from "@/components/screen-title";
 import { RANDOM } from "@/hooks/use-day";
 import { usePageMode } from "@/hooks/use-page-mode";
 import { takeRandom, useRandom } from "@/hooks/use-random";
@@ -31,9 +32,7 @@ export function Random() {
     <View className="flex-1 bg-background" style={{ paddingTop: insets.top }}>
       <View className="flex-row items-center gap-3 px-4 pb-2 pt-2">
         <View className="flex-1">
-          <Text className="text-2xl font-bold text-foreground" accessibilityRole="header">
-            Random
-          </Text>
+          <ScreenTitle>Random</ScreenTitle>
           <Text className="text-xs text-subtle-foreground">
             A shabad from Sri Guru Granth Sahib Ji
           </Text>

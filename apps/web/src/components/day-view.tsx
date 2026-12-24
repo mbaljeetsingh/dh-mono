@@ -65,7 +65,7 @@ export function DayView({ page, search }: { page: DayPage; search: DaySearch }) 
         <div className="mx-auto flex h-13 max-w-[1240px] items-center gap-1 px-2 sm:gap-2 sm:px-4 lg:grid lg:grid-cols-[230px_minmax(0,1fr)_280px] lg:gap-0 lg:px-0">
           <Link
             to="/"
-            className="flex shrink-0 items-center gap-2 px-1 text-base font-semibold tracking-tight lg:px-4"
+            className="flex shrink-0 items-center gap-2 px-1 font-display text-lg font-semibold lg:px-4"
           >
             <img src="/brand/logo-badge.svg" alt="" className="size-7 rounded-md" />
             Hukamnama

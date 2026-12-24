@@ -13,6 +13,7 @@ import { useRef, useState } from "react";
 import { Platform, Pressable, ScrollView, Text, TextInput, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
+import { ScreenTitle } from "@/components/screen-title";
 import { Segmented } from "@/components/segmented";
 import { useHeldDay, useTodayDate } from "@/hooks/use-day";
 import { useSaved } from "@/hooks/use-saved";
@@ -50,9 +51,7 @@ export function Saved() {
         keyboardShouldPersistTaps="handled"
         automaticallyAdjustKeyboardInsets
       >
-        <Text className="text-2xl font-bold text-foreground" accessibilityRole="header">
-          Saved
-        </Text>
+        <ScreenTitle>Saved</ScreenTitle>
         <Segmented options={FILTERS} value={filter} onChange={setFilter} />
         {items.length === 0 ? (
           <Text className="px-4 pt-8 text-center text-base text-muted-foreground">

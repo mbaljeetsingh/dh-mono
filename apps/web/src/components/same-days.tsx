@@ -30,7 +30,7 @@ export function SameDays({ date }: { date: string }) {
   const firstOlder = shownYears.findIndex((y) => y.year < RECORDED_SINCE);
   return (
     <section aria-labelledby="same-days" className="rounded-xl bg-muted p-4 lg:p-3.5">
-      <h2 id="same-days" className="font-semibold lg:text-[0.9375rem]">
+      <h2 id="same-days" className="font-display text-lg/6 font-semibold lg:text-[0.9375rem]/6">
         This Hukamnama on other days
       </h2>
       <p className="mt-0.5 text-[0.8125rem] text-muted-foreground">
@@ -100,7 +100,7 @@ function DayPill({ date, year = false }: { date: string; year?: boolean }) {
       aria-label={longDate(date)}
       className={cn(
         buttonVariants({ variant: "outline" }),
-        "h-9 rounded-full px-3 tabular-nums shadow-none lg:h-7.5 lg:px-2.5 lg:text-xs",
+        "h-9 rounded-full px-2.5 tabular-nums shadow-none lg:h-7.5 lg:text-xs",
       )}
     >
       {shortDate(date, false, year)}
