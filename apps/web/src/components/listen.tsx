@@ -40,7 +40,7 @@ export function usePlayerNote(): { text: string; button: string; act: () => void
   if (failed) return { text: FAILED, button: "Try again", act: () => player.play() };
   if (carriedOn === null) return null;
   return {
-    text: `Carried on from ${formatTime(carriedOn)}`,
+    text: `Continued from ${formatTime(carriedOn)}`,
     button: "Start over",
     act: () => player.startOver(),
   };

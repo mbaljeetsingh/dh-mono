@@ -60,7 +60,7 @@ export function MiniPlayer({ floating = false }: { floating?: boolean }) {
           [line, `${what} · ${which(track.day.date)}`]
         : [`${what} · ${titleDate(track.day.date, today.date)}`, "Sri Darbar Sahib, Amritsar"]
     : carryOn
-      ? ["Carry on the Katha", `${which(carryOn.date)} · ${timeLeft(carryOn)}`]
+      ? ["Continue Katha", `${which(carryOn.date)} · ${timeLeft(carryOn)}`]
       : [
           turned ? `Hukamnama · ${titleDate(turned.date, today.date)}` : "Today's Hukamnama",
           "Listen to the recitation from Sri Darbar Sahib",

@@ -171,7 +171,7 @@ function Caption({ day, katha }: { day: Day; katha: boolean }) {
           {failed
             ? "The recording couldn't be loaded."
             : carriedOn !== null
-              ? `Carried on from ${formatTime(carriedOn)}`
+              ? `Continued from ${formatTime(carriedOn)}`
               : `${line}Ang ${day.shabad.ang} · ${day.shabad.raag.english}`}
         </Text>
       </Pressable>
