@@ -1,11 +1,11 @@
 /**
  * Where SGPC keeps each day's recordings.
  *
- * SGPC publishes a dated file per day that is never overwritten: the recitation
- * at `hukamnamaaudio/SGPCNETddmmyy.mp3` (from February 2016) and the Katha at
- * `kathaaudio/kathaddmmyy.mp3` (from 2014 or before), both checked in Dec
- * 2026. So a day's recording, and timings made from it, stay valid for good,
- * and past days can be played too. We stream from SGPC; nothing is copied.
+ * SGPC publishes a dated file per day and keeps it, so past days can be played
+ * too: the recitation at `hukamnamaaudio/SGPCNETddmmyy.mp3` (from February 2016)
+ * and the Katha at `kathaaudio/kathaddmmyy.mp3` (from 2014 or before), both
+ * checked in Dec 2026. Now and then it uploads a day's file again, so timings
+ * go by its Last-Modified (`timingsMatch`). We stream from SGPC; nothing is copied.
  */
 import type { Audio, Day } from "./day.ts";
 

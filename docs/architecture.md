@@ -56,7 +56,7 @@ Day files have one writer at a time: `pollHukamnama` for today, `refreshDay` for
 | `today.json`                                                          | The poll only; never moved back to an older day                                                                | Every surface       |
 | `timings/<date>/<kind>.json`                                          | `PUT /api/timings/<date>/<kind>` (align.yml)                                                                   | Poll, `refreshDay`  |
 | `timings/<date>/<kind>.requested`                                     | `requestAlignments`, once GitHub accepts a dispatch; holds the file and text it was started for, and how often | `requestAlignments` |
-| `pending/align/<date>`, `pending/merge/<date>`, `pending/text/<date>` | `/prepare`, the upload endpoint, the sweep                                                                     | Archive cron        |
+| `pending/align/<date>`, `pending/merge/<date>`, `pending/text/<date>` | `/prepare`, the upload endpoint, the sweep, `backfillIndex` (a day held with the wrong shabad)                 | Archive cron        |
 | `sweep/align-next`, `sweep/text-next`                                 | The nightly sweep (cursors)                                                                                    | The sweep           |
 | `sweep/index-next`                                                    | `backfillIndex` in the archive cron, while it fills the day index (cursor)                                     | Archive cron        |
 | `share/<date>/{status,post,line}.png`                                 | Planned. Nothing writes it yet                                                                                 | Nothing yet         |
@@ -197,7 +197,7 @@ Outcomes: `merged`, `current`, `waiting` (the day has no recording of that kind 
 
 - TanStack Start with Void on Cloudflare Workers. Tailwind 4 and shadcn on Base UI (`components.json`). Mukta Mahee for Gurmukhi, Geist for Latin.
 - Routes: `/` (newest day), `/$date`, and the API routes above. `routeTree.gen.ts` is generated.
-- Caching (`void.config.ts`): `revalidate` 60 s for `/`, an hour for everything else. `/2026-12-01` is prerendered.
+- Caching (`void.config.ts`): `revalidate` 60 s for `/`, a day for everything else (today's dated page sets its own, shorter). `/2026-12-01` is prerendered.
 - `src/days.server.ts` is the only way pages and `/api/days` get a `Day`: R2, then a past day built on first view, then the fixtures while R2 is empty. It also HEADs SGPC's files (`checkRecordings`), since SGPC sends no CORS headers. Pages call it through the server functions in `src/days.ts`; the `.server` name keeps its code (and `void/db`, which has no browser version) out of what readers download.
 - The calendar's list and "This Hukamnama on other days" are fetched by the browser (`src/lib/use-list.ts`), never put in the HTML: a past day's page is cached for a day.
 - Reading settings never touch a cookie (a cookie would bypass Void's cache). The server renders every view and translation; a `<head>` script writes the reader's choices from localStorage onto `<html>` before first paint (`src/lib/settings.ts`).

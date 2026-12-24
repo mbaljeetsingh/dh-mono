@@ -17,7 +17,7 @@ import { useListened } from "@/audio/listened";
 import { player, trackFor, usePlayer } from "@/audio/player";
 import { useHeldDay, useToday, useTurnedDate } from "@/hooks/use-day";
 import { useColors } from "@/hooks/use-theme";
-import { longDate, shortDate } from "@/utils/format-date";
+import { titleDate } from "@/utils/format-date";
 import { nextUp } from "@/utils/next-up";
 import { isIdle } from "@/utils/player-store";
 
@@ -46,21 +46,11 @@ export function MiniPlayer({ floating = false }: { floating?: boolean }) {
   const kathaDay = useHeldDay(place?.date);
   const carryOn = place && kathaDay ? place : null;
   const track = carryOn ? null : loaded;
-  const offered = turnedDate ? turned : today;
-  const offer = carryOn
-    ? trackFor(kathaDay!, "katha")
-    : offered
-      ? trackFor(offered, "recitation")
-      : null;
+  const offered = carryOn ? kathaDay : turnedDate ? turned : today;
 
   const line = track && verse !== null ? track.day.verses[verse]?.gurmukhi : undefined;
   const what = track?.kind === "katha" ? "Katha" : "Hukamnama";
-  const which = (date: string) =>
-    date === today.date
-      ? "Today"
-      : date.slice(0, 4) === today.date.slice(0, 4)
-        ? shortDate(date)
-        : longDate(date);
+  const which = (date: string) => (date === today.date ? "Today" : titleDate(date, today.date));
 
   const [title, detail] = track
     ? failed
@@ -68,16 +58,17 @@ export function MiniPlayer({ floating = false }: { floating?: boolean }) {
       : line
         ? // Which day's recording: it keeps playing while other days are opened.
           [line, `${what} · ${which(track.day.date)}`]
-        : [`${what} · ${shortDate(track.day.date)}`, "Sri Darbar Sahib, Amritsar"]
+        : [`${what} · ${titleDate(track.day.date, today.date)}`, "Sri Darbar Sahib, Amritsar"]
     : carryOn
       ? ["Carry on the Katha", `${which(carryOn.date)} · ${timeLeft(carryOn)}`]
       : [
-          turned ? `Hukamnama · ${shortDate(turned.date)}` : "Today's Hukamnama",
+          turned ? `Hukamnama · ${titleDate(turned.date, today.date)}` : "Today's Hukamnama",
           "Listen to the recitation from Sri Darbar Sahib",
         ];
 
   const onPlay = () => {
     if (track) return player.toggle();
+    const offer = offered && trackFor(offered, carryOn ? "katha" : "recitation");
     if (offer) player.open(offer);
   };
 
@@ -119,7 +110,7 @@ export function MiniPlayer({ floating = false }: { floating?: boolean }) {
             accessibilityRole="button"
             accessibilityLabel={playing ? "Pause" : "Play"}
             onPress={onPlay}
-            disabled={!track && !offer}
+            disabled={!track && !offered}
             hitSlop={6}
             className="size-10 items-center justify-center rounded-full active:bg-muted"
           >

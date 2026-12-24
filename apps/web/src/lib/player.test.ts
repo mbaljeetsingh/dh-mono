@@ -173,12 +173,21 @@ describe("a Katha's place", () => {
     expect(state().position).toBe(0);
   });
 
-  it("isn't kept for one a link cued and nobody played", () => {
+  it("isn't kept for one a link cued and nobody played", async () => {
     player().open(track("katha"), { at: 2000, play: false });
     el.loaded(HOUR);
     player().open(track("recitation"));
     player().open(track("katha"));
     expect(state().position).toBe(0);
+
+    // Nor does a link into the one already listened to move its place.
+    await listenTo(700);
+    player().pause();
+    await vi.advanceTimersByTimeAsync(0);
+    player().open(track("katha"), { at: 2000, play: false });
+    player().open(track("recitation"));
+    player().open(track("katha"));
+    expect(state().position).toBe(700);
   });
 
   it("means nothing in another upload of the file", async () => {
@@ -199,13 +208,20 @@ describe("a Katha's place", () => {
 });
 
 describe("a recording that won't load", () => {
-  it("says so after 15 seconds of nothing, and tries again from the same place", async () => {
+  it("says so after 15 seconds of nothing, and goes on loading what a slow connection has begun", async () => {
     player().open(track("katha"), { at: 1502 });
     expect(state()).toMatchObject({ starting: true, failed: false });
     await vi.advanceTimersByTimeAsync(15_000);
     expect(state()).toMatchObject({ starting: false, failed: true, playing: false });
     expect(el.paused).toBe(true);
 
+    player().play();
+    expect(el.loads).toHaveLength(1);
+    expect(state()).toMatchObject({ starting: true, failed: false, position: 1502 });
+
+    // Nothing again: the connection may be dead, so from the same place, afresh.
+    await vi.advanceTimersByTimeAsync(15_000);
+    expect(state().failed).toBe(true);
     player().play();
     expect(el.loads).toHaveLength(2);
     expect(state()).toMatchObject({ starting: true, failed: false, position: 1502 });
@@ -216,11 +232,13 @@ describe("a recording that won't load", () => {
     expect(state()).toMatchObject({ starting: false, failed: false, playing: true });
   });
 
-  it("says so at once when the browser does", async () => {
+  it("says so at once when the browser does, and loads it afresh", async () => {
     player().open(track("recitation"));
     el.broken();
     await vi.advanceTimersByTimeAsync(0);
     expect(state()).toMatchObject({ starting: false, failed: true, playing: false });
+    player().play();
+    expect(el.loads).toHaveLength(2);
   });
 
   it("doesn't say so of one the listener paused while it loaded", async () => {

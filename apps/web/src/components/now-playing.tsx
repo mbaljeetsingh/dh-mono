@@ -8,6 +8,8 @@ import {
   rahaoVerses,
   shareContent,
   timingIndexAt,
+  type Translation,
+  translatorName,
 } from "@dh/core";
 import { Link } from "@tanstack/react-router";
 import { ChevronDown, ChevronRight, ListOrdered } from "lucide-react";
@@ -178,19 +180,8 @@ function Stage({ day, kind }: { day: Day; kind: "recitation" | "katha" }) {
               rahao={rahao.has(shownIndex!)}
               className="animate-in text-[calc(2rem*var(--gurbani-scale,1))] leading-snug duration-200 fade-in sm:text-[calc(2.5rem*var(--gurbani-scale,1))]"
             />
-            {settings.english && en && (
-              <p className="mx-auto max-w-[44ch] text-base text-muted-foreground sm:text-lg">
-                {en.text}
-              </p>
-            )}
-            {settings.punjabi && pa && (
-              <p
-                lang="pa"
-                className="mx-auto max-w-[44ch] font-gurmukhi text-base text-muted-foreground sm:text-lg"
-              >
-                {pa.text}
-              </p>
-            )}
+            {settings.english && en && <Meaning t={en} lang="en" />}
+            {settings.punjabi && pa && <Meaning t={pa} lang="pa" />}
           </>
         ) : (
           <p className="text-muted-foreground">The reading begins shortly…</p>
@@ -199,6 +190,27 @@ function Stage({ day, kind }: { day: Day; kind: "recitation" | "katha" }) {
       <StopButton day={day} stop={stops[index + 1]} />
       <Caption day={day} />
     </div>
+  );
+}
+
+/** What the line means, and whose words those are. */
+function Meaning({ t, lang }: { t: Translation; lang: "en" | "pa" }) {
+  const by = translatorName(t.source);
+  return (
+    <p
+      lang={lang}
+      className={cn(
+        "mx-auto max-w-[44ch] text-base text-muted-foreground sm:text-lg",
+        lang === "pa" && "font-gurmukhi",
+      )}
+    >
+      {t.text}
+      {by && (
+        <span lang="en" className="ml-1.5 font-sans text-xs whitespace-nowrap">
+          ({by})
+        </span>
+      )}
+    </p>
   );
 }
 

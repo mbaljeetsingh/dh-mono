@@ -11,7 +11,7 @@
  * NativeWind classes follow Appearance, so colours here come from
  * `palettes.dark` as style props; classes are used for layout and type only.
  */
-import { CARRIED_ON_SEC, formatTime, skipPosition, skipStops, type Day } from "@dh/core";
+import { formatTime, justCarriedOn, leadVerse, skipPosition, skipStops, type Day } from "@dh/core";
 import { palettes } from "@dh/tokens/colors";
 import { useRouter } from "expo-router";
 import { StatusBar } from "expo-status-bar";
@@ -143,9 +143,7 @@ export function NowPlaying() {
 function Caption({ day, katha }: { day: Day; katha: boolean }) {
   const verse = usePlayer((s) => s.verse);
   const failed = usePlayer((s) => s.failed);
-  const carriedOn = usePlayer((s) =>
-    s.carriedOn !== null && s.position < s.carriedOn + CARRIED_ON_SEC ? s.carriedOn : null,
-  );
+  const carriedOn = usePlayer((s) => (justCarriedOn(s.carriedOn, s.position) ? s.carriedOn : null));
   const router = useRouter();
   const today = useTodayDate();
   const line = verse === null ? "" : `Line ${verse + 1} of ${day.verses.length} · `;
@@ -268,7 +266,7 @@ function Untimed({ day, katha }: { day: Day; katha: boolean }) {
         style={{ color: c.verse }}
         className="text-center font-gurmukhi-bold text-2xl leading-10"
       >
-        {day.verses[1]?.gurmukhi ?? day.verses[0]!.gurmukhi}
+        {day.verses[leadVerse(day.verses)]!.gurmukhi}
       </Text>
       <Text style={{ color: c.mutedForeground }} className="text-center text-sm">
         {lastModified === undefined

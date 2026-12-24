@@ -67,8 +67,9 @@ export function VerseLine({
           className={`${rahao ? "font-gurmukhi-heavy" : "font-gurmukhi-bold"} text-center text-verse`}
           style={{ fontSize: size, lineHeight: Math.round(size * 1.5) }}
           accessibilityLanguage="pa"
+          // Not `selected` too: iOS keeps a text's traits until its words change, so every line
+          // read so far would go on saying it.
           accessibilityRole="link"
-          accessibilityState={{ selected: lit }}
         >
           <VerseWords verse={verse} visraam={settings.visraam} larivaar={settings.larivaar} />
         </Text>

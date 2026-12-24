@@ -11,7 +11,7 @@
  * costs one render per line, not ten a second.
  */
 import type { Audio, Day, KathaPlace } from "@dh/core";
-import { CARRIED_ON_SEC, heldVerseAt, sameFile, timingIndexAt, timingsMatch } from "@dh/core";
+import { heldVerseAt, justCarriedOn, sameFile, timingIndexAt, timingsMatch } from "@dh/core";
 import { createStore } from "zustand/vanilla";
 
 export type TrackKind = "recitation" | "katha";
@@ -68,6 +68,8 @@ export interface PlayerDeps {
    * uploads a day's file again, so this is the only way to know the timings fit.
    */
   lastModifiedOf(url: string): Promise<string | null>;
+  /** Where a recording is to be loaded from now: the phone, once it's downloaded, or SGPC. */
+  urlOf(track: Track): string;
   /** The lock-screen text for a track, with the line being read if one is lit. */
   describe(track: Track, verse: number | null): NowPlayingInfo;
   /**
@@ -166,6 +168,11 @@ export function createPlayerStore(deps: PlayerDeps) {
     let picture: string | null = null;
     /** Running while it's asked to play and can't be heard yet. */
     let waiting: ReturnType<typeof setTimeout> | undefined;
+    /**
+     * Why it failed. A slow connection may only need longer, so it's left to go on loading;
+     * after an error, or nothing heard a second time, it has to be loaded afresh.
+     */
+    let trouble: "slow" | "broken" | null = null;
 
     // Every title carries the picture: iOS takes it off with one that doesn't.
     const info = (track: Track, verse: number | null): NowPlayingInfo => ({
@@ -200,6 +207,17 @@ export function createPlayerStore(deps: PlayerDeps) {
         listened.keep({ date: track.day.date, at: position, duration, lastModified: file });
     }
 
+    /** Ask SGPC which file it is now. Until it answers, what it last said stands. */
+    function askFile(track: Track) {
+      deps.lastModifiedOf(track.url).then(
+        (lastModified) => identify(track, lastModified),
+        () => {
+          const { track: current, lastModified = null } = get();
+          if (sameTrack(current, track)) set({ lastModified });
+        },
+      );
+    }
+
     /** Which file it is, once SGPC has said: checks the timings against it, and the place. */
     function identify(track: Track, lastModified: string | null) {
       const { track: current, position, carriedOn } = get();
@@ -210,7 +228,7 @@ export function createPlayerStore(deps: PlayerDeps) {
       // SGPC has put up another file since: a place in the old one means nothing here.
       carried = null;
       listened.drop(track.day.date);
-      if (carriedOn !== null && position < carriedOn + CARRIED_ON_SEC) get().seek(0);
+      if (justCarriedOn(carriedOn, position)) get().seek(0);
       // Moved by the listener, or known only after a while of listening: left where it is.
       else remember();
     }
@@ -249,6 +267,8 @@ export function createPlayerStore(deps: PlayerDeps) {
           });
           if (startAt !== undefined) get().seek(startAt);
           if (play) get().play();
+          // A link only points there: it hasn't been heard from.
+          else if (startAt !== undefined) heard = false;
           return;
         }
         remember();
@@ -260,6 +280,7 @@ export function createPlayerStore(deps: PlayerDeps) {
         keptAt = from;
         carried = place;
         picture = null;
+        trouble = null;
         set({
           track,
           position: from,
@@ -284,12 +305,7 @@ export function createPlayerStore(deps: PlayerDeps) {
           driver.announce(info(track, get().verse));
         });
 
-        deps.lastModifiedOf(track.url).then(
-          (lastModified) => identify(track, lastModified),
-          () => {
-            if (sameTrack(get().track, track)) set({ lastModified: null, trusted: false });
-          },
-        );
+        askFile(track);
       },
 
       update(track) {
@@ -301,24 +317,28 @@ export function createPlayerStore(deps: PlayerDeps) {
         });
         // The check when it opened failed (offline for a moment): ask again, or lines that
         // have just arrived would never light.
-        if (lastModified === null)
-          deps.lastModifiedOf(track.url).then(
-            (answer) => identify(track, answer),
-            () => {},
-          );
+        if (lastModified === null) askFile(track);
       },
 
       play() {
-        const { track, failed, verse } = get();
-        if (!track) return;
+        const { track: loaded, failed, verse } = get();
+        if (!loaded) return;
         // Left at its end, it would pass for a file that won't load.
-        if (ended(get())) get().seek(0);
-        // A file that failed doesn't come back by itself: load it afresh, where it was.
-        if (failed) driver.load(track.url, get().position, info(track, verse));
+        if (heard && ended(get())) get().seek(0);
+        if (trouble === "broken") {
+          trouble = null;
+          const track = { ...loaded, url: deps.urlOf(loaded) };
+          set({ track });
+          driver.load(track.url, get().position, info(track, verse));
+          askFile(track);
+        }
         driver.play();
         set({ playing: true, starting: !heard || failed, failed: false });
         stopWaiting();
-        waiting = setTimeout(fail, START_WITHIN_MS);
+        waiting = setTimeout(() => {
+          trouble = trouble === "slow" ? "broken" : "slow";
+          fail();
+        }, START_WITHIN_MS);
       },
 
       pause() {
@@ -353,8 +373,10 @@ export function createPlayerStore(deps: PlayerDeps) {
       onStatus({ position, duration, playing }) {
         const paused = get().playing && !playing && waiting === undefined;
         const patch: Partial<PlayerState> = { playing: playing || waiting !== undefined };
-        if (playing) {
+        // By the clock: iOS says it's playing as soon as it may, with nothing yet to be heard.
+        if (playing && position !== get().position) {
           heard = true;
+          trouble = null;
           stopWaiting();
           Object.assign(patch, { starting: false, failed: false });
         }
@@ -365,6 +387,7 @@ export function createPlayerStore(deps: PlayerDeps) {
       },
 
       onError() {
+        trouble = "broken";
         if (get().track) fail();
       },
     };

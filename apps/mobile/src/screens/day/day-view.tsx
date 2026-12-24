@@ -9,7 +9,15 @@
  * Opened from a hukamnama.app link, it does what the web page does with the link's
  * `?line=` and `?t=`: scrolls to and marks the line, and cues the recording there.
  */
-import { cueFor, dayName, moonOn, nanakshahiDate, type Day, type DaySearch } from "@dh/core";
+import {
+  cueFor,
+  dayName,
+  moonOn,
+  nanakshahiDate,
+  rahaoVerses,
+  type Day,
+  type DaySearch,
+} from "@dh/core";
 import { useEffect, useRef, useState, type ComponentRef } from "react";
 import { ScrollView, Text, View, useWindowDimensions, type ScrollViewProps } from "react-native";
 
@@ -21,7 +29,7 @@ import type { PageMode } from "@/hooks/use-page-mode";
 import { useReadingSettings } from "@/hooks/use-reading-settings";
 import { linkKey } from "@/utils/deep-link";
 import { istTime } from "@/utils/format-date";
-import { isHeading, rahaoVerses } from "@/utils/verse-roles";
+import { isHeading } from "@/utils/verse-roles";
 
 import { DayActions, ListenRow } from "./listen-row";
 import { OnThisDay } from "./on-this-day";

@@ -132,6 +132,11 @@ let heard = false;
 let keptAt = 0;
 /** Running while it's asked to play and can't be heard yet. */
 let waiting: ReturnType<typeof setTimeout> | undefined;
+/**
+ * Why it failed. A slow connection may only need longer, so it's left to go on loading; after
+ * an error, or nothing heard a second time, it has to be loaded afresh.
+ */
+let trouble: "slow" | "broken" | null = null;
 /** Counts the asks to play, so one cut short by the next doesn't speak for it. */
 let asks = 0;
 
@@ -178,6 +183,7 @@ function audio(): HTMLAudioElement {
   // headers, which SGPC doesn't send, and plain playback needs none.
   el.addEventListener("playing", () => {
     heard = true;
+    trouble = null;
     stopWaiting();
     set({ failed: false });
     if (!timer) timer = setInterval(report, STATUS_INTERVAL_MS);
@@ -200,7 +206,10 @@ function audio(): HTMLAudioElement {
     startAt = null;
     report();
   });
-  el.addEventListener("error", fail);
+  el.addEventListener("error", () => {
+    trouble = "broken";
+    fail();
+  });
   mediaSessionHandlers();
   return el;
 }
@@ -287,6 +296,7 @@ export const player = {
       heard = false;
       keptAt = from;
       startAt = from;
+      trouble = null;
       set({
         ...initial,
         track,
@@ -301,20 +311,25 @@ export const player = {
       // The same file with timings that arrived since it started: keep playing, light lines.
       set({ track });
       if (at !== undefined) this.seek(at);
+      // A link only points there: it hasn't been heard from.
+      if (at !== undefined && !play) heard = false;
     }
     if (play) this.play();
   },
   play() {
     if (!el || !state.track) return;
-    if (state.failed) {
-      // A file that failed doesn't come back by itself: load it again, to start where it was.
+    if (trouble === "broken") {
+      trouble = null;
       startAt = state.position;
       el.src = state.track.url;
     }
     if (el.paused) {
       stopWaiting();
       set({ starting: true, failed: false });
-      waiting = setTimeout(fail, START_WITHIN_MS);
+      waiting = setTimeout(() => {
+        trouble = trouble === "slow" ? "broken" : "slow";
+        fail();
+      }, START_WITHIN_MS);
     }
     const ask = ++asks;
     // A refused play (autoplay policy) must not leave the transport claiming to play.

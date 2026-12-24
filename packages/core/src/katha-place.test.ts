@@ -2,6 +2,7 @@ import { expect, it } from "vite-plus/test";
 
 import {
   dropPlace,
+  justCarriedOn,
   keepPlace,
   type KathaPlace,
   parsePlaces,
@@ -48,6 +49,14 @@ it("finds the place only in the file it was made in", () => {
   expect(placeIn(places, "2026-12-23", null)).toEqual(at(1502));
   expect(placeIn(places, "2026-12-22")).toBeNull();
   expect(placeIn(dropPlace(places, "2026-12-23"), "2026-12-23")).toBeNull();
+});
+
+it("says a Katha carried on for 15 seconds, and not once it is played again from the top", () => {
+  expect(justCarriedOn(1502, 1502)).toBe(true);
+  expect(justCarriedOn(1502, 1516.9)).toBe(true);
+  expect(justCarriedOn(1502, 1517)).toBe(false);
+  expect(justCarriedOn(1502, 0)).toBe(false);
+  expect(justCarriedOn(null, 0)).toBe(false);
 });
 
 it("says how long is left", () => {

@@ -59,6 +59,7 @@ const newStore = (deps: Partial<PlayerDeps> = {}) =>
       heard: (date) => heard.push(date),
     },
     lastModifiedOf: async (url) => headers[url] ?? null,
+    urlOf: (track) => track.url,
     describe: (track, verse) => ({
       title: verse === null ? `Hukamnama ${track.day.date}` : track.day.verses[verse]!.gurmukhi,
       artist: track.kind,
@@ -287,6 +288,14 @@ describe("carrying a Katha on", () => {
     store.getState().onStatus({ position: 1220, duration: 3623, playing: false });
     store.getState().open(recitation);
     expect(places).toEqual({});
+
+    // Nor does a link into the one already listened to move its place.
+    store.getState().open(katha);
+    playingAt(700);
+    store.getState().pause();
+    store.getState().open(katha, { startAt: 1220, play: false });
+    store.getState().open(recitation);
+    expect(places[day.date]!.at).toBe(700);
   });
 
   it("starts from the top when SGPC has put up another file", async () => {
@@ -355,7 +364,7 @@ describe("carrying a Katha on", () => {
 describe("a recording that won't play", () => {
   beforeEach(() => vi.useFakeTimers());
 
-  it("says so after 15 seconds of nothing, and tries again from the same place", () => {
+  it("says so after 15 seconds of nothing, and goes on loading what a slow connection has begun", () => {
     store.getState().open(katha, { startAt: 1220 });
     expect(store.getState()).toMatchObject({ playing: true, starting: true });
     // Loaded but not heard: still starting, and still asked to play.
@@ -367,11 +376,66 @@ describe("a recording that won't play", () => {
 
     fake.calls.length = 0;
     store.getState().toggle();
-    expect(fake.calls).toEqual([`load ${katha.url} @1220`, "play"]);
+    expect(fake.calls).toEqual(["play"]);
     expect(store.getState()).toMatchObject({ playing: true, starting: true, failed: false });
-    playingAt(1220);
+
+    // Nothing again: the connection may be dead, so from the same place, afresh.
+    vi.advanceTimersByTime(15_000);
+    expect(store.getState().failed).toBe(true);
+    fake.calls.length = 0;
+    store.getState().toggle();
+    expect(fake.calls).toEqual([`load ${katha.url} @1220`, "play"]);
+    playingAt(1220.1);
     vi.advanceTimersByTime(15_000);
     expect(store.getState()).toMatchObject({ playing: true, starting: false, failed: false });
+  });
+
+  it("goes on starting until the clock moves, though iOS says it's playing before that", () => {
+    store.getState().open(katha);
+    playingAt(0);
+    expect(store.getState()).toMatchObject({ playing: true, starting: true });
+    playingAt(0.1);
+    expect(store.getState()).toMatchObject({ playing: true, starting: false });
+
+    // Nothing after the first bytes: said, as when there are none.
+    store.getState().open(recitation);
+    playingAt(0, 417);
+    vi.advanceTimersByTime(15_000);
+    expect(store.getState()).toMatchObject({ playing: false, failed: true });
+  });
+
+  it("tries again after an error from the phone, if it was downloaded since, and lights its lines", async () => {
+    vi.useRealTimers();
+    const onPhone = "file:///cache/hukamnama.mp3";
+    let url = recitation.url;
+    let online = false;
+    store = newStore({
+      urlOf: () => url,
+      lastModifiedOf: async (from) => {
+        if (from !== onPhone && !online) throw new Error("offline");
+        return SAME_FILE[recitation.url]!;
+      },
+    });
+    store.getState().open(recitation, { startAt: 20 });
+    await flush();
+    store.getState().onError();
+    expect(store.getState()).toMatchObject({ failed: true, trusted: false });
+
+    online = true;
+    fake.calls.length = 0;
+    store.getState().toggle();
+    expect(fake.calls).toEqual([`load ${recitation.url} @20`, "play"]);
+    await flush();
+    expect(store.getState()).toMatchObject({ trusted: true, verse: 0 });
+
+    online = false;
+    url = onPhone;
+    store.getState().onError();
+    fake.calls.length = 0;
+    store.getState().toggle();
+    expect(fake.calls).toEqual([`load ${onPhone} @20`, "play"]);
+    await flush();
+    expect(store.getState()).toMatchObject({ trusted: true, track: { url: onPhone } });
   });
 
   it("says so at once when the player reports an error, and stops when paused", () => {
@@ -392,6 +456,12 @@ describe("a recording that won't play", () => {
     store.getState().onStatus({ position: 417, duration: 417, playing: false });
     store.getState().toggle();
     expect(fake.calls.slice(-2)).toEqual(["seek 0", "play"]);
+  });
+
+  it("goes to the moment asked for, past the length the day still has of a shorter file", () => {
+    const short = { ...katha, audio: { ...katha.audio, durationSec: 1200 } };
+    store.getState().open(short, { startAt: 1500 });
+    expect(fake.calls).toEqual([`load ${katha.url} @1500`, "play"]);
   });
 });
 

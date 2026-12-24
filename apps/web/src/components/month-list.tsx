@@ -29,7 +29,7 @@ export function MonthList({
   const named = observances.length > 0;
   const important = named && settings.importantDaysOnly;
   return (
-    <div className="mt-3 flex flex-col gap-2">
+    <section aria-label="Days of the month" className="mt-3 flex flex-col gap-2">
       {named && (
         <ToggleGroup
           aria-label="Days to list"
@@ -51,7 +51,7 @@ export function MonthList({
       {named && (
         <p className="text-[0.7rem] text-subtle-foreground">From SGPC's Nanakshahi Jantri.</p>
       )}
-    </div>
+    </section>
   );
 }
 

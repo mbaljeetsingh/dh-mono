@@ -34,22 +34,21 @@ export const DEV_AUDIO_BASE_KEY = "dh:dev-audio-base";
 
 const FILE_PREFIX: Record<TrackKind, string> = { recitation: "hukamnama", katha: "katha" };
 
+/** Where a recording plays from: the phone, if it's kept there (a saved day's download), or SGPC. */
+function urlOf({ day, kind, audio }: Omit<Track, "url">): string {
+  const devBase = __DEV__ ? mmkv.getString(DEV_AUDIO_BASE_KEY)?.trim() : undefined;
+  return devBase
+    ? `${devBase.replace(/\/$/, "")}/${FILE_PREFIX[kind]}-${day.date}.mp3`
+    : (keptUri(day.date, kind, audio) ?? audio.url);
+}
+
 /**
  * What to load for a day's recitation or Katha: the stored recording with its timings, or
  * just the day's dated SGPC file. Every day has one (a missing file fails to load and the
- * player says so). A recording kept on the phone (a saved day's download) plays from there.
+ * player says so).
  */
 export function trackFor(day: Day, kind: TrackKind): Track | null {
   const audio = recordingFor(day, kind);
-  const devBase = __DEV__ ? mmkv.getString(DEV_AUDIO_BASE_KEY)?.trim() : undefined;
-  if (devBase) {
-    return {
-      day,
-      kind,
-      audio,
-      url: `${devBase.replace(/\/$/, "")}/${FILE_PREFIX[kind]}-${day.date}.mp3`,
-    };
-  }
   // The recording already in the player stays as loaded, streamed or from the phone, so a
   // download finishing mid-play doesn't make the next tap reload it (and dim the lines).
   const current = playerStore.getState().track;
@@ -60,7 +59,7 @@ export function trackFor(day: Day, kind: TrackKind): Track | null {
   ) {
     return { day, kind, audio, url: current.url };
   }
-  return { day, kind, audio, url: keptUri(day.date, kind, audio) ?? audio.url };
+  return { day, kind, audio, url: urlOf({ day, kind, audio }) };
 }
 
 /**
@@ -91,6 +90,7 @@ export const playerStore = createPlayerStore({
   ),
   listened,
   lastModifiedOf,
+  urlOf,
   // The lock screen's title is the line being read (blueprint screen 9).
   describe: (track, verse) => {
     const line = verse === null ? undefined : track.day.verses[verse]?.gurmukhi;

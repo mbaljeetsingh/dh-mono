@@ -109,7 +109,7 @@ Offline: any day's recordings can be downloaded, each on its own (the ↓ at the
 | `timings/<date>/<kind>.json` (`kind` = `recitation` \| `katha`) | `PUT /api/timings/<date>/<kind>` (from align.yml)               | poll, archive |
 | `timings/<date>/<kind>.requested`                               | poll or archive, once GitHub accepts a dispatch                 | poll, archive |
 | `mismatch/<date>/<kind>.json`                                   | `PUT /api/timings/<date>/<kind>/mismatch` (from align.yml)      | poll, archive |
-| `pending/{align,merge,text}/<date>`                             | `POST /api/days/<date>/prepare`, the upload endpoint, the sweep | the archive   |
+| `pending/{align,merge,text}/<date>`                             | `POST …/prepare`, the upload endpoint, the sweep or the archive | the archive   |
 | `alerts/<date>/{hukamnama,katha}`                               | the poll, once that day's alert is queued                       | the poll      |
 | `sgpc/<date>`                                                   | the poll, when SGPC's text matched shabads in BaniDB            | poll, archive |
 | `sweep/align-next`, `sweep/text-next`                           | the nightly sweep (its cursors)                                 | the sweep     |

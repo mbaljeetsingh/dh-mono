@@ -4,7 +4,7 @@
  * visraam, text size and appearance. Reset, in the header as on the web, puts the
  * reading choices back. Everything is kept on this phone; there is no account in v1.
  */
-import { CREDIT, SOCIALS } from "@dh/core";
+import { CREDIT, leadVerse, SOCIALS } from "@dh/core";
 import { Stack } from "expo-router";
 import { RotateCcw } from "lucide-react-native";
 import { useRef, useState } from "react";
@@ -40,7 +40,6 @@ import {
   TEXT_SIZE,
 } from "@/utils/reading-settings";
 import { mmkv } from "@/utils/storage";
-import { rahaoVerses } from "@/utils/verse-roles";
 
 const APPEARANCE = [
   { value: "light", label: "Light" },
@@ -62,8 +61,7 @@ export function Settings() {
     setMode("lines");
   };
   // The preview is today's Rahao line, so the choices show on what will be read.
-  const previewIndex = [...rahaoVerses(day.verses)].sort((a, b) => a - b)[0] ?? 0;
-  const preview = day.verses[previewIndex]!;
+  const preview = day.verses[leadVerse(day.verses)]!;
 
   return (
     <ScrollView

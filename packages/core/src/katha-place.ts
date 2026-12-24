@@ -27,7 +27,15 @@ const EDGE_SEC = 30;
 const KEPT = 10;
 
 /** How long a Katha that carried on says so, and offers to start over. */
-export const CARRIED_ON_SEC = 15;
+const CARRIED_ON_SEC = 15;
+
+/**
+ * Whether a Katha at `position` is still by the place it carried on from: not once it has
+ * played on, or has been moved or played again from the top, by the lock screen too.
+ */
+export function justCarriedOn(from: number | null, position: number): from is number {
+  return from !== null && Math.abs(position - from) < CARRIED_ON_SEC;
+}
 
 /**
  * The places once the listener has got to `place`, newest first. Under `EDGE_SEC` in, the

@@ -3,7 +3,7 @@
  * large, with the meanings the reader has chosen, and the stops either side of it, each a
  * button with its time.
  */
-import { formatTime, type Day } from "@dh/core";
+import { formatTime, translatorName, type Day, type Translation } from "@dh/core";
 import { palettes } from "@dh/tokens/colors";
 import { type ComponentRef, useEffect, useRef, useState } from "react";
 import { Pressable, ScrollView, Text, useWindowDimensions, View } from "react-native";
@@ -92,24 +92,31 @@ export function Stage({
               dark
             />
           </Text>
-          {settings.englishTranslation && en ? (
-            <Text style={{ color: c.verseTranslation }} className="text-base leading-6">
-              {en.text}
-            </Text>
-          ) : null}
-          {settings.punjabiTranslation && pa ? (
-            <Text
-              style={{ color: c.verseTranslation }}
-              className="font-gurmukhi text-base leading-6"
-              accessibilityLanguage="pa"
-            >
-              {pa.text}
-            </Text>
-          ) : null}
+          {settings.englishTranslation && en ? <Meaning t={en} /> : null}
+          {settings.punjabiTranslation && pa ? <Meaning t={pa} punjabi /> : null}
         </View>
       </ScrollView>
       {rows > 0 ? <StopButton day={day} stop={after} rows={rows} /> : null}
     </View>
+  );
+}
+
+/** What the line means, and whose words those are. */
+function Meaning({ t, punjabi = false }: { t: Translation; punjabi?: boolean }) {
+  const by = translatorName(t.source);
+  return (
+    <Text
+      style={{ color: c.verseTranslation }}
+      className={`text-base leading-6 ${punjabi ? "font-gurmukhi" : ""}`}
+      accessibilityLanguage={punjabi ? "pa" : undefined}
+    >
+      {t.text}
+      {by ? (
+        <Text style={{ color: c.mutedForeground }} className="text-xs">
+          {"  "}({by})
+        </Text>
+      ) : null}
+    </Text>
   );
 }
 

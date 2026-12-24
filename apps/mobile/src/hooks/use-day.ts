@@ -165,7 +165,7 @@ export function useHeldDay(date: string | undefined): Day | null {
   return day;
 }
 
-/** The days already on the phone, by date (bold in the Calendar). */
+/** The days loaded since the app started, by date (bold in the Calendar). */
 export function useHeldDays(): Readonly<Record<string, Day>> {
   return useStore(daysStore, (s) => s.days);
 }

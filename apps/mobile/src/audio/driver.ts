@@ -17,6 +17,7 @@ import {
   setAudioModeAsync,
   type AudioLockScreenOptions,
   type AudioPlayer,
+  type AudioStatus,
 } from "expo-audio";
 
 import type { AudioDriver, DriverStatus, NowPlayingInfo } from "@/utils/player-store";
@@ -41,12 +42,46 @@ export function createNativeAudioDriver(
 ): AudioDriver {
   let player: AudioPlayer | null = null;
   /*
-   * From a load until the file is ready and the jump to its start has landed. A
-   * jump asked for sooner is dropped, and playing before it would be heard from
-   * 0:00. Nothing is reported until then: a late status still has the last
-   * recording's clock, which would be kept as this Katha's place.
+   * Where a load or a seek is taking it, until it's there. Nothing is reported on the way: a
+   * late status still has the clock from before, which would be kept as this Katha's place.
+   * Play waits too: a jump asked of a file still loading is dropped, and in a loaded one iOS
+   * does the play first, which at the end of a file is no play at all.
    */
-  let loading: { startAt: number; play: boolean; jumping: boolean } | null = null;
+  let move: { to: number; play: boolean; sent: boolean } | null = null;
+  /** The position last reported. */
+  let last = 0;
+
+  function report(status: AudioStatus) {
+    last = status.currentTime ?? 0;
+    onStatus({
+      position: last,
+      duration: Number.isFinite(status.duration) ? (status.duration ?? 0) : 0,
+      playing: status.playing ?? false,
+    });
+  }
+
+  /** Asked of the player itself, where a status on its way here may be from before a move. */
+  function reportNow() {
+    const now = player!.currentStatus;
+    if (now.isLoaded) report(now);
+  }
+
+  function jump(to: number, play: boolean) {
+    const sent = { to, play, sent: true };
+    move = sent;
+    void player!.seekTo(to).finally(() => {
+      // Overtaken by another, it's that one that lands.
+      if (move === sent) land();
+    });
+  }
+
+  function land() {
+    const play = move?.play;
+    move = null;
+    // A link's recording waits here paused, and would say nothing more until played.
+    reportNow();
+    if (play) player!.play();
+  }
 
   void setAudioModeAsync({
     playsInSilentMode: true,
@@ -61,47 +96,32 @@ export function createNativeAudioDriver(
       { uri: url },
       { updateInterval: UPDATE_INTERVAL_MS, keepAudioSessionActive: true },
     );
-    const report = (now: { currentTime: number; duration: number; playing: boolean }) =>
-      onStatus({
-        position: now.currentTime ?? 0,
-        duration: Number.isFinite(now.duration) ? (now.duration ?? 0) : 0,
-        playing: now.playing ?? false,
-      });
     next.addListener("playbackStatusUpdate", (status) => {
       // Said once, on a status that isn't loaded: no file there, or no connection.
       if (status.error) {
-        loading = null;
+        move = null;
         onError();
         return;
       }
       if (!status.isLoaded) return;
-      if (loading) {
-        const load = loading;
+      if (move) {
         // Asked of the player itself: a late status from the last file says loaded too.
-        if (load.jumping || !next.isLoaded) return;
-        if (load.startAt > 0) {
-          load.jumping = true;
-          void next.seekTo(load.startAt).finally(() => {
-            if (loading !== load) return;
-            loading = null;
-            // A link's recording waits here paused, and would say nothing more until played.
-            report(next);
-            if (load.play) next.play();
-          });
-          return;
-        }
-        loading = null;
-        // Moved back to the top while it loaded, with the play it was holding.
-        if (load.play) next.play();
+        if (move.sent || !next.isLoaded) return;
+        if (move.to > 0) jump(move.to, move.play);
+        else land();
+      } else if (Math.abs(status.currentTime - last) > 1) {
+        // Moved without being asked: by the lock screen, or it's a late one of the last file.
+        reportNow();
+      } else {
+        report(status);
       }
-      report(status);
     });
     return next;
   }
 
   return {
     load(url, startAt, info) {
-      loading = { startAt, play: false, jumping: false };
+      move = { to: startAt, play: false, sent: false };
       if (player) {
         // Paused first: iOS resumes a source swapped in while the old one
         // played, and no later pause cancels that (kp-mono).
@@ -113,17 +133,17 @@ export function createNativeAudioDriver(
       player.setActiveForLockScreen(true, info, LOCK_SCREEN);
     },
     play() {
-      if (loading && loading.startAt > 0) loading.play = true;
+      if (move && (move.sent || move.to > 0)) move.play = true;
       // From the top there's nothing to wait for, and a phone locked right after the tap plays.
       else player?.play();
     },
     pause() {
-      if (loading) loading.play = false;
+      if (move) move.play = false;
       player?.pause();
     },
     seek(seconds) {
-      if (loading && !loading.jumping) loading.startAt = seconds;
-      else void player?.seekTo(seconds);
+      if (move && !move.sent) move.to = seconds;
+      else if (player) jump(seconds, move?.play ?? false);
     },
     announce(info: NowPlayingInfo) {
       player?.updateLockScreenMetadata(info);

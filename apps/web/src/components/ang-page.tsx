@@ -12,13 +12,13 @@ import {
   rahaoVerses,
   sourceName,
   toGurmukhiDigits,
+  translatorName,
   wordsWithVisraam,
 } from "@dh/core";
 import { Ellipsis } from "lucide-react";
 import { Fragment, useEffect, useRef } from "react";
 
 import { litVerse, usePlayer } from "@/lib/player";
-import { translatorName } from "@/lib/sources";
 import { cn } from "@/lib/utils";
 
 /**

@@ -87,7 +87,7 @@ export interface MonthRow {
 
 /**
  * Every day of the month up to today, newest first: its line from the site's list, or, while
- * that isn't here (offline), from the day itself if it's on the phone.
+ * that isn't here (offline), from the day itself if it was loaded since the app started.
  */
 export function monthRows(
   month: Month,

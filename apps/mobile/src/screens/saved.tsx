@@ -14,10 +14,10 @@ import { Platform, Pressable, ScrollView, Text, TextInput, View } from "react-na
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { Segmented } from "@/components/segmented";
-import { useHeldDay } from "@/hooks/use-day";
+import { useHeldDay, useTodayDate } from "@/hooks/use-day";
 import { useSaved } from "@/hooks/use-saved";
 import { useColors } from "@/hooks/use-theme";
-import { shortDate } from "@/utils/format-date";
+import { titleDate } from "@/utils/format-date";
 import { NOTE_MAX, type SavedItem } from "@/utils/saved";
 
 import { ListenButton } from "@/components/listen-button";
@@ -91,6 +91,7 @@ function SavedRow({
 }) {
   const router = useRouter();
   const colors = useColors();
+  const today = useTodayDate();
   const [editing, setEditing] = useState(false);
   // Uncontrolled, as in the line sheet: a controlled field drops fast keystrokes.
   const text = useRef(item.note ?? "");
@@ -106,7 +107,7 @@ function SavedRow({
   };
 
   const where = [
-    item.date ? shortDate(item.date) : "Shabad",
+    item.date ? titleDate(item.date, today) : "Shabad",
     `Ang ${item.ang}`,
     item.raag.replace(/^Raag /, ""),
   ].join(" · ");

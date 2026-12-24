@@ -71,7 +71,7 @@ export function ListenButton({
     >
       <Pressable
         accessibilityRole="button"
-        accessibilityLabel={`${on ? "Pause" : "Play"} ${label}`}
+        accessibilityLabel={`${on ? "Pause" : "Play"} ${label}${place ? `, ${timeLeft(place)}` : ""}`}
         accessibilityHint={
           missing ? `Sri Darbar Sahib hasn't put up the ${label} recording yet` : undefined
         }

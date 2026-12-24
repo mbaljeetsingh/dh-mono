@@ -1,4 +1,4 @@
-import { CARRIED_ON_SEC, type Day, formatTime, timeLeft } from "@dh/core";
+import { type Day, formatTime, justCarriedOn, timeLeft } from "@dh/core";
 import {
   LoaderCircle,
   Maximize2,
@@ -36,9 +36,7 @@ export function playRecording(day: Day, rec: Recording, at?: number) {
  */
 export function usePlayerNote(): { text: string; button: string; act: () => void } | null {
   const failed = usePlayer((s) => s.failed);
-  const carriedOn = usePlayer((s) =>
-    s.carriedOn !== null && s.position < s.carriedOn + CARRIED_ON_SEC ? s.carriedOn : null,
-  );
+  const carriedOn = usePlayer((s) => (justCarriedOn(s.carriedOn, s.position) ? s.carriedOn : null));
   if (failed) return { text: FAILED, button: "Try again", act: () => player.play() };
   if (carriedOn === null) return null;
   return {

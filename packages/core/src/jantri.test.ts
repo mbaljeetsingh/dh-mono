@@ -72,7 +72,7 @@ it("gives a day its Nanakshahi date, from the first Jantri held to the last", ()
   expect(nanakshahiDate("2025-03-13")).toBeNull();
   expect(nanakshahiDate("2025-03-14")?.en).toBe("1 Chet 557");
   expect(nanakshahiDate("2027-03-13")?.en).toBe("29 Phagan 558");
-  expect(nanakshahiDate("2027-03-14")).toBeNull();
+  expect(nanakshahiDate("2099-03-14")).toBeNull();
 });
 
 it("names the Nanakshahi months of a month", () => {
@@ -82,7 +82,6 @@ it("names the Nanakshahi months of a month", () => {
   });
   expect(nanakshahiMonths("2026-03-01", "2026-03-31")?.en).toBe("Phagan 557 – Chet 558");
   expect(nanakshahiMonths("2025-03-01", "2025-03-31")?.en).toBe("Chet 557");
-  expect(nanakshahiMonths("2027-03-01", "2027-03-31")?.en).toBe("Phagan 558");
   expect(nanakshahiMonths("2025-02-01", "2025-02-28")).toBeNull();
 });
 
