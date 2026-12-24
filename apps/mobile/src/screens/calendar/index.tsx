@@ -161,6 +161,9 @@ export function Calendar() {
                     accessibilityState={{ disabled: !open }}
                   >
                     <View
+                      // Android leaves out a view that draws nothing, and gives it no rounding when it
+                      // has to add it later: a new day's date was a square until the app restarted.
+                      collapsable={false}
                       className="size-8 items-center justify-center rounded-full"
                       style={
                         isToday
