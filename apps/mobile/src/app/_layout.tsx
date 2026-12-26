@@ -7,7 +7,6 @@ import "@/audio/player";
 
 // By weight: the package's index would bundle all seven.
 import { MuktaMahee_500Medium } from "@expo-google-fonts/mukta-mahee/500Medium";
-import { MuktaMahee_600SemiBold } from "@expo-google-fonts/mukta-mahee/600SemiBold";
 import { MuktaMahee_700Bold } from "@expo-google-fonts/mukta-mahee/700Bold";
 import { MuktaMahee_800ExtraBold } from "@expo-google-fonts/mukta-mahee/800ExtraBold";
 import { useFonts } from "expo-font";
@@ -34,8 +33,10 @@ void SplashScreen.preventAutoHideAsync();
  * under a name of our own is the one form both read the same.
  */
 const FONTS = {
+  // Titles. Cut to Latin (Google's file has 20 scripts in 2.1 MB, this has one in 45 KB), with
+  // `pyftsubset GoogleSans_600SemiBold.ttf --unicodes=U+20-7E,U+A0-FF,U+2010-2015,U+2018-201F,U+2022,U+2026`
+  "GoogleSans-SemiBold": require("../../assets/fonts/GoogleSans-SemiBold.ttf"),
   "MuktaMahee-Medium": MuktaMahee_500Medium,
-  "MuktaMahee-SemiBold": MuktaMahee_600SemiBold,
   "MuktaMahee-Bold": MuktaMahee_700Bold,
   "MuktaMahee-ExtraBold": MuktaMahee_800ExtraBold,
 };
@@ -86,7 +87,7 @@ export default function RootLayout() {
         <Stack
           screenOptions={{
             contentStyle: { backgroundColor: colors.background },
-            headerTitleStyle: { fontFamily: "MuktaMahee-SemiBold", fontSize: 20 },
+            headerTitleStyle: { fontFamily: "GoogleSans-SemiBold", fontSize: 18 },
           }}
         >
           {/* The title is what the back button on Settings reads. */}

@@ -9,6 +9,9 @@ catalogs:
     '@base-ui/react':
       specifier: ^1.9.0
       version: 1.9.0
+    '@fontsource/google-sans':
+      specifier: ^5.3.5
+      version: 5.3.5
     '@fontsource/mukta-mahee':
       specifier: ^5.3.0
       version: 5.3.0
@@ -269,6 +272,9 @@ importers:
       '@dh/tokens':
         specifier: workspace:*
         version: link:../../packages/tokens
+      '@fontsource/google-sans':
+        specifier: 'catalog:'
+        version: 5.3.5
       '@fontsource/mukta-mahee':
         specifier: 'catalog:'
         version: 5.3.0
@@ -1755,6 +1761,9 @@ packages:
 
   '@floating-ui/utils@0.2.12':
     resolution: {integrity: sha512-HpCo8tmWzLVad5s2d19EhAz5zqrrQ6s69qd6moPMQvkOuSwDT1YgRfWSVuc4ennqrgv3OHppiOGMQ7oC13yIww==}
+
+  '@fontsource/google-sans@5.3.5':
+    resolution: {integrity: sha512-dQKLc00qvToZkqxFUO5h2z08Oq3ES1oH3wvAlJNSNx8iDItT+1O/D503JQQA5HOihvbca+wqPZ1H8wyV4NPsiA==}
 
   '@fontsource/mukta-mahee@5.3.0':
     resolution: {integrity: sha512-sGv9v/dBFIlzDQm6JNBI/oIMx1+bYcuPEC/aBs4HR6CTIjjVdxgPKkPfK6UMhiwv06as3IwuUJUrg1I9EWzqWA==}
@@ -7703,6 +7712,8 @@ snapshots:
       react-dom: 19.3.0(react@19.3.0)
 
   '@floating-ui/utils@0.2.12': {}
+
+  '@fontsource/google-sans@5.3.5': {}
 
   '@fontsource/mukta-mahee@5.3.0': {}
 
