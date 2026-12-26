@@ -50,7 +50,7 @@ export const rateLimits = sqliteTable("rate_limits", {
 
 /**
  * One row for each day held in R2, made from its day file (src/pipeline/day-index.ts): what
- * the calendar's list and "Same Hukamnama" show without opening a file a day.
+ * the calendar's list and "This Hukamnama on other days" show without opening a file a day.
  */
 export const dayIndex = sqliteTable(
   "day_index",

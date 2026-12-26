@@ -30,8 +30,8 @@ export function SameDays({ date }: { date: string }) {
   const firstOlder = shownYears.findIndex((y) => y.year < RECORDED_SINCE);
   return (
     <section aria-labelledby="same-days" className="rounded-xl bg-muted p-4 lg:p-3.5">
-      <h2 id="same-days" className="font-display text-base/6 font-semibold lg:text-[0.9375rem]/6">
-        Same Hukamnama
+      <h2 id="same-days" className="font-display text-base/6 font-semibold lg:text-sm/6">
+        This Hukamnama on other days
       </h2>
       <p className="mt-0.5 text-[0.8125rem] text-muted-foreground">
         Open a day to hear its own recitation and Katha.
