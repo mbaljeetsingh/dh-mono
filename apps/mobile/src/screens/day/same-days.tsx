@@ -37,7 +37,7 @@ export function SameDays({ date }: { date: string }) {
         className="font-display text-[17px] leading-[22px] text-foreground"
         accessibilityRole="header"
       >
-        Same Hukamnama
+        This Hukamnama on other days
       </Text>
       <Text className="mt-0.5 text-[13.5px] leading-[19px] text-muted-foreground">
         Open a day to hear its own recitation and Katha.
