@@ -58,7 +58,7 @@ function SheetContent({
 
 function SheetTitle({ className, ...props }: Dialog.Title.Props) {
   return (
-    <Dialog.Title className={cn("font-display text-lg/6 font-semibold", className)} {...props} />
+    <Dialog.Title className={cn("font-display text-base/6 font-semibold", className)} {...props} />
   );
 }
 

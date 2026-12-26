@@ -1,4 +1,5 @@
 @import "tailwindcss";
+@import "@fontsource/google-sans/latin-600.css";
 @import "@fontsource/mukta-mahee/500.css";
 @import "@fontsource/mukta-mahee/600.css";
 @import "@fontsource/mukta-mahee/700.css";
@@ -23,8 +24,8 @@
    * Shahmukhi is read in.
    */
   --font-sans: system-ui, -apple-system, "Segoe UI", sans-serif;
-  /* Titles: Mukta Mahee draws English and Gurmukhi as one family. */
-  --font-display: "Mukta Mahee", system-ui, sans-serif;
+  /* Titles: Google Sans, only its Latin at 600. Any Gurmukhi in one is Mukta Mahee's. */
+  --font-display: "Google Sans", "Mukta Mahee", system-ui, sans-serif;
   /* Heavy sans Gurmukhi, like the Hukamnama images people share. */
   --font-gurmukhi: "Mukta Mahee", "Noto Sans Gurmukhi", "Raavi", sans-serif;
 }

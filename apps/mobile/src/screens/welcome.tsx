@@ -99,10 +99,7 @@ function Hello() {
         className="size-32 rounded-[29px]"
         accessibilityIgnoresInvertColors
       />
-      {/* ScreenTitle's way, a size up: the font's own line, and margins that give the extra back. */}
-      <Text className="-my-[9px] font-display text-[30px] leading-[50px] text-foreground">
-        Hukamnama
-      </Text>
+      <Text className="font-display text-[26px] leading-[34px] text-foreground">Hukamnama</Text>
       <Text className="text-center text-base leading-6 text-muted-foreground">
         The daily Hukamnama from Sri Darbar Sahib, Amritsar, read as it sits on the Ang, with its
         own recitation and Katha. Every line lights as it is read.

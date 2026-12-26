@@ -28,15 +28,15 @@
 
 /*
  * Gurbani is set in Mukta Mahee, the heavy sans Gurmukhi of the images people
- * share, and so are titles (`font-display`), as in Kirtan Player: it draws both
- * scripts as one family. Everything else is the phone's own font. Each weight is
+ * share. Titles (`font-display`) are Google Sans, in English only: the bundled
+ * file has no Gurmukhi. Everything else is the phone's own font. Each weight is
  * registered as its own family in the root layout, the one form iOS and Android
  * resolve the same way, so never stack `font-bold` on these: the weight is
  * already in the family, and asking a single-weight family for a bolder face
  * falls back to the system font.
  */
 @utility font-display {
-  font-family: "MuktaMahee-SemiBold";
+  font-family: "GoogleSans-SemiBold";
 }
 
 @utility font-gurmukhi {

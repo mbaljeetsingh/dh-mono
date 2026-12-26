@@ -34,10 +34,10 @@ export function SameDays({ date }: { date: string }) {
   return (
     <View className="mt-2 rounded-2xl bg-muted p-4">
       <Text
-        className="-my-[4px] font-display text-[18px] leading-[30px] text-foreground"
+        className="font-display text-[17px] leading-[22px] text-foreground"
         accessibilityRole="header"
       >
-        This Hukamnama on other days
+        Same Hukamnama
       </Text>
       <Text className="mt-0.5 text-[13.5px] leading-[19px] text-muted-foreground">
         Open a day to hear its own recitation and Katha.
