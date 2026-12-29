@@ -244,8 +244,11 @@ async function fromSgpc({ fetch, store, now }: PollDeps): Promise<Day | null> {
 
 /** Each of fromSgpc's requests; the poll runs every 2 minutes and has BaniDB to fall back on. */
 const SGPC_TIMEOUT_MS = 8000;
-/** BaniDB for a past day: it took 5 s on 29 Dec 2026, and there's nothing else to ask. */
-const REFRESH_TIMEOUT_MS = 15_000;
+/**
+ * BaniDB for a past day: it took 5 s on 29 Dec 2026. Shorter than the app waits for the site
+ * (15 s, apps/mobile/src/utils/days.ts), so the day's old text still reaches the phone.
+ */
+const REFRESH_TIMEOUT_MS = 10_000;
 const LAST_ANG = 1430;
 const banidbRequest = (): RequestInit => ({
   headers: { accept: "application/json" },
