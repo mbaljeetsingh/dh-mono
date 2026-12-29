@@ -158,7 +158,11 @@ export async function refreshDay(date: string, deps: PollDeps): Promise<RefreshR
   // A day the poll took from SGPC keeps SGPC's shabads, not BaniDB's for that date.
   const settled = await sgpcShabads(store, date);
   const url = settled ? banidbShabadsUrl(pickedShabads(settled)) : banidbUrlFor(date);
-  const res = await fetch(url, { headers: { accept: "application/json" } });
+  const res = await fetch(url, {
+    headers: { accept: "application/json" },
+    // A reader may be waiting, with the day's old text to show if this gives up (days.server.ts).
+    signal: AbortSignal.timeout(REFRESH_TIMEOUT_MS),
+  });
   // For SGPC's shabads, a 404 is a missing shabad, not a date with no Hukamnama: retried.
   if (res.status === 404 && !settled) return { date, missing: true };
   if (!res.ok) throw new Error(`BaniDB answered ${res.status} for ${date}`);
@@ -240,6 +244,8 @@ async function fromSgpc({ fetch, store, now }: PollDeps): Promise<Day | null> {
 
 /** Each of fromSgpc's requests; the poll runs every 2 minutes and has BaniDB to fall back on. */
 const SGPC_TIMEOUT_MS = 8000;
+/** BaniDB for a past day: it took 5 s on 29 Dec 2026, and there's nothing else to ask. */
+const REFRESH_TIMEOUT_MS = 15_000;
 const LAST_ANG = 1430;
 const banidbRequest = (): RequestInit => ({
   headers: { accept: "application/json" },

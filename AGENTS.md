@@ -134,7 +134,7 @@ The poll and the archive merge an upload only when its `url` and `lastModified` 
 - `text`: backfill; writes the day's text and recordings.
 - The nightly sweep (19:00 UTC, 00:30 in Amritsar) queues the next 8 days for aligning and 200 for text, walking back from yesterday to 2002-01-01, and remembers where it stopped.
 - A date BaniDB has no Hukamnama for is dropped.
-- BaniDB corrected 782 dates in December 2026. Days stored before that (`banidb-corrected.json`) are built again when next opened (`hasWrongText`), one at a time: never ask BaniDB for them in bulk. `banidb-fixes.json` is only for days when a stretch of a long bani was read, since BaniDB's dates hold whole shabads.
+- BaniDB corrected 782 dates in December 2026. Days stored before that (`banidb-corrected.json`) are built again when next opened (`hasWrongText`), or by the archive from `pending/text` markers, 20 a run. `banidb-fixes.json` is only for days when a stretch of a long bani was read, since BaniDB's dates hold whole shabads.
 
 **The day index** (`day_index` in D1, `src/pipeline/day-index.ts`): a row per day, with its verses, its line, Ang, Raag and writer, written each time the poll or the archive looks at that day. Two lists read it and nothing else does: `/api/months/<YYYY-MM>` (the list under the calendar) and `/api/days/<date>/same` (the other days with the same verses). The browser and the app fetch them; the page's HTML never holds them, since it is cached for a day. A row that can't be written is logged and holds nothing up. `backfillIndex` fills it once from the files R2 already had, 300 days an archive run, newest first; to fill it again, delete `sweep/index-next`. A month from years the sweep hasn't reached yet has no list, only its calendar.
 
