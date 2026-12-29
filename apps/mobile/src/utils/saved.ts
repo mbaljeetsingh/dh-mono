@@ -51,6 +51,10 @@ export function lineIndex(day: Day, key: string | undefined, index: number): num
 const withoutShabad = (key: string) =>
   key.replace(/^(day:\d{4}-\d{2}-\d{2}):\d+$/, "$1").replace(/^line:\d+:(\d+)$/, "line:$1");
 
+/** Without the item, or any other kept under an older key for the same thing (`rekeyed`). */
+const without = (items: SavedItem[], key: string) =>
+  items.filter((i) => withoutShabad(i.key) !== key);
+
 /** Items under today's keys. One whose key is already taken keeps its old one, so none is lost. */
 function rekeyed(items: SavedItem[]): SavedItem[] {
   const taken = new Set(items.map((i) => i.key));
@@ -92,7 +96,7 @@ export function toggleDay(
   fromRandom = false,
 ): SavedItem[] {
   const key = dayKey(day, fromRandom);
-  if (isSaved(items, key)) return items.filter((i) => i.key !== key);
+  if (isSaved(items, key)) return without(items, key);
   const verse = day.verses[leadVerse(day.verses)]!;
   return [
     {
@@ -118,7 +122,7 @@ export function toggleLine(
   fromRandom = false,
 ): SavedItem[] {
   const key = lineKey(day, verse);
-  if (isSaved(items, key)) return items.filter((i) => i.key !== key);
+  if (isSaved(items, key)) return without(items, key);
   const v = day.verses[verse];
   if (!v) return items;
   return [

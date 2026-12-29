@@ -55,12 +55,13 @@ async function dayFor(date: string): Promise<Day | null> {
   if (today && date >= today) return readDay(r2, dayKey(date)).catch(() => null);
   try {
     const result = await refreshDay(date, { fetch, store: r2, now: new Date() });
-    return result.missing ? null : result.day;
+    if (!result.missing) return result.day;
   } catch {
-    // BaniDB unreachable: show the text held, wrong or cut short, over none ("not found"
-    // when there is none). The next view tries again.
-    return readDay(r2, dayKey(date)).catch(() => null);
+    // BaniDB unreachable: as when it has none, below.
   }
+  // BaniDB gave nothing: show the text held, wrong or cut short, over none ("not found" when
+  // there is none). The next view tries again.
+  return readDay(r2, dayKey(date)).catch(() => null);
 }
 
 async function today(): Promise<Day | null> {

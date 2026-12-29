@@ -81,6 +81,9 @@ describe("a day whose text was corrected", () => {
       "day:2026-12-01:2355",
     ]);
     expect(read[1]!.note).toBe("for Papa ji");
+    // Un-saving takes both, or the one left would show the day as saved again.
+    const left = parseSaved(JSON.stringify(toggleDay(read, day, now)));
+    expect(left.map((i) => i.key)).toEqual([`line:${id}`, "day:random:2356"]);
   });
 });
 
