@@ -28,18 +28,45 @@ interface Base {
 
 export type SavedItem = (Base & { kind: "day" }) | (Base & { kind: "line"; verse: number });
 
-/** Keyed by shabad as well as date, so a random shabad saved today never collides with today's Hukamnama. */
+/**
+ * A day by its date alone: its text can be corrected, and its first shabad with it (41 days in
+ * December 2026). A random shabad has no date of its own, so it goes by its shabad.
+ */
 export const dayKey = (day: Day, fromRandom = false) =>
-  `day:${fromRandom ? "random" : day.date}:${day.shabad.id}`;
+  fromRandom ? `day:random:${day.shabad.id}` : `day:${day.date}`;
 
-export const lineKey = (day: Day, verse: number) =>
-  `line:${day.shabad.id}:${day.verses[verse]?.id ?? verse}`;
+/** By BaniDB's verse id, for the same reason. */
+export const lineKey = (day: Day, verse: number) => `line:${day.verses[verse]?.id ?? verse}`;
+
+/**
+ * Where a saved line is in its day now: by its verse id, since lines before it may have been
+ * added when the day's text was corrected. Its old place if the day has no such verse.
+ */
+export function lineIndex(day: Day, key: string | undefined, index: number): number {
+  const found = key ? day.verses.findIndex((_, i) => lineKey(day, i) === key) : -1;
+  return found < 0 ? index : found;
+}
+
+/** Items saved before 30 Dec 2026 have the day's first shabad in their keys. */
+const withoutShabad = (key: string) =>
+  key.replace(/^(day:\d{4}-\d{2}-\d{2}):\d+$/, "$1").replace(/^line:\d+:(\d+)$/, "line:$1");
+
+/** Items under today's keys. One whose key is already taken keeps its old one, so none is lost. */
+function rekeyed(items: SavedItem[]): SavedItem[] {
+  const taken = new Set(items.map((i) => i.key));
+  return items.map((i) => {
+    const key = withoutShabad(i.key);
+    if (key === i.key || taken.has(key)) return i;
+    taken.add(key);
+    return { ...i, key };
+  });
+}
 
 export function parseSaved(raw: string | undefined | null): SavedItem[] {
   try {
     const parsed: unknown = raw ? JSON.parse(raw) : [];
     if (!Array.isArray(parsed)) return [];
-    return parsed.filter(
+    const items = parsed.filter(
       (x): x is SavedItem =>
         !!x &&
         typeof x === "object" &&
@@ -47,6 +74,7 @@ export function parseSaved(raw: string | undefined | null): SavedItem[] {
         (x.kind === "day" || x.kind === "line") &&
         typeof x.gurmukhi === "string",
     );
+    return rekeyed(items);
   } catch {
     return [];
   }

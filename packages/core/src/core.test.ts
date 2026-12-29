@@ -3,8 +3,7 @@ import { describe, expect, it } from "vite-plus/test";
 import {
   banidbUrlFor,
   dayFromBaniDb,
-  hasWrongShabad,
-  hukamnamaFrom,
+  hasWrongText,
   firstStartOf,
   parsePick,
   picked,
@@ -12,6 +11,7 @@ import {
   parseDay,
   recordingFor,
   sgpcAudioUrl,
+  shabadsAsHukamnama,
   timingsMatch,
   toGurmukhiDigits,
   verseAt,
@@ -26,13 +26,10 @@ const banidb = read("banidb-2026-12-01.json") as BaniDbHukamnama;
 const fixture = parseDay(read("day-2026-12-01.json"));
 
 describe("banidbUrlFor", () => {
-  it("asks for a date BaniDB has wrong by its shabads", () => {
+  it("asks for a day's stretch of a long bani by its shabads", () => {
     expect(banidbUrlFor("2025-06-15")).toBe("https://api.banidb.com/v2/hukamnamas/2025/6/15");
-    expect(banidbUrlFor("2019-03-12")).toBe("https://api.banidb.com/v2/shabads/3015");
-    // BaniDB has the next day's from 22 Nov to 13 Dec 2019; SGPC's recording reads 2683+2684.
-    expect(banidbUrlFor("2019-12-03")).toBe("https://api.banidb.com/v2/shabads/2683,2684");
-    // Right in BaniDB, though the days around it are not.
-    expect(banidbUrlFor("2019-04-20")).toBe("https://api.banidb.com/v2/hukamnamas/2019/4/20");
+    // Wrong in BaniDB until December 2026.
+    expect(banidbUrlFor("2019-03-12")).toBe("https://api.banidb.com/v2/hukamnamas/2019/3/12");
     // Pauris 38 to 42 of Oankar: BaniDB's date has all 54.
     expect(banidbUrlFor("2013-11-15")).toBe("https://api.banidb.com/v2/shabads/3406");
   });
@@ -47,21 +44,34 @@ describe("banidbUrlFor", () => {
         { ...day.verses[1]!, id: to },
       ],
     });
-    expect(hasWrongShabad(stretch(39863, 39903))).toBe(false);
-    expect(hasWrongShabad(stretch(39593, 39991))).toBe(true);
+    expect(hasWrongText(stretch(39863, 39903))).toBe(false);
+    expect(hasWrongText(stretch(39593, 39991))).toBe(true);
   });
 
-  it("knows a day stored before its fix", () => {
-    const day = dayFromBaniDb(hukamnamaFrom("2019-03-12", banidb.shabads[0]!));
-    expect(hasWrongShabad(day)).toBe(true);
-    expect(hasWrongShabad({ ...day, shabad: { ...day.shabad, id: 3015 } })).toBe(false);
-    expect(hasWrongShabad({ ...day, date: "2025-06-15" })).toBe(false);
+  it("knows a day stored before BaniDB corrected it", () => {
+    const day = dayFromBaniDb(banidb);
+    const [first, last] = [day.verses[0]!, day.verses.at(-1)!];
+    const stored = (from: number, to: number, date = "2025-02-16") =>
+      hasWrongText({
+        ...day,
+        date,
+        verses: [
+          { ...first, id: from },
+          { ...last, id: to },
+        ],
+      });
+    const [from, to] = [25890, 25906];
+    expect(stored(from, to)).toBe(false);
+    // Without the closing pauri, or without the shabads before it.
+    expect(stored(from, to - 6)).toBe(true);
+    expect(stored(from + 6, to)).toBe(true);
+    expect(stored(1, 2, "2025-06-15")).toBe(false);
   });
 
   it("reads one shabad or several as that date's Hukamnama", () => {
     const shabad = banidb.shabads[0]!;
-    expect(dayFromBaniDb(hukamnamaFrom("2019-03-12", shabad)).date).toBe("2019-03-12");
-    const two = dayFromBaniDb(hukamnamaFrom("2019-03-23", { shabads: [shabad, shabad] }));
+    expect(dayFromBaniDb(shabadsAsHukamnama("2019-03-12", shabad)).date).toBe("2019-03-12");
+    const two = dayFromBaniDb(shabadsAsHukamnama("2019-03-23", { shabads: [shabad, shabad] }));
     expect(two.verses).toHaveLength(shabad.verses.length * 2);
   });
 });

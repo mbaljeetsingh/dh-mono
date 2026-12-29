@@ -1,7 +1,7 @@
 /**
  * When a recording doesn't match the day's text. The aligner then finds nothing to light:
  * the file at SGPC is of another Hukamnama than the one BaniDB gives for that date (BaniDB
- * has had the wrong day's on hundreds of dates; @dh/core's banidb-fixes.json). Aligning
+ * had the wrong day's on hundreds of dates until December 2026). Aligning
  * again can't change that, so align.yml ends green and PUTs a report to
  * /api/timings/<date>/<kind>/mismatch, stored as `mismatch/<date>/<kind>.json`.
  * `requestAlignments` asks no more while the day's text and file are the ones reported; a

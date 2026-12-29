@@ -4,6 +4,7 @@
  *
  * Only the fields we use are typed; BaniDB returns much more.
  */
+import corrected from "./banidb-corrected.json" with { type: "json" };
 import fixes from "./banidb-fixes.json" with { type: "json" };
 import { Day, type Translation, type Verse, type Visraam } from "./day.ts";
 
@@ -86,22 +87,21 @@ function verse(v: BaniDbVerse): Verse {
 }
 
 /**
- * Days BaniDB has another day's Hukamnama for, or none, and the shabads they should have:
- * most of January to July 2019 (each date has the day before's), 22 November to 13 December
- * 2019 (each has the day after's), ten in 2004 to 2006 its API answers with an error, about
- * 150 more it has none for (most in 2003 and September 2022), and some others. Found by SGPC's
- * own text for each day (hs.sgpc.net/archiveView.php). SGPC's text is itself wrong on some days
- * (23 Mar 2019, 13 May 2023), so from 2015 on, where SGPC has a recording, a day is here only if
- * the recording aligns to SGPC's shabad and not to BaniDB's (6 Dec 2026). Before that, where
- * BaniDB has a shabad and SGPC's text differs, nothing can settle it and BaniDB's is kept.
- * Thirteen from 2016 to 2018 are ones BaniDB cuts short: SGPC's recording reads on for minutes
- * after BaniDB's last line, and SGPC's text has the pauri (or more) it reads (23 Dec 2026).
- * Some are a stretch of BaniDB's (`ShabadPick`): Oankar and Anand Sahib, whole in BaniDB on 14
- * dates whose share images then couldn't fit them (9 Dec 2026), and 7 Nov 2026's Sidh Gosht.
- * Temporary: once BaniDB corrects its dates (#40), delete the JSON file, this, `hukamnamaFrom`
- * and `hasWrongShabad`.
+ * Days when only a stretch of a long bani was read (`Stretch`): Oankar, Anand Sahib, Sidh Gosht
+ * and others. BaniDB's dates hold whole shabads, so for these it has more than was read (all 399
+ * lines of Oankar on 13 Jul 2017) or, on three of them, nothing. Each is from SGPC's text for the
+ * day (`matchSgpc`). Not a stopgap: they stay for as long as BaniDB's dates hold whole shabads.
  */
-const FIXES: Record<string, ShabadPick | undefined> = fixes;
+const FIXES: Record<string, Stretch | undefined> = fixes;
+
+/**
+ * The first and last verse of days BaniDB had only part of (or, on one, too much) until it
+ * corrected 782 dates in late December 2026 (#40), and that we had stored by then. A day stored
+ * before that is built again when it's next opened (`hasWrongText`), one at a time rather than
+ * all from BaniDB at once. Checked against BaniDB's corrected answers on 29 Dec 2026. Once they
+ * have all been built again, delete the JSON file and this.
+ */
+const CORRECTED: Record<string, number[] | undefined> = corrected;
 
 /**
  * Which of BaniDB's text a day is: whole shabads, by id, or a stretch of them. A long bani is
@@ -110,7 +110,8 @@ const FIXES: Record<string, ShabadPick | undefined> = fixes;
  * all 399 lines, and 7 Nov 2026 began at pauri 69 of Sidh Gosht, inside BaniDB's 3440. A
  * stretch is the verses `from` to `to` (BaniDB verse ids, both kept) of those shabads, in order.
  */
-export type ShabadPick = number[] | { shabads: number[]; from: number; to: number };
+export type ShabadPick = number[] | Stretch;
+export type Stretch = { shabads: number[]; from: number; to: number };
 
 /** The shabads to ask BaniDB for. */
 export const pickedShabads = (pick: ShabadPick): number[] =>
@@ -163,15 +164,15 @@ export function banidbUrlFor(date: string): string {
     : `https://api.banidb.com/v2/hukamnamas/${date.split("-").map(Number).join("/")}`;
 }
 
-/** A day stored with BaniDB's wrong shabad (or a whole bani for its stretch), before its date was fixed here. */
-export function hasWrongShabad(day: Day): boolean {
-  const pick = FIXES[day.date];
-  if (!pick) return false;
-  if (Array.isArray(pick)) return pick[0] !== day.shabad.id;
-  return day.verses[0]?.id !== pick.from || day.verses.at(-1)?.id !== pick.to;
+/** A day stored with the whole bani for its stretch, or from before BaniDB corrected its date. */
+export function hasWrongText(day: Day): boolean {
+  const stretch = FIXES[day.date];
+  const [from, to] = stretch ? [stretch.from, stretch.to] : (CORRECTED[day.date] ?? []);
+  if (from === undefined) return false;
+  return day.verses[0]?.id !== from || day.verses.at(-1)?.id !== to;
 }
 
-/** What `banidbUrlFor(date)` answered, as a Hukamnama: a fixed date is asked for by its shabads. */
+/** What `banidbUrlFor(date)` answered, as a Hukamnama: a stretch is asked for by its shabads. */
 export function hukamnamaFrom(date: string, body: unknown): BaniDbHukamnama {
   const pick = FIXES[date];
   return pick ? picked(shabadsAsHukamnama(date, body), pick) : (body as BaniDbHukamnama);
