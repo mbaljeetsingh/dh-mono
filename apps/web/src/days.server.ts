@@ -14,7 +14,7 @@ import {
   type Day,
   type DaySummary,
   daySummary,
-  hasWrongShabad,
+  hasWrongText,
   isCalendarDate,
   parseDay,
   recordingFor,
@@ -37,10 +37,10 @@ const fixtureDays: Day[] = [
   parseDay({ ...day20261202, audio: { recitation: recitation20261202, katha: katha20261202 } }),
 ];
 
-/** A day we already hold, without building anything. One with the wrong shabad is built again. */
+/** A day we already hold, without building anything. One with the wrong text is built again. */
 async function storedDay(date: string): Promise<Day | null> {
   const held = await readDay(r2, dayKey(date)).catch(() => null);
-  if (held && !hasWrongShabad(held)) return held;
+  if (held && !hasWrongText(held)) return held;
   return fixtureDays.find((d) => d.date === date) ?? null;
 }
 
@@ -55,11 +55,13 @@ async function dayFor(date: string): Promise<Day | null> {
   if (today && date >= today) return readDay(r2, dayKey(date)).catch(() => null);
   try {
     const result = await refreshDay(date, { fetch, store: r2, now: new Date() });
-    return result.missing ? null : result.day;
+    if (!result.missing) return result.day;
   } catch {
-    // BaniDB unreachable: show "not found" now; the next view tries again.
-    return null;
+    // BaniDB unreachable: as when it has none, below.
   }
+  // BaniDB gave nothing: show the text held, wrong or cut short, over none ("not found" when
+  // there is none). The next view tries again.
+  return readDay(r2, dayKey(date)).catch(() => null);
 }
 
 async function today(): Promise<Day | null> {
@@ -141,7 +143,10 @@ async function lastModified(url: string | undefined): Promise<string | null> {
  * calls, so this is fresh each time.
  */
 export async function recordingCheck(date: string): Promise<RecordingCheck | null> {
-  const day = isCalendarDate(date) ? await storedDay(date) : null;
+  if (!isCalendarDate(date)) return null;
+  // Whatever its text: a page can still show a day held with the wrong one (BaniDB down, or
+  // the page cached), and its recordings are found by date alone.
+  const day = (await readDay(r2, dayKey(date)).catch(() => null)) ?? (await storedDay(date));
   if (!day) return null;
   const [recitation, katha] = await Promise.all([
     // Every day has its dated files at SGPC, held in the day or not.

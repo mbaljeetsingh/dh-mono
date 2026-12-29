@@ -19,8 +19,8 @@ const DATE = "2026-12-01";
 // 3 Dec, mid-morning in Amritsar: 1 Dec is a past day.
 const NOW = new Date("2026-12-03T05:00:00Z");
 const RECITATION_MODIFIED = "Tue, 01 Dec 2026 00:33:57 GMT";
-/** A date whose shabad is fixed in banidb-fixes.json. */
-const WRONG_IN_BANIDB = "2003-12-08";
+/** A date BaniDB has corrected since we stored it (banidb-corrected.json). */
+const CORRECTED = "2025-02-16";
 
 function memory(initial: Record<string, string> = {}) {
   const files = new Map(Object.entries(initial));
@@ -259,14 +259,14 @@ describe("backfillIndex", () => {
     expect(store.index).not.toHaveBeenCalled();
   });
 
-  it("has a day with BaniDB's wrong shabad built again rather than indexed", async () => {
+  it("has a day stored with the wrong text built again rather than indexed", async () => {
     const { store, files } = memory({
-      [dayKey(WRONG_IN_BANIDB)]: today(WRONG_IN_BANIDB),
-      "sweep/index-next": WRONG_IN_BANIDB,
+      [dayKey(CORRECTED)]: today(CORRECTED),
+      "sweep/index-next": CORRECTED,
     });
     expect(await backfillIndex(store, NOW)).toBe(0);
     expect(indexed(store)).toEqual([]);
-    expect(files.has(pendingKey("text", WRONG_IN_BANIDB))).toBe(true);
+    expect(files.has(pendingKey("text", CORRECTED))).toBe(true);
   });
 
   it("does the same days again when the database couldn't be written", async () => {

@@ -6,7 +6,7 @@
  * random shabad is not a dated Hukamnama, so routes refer to it as "random" and it is read from the
  * random shabad store. Each is a checked `Day`, so one Ang view serves all.
  */
-import { SITE, type Day } from "@dh/core";
+import { hasWrongText, SITE, type Day } from "@dh/core";
 import { useEffect } from "react";
 import { AppState } from "react-native";
 import { useStore } from "zustand";
@@ -66,8 +66,10 @@ export function useDayLookup(ref: DayRef | undefined): { day: Day | null; status
     // Not on the phone yet, or held without read-along: ask the server, which has the
     // timings once the aligner has run (askForTimings). A held one skips the HTTP cache: its
     // copy there may be older than the one the read-along watch brought, and would replace it.
+    // One held with text BaniDB has since corrected is asked for too, timings or not.
     const held = date ? daysStore.getState().days[date] : undefined;
-    if (date && (!held || !timed(held))) void daysStore.getState().load(date, { fresh: !!held });
+    if (date && (!held || !timed(held) || hasWrongText(held)))
+      void daysStore.getState().load(date, { fresh: !!held });
   }, [date]);
   if (ref === RANDOM) return { day: random };
   return { day, status: day ? undefined : (status ?? "loading") };

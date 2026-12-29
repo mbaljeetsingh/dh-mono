@@ -16,7 +16,7 @@
  * never the end of the run. It writes days only through `refreshDay`, and never the day
  * `today.json` is on: that day belongs to the morning poll.
  */
-import { amritsarDate, ARCHIVE_START, type Day, hasWrongShabad, isCalendarDate } from "@dh/core";
+import { amritsarDate, ARCHIVE_START, type Day, hasWrongText, isCalendarDate } from "@dh/core";
 
 import {
   dayKey,
@@ -194,9 +194,9 @@ export async function backfillIndex(store: Required<DayStore>, now: Date): Promi
       dates.push(date);
     const held = await Promise.all(dates.map((d) => readDay(store, dayKey(d))));
     const days = held.filter((day) => day !== null);
-    // BaniDB's wrong shabad, from before its date was fixed: built again, which indexes it.
-    for (const day of days.filter(hasWrongShabad)) await markPending(store, "text", day.date, now);
-    const right = days.filter((day) => !hasWrongShabad(day));
+    // Stored with the wrong text, from before its date was fixed: built again, which indexes it.
+    for (const day of days.filter(hasWrongText)) await markPending(store, "text", day.date, now);
+    const right = days.filter((day) => !hasWrongText(day));
     await store.index(right);
     await store.put(INDEX_CURSOR, date);
     indexed += right.length;

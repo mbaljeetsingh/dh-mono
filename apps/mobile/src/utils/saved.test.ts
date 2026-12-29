@@ -5,6 +5,7 @@ import { describe, expect, it } from "vite-plus/test";
 import {
   dayKey,
   isSaved,
+  lineIndex,
   lineKey,
   NOTE_MAX,
   parseSaved,
@@ -38,6 +39,51 @@ describe("saving", () => {
     expect(saved).toHaveLength(2);
     expect(dayKey(day, true)).not.toBe(dayKey(day));
     expect(saved[0]!.date).toBeUndefined();
+  });
+});
+
+describe("a day whose text was corrected", () => {
+  // As 21 May 2025: BaniDB added a shabad before the one it had.
+  const corrected = {
+    ...day,
+    shabad: { ...day.shabad, id: day.shabad.id - 1 },
+    verses: [{ ...day.verses[0]!, id: 1 }, ...day.verses],
+  };
+
+  it("is still saved, and so is its line", () => {
+    const saved = toggleLine(toggleDay([], day, now), day, 2, now);
+    expect(isSaved(saved, dayKey(corrected))).toBe(true);
+    expect(isSaved(saved, lineKey(corrected, 3))).toBe(true);
+    expect(toggleDay(saved, corrected, now).map((i) => i.kind)).toEqual(["line"]);
+  });
+
+  it("opens a saved line where it is now", () => {
+    expect(lineIndex(corrected, lineKey(day, 2), 2)).toBe(3);
+    expect(lineIndex(day, "line:7", 2)).toBe(2);
+    expect(lineIndex(day, undefined, 2)).toBe(2);
+  });
+
+  it("is found under the keys older versions stored", () => {
+    const [line, whole] = toggleLine(toggleDay([], day, now), day, 2, now);
+    const id = day.verses[2]!.id;
+    const old = [
+      { ...line!, key: `line:2356:${id}` },
+      { ...whole!, key: "day:2026-12-01:2356", note: "for Papa ji" },
+      { ...whole!, key: "day:random:2356" },
+      { ...whole!, key: "day:2026-12-01:2355" },
+    ];
+    const read = parseSaved(JSON.stringify(old));
+    // Two that would share a key are both kept.
+    expect(read.map((i) => i.key)).toEqual([
+      `line:${id}`,
+      "day:2026-12-01",
+      "day:random:2356",
+      "day:2026-12-01:2355",
+    ]);
+    expect(read[1]!.note).toBe("for Papa ji");
+    // Un-saving takes both, or the one left would show the day as saved again.
+    const left = parseSaved(JSON.stringify(toggleDay(read, day, now)));
+    expect(left.map((i) => i.key)).toEqual([`line:${id}`, "day:random:2356"]);
   });
 });
 

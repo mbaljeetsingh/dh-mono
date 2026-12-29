@@ -2,8 +2,8 @@
  * Which shabads are today's Hukamnama, from SGPC, and where they are in BaniDB.
  *
  * SGPC publishes the Hukamnama; BaniDB copies it, sometimes hours later (still 7 Dec's at
- * 9 AM in Amritsar on 8 Dec 2026), sometimes with the wrong shabad (216 known days, see
- * banidb-fixes.json) or part of it (7 Dec 2026 had the two saloks but not the pauri). So
+ * 9 AM in Amritsar on 8 Dec 2026), sometimes with the wrong shabad (hundreds of days,
+ * corrected in December 2026) or part of it (7 Dec 2026 had the two saloks but not the pauri). So
  * SGPC says which Hukamnama it is, and BaniDB, which has it verse by verse with
  * translations, supplies the text: the poll finds SGPC's text among the shabads on its Ang.
  *

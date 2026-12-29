@@ -101,7 +101,7 @@ function SavedRow({
     else
       router.push({
         pathname: "/line/[verse]",
-        params: { verse: String(item.verse), day: item.date },
+        params: { verse: String(item.verse), day: item.date, saved: item.key },
       });
   };
 
