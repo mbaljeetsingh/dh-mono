@@ -33,6 +33,7 @@ const daysStore = createDays({
   fetch: (...args) => fetch(...args),
   origin: apiOrigin,
   cache: { get: (k) => mmkv.getString(k), set: (k, v) => mmkv.set(k, v) },
+  inFront: () => AppState.currentState === "active",
 });
 
 /** A route's reference to a day: a date, or "random". */
@@ -50,6 +51,11 @@ export function useToday(): Day {
     return () => sub.remove();
   }, []);
   return day;
+}
+
+/** Today couldn't be fetched, so the day shown as the newest may not be. */
+export function useTodayFailed(): boolean {
+  return useStore(daysStore, (s) => s.todayFailed);
 }
 
 export function useDayRef(ref: DayRef | undefined): Day | null {
@@ -70,6 +76,13 @@ export function useDayLookup(ref: DayRef | undefined): { day: Day | null; status
     const held = date ? daysStore.getState().days[date] : undefined;
     if (date && (!held || !timed(held) || hasWrongText(held)))
       void daysStore.getState().load(date, { fresh: !!held });
+    // One that couldn't be loaded is asked for again when the app comes back to the front,
+    // past the HTTP cache too: it may be held, and only its last refresh have failed.
+    const sub = AppState.addEventListener("change", (state) => {
+      if (date && state === "active" && daysStore.getState().status[date] === "error")
+        void daysStore.getState().load(date, { fresh: true });
+    });
+    return () => sub.remove();
   }, [date]);
   if (ref === RANDOM) return { day: random };
   return { day, status: day ? undefined : (status ?? "loading") };

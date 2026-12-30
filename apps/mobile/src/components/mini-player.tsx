@@ -7,7 +7,7 @@
  * before 26) the slot doesn't exist and it floats as a card (kp-mono's
  * MiniPlayer.tsx, where a TestFlight tester on iOS 18 had no transport at all).
  */
-import { timeLeft } from "@dh/core";
+import { amritsarDate, timeLeft } from "@dh/core";
 import { useRouter } from "expo-router";
 import { Pause, Play } from "lucide-react-native";
 import { useEffect, useState } from "react";
@@ -50,7 +50,9 @@ export function MiniPlayer({ floating = false }: { floating?: boolean }) {
 
   const line = track && verse !== null ? track.day.verses[verse]?.gurmukhi : undefined;
   const what = track?.kind === "katha" ? "Katha" : "Hukamnama";
-  const which = (date: string) => (date === today.date ? "Today" : titleDate(date, today.date));
+  // By Amritsar's date: until the new day is here, the newest on the phone is an older one.
+  const now = amritsarDate(new Date());
+  const which = (date: string) => (date === now ? "Today" : titleDate(date, today.date));
 
   const [title, detail] = track
     ? failed
@@ -62,7 +64,9 @@ export function MiniPlayer({ floating = false }: { floating?: boolean }) {
     : carryOn
       ? ["Continue Katha", `${which(carryOn.date)} · ${timeLeft(carryOn)}`]
       : [
-          turned ? `Hukamnama · ${titleDate(turned.date, today.date)}` : "Today's Hukamnama",
+          !offered || offered.date === now
+            ? "Today's Hukamnama"
+            : `Hukamnama · ${titleDate(offered.date, today.date)}`,
           "Listen to the recitation from Sri Darbar Sahib",
         ];
 
