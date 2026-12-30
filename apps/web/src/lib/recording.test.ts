@@ -1,7 +1,7 @@
 import { sgpcAudioUrl } from "@dh/core";
 import { describe, expect, it } from "vite-plus/test";
 
-import { recordingState } from "./recording.ts";
+import { checkedFile, recordingState } from "./recording.ts";
 
 const url = sgpcAudioUrl("2026-12-02", "recitation");
 const lastModified = "2026-12-02T00:23:48+00:00";
@@ -29,6 +29,16 @@ describe("recordingState", () => {
   it("still plays, without lighting lines, when SGPC wouldn't say whether the file is there", () => {
     expect(recordingState(recitation, undefined)).toBe("unchecked");
     expect(recordingState({ url }, undefined)).toBe("unchecked");
+  });
+
+  it("has nothing to play, unanswered, on days from before SGPC kept recordings", () => {
+    expect(checkedFile("2016-01-01", "recitation", undefined)).toBeNull();
+    expect(checkedFile("2016-01-02", "recitation", undefined)).toBeUndefined();
+    expect(checkedFile("2013-01-04", "katha", undefined)).toBeNull();
+    expect(checkedFile("2013-01-05", "katha", undefined)).toBeUndefined();
+    // An answer always stands.
+    expect(checkedFile("2012-01-01", "katha", lastModified)).toBe(lastModified);
+    expect(checkedFile("2020-01-01", "katha", null)).toBeNull();
   });
 
   it("has nothing to play when SGPC has no file for the day", () => {

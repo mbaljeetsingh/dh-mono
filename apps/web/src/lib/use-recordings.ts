@@ -15,7 +15,7 @@ import { useEffect, useState } from "react";
 
 import { checkRecordings } from "@/days";
 import { getPlayerState, player, type TrackKind, type Track } from "@/lib/player";
-import { recordingState, type RecordingState } from "@/lib/recording";
+import { checkedFile, recordingState, type RecordingState } from "@/lib/recording";
 
 export type Recording = {
   kind: TrackKind;
@@ -23,7 +23,10 @@ export type Recording = {
   /** null while the check is running. */
   state: RecordingState | null;
   url: string;
-  /** The file's Last-Modified now; null while it isn't known, or without a file. */
+  /**
+   * The file's Last-Modified now, or as the day was stored when it's "unchecked"; null when
+   * neither is known, or without a file.
+   */
   lastModified: string | null;
 };
 
@@ -107,13 +110,16 @@ export function useRecordings(day: Day): Recordings {
       for (const kind of KINDS) {
         const audio = recordingFor(day, kind);
         // A check that failed says nothing about the file, so it's undefined, not null.
-        let lastModified = check?.[kind];
+        let lastModified = checkedFile(day.date, kind, check?.[kind]);
         let state = recordingState(audio, lastModified);
         let url = audio.url;
         if (state !== "timed") {
           const copy = await devCopy(day.date, kind, audio);
           if (copy) [state, url, lastModified] = ["timed", copy, audio.lastModified];
         }
+        // Unchecked, the file the day was stored with stands in, so a Katha's place is kept:
+        // if SGPC has another by the next check, the place goes, as it should.
+        if (state === "unchecked") lastModified = audio.lastModified;
         out[kind] = { kind, audio, state, url, lastModified: lastModified ?? null };
       }
       if (live) setRecordings(out);
