@@ -23,7 +23,7 @@ export type Recording = {
   /** null while the check is running. */
   state: RecordingState | null;
   url: string;
-  /** The file's Last-Modified now; null while the check is running, or without a file. */
+  /** The file's Last-Modified now; null while it isn't known, or without a file. */
   lastModified: string | null;
 };
 
@@ -106,14 +106,15 @@ export function useRecordings(day: Day): Recordings {
       const out: Recordings = {};
       for (const kind of KINDS) {
         const audio = recordingFor(day, kind);
-        let lastModified = check?.[kind] ?? null;
+        // A check that failed says nothing about the file, so it's undefined, not null.
+        let lastModified = check?.[kind];
         let state = recordingState(audio, lastModified);
         let url = audio.url;
         if (state !== "timed") {
           const copy = await devCopy(day.date, kind, audio);
-          if (copy) [state, url, lastModified] = ["timed", copy, audio.lastModified ?? null];
+          if (copy) [state, url, lastModified] = ["timed", copy, audio.lastModified];
         }
-        out[kind] = { kind, audio, state, url, lastModified };
+        out[kind] = { kind, audio, state, url, lastModified: lastModified ?? null };
       }
       if (live) setRecordings(out);
       // Already playing this day: hand the player the timings it may have just gained.
@@ -171,5 +172,5 @@ export function trackFor(day: Day, rec: Recording): Track {
 }
 
 export function playable(rec: Recording | undefined): rec is Recording {
-  return rec?.state === "timed" || rec?.state === "untimed";
+  return rec?.state === "timed" || rec?.state === "untimed" || rec?.state === "unchecked";
 }

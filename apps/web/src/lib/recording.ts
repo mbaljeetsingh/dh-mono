@@ -13,11 +13,23 @@ export type RecordingState =
   | "timed"
   /** The file is there, but there are no timings for it (yet): play only. */
   | "untimed"
-  /** No file at SGPC for this day (or it couldn't be reached). */
+  /**
+   * SGPC wouldn't tell our server (from 30 Dec 2026 it answered it 403, and every day's Play
+   * was off, while listeners' own browsers were still served): play only.
+   */
+  | "unchecked"
+  /** No file at SGPC for this day. */
   | "gone";
 
-/** `currentLastModified` is the file's Last-Modified now, or null if there is no file. */
-export function recordingState(audio: Audio, currentLastModified: string | null): RecordingState {
+/**
+ * `currentLastModified` is the file's Last-Modified now, null if there is no file, or
+ * undefined if that couldn't be found out.
+ */
+export function recordingState(
+  audio: Audio,
+  currentLastModified: string | null | undefined,
+): RecordingState {
+  if (currentLastModified === undefined) return "unchecked";
   if (!currentLastModified) return "gone";
   return timingsMatch(audio, currentLastModified) ? "timed" : "untimed";
 }

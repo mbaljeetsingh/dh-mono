@@ -119,21 +119,26 @@ export async function todayPage(): Promise<DayPage | null> {
 }
 
 export type RecordingCheck = {
-  /** The Last-Modified of the file at each of the day's URLs right now, or null. */
-  recitation: string | null;
-  katha: string | null;
+  /**
+   * The Last-Modified of the file at each of the day's URLs right now, null if there is no
+   * file, or undefined if SGPC didn't say (it refused us, or couldn't be reached).
+   */
+  recitation: string | null | undefined;
+  katha: string | null | undefined;
   /** Today's date in Amritsar, by the server's clock. */
   today: string;
 };
 
-async function lastModified(url: string | undefined): Promise<string | null> {
-  if (!url) return null;
+async function lastModified(url: string): Promise<string | null | undefined> {
   try {
     const res = await fetch(url, { method: "HEAD" });
-    return res.ok ? res.headers.get("last-modified") : null;
-  } catch {
-    return null;
+    if (res.status === 404 || res.status === 410) return null;
+    if (res.ok) return res.headers.get("last-modified") ?? undefined;
+    console.log(`recordings: SGPC answered ${res.status} for ${url}`);
+  } catch (error) {
+    console.log(`recordings: SGPC not reached for ${url}: ${String(error)}`);
   }
+  return undefined;
 }
 
 /**

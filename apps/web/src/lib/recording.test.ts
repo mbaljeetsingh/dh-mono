@@ -26,6 +26,11 @@ describe("recordingState", () => {
     expect(recordingState({ url }, lastModified)).toBe("untimed");
   });
 
+  it("still plays, without lighting lines, when SGPC wouldn't say whether the file is there", () => {
+    expect(recordingState(recitation, undefined)).toBe("unchecked");
+    expect(recordingState({ url }, undefined)).toBe("unchecked");
+  });
+
   it("has nothing to play when SGPC has no file for the day", () => {
     expect(recordingState({ url }, null)).toBe("gone");
     expect(recordingState(recitation, null)).toBe("gone");
