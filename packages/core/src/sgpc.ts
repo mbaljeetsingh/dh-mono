@@ -12,6 +12,12 @@ import type { Audio, Day } from "./day.ts";
 export const AUDIO_KINDS = ["recitation", "katha"] as const;
 export type AudioKind = (typeof AUDIO_KINDS)[number];
 
+/** The first day SGPC has a file of each kind for (checked in Dec 2026). */
+export const FIRST_RECORDED: Record<AudioKind, string> = {
+  recitation: "2016-01-02",
+  katha: "2013-01-05",
+};
+
 /** The first year with both recordings: a day before it may have only its text. */
 export const RECORDED_SINCE = "2016";
 
