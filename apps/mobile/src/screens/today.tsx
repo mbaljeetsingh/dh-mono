@@ -16,8 +16,16 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { AngSkeleton } from "@/components/ang-skeleton";
 import { BrandMark } from "@/components/brand-mark";
+import { NoDay } from "@/components/no-day";
 import { ScreenTitle } from "@/components/screen-title";
-import { backToTodayStore, turnedDayStore, useDayLookup, useToday } from "@/hooks/use-day";
+import {
+  backToTodayStore,
+  refreshDay,
+  turnedDayStore,
+  useDayLookup,
+  useToday,
+  useTodayFailed,
+} from "@/hooks/use-day";
 import { useDaySwipe } from "@/hooks/use-day-swipe";
 import { usePageMode } from "@/hooks/use-page-mode";
 import { useColors } from "@/hooks/use-theme";
@@ -94,6 +102,9 @@ export function Today({ link }: { link?: DaySearch }) {
   }, [focused]);
 
   const isToday = !picked;
+  const isNewest = today.date === amritsarDate(new Date());
+  // Said only over an older day: today's, once here, is worth reading whatever failed since.
+  const failed = useTodayFailed() && !isNewest;
 
   return (
     <View className="flex-1 bg-background" style={{ paddingTop: insets.top }}>
@@ -101,12 +112,24 @@ export function Today({ link }: { link?: DaySearch }) {
         <BrandMark size={36} />
         <View className="flex-1">
           <ScreenTitle>{shortDate(shown)}</ScreenTitle>
-          {isToday ? (
+          {isToday && failed ? (
+            <Pressable
+              accessibilityRole="button"
+              onPress={() => refreshDay(null)}
+              hitSlop={6}
+              className="active:opacity-60"
+            >
+              <Text numberOfLines={1} className="text-xs text-subtle-foreground">
+                Couldn't load today's ·{" "}
+                <Text className="font-semibold text-primary">Try again</Text>
+              </Text>
+            </Pressable>
+          ) : isToday ? (
             <Text numberOfLines={1} className="text-xs text-subtle-foreground">
               {hint && focused
                 ? "Swipe for other days"
                 : // Until the new day is out, Today still shows yesterday's: then its full date.
-                  today.date === amritsarDate(new Date())
+                  isNewest
                   ? "Today's Hukamnama · Sri Darbar Sahib"
                   : longDate(today.date)}
             </Text>
@@ -135,13 +158,7 @@ export function Today({ link }: { link?: DaySearch }) {
           ) : other.status === "loading" ? (
             <AngSkeleton />
           ) : (
-            <View className="flex-1 items-center justify-center px-8">
-              <Text className="text-center text-base text-muted-foreground">
-                {other.status === "missing"
-                  ? "There's no Hukamnama recorded for this day."
-                  : "Couldn't load this day. Check the connection and try again."}
-              </Text>
-            </View>
+            <NoDay date={shown} status={other.status} />
           )}
         </Animated.View>
       </GestureDetector>

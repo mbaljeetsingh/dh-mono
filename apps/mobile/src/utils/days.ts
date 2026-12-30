@@ -37,8 +37,11 @@ export interface DaysState {
   /** The date Today shows: the newest day the server has given us. */
   today: string;
   status: Record<string, DayStatus>;
+  /** The last answer to "today" was a failure: what Today shows may not be the newest. */
+  todayFailed: boolean;
   /**
-   * Fetch a date, or "today". Keeps what's held if the network fails. `fresh` (an alert
+   * Fetch a date, or "today". Keeps what's held if the network fails, and asks for "today"
+   * again by itself until it comes (RETRY_MS). `fresh` (an alert
    * said the day changed on the server) skips the phone's HTTP cache, and if a fetch of the
    * day is already on its way, asks once more after it: that one may have left before the
    * change.
@@ -55,11 +58,22 @@ const dayKey = (date: string) => `dh:day:${date}`;
 const TODAY_KEY = "dh:today";
 /** A stalled request would leave the day "loading", and every later load of it would wait on it. */
 const WAIT_MS = 15_000;
+/**
+ * How long after each failure in a row "today" is asked for again; the last repeats. It was
+ * asked for once each time the app came to the front, so one dropped connection as it opened
+ * left yesterday's Hukamnama and Katha there for as long as it stayed open.
+ */
+const RETRY_MS = [2_000, 5_000, 15_000, 30_000, 60_000];
 
 export function createDays(deps: {
   fetch: typeof fetch;
   origin: () => string | undefined;
   cache: DayCache;
+  /**
+   * Whether the app is in front. Playing audio keeps it running behind, where there's no one
+   * to retry for; coming back to the front asks for today anyway (hooks/use-day.ts).
+   */
+  inFront: () => boolean;
 }) {
   const fixtures = Object.fromEntries(FIXTURE_DAYS.map((d) => [d.date, d]));
   const cachedDay = (date: string): Day | undefined => {
@@ -79,11 +93,15 @@ export function createDays(deps: {
     .at(-1)!;
   const todayDay = cachedToday ? cachedDay(cachedToday) : undefined;
   const askAgain = new Set<string>();
+  let retry: ReturnType<typeof setTimeout> | undefined;
+  /** Failures of "today" in a row. */
+  let failures = 0;
 
   return createStore<DaysState>()((set, get) => ({
     days: { ...fixtures, ...(todayDay ? { [todayDay.date]: todayDay } : {}) },
     today: todayDay?.date ?? newestFixture,
     status: {},
+    todayFailed: false,
     async load(ref, options) {
       const origin = deps.origin();
       // A past day already on the phone; today is always asked again (timings arrive).
@@ -97,6 +115,7 @@ export function createDays(deps: {
         return;
       }
       set((s) => ({ status: { ...s.status, [ref]: "loading" } }));
+      if (ref === "today") clearTimeout(retry);
       const abort = new AbortController();
       const timer = setTimeout(() => abort.abort(), WAIT_MS);
       try {
@@ -106,7 +125,8 @@ export function createDays(deps: {
           url,
           options?.fresh ? { cache: "no-store", signal: abort.signal } : { signal: abort.signal },
         );
-        if (res.status === 404) {
+        // There is always a newest day, so none for "today" is a failure like any other.
+        if (res.status === 404 && ref !== "today") {
           set((s) => ({ status: { ...s.status, [ref]: "missing" } }));
           return;
         }
@@ -119,17 +139,30 @@ export function createDays(deps: {
         const same = !!held && JSON.stringify(held) === json;
         const day = same ? held : fetched;
         if (!same) deps.cache.set(dayKey(day.date), json);
-        if (ref === "today") deps.cache.set(TODAY_KEY, day.date);
+        if (ref === "today") {
+          deps.cache.set(TODAY_KEY, day.date);
+          failures = 0;
+        }
         set((s) => {
           const { [ref]: _, ...status } = s.status;
           return {
             days: same ? s.days : { ...s.days, [day.date]: day },
             today: ref === "today" ? day.date : s.today,
+            todayFailed: ref === "today" ? false : s.todayFailed,
             status,
           };
         });
       } catch {
-        set((s) => ({ status: { ...s.status, [ref]: "error" } }));
+        set((s) => ({
+          status: { ...s.status, [ref]: "error" },
+          todayFailed: ref === "today" || s.todayFailed,
+        }));
+        if (ref === "today") {
+          const wait = RETRY_MS[Math.min(failures++, RETRY_MS.length - 1)];
+          retry = setTimeout(() => {
+            if (deps.inFront()) void get().load("today", { fresh: true });
+          }, wait);
+        }
       } finally {
         clearTimeout(timer);
         if (askAgain.delete(ref)) await get().load(ref, { fresh: true });

@@ -5,13 +5,14 @@
  */
 import { ARCHIVE_START, shiftDate } from "@dh/core";
 import { Stack, useLocalSearchParams, useRouter } from "expo-router";
-import { Animated, ScrollView, Text, View } from "react-native";
+import { Animated, ScrollView, View } from "react-native";
 import { GestureDetector } from "react-native-gesture-handler";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { usePlayer } from "@/audio/player";
 import { AngSkeleton } from "@/components/ang-skeleton";
 import { FloatingMiniPlayer } from "@/components/mini-player";
+import { NoDay } from "@/components/no-day";
 import { useDayLookup, useTodayDate } from "@/hooks/use-day";
 import { useDaySwipe } from "@/hooks/use-day-swipe";
 import { usePageMode } from "@/hooks/use-page-mode";
@@ -55,16 +56,9 @@ export default function DayRoute() {
     return (
       // Swipeable too, so a day with no Hukamnama isn't a dead end.
       <GestureDetector gesture={swipe.gesture}>
-        <Animated.View
-          className="flex-1 items-center justify-center bg-background px-8"
-          style={swipe.style}
-        >
+        <Animated.View className="flex-1 bg-background" style={swipe.style}>
           <Stack.Screen options={{ title: date ? titleDate(date, today) : "" }} />
-          <Text className="text-center text-base text-muted-foreground">
-            {status === "missing"
-              ? "There's no Hukamnama recorded for this day."
-              : "Couldn't load this day. Check the connection and try again."}
-          </Text>
+          <NoDay date={date} status={status} />
         </Animated.View>
       </GestureDetector>
     );
