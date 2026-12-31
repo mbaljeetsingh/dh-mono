@@ -102,9 +102,9 @@ sequenceDiagram
   alt first write on its Amritsar date
     Poll->>Q: "Sri Darbar Sahib Hukamnama" (published, and at_time due in the last 3 h)
   end
-  Poll->>GH: workflow_dispatch(date, kind) for each recording without timings
+  Poll->>GH: workflow_dispatch(date, kind) for each recording without timings, or that SGPC won't say it has
   Poll->>R2: timings/date/kind.requested
-  GH->>SGPC: download the MP3
+  GH->>SGPC: HEAD (today's is waited for, up to 48 min), then download the MP3
   GH->>API: PUT timings (Bearer ALIGNER_TOKEN)
   API->>R2: validate, store timings/date/kind.json
   Note over Poll,R2: the next poll merges it into the day
@@ -124,11 +124,12 @@ sequenceDiagram
 - `publishedAt` is set the first time the day is seen on its own Amritsar date, and kept after that.
 - `firstPublished` (no stored day before this run) queues "Sri Darbar Sahib Hukamnama". `kathaReady` (Katha chapters arrived this run, on the day's own date) queues "Sri Darbar Sahib Katha".
 - For today's recordings without timings it starts align.yml, one dispatch per kind. A failed dispatch is retried next poll. A run that leaves no timings is tried again an hour later, three times in all; a new file (by `lastModified`) or corrected text starts the count afresh.
+- When SGPC won't tell our server whether a recording is there (`unanswered`; it has answered it 403 since 30 Dec 2026), align.yml is started to look for itself: today's every hour until there are timings, the Katha's from 08:45 IST; a past day's three times in all.
 
 ### 2. Aligner (`.github/workflows/align.yml`, `tools/aligner`)
 
-- `workflow_dispatch` with `date` and `kind` (`recitation`, `katha`, or `both` by hand). Runs on `ubuntu-latest`, 30-minute timeout, one concurrent run per date and kind.
-- Steps: install ffmpeg and the Python package; check SGPC has the file (older dates may lack one kind); fetch the day from the site (`scripts/day.ts`, `$DH_WEB_ORIGIN/api/days/<date>`, so the timings are made from the day's own text); align (`uv run align`); validate (`scripts/validate.ts`); PUT each kind to `$DH_WEB_ORIGIN/api/timings/<date>/<kind>`; install Chromium and render share images; upload everything as a run artifact.
+- `workflow_dispatch` with `date` and `kind` (`recitation`, `katha`, or `both` by hand). Runs on `ubuntu-latest`, 80-minute timeout, one concurrent run per date and kind.
+- Steps: install ffmpeg and the Python package; check SGPC has the file (older dates may lack one kind; a run for one of today's recordings waits for it, up to 48 minutes); fetch the day from the site (`scripts/day.ts`, `$DH_WEB_ORIGIN/api/days/<date>`, so the timings are made from the day's own text); align (`uv run align`); validate (`scripts/validate.ts`); PUT each kind to `$DH_WEB_ORIGIN/api/timings/<date>/<kind>`; install Chromium and render share images; upload everything as a run artifact.
 - Model: [karansea/indicconformer-stt-pa-ctc-shabad-preview](https://huggingface.co/karansea/indicconformer-stt-pa-ctc-shabad-preview), int8 ONNX, 184 MB, CPU, cached between runs. A port of kp-mono's aligner with a CTC forced alignment, a Katha quote spotter and the reader's spoken forms.
 - Cost noted in the workflow: about 2 minutes for the recitation, about 5 for the Katha, on the 4-vCPU runner.
 
@@ -139,6 +140,8 @@ sequenceDiagram
 - Stores `timings/<date>/<kind>.json` and a `pending/merge/<date>` marker. For a past day it also merges at once (`mergePastDay`).
 
 ### 4. Merge (`mergeTimings`, `src/pipeline/timings.ts`)
+
+When SGPC won't tell our server which file it has and the day has none stored, the file the upload names becomes the day's (`audioFor` in `src/poll-hukamnama.ts`).
 
 Outcomes: `merged`, `current`, `waiting` (the day has no recording of that kind yet), `stale` (made from another upload of the file, never merged), `invalid` (names verses the day lacks).
 
@@ -167,7 +170,7 @@ Outcomes: `merged`, `current`, `waiting` (the day has no recording of that kind 
 
 - Any date from 2002-01-01 (`ARCHIVE_START`) to the newest day opens. A page view or `GET /api/days/<date>` builds a past day nobody has opened with `refreshDay` (BaniDB, two HEADs, R2), so its audio plays from SGPC at once.
 - Markers under `pending/` are worked in the order `align` (at most 8 a run), `merge`, `text`, newest dates first, 20 days a run. A date that fails is logged and skipped; its marker goes after a day. Asking again keeps a marker's first time.
-  - `align`: build the day and start align.yml for recordings without timings, at most 4 days a run. The marker stays until all the day's recordings are timed, or 24 hours pass.
+  - `align`: build the day and start align.yml for recordings without timings, or that SGPC won't tell our server about, at most 4 days a run. The marker stays until all the day's recordings are timed, or 24 hours pass.
   - `merge`: fold an upload into the past day.
   - `text`: write the day's text and recordings.
 - `POST /api/days/<date>/prepare` (the web calls it when a reader opens a past day without timings): marks `pending/align/<date>` and, while the site-wide budget of 12 an hour in D1 allows, starts align.yml at once. Returns 202.

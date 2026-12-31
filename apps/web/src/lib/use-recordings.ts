@@ -135,12 +135,12 @@ export function useRecordings(day: Day): Recordings {
       const waiting = KINDS.filter((k) => {
         const { state, audio } = out[k]!;
         if (audio.lines || audio.chapters) return false;
-        // The aligner is started only for a file the day was stored with.
-        return state === "untimed" || (state === "unchecked" && !!audio.lastModified);
+        // Unchecked too: the aligner looks for the file itself (src/pipeline/align-trigger.ts).
+        return state === "untimed" || state === "unchecked";
       });
       const untimed = KINDS.some((k) => out[k]?.state === "untimed");
       if (check && (untimed || waiting.length)) {
-        // Today's are started by the poll the moment SGPC has the file; a past day's, here.
+        // Today's are started by the poll; a past day's, here.
         if (day.date < check.today) await askForTimings(day.date);
         // Today's too: opened from the alert, its read-along follows by some minutes.
         if (waiting.length && (await timingsArrived(day.date, waiting, watch.signal)))

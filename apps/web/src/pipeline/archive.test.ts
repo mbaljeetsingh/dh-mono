@@ -50,6 +50,14 @@ function fakeFetch(missing = false) {
   }) as unknown as typeof fetch;
 }
 
+/** BaniDB for 1 Dec; SGPC refuses our server, as it has since 30 Dec 2026. */
+const refused = vi.fn(async (input: string | URL | Request) => {
+  const url = input instanceof Request ? input.url : input.toString();
+  return url === banidbUrlFor(DATE)
+    ? Response.json(banidb)
+    : new Response(null, { status: url.startsWith("https://hs.sgpc.net/") ? 403 : 404 });
+}) as unknown as typeof fetch;
+
 const today = (date: string) =>
   JSON.stringify({ ...parseDay(JSON.parse(JSON.stringify(banidbDay()))), date });
 function banidbDay() {
@@ -197,6 +205,31 @@ describe("processPending", () => {
     expect([...files.keys()].filter((k) => k.startsWith("pending/"))).toEqual([]);
   });
 
+  it("starts the aligner for an opened day SGPC won't tell our server about", async () => {
+    const { store, files, read } = memory({ [TODAY_KEY]: today("2026-12-03") });
+    const dispatch = vi.fn(async () => {});
+    const run = () => processPending({ fetch: refused, store, now: NOW, dispatch });
+    await markPending(store, "align", DATE, NOW);
+    expect(await run()).toEqual([
+      { date: DATE, reason: "align", outcome: "aligning recitation, katha" },
+    ]);
+    // Kept until its timings are in, not dropped as a day with nothing to time.
+    expect((await run())[0]?.outcome).toBe("waiting");
+    expect(dispatch).toHaveBeenCalledTimes(2);
+
+    for (const [kind, timings] of [
+      ["recitation", { lines: [{ verse: 0, start: 2, end: 6 }] }],
+      ["katha", { chapters: [{ verse: 0, start: 2 }] }],
+    ] as const) {
+      const lastModified = "2026-12-01T03:57:05+00:00";
+      const upload = { url: sgpcAudioUrl(DATE, kind), lastModified, ...timings };
+      files.set(timingsKey(DATE, kind), JSON.stringify(upload));
+    }
+    expect((await run())[0]?.outcome).toBe("timed");
+    expect(read(dayKey(DATE)).audio.katha?.chapters).toHaveLength(1);
+    expect(files.has(pendingKey("align", DATE))).toBe(false);
+  });
+
   it("gives up on an opened day whose timings never came, after a day", async () => {
     const { store, files } = memory({ [TODAY_KEY]: today("2026-12-03") });
     await markPending(store, "align", DATE, new Date(NOW.getTime() - 25 * 3600 * 1000));
@@ -329,6 +362,17 @@ describe("handlePrepare", () => {
     );
     expect(await res.json()).toEqual({ queued: DATE, started: [] });
     expect(over.files.has(pendingKey("align", DATE))).toBe(true);
+  });
+
+  it("starts it for recordings SGPC won't tell our server about", async () => {
+    const startNow = vi.fn(async () => true);
+    const res = await handlePrepare(
+      new Request("https://x/api/days/x/prepare", { method: "POST" }),
+      DATE,
+      { store: memory().store, now: NOW, fetch: refused, dispatch: async () => {}, startNow },
+    );
+    expect(await res.json()).toEqual({ queued: DATE, started: ["recitation", "katha"] });
+    expect(startNow).toHaveBeenCalledTimes(2);
   });
 
   it("asks nothing of BaniDB, SGPC or the budget once the visitor's share is spent", async () => {

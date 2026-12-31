@@ -122,8 +122,8 @@ export async function processPending(deps: ArchiveDeps): Promise<Processed[]> {
       await store.delete(key);
       return result.wrote ? "written" : "unchanged";
     }
-    // "align": finished once every recording the day has is timed.
-    if (allTimed(result.day)) {
+    // "align": finished once every recording the day has, or may have, is timed.
+    if (allTimed(result.day) && !result.unanswered.length) {
       await store.delete(key);
       return "timed";
     }
@@ -136,7 +136,8 @@ export async function processPending(deps: ArchiveDeps): Promise<Processed[]> {
     // Counted before dispatching: if one kind starts and the next throws, the date still
     // used its share of the budget.
     aligned++;
-    const started = await requestAlignments(result.day, store, deps.dispatch, now);
+    const { day, unanswered } = result;
+    const started = await requestAlignments(day, store, deps.dispatch, now, unanswered);
     if (!started.length) aligned--;
     return started.length ? `aligning ${started.join(", ")}` : "waiting";
   }
@@ -252,8 +253,10 @@ export async function handlePrepare(
       const today = (await readDay(deps.store, TODAY_KEY))?.date;
       const result =
         today && date >= today ? null : await refreshDay(date, { ...deps, fetch: deps.fetch });
-      if (result && !result.missing)
-        await requestAlignments(result.day, deps.store, withinBudget, deps.now);
+      if (result && !result.missing) {
+        const { day, unanswered } = result;
+        await requestAlignments(day, deps.store, withinBudget, deps.now, unanswered);
+      }
     } catch (error) {
       // Over budget, or GitHub or BaniDB unreachable: the marker stays for the archive.
       if (!(error instanceof OverBudget))
