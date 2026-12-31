@@ -58,7 +58,8 @@ file for the Day's date.
 
 `.github/workflows/align.yml` runs all of this for one date and kind
 (`workflow_dispatch`; the web app's poll starts it for today's recordings, the
-archive for past days), skips a kind SGPC has no dated file for, and PUTs the
+archive for past days), waits up to 48 minutes for one of today's that isn't
+there yet, skips a kind SGPC has no dated file for, and PUTs the
 output to the web app's `/api/timings/<date>/<kind>`. The poll (today) or the
 archive (past days) merges it into the day; the aligner never writes day files
 (AGENTS.md, "The pipeline"). Any date can be aligned: SGPC keeps a dated file

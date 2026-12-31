@@ -3,7 +3,8 @@
 #
 # Started through workflow_dispatch, one run per kind: by the web app's poll
 # cron (apps/web/crons/poll-hukamnama.ts) the first time it sees today's
-# recording (the recitation around 6 AM IST, the Katha hours later), and by the
+# recording (the recitation around 6 AM IST, the Katha hours later), or to wait
+# for it when SGPC won't tell the web app's server whether it's there; and by the
 # archive cron (apps/web/crons/archive.ts) for past days a reader opened or the
 # nightly sweep reached. By hand, run it from Actions -> align with kind "both".
 # Each day has its own dated file at SGPC, so any date can be aligned.
@@ -45,7 +46,8 @@ on:
 jobs:
   align:
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    # Up to 48 of them waiting for today's file.
+    timeout-minutes: 80
     concurrency:
       group: align-${{ inputs.date }}-${{ inputs.kind }}
       cancel-in-progress: false
@@ -81,9 +83,19 @@ jobs:
       # kathaaudio/kathaddmmyy.mp3), never overwritten, so any date can be aligned.
       # Older dates may lack one kind (the recitation archive starts around 2018):
       # align the kinds whose file exists, and stop cleanly if neither does.
+      #
+      # Today's may not be there yet: SGPC refuses the web app's server (403 since 30 Dec
+      # 2026), so the poll starts this without knowing. One kind of today's is waited for,
+      # up to 48 minutes (the poll starts the next run after an hour). SGPC's cache answers
+      # "not found" for 2 minutes, so looking more often finds nothing sooner. A 403 here
+      # means SGPC refuses GitHub too.
       - name: Find SGPC's files for this date
         run: |
           ddmmyy=$(date -d "$DATE" +%d%m%y)
+          looks=1
+          if [ "$DATE" = "$(TZ=Asia/Kolkata date +%F)" ] && [ "$KINDS" != "recitation katha" ]; then
+            looks=25
+          fi
           found=""
           for kind in $KINDS; do
             case $kind in
@@ -91,19 +103,18 @@ jobs:
               katha) url="https://hs.sgpc.net/kathaaudio/katha$ddmmyy.mp3" ;;
               *) echo "::error::unknown kind $kind"; exit 1 ;;
             esac
-            if curl -sfI "$url" > /dev/null; then
-              echo "$url: found"
-              found="$found $kind"
-            else
-              echo "::notice::$url: not found, $kind skipped"
-            fi
+            for look in $(seq "$looks"); do
+              if [ "$look" -gt 1 ]; then sleep 120; fi
+              status=$(curl -sI -m 30 -o /dev/null -w '%{http_code}' "$url") || true
+              echo "$(date -u +%H:%M) $url: $status"
+              case $status in
+                200) found="$found $kind"; break ;;
+                403) echo "::warning::SGPC refused to say whether it has $url"; break ;;
+              esac
+            done
           done
-          if [ -z "$found" ]; then
-            echo "::notice::SGPC has no recording for $DATE"
-            echo "KINDS=" >> "$GITHUB_ENV"
-          else
-            echo "KINDS=${found# }" >> "$GITHUB_ENV"
-          fi
+          if [ -z "$found" ]; then echo "::notice::no recording found for $DATE ($KINDS)"; fi
+          echo "KINDS=${found# }" >> "$GITHUB_ENV"
 
       # The day as the site holds it (SGPC's shabads, where BaniDB's differ), so the timings
       # are made from the text they'll be merged into.

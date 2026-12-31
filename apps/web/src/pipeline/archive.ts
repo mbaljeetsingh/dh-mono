@@ -26,7 +26,7 @@ import {
   refreshDay,
   TODAY_KEY,
 } from "../poll-hukamnama.ts";
-import { type Dispatch, requestAlignments } from "./align-trigger.ts";
+import { type Dispatch, lookedEnough, requestAlignments } from "./align-trigger.ts";
 import { hasTimings, KINDS } from "./timings.ts";
 
 export const REASONS = ["align", "merge", "text"] as const;
@@ -122,10 +122,14 @@ export async function processPending(deps: ArchiveDeps): Promise<Processed[]> {
       await store.delete(key);
       return result.wrote ? "written" : "unchanged";
     }
-    // "align": finished once every recording the day has is timed.
-    if (allTimed(result.day)) {
+    const { day, unanswered } = result;
+    // "align": finished once every recording the day has is timed, and those SGPC won't tell
+    // our server about have been looked for. A few days in a hundred lack one: kept a day, they
+    // would hold the slots of days that can be timed. An upload still to come merges by itself.
+    const looked = await Promise.all(unanswered.map((kind) => lookedEnough(day, kind, store)));
+    if (allTimed(day) && looked.every(Boolean)) {
       await store.delete(key);
-      return "timed";
+      return unanswered.length ? `no ${unanswered.join(", ")} found` : "timed";
     }
     const since = Date.parse((await store.get(key)) ?? "");
     if (!Number.isNaN(since) && now.getTime() - since > PATIENCE_MS) {
@@ -136,7 +140,7 @@ export async function processPending(deps: ArchiveDeps): Promise<Processed[]> {
     // Counted before dispatching: if one kind starts and the next throws, the date still
     // used its share of the budget.
     aligned++;
-    const started = await requestAlignments(result.day, store, deps.dispatch, now);
+    const started = await requestAlignments(day, store, deps.dispatch, now, unanswered);
     if (!started.length) aligned--;
     return started.length ? `aligning ${started.join(", ")}` : "waiting";
   }
@@ -252,8 +256,10 @@ export async function handlePrepare(
       const today = (await readDay(deps.store, TODAY_KEY))?.date;
       const result =
         today && date >= today ? null : await refreshDay(date, { ...deps, fetch: deps.fetch });
-      if (result && !result.missing)
-        await requestAlignments(result.day, deps.store, withinBudget, deps.now);
+      if (result && !result.missing) {
+        const { day, unanswered } = result;
+        await requestAlignments(day, deps.store, withinBudget, deps.now, unanswered);
+      }
     } catch (error) {
       // Over budget, or GitHub or BaniDB unreachable: the marker stays for the archive.
       if (!(error instanceof OverBudget))

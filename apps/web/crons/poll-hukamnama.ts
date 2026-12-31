@@ -14,7 +14,7 @@ import { githubDispatch, requestAlignments } from "../src/pipeline/align-trigger
 import { candidates } from "../src/pipeline/device-store.ts";
 import { enqueuePush } from "../src/pipeline/push-queue.ts";
 import { r2 } from "../src/pipeline/r2.ts";
-import { markAlerted, pollHukamnama } from "../src/poll-hukamnama.ts";
+import { markAlerted, pollHukamnama, type PollResult } from "../src/poll-hukamnama.ts";
 
 /**
  * Every two minutes from 22:00 to 01:58 UTC (3:30 to 7:28 AM in Amritsar), when the
@@ -39,7 +39,7 @@ export default defineScheduled(async () => {
       (Object.keys(result.timings).length ? `, timings ${JSON.stringify(result.timings)}` : ""),
   );
 
-  if (amritsarDate(now) === day.date) await startAligner(result.day, now);
+  if (amritsarDate(now) === day.date) await startAligner(result, now);
 
   if (result.firstPublished && day.publishedAt) {
     // No half-hour limit here: this run is retried each poll until it is queued (markAlerted),
@@ -58,7 +58,7 @@ export default defineScheduled(async () => {
 });
 
 /** Today's recordings go to the aligner from here; past days' from crons/archive.ts. */
-async function startAligner(day: Parameters<typeof requestAlignments>[0], now: Date) {
+async function startAligner({ day, unanswered }: PollResult, now: Date) {
   if (!env.GITHUB_DISPATCH_TOKEN || !env.GITHUB_REPOSITORY) {
     console.log(
       "poll-hukamnama: aligner not started (GITHUB_DISPATCH_TOKEN or GITHUB_REPOSITORY unset)",
@@ -71,7 +71,7 @@ async function startAligner(day: Parameters<typeof requestAlignments>[0], now: D
     repository: env.GITHUB_REPOSITORY,
   });
   try {
-    const started = await requestAlignments(day, r2, dispatch, now);
+    const started = await requestAlignments(day, r2, dispatch, now, unanswered);
     if (started.length)
       console.log(`poll-hukamnama: started align.yml for ${day.date} ${started.join(", ")}`);
   } catch (error) {

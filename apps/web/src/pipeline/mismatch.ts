@@ -66,16 +66,20 @@ export async function handleMismatchReport(
   return Response.json({ stored: mismatchKey(date, kind as Kind) }, { status: 201 });
 }
 
-/** The report, when it is for this text and this file; otherwise null (ask again). */
+/**
+ * The report, when it is for this text and this file; otherwise null (ask again). Without
+ * `lastModified` (SGPC won't tell our server which file it has), the text alone decides.
+ */
 export function sameMismatch(
   raw: string | null,
   text: string,
-  lastModified: string,
+  lastModified: string | undefined,
 ): Mismatch | null {
   if (!raw) return null;
   try {
     const m = JSON.parse(raw) as Mismatch;
-    return m.text === text && Date.parse(m.lastModified) === Date.parse(lastModified) ? m : null;
+    const sameFile = !lastModified || Date.parse(m.lastModified) === Date.parse(lastModified);
+    return m.text === text && sameFile ? m : null;
   } catch {
     return null;
   }

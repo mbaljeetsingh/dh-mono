@@ -32,7 +32,9 @@ const NOW = new Date("2026-12-01T00:31:00Z");
 const RECITATION_MODIFIED = "Tue, 01 Dec 2026 00:33:57 GMT";
 const KATHA_MODIFIED = "Tue, 01 Dec 2026 03:57:05 GMT";
 
-type Heads = { recitation?: string | null | Error; katha?: string | null | Error };
+/** SGPC's answer about a file: its Last-Modified, null for no file (404), or a status. */
+type Head = string | null | number | Error;
+type Heads = { recitation?: Head; katha?: Head };
 
 /** SGPC's answer for 1 Dec 2026, and BaniDB's lines for Angs 622 to 624 and its shabad 2356. */
 const SGPC_DAY = sgpcDays["2026-12-01"];
@@ -78,7 +80,8 @@ function fakeFetch(heads: Heads = {}, banidbStatus = 200, sources: Sources = {})
     if (header === undefined) throw new Error(`unexpected fetch ${url}`);
     expect(init?.method).toBe("HEAD");
     if (header instanceof Error) throw header;
-    return new Response(null, { headers: header ? { "last-modified": header } : {} });
+    if (typeof header !== "string") return new Response(null, { status: header ?? 404 });
+    return new Response(null, { headers: { "last-modified": header } });
   }) as unknown as typeof fetch & ReturnType<typeof vi.fn>;
 }
 
@@ -331,6 +334,100 @@ describe("pollHukamnama", () => {
       const result = await pollHukamnama({ fetch: fakeFetch(), store, now: later });
       expect(result.timings).toEqual({ katha: "merged" });
       expect(read(dayKey(DATE)).audio.katha?.chapters).toEqual(katha.chapters);
+    });
+
+    // From 30 Dec 2026 SGPC answered our server 403, while GitHub still got the files.
+    describe("while SGPC refuses our server", () => {
+      const refused = { recitation: 403, katha: 403 };
+      const at = (time: string) => new Date(`2026-12-01T${time}:00Z`);
+
+      it("says which recordings it couldn't find out about, not that there are none", async () => {
+        const poll = (heads: Heads) =>
+          pollHukamnama({ fetch: fakeFetch(heads), store: memoryStore().store, now: NOW });
+        const result = await poll(refused);
+        expect(result.unanswered).toEqual(["recitation", "katha"]);
+        expect(result.day.audio).toEqual({});
+        expect((await poll({ katha: null })).unanswered).toEqual([]);
+        expect((await poll({ katha: new Error("ECONNRESET") })).unanswered).toEqual(["katha"]);
+        // No longer refused: found, as before.
+        expect((await poll({})).unanswered).toEqual([]);
+      });
+
+      it("takes the file the aligner timed as the day's, and asks no more about it", async () => {
+        const { store, files, read } = memoryStore();
+        const poll = (heads: Heads, now: Date) =>
+          pollHukamnama({ fetch: fakeFetch(heads), store, now });
+        await poll(refused, NOW);
+        files.set(timingsKey(DATE, "katha"), JSON.stringify({ ...katha, text: "" }));
+        files.set(timingsKey(DATE, "recitation"), JSON.stringify(recitation));
+
+        const result = await poll(refused, at("04:10"));
+        // The Katha's timings are of another text, but the file they name is still the day's.
+        expect(result.timings).toEqual({ recitation: "merged", katha: "other-text" });
+        expect(result.unanswered).toEqual([]);
+        const { audio } = read(dayKey(DATE));
+        expect(audio.recitation).toEqual({ ...recitation });
+        expect(audio.katha).toEqual({ url: KATHA_URL, lastModified: katha.lastModified });
+        expect(read(TODAY_KEY).audio).toEqual(audio);
+
+        expect((await poll(refused, at("04:15"))).wrote).toEqual([]);
+        // SGPC answers again, with that file: the same day. With another: its timings go.
+        expect((await poll({}, at("04:20"))).wrote).toEqual([]);
+        const replaced = await poll({ recitation: "Tue, 01 Dec 2026 05:00:00 GMT" }, at("05:02"));
+        expect(replaced.timings.recitation).toBe("stale");
+        expect(replaced.day.audio.recitation?.lines).toBeUndefined();
+      });
+
+      it("keeps the recordings it already knew of", async () => {
+        const { store, files, read } = memoryStore();
+        await pollHukamnama({ fetch: fakeFetch(), store, now: NOW });
+        const known = read(dayKey(DATE)).audio;
+        // Left from the file SGPC had before this one.
+        const before = { ...recitation, lastModified: "2026-11-30T23:50:00+00:00" };
+        files.set(timingsKey(DATE, "recitation"), JSON.stringify(before));
+        const result = await pollHukamnama({ fetch: fakeFetch(refused), store, now: later });
+        expect(result).toMatchObject({ wrote: [], unanswered: [] });
+        expect(result.timings).toEqual({ recitation: "stale" });
+        expect(read(dayKey(DATE)).audio).toEqual(known);
+      });
+
+      it("moves on to a file SGPC replaced, once the timings it had are gone", async () => {
+        const { store, files, read } = memoryStore();
+        const poll = (sources: Sources) =>
+          pollHukamnama({ fetch: fakeFetch(refused, 200, sources), store, now: later });
+        await poll({});
+        files.set(timingsKey(DATE, "recitation"), JSON.stringify(recitation));
+        expect((await poll({})).timings).toEqual({ recitation: "merged" });
+        // The aligner's next file is another, but the day's timings stand until the text changes.
+        const replaced = { ...recitation, lastModified: "2026-12-01T01:10:00+00:00" };
+        files.set(timingsKey(DATE, "recitation"), JSON.stringify(replaced));
+        expect((await poll({})).timings).toEqual({ recitation: "stale" });
+        expect(read(dayKey(DATE)).audio.recitation).toEqual({ ...recitation });
+
+        const held = read(dayKey(DATE));
+        const { url, lastModified } = held.audio.recitation!;
+        const untimed = { ...held, audio: { recitation: { url, lastModified } } };
+        files.set(dayKey(DATE), JSON.stringify(untimed));
+        expect((await poll({})).timings).toEqual({ recitation: "merged" });
+        expect(read(dayKey(DATE)).audio.recitation).toEqual({ ...replaced });
+      });
+
+      it("has nothing to find out about days from before SGPC kept recordings", async () => {
+        const asked = async (day: string) => {
+          const [year, month, date] = day.split("-").map(Number);
+          const fetch = vi.fn(async (input: string | URL | Request) => {
+            const url = input instanceof Request ? input.url : input.toString();
+            return url.startsWith("https://hs.sgpc.net/")
+              ? new Response(null, { status: 403 })
+              : Response.json({ ...banidb, date: { gregorian: { year, month, date } } });
+          }) as unknown as typeof globalThis.fetch;
+          const result = await refreshDay(day, { fetch, store: memoryStore().store, now: NOW });
+          return result.missing ? "missing" : result.unanswered;
+        };
+        expect(await asked("2012-05-01")).toEqual([]);
+        expect(await asked("2014-05-01")).toEqual(["katha"]);
+        expect(await asked("2018-05-01")).toEqual(["recitation", "katha"]);
+      });
     });
 
     it("waits while the day itself does not exist yet", async () => {

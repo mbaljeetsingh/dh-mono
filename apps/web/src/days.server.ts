@@ -29,7 +29,7 @@ import katha20261202 from "../../../tools/aligner/fixtures/katha-2026-12-02.json
 import recitation20261202 from "../../../tools/aligner/fixtures/recitation-2026-12-02.json";
 import { isPastDate } from "@/pipeline/archive";
 import { r2 } from "@/pipeline/r2";
-import { dayKey, readDay, refreshDay, TODAY_KEY } from "@/poll-hukamnama";
+import { dayKey, lastModified, readDay, refreshDay, TODAY_KEY } from "@/poll-hukamnama";
 
 /** Stand-ins for a fresh local setup whose R2 is still empty. */
 const fixtureDays: Day[] = [
@@ -129,18 +129,6 @@ export type RecordingCheck = {
   today: string;
 };
 
-async function lastModified(url: string): Promise<string | null | undefined> {
-  try {
-    const res = await fetch(url, { method: "HEAD" });
-    if (res.status === 404 || res.status === 410) return null;
-    if (res.ok) return res.headers.get("last-modified") ?? undefined;
-    console.log(`recordings: SGPC answered ${res.status} for ${url}`);
-  } catch (error) {
-    console.log(`recordings: SGPC not reached for ${url}: ${String(error)}`);
-  }
-  return undefined;
-}
-
 /**
  * The Last-Modified of a day's recordings, for `recordingState`. On the server because
  * SGPC sends no CORS headers, so the browser can't read them. Takes a date, not a URL, so
@@ -155,8 +143,8 @@ export async function recordingCheck(date: string): Promise<RecordingCheck | nul
   if (!day) return null;
   const [recitation, katha] = await Promise.all([
     // Every day has its dated files at SGPC, held in the day or not.
-    lastModified(recordingFor(day, "recitation").url),
-    lastModified(recordingFor(day, "katha").url),
+    lastModified(fetch, recordingFor(day, "recitation").url),
+    lastModified(fetch, recordingFor(day, "katha").url),
   ]);
   return { recitation, katha, today: amritsarDate(new Date()) };
 }

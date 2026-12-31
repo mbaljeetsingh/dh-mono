@@ -3,8 +3,9 @@ import fixture from "@dh/core/fixtures/day-2026-12-01.json";
 import { describe, expect, it, vi } from "vite-plus/test";
 
 import { githubDispatch, requestAlignments } from "./align-trigger.ts";
-import { mismatchKey, requestedKey, timingsKey } from "./timings.ts";
+import { type Kind, mismatchKey, requestedKey, textOf, timingsKey } from "./timings.ts";
 
+const DATE = "2026-12-01";
 const MODIFIED = "2026-12-01T00:33:57.000Z";
 const NOW = new Date("2026-12-01T00:40:00Z");
 const later = (hours: number) => new Date(NOW.getTime() + hours * 3600 * 1000);
@@ -125,6 +126,87 @@ describe("requestAlignments", () => {
     expect(await requestAlignments(day, reuploaded.store, dispatch, later(5))).toEqual([
       "recitation",
     ]);
+  });
+
+  // SGPC refuses our server (since 30 Dec 2026), so it can't see whether a file is there.
+  describe("looking for recordings SGPC won't tell our server about", () => {
+    const unseen: Day = { ...day, audio: {} };
+    const BOTH = ["recitation", "katha"] as const;
+    /** On the day, in Amritsar. */
+    const ist = (time: string) => new Date(`2026-12-01T${time}:00+05:30`);
+    const looker = (d: Day = unseen, initial: Record<string, string> = {}) => {
+      const { store, files } = memory(initial);
+      const dispatch = vi.fn(async () => {});
+      return {
+        files,
+        dispatch,
+        at: (now: Date, unanswered: readonly Kind[] = BOTH, asked = d) =>
+          requestAlignments(asked, store, dispatch, now, unanswered),
+      };
+    };
+
+    it("starts align.yml for them, and not for those SGPC says aren't there", async () => {
+      const { at, dispatch } = looker();
+      expect(await at(ist("06:00"), [])).toEqual([]);
+      expect(await at(ist("06:00"))).toEqual(["recitation"]);
+      expect(dispatch).toHaveBeenCalledWith(DATE, "recitation");
+      // The next polls, minutes later, leave that run to wait for the file.
+      expect(await at(ist("06:02"))).toEqual([]);
+      expect(await at(ist("06:58"))).toEqual([]);
+      expect(dispatch).toHaveBeenCalledTimes(1);
+    });
+
+    it("doesn't look for today's Katha before the morning it comes in", async () => {
+      const { at } = looker();
+      expect(await at(ist("06:00"), ["katha"])).toEqual([]);
+      expect(await at(ist("08:44"), ["katha"])).toEqual([]);
+      expect(await at(ist("08:45"), ["katha"])).toEqual(["katha"]);
+      expect(await at(ist("08:50"), ["katha"])).toEqual([]);
+    });
+
+    it("keeps looking for today's every hour, then three times more once the day is past", async () => {
+      const { at } = looker();
+      for (let hour = 6; hour <= 18; hour++)
+        expect(await at(ist(`${String(hour).padStart(2, "0")}:00`), ["recitation"])).toEqual([
+          "recitation",
+        ]);
+      const next = (hours: number) => new Date(ist("09:00").getTime() + (24 + hours) * 3600_000);
+      expect(await at(next(0))).toEqual(["recitation", "katha"]);
+      expect(await at(next(0.5))).toEqual([]);
+      expect(await at(next(1))).toEqual(["recitation", "katha"]);
+      expect(await at(next(2))).toEqual(["recitation", "katha"]);
+      expect(await at(next(3))).toEqual([]);
+      expect(await at(next(300))).toEqual([]);
+    });
+
+    it("starts afresh for a corrected text, and once SGPC says which file it has", async () => {
+      const { at } = looker();
+      await at(ist("06:00"), ["recitation"]);
+      const corrected: Day = { ...unseen, verses: day.verses.slice(1) };
+      expect(await at(ist("06:10"), ["recitation"], corrected)).toEqual(["recitation"]);
+      expect(await at(ist("06:12"), [], { ...corrected, audio: day.audio })).toEqual([
+        "recitation",
+      ]);
+    });
+
+    it("looks again each hour after a mismatch: SGPC may have replaced the file", async () => {
+      const { at, files } = looker();
+      expect(await at(ist("06:00"), ["recitation"])).toEqual(["recitation"]);
+      const report = { lastModified: MODIFIED, text: textOf(day), at: NOW.toISOString() };
+      files.set(mismatchKey(DATE, "recitation"), JSON.stringify(report));
+      expect(await at(ist("06:30"), ["recitation"])).toEqual([]);
+      expect(await at(ist("07:00"), ["recitation"])).toEqual(["recitation"]);
+    });
+
+    it("asks no more after a past day's mismatch, until the text changes", async () => {
+      const report = { lastModified: MODIFIED, text: textOf(day), at: NOW.toISOString() };
+      const { at } = looker(unseen, {
+        [mismatchKey(DATE, "recitation")]: JSON.stringify(report),
+      });
+      expect(await at(later(24), ["recitation"])).toEqual([]);
+      const corrected: Day = { ...unseen, verses: day.verses.slice(1) };
+      expect(await at(later(24), ["recitation"], corrected)).toEqual(["recitation"]);
+    });
   });
 
   it("leaves days that already have timings alone", async () => {

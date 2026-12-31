@@ -40,6 +40,7 @@ import {
   type BaniDbHukamnama,
 } from "@dh/core";
 
+import { checkedFile } from "./lib/recording.ts";
 import {
   hasTimings,
   KINDS,
@@ -48,6 +49,7 @@ import {
   mergeTimings,
   type Timings,
   timingsKey,
+  type Upload,
 } from "./pipeline/timings.ts";
 
 export const BANIDB_TODAY = "https://api.banidb.com/v2/hukamnamas/today";
@@ -86,6 +88,11 @@ export interface PollResult {
   kathaReady: boolean;
   /** What happened to each kind's uploaded timings, if there were any. */
   timings: Partial<Record<Kind, MergeOutcome>>;
+  /**
+   * Recordings the day has none of because SGPC wouldn't tell our server (`lastModified`):
+   * there may be one, and align.yml looks for itself (`requestAlignments`).
+   */
+  unanswered: Kind[];
 }
 
 export const dayKey = (date: string) => `days/${date}.json`;
@@ -110,7 +117,7 @@ export async function pollHukamnama({ fetch, store, now }: PollDeps): Promise<Po
   const fresh = sgpc ?? (await fromBaniDb({ fetch, store, now }));
 
   const stored = await readDay(store, dayKey(fresh.date));
-  const { day, outcomes } = await build(fresh, stored, { fetch, store, now });
+  const { day, outcomes, unanswered } = await build(fresh, stored, { fetch, store, now });
 
   const json = JSON.stringify(day);
   const wrote: string[] = [];
@@ -139,12 +146,16 @@ export async function pollHukamnama({ fetch, store, now }: PollDeps): Promise<Po
     firstPublished: onItsDay && day.publishedAt !== undefined && (await notYet("hukamnama")),
     kathaReady: onItsDay && hasTimings(day.audio.katha) && (await notYet("katha")),
     timings: outcomes,
+    unanswered,
   };
 }
 
 export type RefreshResult =
   | { date: string; missing: true }
-  | { date: string; missing: false; day: Day; wrote: boolean; timings: PollResult["timings"] };
+  | ({ date: string; missing: false; day: Day; wrote: boolean } & Pick<
+      PollResult,
+      "timings" | "unanswered"
+    >);
 
 /**
  * A past day, built and written the same way as today's: BaniDB's text for that date (or
@@ -172,11 +183,11 @@ export async function refreshDay(date: string, deps: PollDeps): Promise<RefreshR
     : hukamnamaFrom(date, json);
   if (!body.shabads?.length) return { date, missing: true };
 
-  const { day, outcomes } = await build(dayFromBaniDb(body), stored, deps);
+  const { day, outcomes, unanswered } = await build(dayFromBaniDb(body), stored, deps);
   const changed = !stored || JSON.stringify(stored) !== JSON.stringify(day);
   if (changed) await store.put(dayKey(day.date), JSON.stringify(day));
   await indexDay(store, day);
-  return { date, missing: false, day, wrote: changed, timings: outcomes };
+  return { date, missing: false, day, wrote: changed, timings: outcomes, unanswered };
 }
 
 /**
@@ -290,9 +301,11 @@ async function build(
   fresh: Day,
   stored: Day | null,
   { fetch, store, now }: PollDeps,
-): Promise<{ day: Day; outcomes: Partial<Record<Kind, MergeOutcome>> }> {
+): Promise<{ day: Day; outcomes: Partial<Record<Kind, MergeOutcome>>; unanswered: Kind[] }> {
   const [recitation, katha] = await Promise.all(
-    KINDS.map((kind) => lastModified(fetch, sgpcAudioUrl(fresh.date, kind))),
+    KINDS.map(async (kind) =>
+      checkedFile(fresh.date, kind, await lastModified(fetch, sgpcAudioUrl(fresh.date, kind))),
+    ),
   );
   // Timings name verses by their place in the text, so they go when the text changes (BaniDB
   // corrects it, or SGPC's shabads replace BaniDB's).
@@ -304,6 +317,7 @@ async function build(
     const audio = stored?.audio[kind];
     return audio && corrected ? { url: audio.url, lastModified: audio.lastModified } : audio;
   };
+  const uploads = await readTimings(store, fresh.date);
   const built = Day.parse({
     ...fresh,
     // When we first saw it. Kept from the stored day so a re-poll is not a change; only
@@ -317,13 +331,22 @@ async function build(
     audio: {
       recitation: audioFor(
         sgpcAudioUrl(fresh.date, "recitation"),
-        recitation ?? null,
+        recitation,
         storedAudio("recitation"),
+        uploads.recitation,
       ),
-      katha: audioFor(sgpcAudioUrl(fresh.date, "katha"), katha ?? null, storedAudio("katha")),
+      katha: audioFor(
+        sgpcAudioUrl(fresh.date, "katha"),
+        katha,
+        storedAudio("katha"),
+        uploads.katha,
+      ),
     },
   });
-  return mergeTimings(built, await readTimings(store, built.date));
+  const { day, outcomes } = mergeTimings(built, uploads);
+  const said = { recitation, katha };
+  const unanswered = KINDS.filter((kind) => said[kind] === undefined && !day.audio[kind]);
+  return { day, outcomes, unanswered };
 }
 
 /** The aligner's uploads for a date, each parsed; a missing or unreadable one is left out. */
@@ -350,30 +373,45 @@ async function readTimings(store: DayStore, date: string): Promise<Timings> {
  * uploads it some time in the morning and now and then uploads it again, so Last-Modified
  * says which file we have. When it is the file already stored, the stored entry is kept
  * whole: the aligner's line timings and chapters belong to exactly that file. When SGPC has
- * nothing yet (or can't be reached), whatever was stored stays.
+ * nothing yet, whatever was stored stays. When SGPC won't say, it is the file align.yml
+ * downloaded, which its upload names (SGPC still answers GitHub), unless what's stored has
+ * its timings or is as new.
  */
 function audioFor(
   url: string,
-  modified: string | null,
+  modified: string | null | undefined,
   stored: Audio | undefined,
+  upload: Upload | undefined,
 ): Audio | undefined {
+  if (modified === undefined && upload?.lastModified && !hasTimings(stored)) {
+    const known = Date.parse(stored?.lastModified ?? "");
+    if (!(known >= Date.parse(upload.lastModified))) modified = upload.lastModified;
+  }
   if (!modified) return stored;
   if (stored?.lastModified && Date.parse(stored.lastModified) === Date.parse(modified))
     return stored;
   return { url, lastModified: modified };
 }
 
-/** The file's Last-Modified as ISO 8601, or null if SGPC did not answer usefully. */
-async function lastModified(fetch: typeof globalThis.fetch, url: string): Promise<string | null> {
+/**
+ * The Last-Modified of a file at SGPC as ISO 8601, null if there is no file, or undefined if
+ * SGPC didn't say: it refused us (403 to everything from our server since 30 Dec 2026), or
+ * couldn't be reached. Never throws: that must not stop the text from being published.
+ */
+export async function lastModified(
+  fetch: typeof globalThis.fetch,
+  url: string,
+): Promise<string | null | undefined> {
   try {
     const res = await fetch(url, { method: "HEAD" });
-    const header = res.ok ? res.headers.get("last-modified") : null;
-    const time = header ? Date.parse(header) : Number.NaN;
-    return Number.isNaN(time) ? null : new Date(time).toISOString();
-  } catch {
-    // A recording being unreachable must not stop the text from being published.
-    return null;
+    if (res.status === 404 || res.status === 410) return null;
+    const time = Date.parse((res.ok && res.headers.get("last-modified")) || "");
+    if (!Number.isNaN(time)) return new Date(time).toISOString();
+    console.log(`recordings: SGPC answered ${res.status} for ${url}`);
+  } catch (error) {
+    console.log(`recordings: SGPC not reached for ${url}: ${String(error)}`);
   }
+  return undefined;
 }
 
 export async function readDay(store: DayStore, key: string): Promise<Day | null> {
