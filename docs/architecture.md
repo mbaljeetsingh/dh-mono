@@ -141,7 +141,7 @@ sequenceDiagram
 
 ### 4. Merge (`mergeTimings`, `src/pipeline/timings.ts`)
 
-When SGPC won't tell our server which file it has and the day has none stored, the file the upload names becomes the day's (`audioFor` in `src/poll-hukamnama.ts`).
+When SGPC won't tell our server which file it has, and the day has none stored or an older one without timings, the file the upload names becomes the day's (`audioFor` in `src/poll-hukamnama.ts`).
 
 Outcomes: `merged`, `current`, `waiting` (the day has no recording of that kind yet), `stale` (made from another upload of the file, never merged), `invalid` (names verses the day lacks).
 
@@ -170,7 +170,7 @@ Outcomes: `merged`, `current`, `waiting` (the day has no recording of that kind 
 
 - Any date from 2002-01-01 (`ARCHIVE_START`) to the newest day opens. A page view or `GET /api/days/<date>` builds a past day nobody has opened with `refreshDay` (BaniDB, two HEADs, R2), so its audio plays from SGPC at once.
 - Markers under `pending/` are worked in the order `align` (at most 8 a run), `merge`, `text`, newest dates first, 20 days a run. A date that fails is logged and skipped; its marker goes after a day. Asking again keeps a marker's first time.
-  - `align`: build the day and start align.yml for recordings without timings, or that SGPC won't tell our server about, at most 4 days a run. The marker stays until all the day's recordings are timed, or 24 hours pass.
+  - `align`: build the day and start align.yml for recordings without timings, or that SGPC won't tell our server about, at most 4 days a run. The marker stays until all the day's recordings are timed (one SGPC won't tell our server about: timed, or looked for three times), or 24 hours pass.
   - `merge`: fold an upload into the past day.
   - `text`: write the day's text and recordings.
 - `POST /api/days/<date>/prepare` (the web calls it when a reader opens a past day without timings): marks `pending/align/<date>` and, while the site-wide budget of 12 an hour in D1 allows, starts align.yml at once. Returns 202.

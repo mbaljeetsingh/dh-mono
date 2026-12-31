@@ -13,7 +13,7 @@ import {
   processPending,
   sweep,
 } from "./archive.ts";
-import { requestedKey, timingsKey } from "./timings.ts";
+import { mismatchKey, requestedKey, textOf, timingsKey } from "./timings.ts";
 
 const DATE = "2026-12-01";
 // 3 Dec, mid-morning in Amritsar: 1 Dec is a past day.
@@ -227,6 +227,49 @@ describe("processPending", () => {
     }
     expect((await run())[0]?.outcome).toBe("timed");
     expect(read(dayKey(DATE)).audio.katha?.chapters).toHaveLength(1);
+    expect(files.has(pendingKey("align", DATE))).toBe(false);
+  });
+
+  it("lets go of a day once SGPC's missing recording has been looked for", async () => {
+    const { store, files } = memory({ [TODAY_KEY]: today("2026-12-03") });
+    const dispatch = vi.fn(async () => {});
+    const hour = (n: number) => new Date(NOW.getTime() + n * 3600 * 1000);
+    const run = async (now: Date) =>
+      (await processPending({ fetch: refused, store, now, dispatch }))[0]?.outcome;
+    await markPending(store, "align", DATE, NOW);
+    expect(await run(NOW)).toBe("aligning recitation, katha");
+    const upload = {
+      url: sgpcAudioUrl(DATE, "recitation"),
+      lastModified: "2026-12-01T00:33:57+00:00",
+      lines: [{ verse: 0, start: 2, end: 6 }],
+    };
+    files.set(timingsKey(DATE, "recitation"), JSON.stringify(upload));
+    expect(await run(hour(1))).toBe("aligning katha");
+    expect(await run(hour(2))).toBe("aligning katha");
+    expect(await run(hour(2.2))).toBe("no katha found");
+    expect(files.has(pendingKey("align", DATE))).toBe(false);
+    // Opened again: nothing more is started, and it's let go of at once.
+    await markPending(store, "align", DATE, hour(3));
+    expect(await run(hour(3))).toBe("no katha found");
+    expect(dispatch).toHaveBeenCalledTimes(4);
+  });
+
+  it("lets go of a day SGPC has another text's recording for, but not of one still untimed", async () => {
+    const { store, files, read } = memory({ [TODAY_KEY]: today("2026-12-03") });
+    const run = async () =>
+      (await processPending({ fetch: refused, store, now: NOW, dispatch: async () => {} }))[0]
+        ?.outcome;
+    await markPending(store, "align", DATE, NOW);
+    await run();
+    const report = (kind: "recitation" | "katha") =>
+      files.set(
+        mismatchKey(DATE, kind),
+        JSON.stringify({ lastModified: NOW.toISOString(), text: textOf(read(dayKey(DATE))) }),
+      );
+    report("recitation");
+    expect(await run()).toBe("waiting");
+    report("katha");
+    expect(await run()).toBe("no recitation, katha found");
     expect(files.has(pendingKey("align", DATE))).toBe(false);
   });
 

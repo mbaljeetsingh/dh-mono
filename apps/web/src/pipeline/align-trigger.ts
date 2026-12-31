@@ -12,7 +12,8 @@
  * file from SGPC or corrected text starts the count afresh: a recording can't be aligned to
  * another day's text, which BaniDB had for much of 2019 and on scattered days since, until
  * it corrected them in December 2026. When align.yml reports exactly that (mismatch.ts), it
- * isn't tried again at all until the text or the file changes.
+ * isn't tried again at all until the text or the file changes; but today's is looked for
+ * again each hour while SGPC won't say which file it has, since it may have replaced it.
  */
 import { amritsarDate, type Day } from "@dh/core";
 
@@ -70,7 +71,8 @@ export async function requestAlignments(
       store.get(timingsKey(day.date, kind)),
       store.get(mismatchKey(day.date, kind)),
     ]);
-    if (sameMismatch(mismatch, text, lastModified)) continue;
+    const lookToday = look && amritsarDate(now) === day.date;
+    if (!lookToday && sameMismatch(mismatch, text, lastModified)) continue;
     const last = parseRequested(requested);
     const same = last?.text === text && sameFile(last.lastModified, lastModified);
     const tries = same ? last.tries : 0;
@@ -82,13 +84,24 @@ export async function requestAlignments(
       lastModified,
       text,
       // Today's file may only be late (up to hours, some days), so looking for it isn't counted.
-      tries: look && amritsarDate(now) === day.date ? 0 : tries + 1,
+      tries: lookToday ? 0 : tries + 1,
       at: now.toISOString(),
     };
     await store.put(requestedKey(day.date, kind), JSON.stringify(marker));
     started.push(kind);
   }
   return started;
+}
+
+/**
+ * Whether a past day's recording that SGPC won't tell our server about won't be looked for
+ * again: tried `MAX_TRIES` times, or the file found was of another text.
+ */
+export async function lookedEnough(day: Day, kind: Kind, store: DayStore): Promise<boolean> {
+  const text = textOf(day);
+  if (sameMismatch(await store.get(mismatchKey(day.date, kind)), text, undefined)) return true;
+  const last = parseRequested(await store.get(requestedKey(day.date, kind)));
+  return last?.text === text && !last.lastModified && last.tries >= MAX_TRIES;
 }
 
 const tooEarly = (date: string, kind: Kind, now: Date) =>

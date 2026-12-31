@@ -373,8 +373,9 @@ async function readTimings(store: DayStore, date: string): Promise<Timings> {
  * uploads it some time in the morning and now and then uploads it again, so Last-Modified
  * says which file we have. When it is the file already stored, the stored entry is kept
  * whole: the aligner's line timings and chapters belong to exactly that file. When SGPC has
- * nothing yet (or won't say), whatever was stored stays; with nothing stored, it is the file
- * align.yml downloaded, which its upload names, since SGPC still answers GitHub.
+ * nothing yet, whatever was stored stays. When SGPC won't say, it is the file align.yml
+ * downloaded, which its upload names (SGPC still answers GitHub), unless what's stored has
+ * its timings or is as new.
  */
 function audioFor(
   url: string,
@@ -382,7 +383,10 @@ function audioFor(
   stored: Audio | undefined,
   upload: Upload | undefined,
 ): Audio | undefined {
-  if (modified === undefined && !stored) modified = upload?.lastModified;
+  if (modified === undefined && upload?.lastModified && !hasTimings(stored)) {
+    const known = Date.parse(stored?.lastModified ?? "");
+    if (!(known >= Date.parse(upload.lastModified))) modified = upload.lastModified;
+  }
   if (!modified) return stored;
   if (stored?.lastModified && Date.parse(stored.lastModified) === Date.parse(modified))
     return stored;

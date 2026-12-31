@@ -189,14 +189,23 @@ describe("requestAlignments", () => {
       ]);
     });
 
-    it("asks no more after a mismatch, until the text changes", async () => {
+    it("looks again each hour after a mismatch: SGPC may have replaced the file", async () => {
+      const { at, files } = looker();
+      expect(await at(ist("06:00"), ["recitation"])).toEqual(["recitation"]);
+      const report = { lastModified: MODIFIED, text: textOf(day), at: NOW.toISOString() };
+      files.set(mismatchKey(DATE, "recitation"), JSON.stringify(report));
+      expect(await at(ist("06:30"), ["recitation"])).toEqual([]);
+      expect(await at(ist("07:00"), ["recitation"])).toEqual(["recitation"]);
+    });
+
+    it("asks no more after a past day's mismatch, until the text changes", async () => {
       const report = { lastModified: MODIFIED, text: textOf(day), at: NOW.toISOString() };
       const { at } = looker(unseen, {
         [mismatchKey(DATE, "recitation")]: JSON.stringify(report),
       });
-      expect(await at(ist("08:00"), ["recitation"])).toEqual([]);
+      expect(await at(later(24), ["recitation"])).toEqual([]);
       const corrected: Day = { ...unseen, verses: day.verses.slice(1) };
-      expect(await at(ist("08:00"), ["recitation"], corrected)).toEqual(["recitation"]);
+      expect(await at(later(24), ["recitation"], corrected)).toEqual(["recitation"]);
     });
   });
 

@@ -391,6 +391,27 @@ describe("pollHukamnama", () => {
         expect(read(dayKey(DATE)).audio).toEqual(known);
       });
 
+      it("moves on to a file SGPC replaced, once the timings it had are gone", async () => {
+        const { store, files, read } = memoryStore();
+        const poll = (sources: Sources) =>
+          pollHukamnama({ fetch: fakeFetch(refused, 200, sources), store, now: later });
+        await poll({});
+        files.set(timingsKey(DATE, "recitation"), JSON.stringify(recitation));
+        expect((await poll({})).timings).toEqual({ recitation: "merged" });
+        // The aligner's next file is another, but the day's timings stand until the text changes.
+        const replaced = { ...recitation, lastModified: "2026-12-01T01:10:00+00:00" };
+        files.set(timingsKey(DATE, "recitation"), JSON.stringify(replaced));
+        expect((await poll({})).timings).toEqual({ recitation: "stale" });
+        expect(read(dayKey(DATE)).audio.recitation).toEqual({ ...recitation });
+
+        const held = read(dayKey(DATE));
+        const { url, lastModified } = held.audio.recitation!;
+        const untimed = { ...held, audio: { recitation: { url, lastModified } } };
+        files.set(dayKey(DATE), JSON.stringify(untimed));
+        expect((await poll({})).timings).toEqual({ recitation: "merged" });
+        expect(read(dayKey(DATE)).audio.recitation).toEqual({ ...replaced });
+      });
+
       it("has nothing to find out about days from before SGPC kept recordings", async () => {
         const asked = async (day: string) => {
           const [year, month, date] = day.split("-").map(Number);
