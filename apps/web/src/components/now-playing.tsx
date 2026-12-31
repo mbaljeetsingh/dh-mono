@@ -125,6 +125,8 @@ function Stage({ day, kind }: { day: Day; kind: "recitation" | "katha" }) {
     kind === "recitation" ? s.track?.lines : s.track?.chapters,
   );
   const index = usePlayer((s) => stopIndex(s, kind));
+  // Not loaded yet, so whether its lines can light isn't known.
+  const unproven = usePlayer((s) => Boolean(s.track?.unproven));
   const settings = useSettings();
   const rahao = rahaoVerses(day.verses);
   // A new line starts at the top of the stage, however far down the last one was read.
@@ -136,11 +138,12 @@ function Stage({ day, kind }: { day: Day; kind: "recitation" | "katha" }) {
   if (!stops?.length) {
     return (
       <div className="flex flex-1 flex-col items-center justify-center gap-2 px-6 text-center">
-        <p className="max-w-md text-muted-foreground">
-          {kind === "recitation" ? "Read-along" : "Following the Katha line by line"} is being
-          prepared for this recording. The lines light here once it's ready, usually within minutes;
-          the audio plays as usual.
-        </p>
+        {!unproven && (
+          <p className="max-w-md text-muted-foreground">
+            {kind === "recitation" ? "Read-along" : "Following the Katha line by line"} isn't ready
+            for this recording yet. The audio plays as usual.
+          </p>
+        )}
         <Caption day={day} />
       </div>
     );

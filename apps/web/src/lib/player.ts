@@ -10,11 +10,13 @@
  * (Workers have no Audio), and nothing can unmount it.
  */
 import {
+  type Audio as DayAudio,
   type Chapter,
   type Day,
   type LineTiming,
   chapterAt,
   heldVerseAt,
+  lengthMatches,
   skipPosition,
   skipStops,
 } from "@dh/core";
@@ -47,9 +49,17 @@ export type Track = {
   /** The file's, as the page last checked it: a Katha's place belongs to one upload. */
   lastModified: string | null;
   title: string;
-  /** Present only when they belong to the file at `url` (`recordingState` said "timed"). */
+  /** Present only when they belong to the file at `url`. */
   lines?: readonly LineTiming[];
   chapters?: readonly Chapter[];
+  /**
+   * The recording as its day has it, when SGPC wouldn't say which file is at `url`. Once the
+   * file has loaded, its timings become `lines` or `chapters` if it's as long as theirs was.
+   *
+   * Only once it's played, or cued by a link: with every opened day's recordings asked for
+   * their length, Chrome on an Android emulator now and then loaded no audio at all (31 Dec 2026).
+   */
+  unproven?: DayAudio;
   /** Gurmukhi of each verse, for the lock screen's title. */
   verses: readonly string[];
 };
@@ -69,6 +79,8 @@ export type PlayerState = {
   failed: boolean;
   /** Where this Katha was carried on from, until the listener moves it. */
   carriedOn: number | null;
+  /** The listener closed it: a link's cue doesn't bring it back when the day's timings arrive. */
+  closed: boolean;
 };
 
 const initial: PlayerState = {
@@ -79,6 +91,7 @@ const initial: PlayerState = {
   starting: false,
   failed: false,
   carriedOn: null,
+  closed: false,
 };
 
 let state = initial;
@@ -154,12 +167,14 @@ function remember() {
   const { track, position, duration } = state;
   if (!track || !heard) return;
   keptAt = position;
-  if (track.kind === "katha" && track.lastModified && position > 0 && duration > 0)
+  if (track.kind === "katha" && position > 0 && duration > 0)
     keepKathaPlace({
       date: track.date,
       at: position,
       duration,
-      lastModified: track.lastModified,
+      // None on a day first stored since SGPC began refusing our server: its place stands
+      // until SGPC says which file it has.
+      lastModified: track.lastModified ?? "",
     });
 }
 
@@ -202,13 +217,16 @@ function audio(): HTMLAudioElement {
   el.addEventListener("pause", stop);
   el.addEventListener("ended", stop);
   el.addEventListener("loadedmetadata", () => {
-    if (startAt) el!.currentTime = startAt;
+    if (state.track?.unproven) set({ track: settled(state.track, el!.duration) });
+    // A place past the end is another file's (SGPC has put up a shorter one): from the top.
+    if (startAt && startAt < el!.duration) el!.currentTime = startAt;
     startAt = null;
     report();
   });
   el.addEventListener("error", () => {
     trouble = "broken";
-    fail();
+    // One a link has only cued says nothing: Play loads it afresh, and says so if that fails.
+    if (!el!.paused) fail();
   });
   mediaSessionHandlers();
   return el;
@@ -277,6 +295,12 @@ function sameTrack(a: Track | null, b: Track) {
   return a?.date === b.date && a.kind === b.kind && a.url === b.url;
 }
 
+/** The track once its file has loaded, `seconds` long: `unproven` timings are the file's, or go. */
+function settled({ unproven, ...track }: Track, seconds: number): Track {
+  if (!unproven || !lengthMatches(unproven, seconds)) return track;
+  return { ...track, lines: unproven.lines, chapters: unproven.chapters };
+}
+
 export const player = {
   /**
    * Load a track (or keep it, if it's already loaded) at `at` seconds; without it, a Katha
@@ -308,9 +332,11 @@ export const player = {
       announcedVerse = undefined;
       announce();
     } else {
-      // The same file with timings that arrived since it started: keep playing, light lines.
-      set({ track });
-      if (at !== undefined) this.seek(at);
+      // The same file, perhaps with timings that have arrived since: keep playing, and light its
+      // lines if they're the file's.
+      set({ track: Number.isNaN(a.duration) ? track : settled(track, a.duration) });
+      // As when it loads: a place past the end is another file's, so the listener stays put.
+      if (at !== undefined && !(at >= a.duration)) this.seek(at);
       // A link only points there: it hasn't been heard from.
       if (at !== undefined && !play) heard = false;
     }
@@ -384,7 +410,7 @@ export const player = {
       el.removeAttribute("src");
       el.load();
     }
-    set(initial);
+    set({ ...initial, closed: true });
     if ("mediaSession" in navigator) navigator.mediaSession.metadata = null;
   },
 };

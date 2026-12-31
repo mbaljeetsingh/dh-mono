@@ -122,6 +122,33 @@ describe("where a recording starts", () => {
     expect(el.currentTime).toBe(600);
   });
 
+  it("starts from the top when the place is past the end of the file", () => {
+    player().open(track("recitation"), { at: 250, play: false });
+    el.loaded(200);
+    expect(el.currentTime).toBe(0);
+    expect(state().position).toBe(0);
+  });
+
+  it("stays where the listener is when a line's place is past the end of the file", async () => {
+    player().open(track("katha"));
+    await listenTo(1502, 1800);
+    player().open(track("katha"), { at: 2400 });
+    expect(state()).toMatchObject({ position: 1502, playing: true });
+    expect(stored.get("dh:katha-places")).toContain('"at":1502');
+    // Any other line's still goes there.
+    player().open(track("katha"), { at: 900 });
+    expect(el.currentTime).toBe(900);
+  });
+
+  it("stays closed, for a link, once the listener has closed it", () => {
+    expect(state().closed).toBe(false);
+    player().open(track("recitation"));
+    player().close();
+    expect(state()).toMatchObject({ track: null, closed: true });
+    player().open(track("katha"));
+    expect(state().closed).toBe(false);
+  });
+
   it("stays where it is when its timings arrive", async () => {
     player().open(track("katha"));
     await listenTo(700);
@@ -129,6 +156,83 @@ describe("where a recording starts", () => {
     expect(el.loads).toHaveLength(1);
     expect(state()).toMatchObject({ position: 700, playing: true });
     expect(mod.litVerse(state(), "2026-12-23")).toBe(2);
+  });
+});
+
+describe("a recording SGPC wouldn't tell the server about", () => {
+  const unproven = {
+    url: "https://sgpc.test/katha.mp3",
+    durationSec: HOUR,
+    chapters: [{ start: 690, verse: 2 }],
+  };
+  const lit = () => mod.litVerse(state(), "2026-12-23");
+
+  it("lights its lines once it has loaded, as long as the timed one", async () => {
+    player().open(track("katha", { unproven }), { at: 695 });
+    expect(lit()).toBeNull();
+    el.loaded(HOUR + 0.2);
+    expect(lit()).toBe(2);
+    // Opened again, as from a line's button: still lit, and not loaded afresh.
+    player().open(track("katha", { unproven }), { at: 700 });
+    expect(lit()).toBe(2);
+    expect(el.loads).toHaveLength(1);
+  });
+
+  it("lights a recitation's lines as it does a Katha's", () => {
+    const lines = [{ verse: 5, start: 40, end: 52 }];
+    const recitation = { url: "https://sgpc.test/recitation.mp3", durationSec: 260, lines };
+    player().open(track("recitation", { unproven: recitation }), { at: 45, play: false });
+    expect(lit()).toBeNull();
+    el.loaded(260.4);
+    expect(lit()).toBe(5);
+  });
+
+  it("still lights when it's opened again before it has loaded", () => {
+    player().open(track("katha", { unproven }), { at: 100 });
+    player().open(track("katha", { unproven }), { at: 695 });
+    el.loaded(HOUR);
+    expect(el.currentTime).toBe(695);
+    expect(lit()).toBe(2);
+  });
+
+  it("keeps the Katha's place once its lines are lit", async () => {
+    player().open(track("katha", { unproven }));
+    await listenTo(1502);
+    expect(lit()).toBe(2);
+    player().close();
+    player().open(track("katha", { unproven }));
+    expect(state().position).toBe(1502);
+  });
+
+  it("plays on, unlit, when it's another file", async () => {
+    player().open(track("katha", { unproven }));
+    await listenTo(700, HOUR + 20);
+    expect(state()).toMatchObject({ playing: true, position: 700 });
+    expect(lit()).toBeNull();
+    // No longer in question, so the page can say there's no read-along.
+    expect(state().track?.unproven).toBeUndefined();
+  });
+
+  it("goes by the file's own length, not the one kept with a Katha's place", async () => {
+    player().open(track("katha"));
+    await listenTo(700);
+    player().close();
+    player().open(track("katha", { unproven }));
+    expect(state()).toMatchObject({ position: 700, duration: HOUR });
+    player().open(track("katha", { unproven }));
+    expect(lit()).toBeNull();
+    el.loaded(HOUR + 20);
+    expect(lit()).toBeNull();
+  });
+
+  it("lights at once when its timings arrive while it plays", async () => {
+    player().open(track("katha", { unproven: { url: unproven.url } }));
+    await listenTo(700);
+    expect(lit()).toBeNull();
+    player().open(track("katha", { unproven }), { play: false });
+    expect(lit()).toBe(2);
+    expect(state()).toMatchObject({ playing: true, position: 700 });
+    expect(el.loads).toHaveLength(1);
   });
 });
 
@@ -198,6 +302,17 @@ describe("a Katha's place", () => {
     expect(state()).toMatchObject({ position: 0, carriedOn: null });
   });
 
+  it("is kept while SGPC won't say which file it is, until it does", async () => {
+    player().open(track("katha", { lastModified: null }));
+    await listenTo(1502);
+    player().close();
+    player().open(track("katha", { lastModified: null }));
+    expect(state()).toMatchObject({ position: 1502, carriedOn: 1502 });
+    player().close();
+    player().open(track("katha"));
+    expect(state()).toMatchObject({ position: 0, carriedOn: null });
+  });
+
   it("gives way to a line the listener chose", async () => {
     player().open(track("katha"));
     await listenTo(1502);
@@ -239,6 +354,17 @@ describe("a recording that won't load", () => {
     expect(state()).toMatchObject({ starting: false, failed: true, playing: false });
     player().play();
     expect(el.loads).toHaveLength(2);
+  });
+
+  it("says nothing of one a link has only cued, until it's asked to play", () => {
+    player().open(track("recitation"), { at: 90, play: false });
+    el.broken();
+    expect(state().failed).toBe(false);
+    player().play();
+    expect(el.loads).toHaveLength(2);
+    expect(state()).toMatchObject({ starting: true, position: 90 });
+    el.broken();
+    expect(state().failed).toBe(true);
   });
 
   it("doesn't say so of one the listener paused while it loaded", async () => {

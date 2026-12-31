@@ -41,10 +41,27 @@ export function timingsMatch(
   audio: Audio,
   currentLastModified: string | null | undefined,
 ): boolean {
-  const timed = !!(audio.lines?.length || audio.chapters?.length);
-  if (!timed || !audio.lastModified || !currentLastModified) return false;
+  if (!isTimed(audio) || !audio.lastModified || !currentLastModified) return false;
   return Date.parse(audio.lastModified) === Date.parse(currentLastModified);
 }
+
+/**
+ * The same question when SGPC won't say which file it has (it has refused the website's
+ * server since 30 Dec 2026): is the recording as long as the one the timings were made from?
+ * `seconds` is its length as a player measured it.
+ *
+ * Within a second, 1 in 200 of SGPC's other recordings would pass for this one. Chrome and
+ * iPhones measure closer than that. Safari on a Mac estimates, and was 4.8 s out on one Katha
+ * (27 Dec 2026), which plays unlit there: better than trusting more of the wrong ones.
+ */
+export function lengthMatches(audio: Audio, seconds: number): boolean {
+  if (!isTimed(audio) || audio.durationSec === undefined) return false;
+  return Math.abs(audio.durationSec - seconds) <= SAME_LENGTH_SEC;
+}
+
+const SAME_LENGTH_SEC = 1;
+
+const isTimed = (audio: Audio) => !!(audio.lines?.length || audio.chapters?.length);
 
 /**
  * How often, and for how long, a page or the app asks again for a day whose recording plays

@@ -65,8 +65,8 @@ export const Audio = z.object({
   /**
    * The source file's Last-Modified when timings were made. Each day has its
    * own dated file at SGPC, but SGPC sometimes uploads a day's file again, so a
-   * player must check this before lighting lines: timings for one upload are
-   * wrong for the next.
+   * player must check this (or the file's length, when SGPC won't say) before
+   * lighting lines: timings for one upload are wrong for the next.
    */
   lastModified: z.iso.datetime({ offset: true }).optional(),
   durationSec: z.number().positive().optional(),

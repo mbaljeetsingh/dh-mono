@@ -18,7 +18,7 @@ import {
 import { Ellipsis } from "lucide-react";
 import { Fragment, useEffect, useRef } from "react";
 
-import { litVerse, usePlayer } from "@/lib/player";
+import { getPlayerState, litVerse, usePlayer } from "@/lib/player";
 import { cn } from "@/lib/utils";
 
 /**
@@ -49,7 +49,7 @@ export function AngPage({
   const lit = usePlayer((s) => litVerse(s, day.date));
   const leaf = useRef<HTMLElement>(null);
 
-  useFollow(leaf, lit);
+  useFollow(leaf, lit, day.date);
   useEffect(() => {
     if (pointedLine === null) return;
     const el = leaf.current?.querySelector(`.view-lines [data-verse="${pointedLine}"]`);
@@ -207,9 +207,13 @@ function WhatDay({ date }: { date: string }) {
  * Keep the lit line in view while it plays, without fighting the reader: only when it has
  * left the screen, and not within a few seconds of the reader scrolling themselves.
  */
-function useFollow(leaf: React.RefObject<HTMLElement | null>, lit: number | null) {
+function useFollow(leaf: React.RefObject<HTMLElement | null>, lit: number | null, date: string) {
   const lastUserScroll = useRef(0);
+  /** A line has lit since this day was opened. */
+  const hasLit = useRef(false);
   useEffect(() => {
+    lastUserScroll.current = 0;
+    hasLit.current = false;
     const mark = () => (lastUserScroll.current = Date.now());
     window.addEventListener("wheel", mark, { passive: true });
     window.addEventListener("touchmove", mark, { passive: true });
@@ -217,9 +221,16 @@ function useFollow(leaf: React.RefObject<HTMLElement | null>, lit: number | null
       window.removeEventListener("wheel", mark);
       window.removeEventListener("touchmove", mark);
     };
-  }, []);
+  }, [date]);
   useEffect(() => {
-    if (lit === null || Date.now() - lastUserScroll.current < 4000) return;
+    if (lit === null) return;
+    const first = !hasLit.current;
+    hasLit.current = true;
+    if (Date.now() - lastUserScroll.current < 4000) return;
+    // A link's line lights once its file has loaded, perhaps seconds after the page: a reader
+    // who has scrolled on by then stays where they are.
+    const { playing, starting } = getPlayerState();
+    if (first && lastUserScroll.current && !playing && !starting) return;
     const view = document.documentElement.dataset.view === "page" ? "view-page" : "view-lines";
     const el = leaf.current?.querySelector<HTMLElement>(`.${view} [data-verse="${lit}"]`);
     if (!el) return;

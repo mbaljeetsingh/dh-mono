@@ -22,7 +22,7 @@ import { Button } from "@/components/ui/button";
 import type { DayPage } from "@/days";
 import { getPlayerState, player, usePlayer } from "@/lib/player";
 import { longDate, shortDate } from "@/lib/shabad";
-import { playable, trackFor, useRecordings } from "@/lib/use-recordings";
+import { followable, playable, trackFor, useRecordings } from "@/lib/use-recordings";
 import { useSettingsSync } from "@/lib/use-settings";
 
 /** Desktop: calendar on the left, the Ang page in the centre, listening on the right. */
@@ -31,6 +31,13 @@ export function DayView({ page, search }: { page: DayPage; search: DaySearch }) 
   useSettingsSync();
   const recordings = useRecordings(day);
   const [sheetVerse, setSheetVerse] = useState<number | null>(null);
+  // This page stays mounted from one day to the next, where that line is another one or none:
+  // Back with the sheet open, to a shorter Hukamnama, crashed the page.
+  const [sheetDate, setSheetDate] = useState(day.date);
+  if (sheetDate !== day.date) {
+    setSheetDate(day.date);
+    setSheetVerse(null);
+  }
   const [nowPlaying, setNowPlaying] = useState(false);
   const playingDay = usePlayer((s) => s.track?.day);
   const loadingDay = useLoadingAnotherDay();
@@ -42,14 +49,15 @@ export function DayView({ page, search }: { page: DayPage; search: DaySearch }) 
   // Narrow screens leave out the year, unless the day is from another one.
   const otherYear = day.date.slice(0, 4) !== range.last.slice(0, 4);
 
-  // `?t=` and `?line=`: cue the audio (never play: browsers block it) once the recording
-  // is known to be the right one.
+  // `?t=` and `?line=`: cue the audio (never play: browsers block it) once the recording can
+  // be played.
   const cueRec = cue ? recordings[cue.kind] : undefined;
   useEffect(() => {
     if (!cue || cue.at === null || !playable(cueRec)) return;
-    // A line becomes a time through the timings, which only mean something when trusted.
-    if (cue.verse !== null && search.t === undefined && cueRec.state !== "timed") return;
-    if (getPlayerState().track) return;
+    // A line becomes a time through the timings, which only mean something when they're the file's.
+    if (cue.verse !== null && search.t === undefined && !followable(cueRec)) return;
+    const { track, closed } = getPlayerState();
+    if (track || closed) return;
     player.open(trackFor(day, cueRec), { at: cue.at, play: false });
     // oxlint-disable-next-line react-hooks/exhaustive-deps
   }, [cueRec?.state]);
