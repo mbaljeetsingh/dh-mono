@@ -16,7 +16,13 @@ import { Button } from "@/components/ui/button";
 import { useKathaPlace } from "@/lib/katha-places";
 import { getPlayerState, litVerse, player, type TrackKind, usePlayer } from "@/lib/player";
 import { shortDate } from "@/lib/shabad";
-import { playable, type Recording, type Recordings, trackFor } from "@/lib/use-recordings";
+import {
+  followable,
+  playable,
+  type Recording,
+  type Recordings,
+  trackFor,
+} from "@/lib/use-recordings";
 import { cn } from "@/lib/utils";
 
 const LABELS: Record<TrackKind, string> = { recitation: "Hukamnama", katha: "Katha" };
@@ -101,7 +107,7 @@ function TrackRow({ day, rec }: { day: Day; rec: Recording }) {
   const place = rec.kind === "katha" && available ? kept : null;
   const unavailable = rec.state === null ? "Checking…" : !available ? "Not available yet" : null;
   const length = place ? timeLeft(place) : minutes ? `${minutes} min` : null;
-  const follow = rec.state === "timed" ? "follow along" : null;
+  const follow = followable(rec) ? "follow along" : null;
   const detail = unavailable ?? [length, follow].filter(Boolean).join(" · ");
   const why =
     rec.state === "gone"

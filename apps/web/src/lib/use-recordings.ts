@@ -97,13 +97,15 @@ export function useRecordings(day: Day): Recordings {
     }
     return out;
   };
-  const [recordings, setRecordings] = useState(initial);
+  // A check counts only for the day and timings it was made for. This page stays mounted from
+  // one day to the next, and Back to a shared line cued the other day's recording here.
+  const key = `${day.date}|${timingsSignature(day)}`;
+  const [checked, setChecked] = useState<{ key: string; recordings: Recordings }>();
   const router = useRouter();
 
   useEffect(() => {
     let live = true;
     const watch = new AbortController();
-    setRecordings(initial());
     void (async () => {
       const check = await checkRecordings({ data: day.date }).catch(() => null);
       const out: Recordings = {};
@@ -122,19 +124,22 @@ export function useRecordings(day: Day): Recordings {
         if (state === "unchecked") lastModified = audio.lastModified;
         out[kind] = { kind, audio, state, url, lastModified: lastModified ?? null };
       }
-      if (live) setRecordings(out);
+      if (live) setChecked({ key, recordings: out });
       // Already playing this day: hand the player the timings it may have just gained.
       const playing = getPlayerState().track;
       const rec = playing?.date === day.date ? out[playing.kind] : undefined;
-      if (live && rec?.state === "timed" && !playing?.lines && !playing?.chapters)
+      if (live && followable(rec) && !playing?.lines && !playing?.chapters)
         player.open(trackFor(day, rec), { play: false });
-      // Untimed because nothing has been made for this file yet (not because SGPC put
+      // Without timings because nothing has been made for this file yet (not because SGPC put
       // a file up again, which a new alignment also fixes): ask, then watch for it.
-      const waiting = KINDS.filter(
-        (k) => out[k]?.state === "untimed" && !out[k]?.audio.lines && !out[k]?.audio.chapters,
-      );
+      const waiting = KINDS.filter((k) => {
+        const { state, audio } = out[k]!;
+        if (audio.lines || audio.chapters) return false;
+        // The aligner is started only for a file the day was stored with.
+        return state === "untimed" || (state === "unchecked" && !!audio.lastModified);
+      });
       const untimed = KINDS.some((k) => out[k]?.state === "untimed");
-      if (check && untimed) {
+      if (check && (untimed || waiting.length)) {
         // Today's are started by the poll the moment SGPC has the file; a past day's, here.
         if (day.date < check.today) await askForTimings(day.date);
         // Today's too: opened from the alert, its read-along follows by some minutes.
@@ -146,11 +151,11 @@ export function useRecordings(day: Day): Recordings {
       live = false;
       watch.abort();
     };
-    // `initial` only matters for a new day, or the same day once its timings arrive.
+    // Checked again only for a new day, or the same day once its timings arrive.
     // oxlint-disable-next-line react-hooks/exhaustive-deps
-  }, [day.date, timingsSignature(day)]);
+  }, [key]);
 
-  return recordings;
+  return checked?.key === key ? checked.recordings : initial();
 }
 
 /** Changes when a recording of the day gains (or changes) timings. */
@@ -161,7 +166,7 @@ function timingsSignature(day: Day): string {
   }).join("|");
 }
 
-/** The player's track for a recording. Timings ride along only when they're trusted. */
+/** The player's track for a recording. Timings ride along only when they're trusted, or to prove. */
 export function trackFor(day: Day, rec: Recording): Track {
   const timed = rec.state === "timed";
   return {
@@ -173,10 +178,21 @@ export function trackFor(day: Day, rec: Recording): Track {
     title: rec.kind === "recitation" ? "Hukamnama" : "Katha",
     lines: timed ? rec.audio.lines : undefined,
     chapters: timed ? rec.audio.chapters : undefined,
+    unproven: rec.state === "unchecked" ? rec.audio : undefined,
     verses: day.verses.map((v) => v.gurmukhi),
   };
 }
 
 export function playable(rec: Recording | undefined): rec is Recording {
   return rec?.state === "timed" || rec?.state === "untimed" || rec?.state === "unchecked";
+}
+
+/**
+ * Whether to offer its lines. Unchecked, the timings are nearly always still the file's: of over
+ * 300 recordings asked about on 31 Dec 2026, SGPC had replaced none since they were timed. The
+ * player goes by the length before it lights one (`Track.unproven`).
+ */
+export function followable(rec: Recording | undefined): rec is Recording {
+  if (rec?.state === "unchecked") return !!(rec.audio.lines || rec.audio.chapters);
+  return rec?.state === "timed";
 }

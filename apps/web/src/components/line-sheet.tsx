@@ -14,7 +14,7 @@ import {
   SheetTitle,
 } from "@/components/ui/sheet";
 import { explanationsOf, formatTime, readingsOf } from "@dh/core";
-import type { Recording, Recordings } from "@/lib/use-recordings";
+import { followable, type Recording, type Recordings } from "@/lib/use-recordings";
 
 const TRANSLATIONS = [
   { key: "en", label: "English", lang: "en" },
@@ -78,15 +78,14 @@ function LineBody({
   const verse = day.verses[index]!;
   const recitation = recordings.recitation;
   const katha = recordings.katha;
-  // Timestamps only when they belong to the files up now: they are also links into them.
+  // Timestamps only when they belong to the files up now, or almost surely do (`followable`):
+  // they are also links into them.
   const reads =
-    recitation?.state === "timed" && recitation.audio.lines
+    followable(recitation) && recitation.audio.lines
       ? readingsOf(recitation.audio.lines, index)
       : [];
   const explained =
-    katha?.state === "timed" && katha.audio.chapters
-      ? explanationsOf(katha.audio.chapters, index)
-      : [];
+    followable(katha) && katha.audio.chapters ? explanationsOf(katha.audio.chapters, index) : [];
 
   return (
     <>

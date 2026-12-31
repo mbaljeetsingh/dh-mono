@@ -80,7 +80,7 @@ vp run ready               # check and test: run before every push
 
 In `apps/web`, `pnpm dev` serves the site at https://hukamnama.localhost through [portless](https://portless.sh), as kp-mono does (`/` is the newest day, `/YYYY-MM-DD` any day held). Crons don't fire in dev: the dev server prints a `curl` with a trigger token for `/__void/scheduled`, and the poll then writes to local R2 under `.void/`.
 
-Reading settings never touch a cookie (it would bypass Void's cache): the server renders every view and translation, and a `<head>` script writes the reader's choices onto `<html>` for CSS to apply before first paint (`src/lib/settings.ts`). Lines light only when the recording's Last-Modified matches the timings (`src/lib/recording.ts`); when SGPC won't tell our server (it has answered it 403 since 30 Dec 2026), the recording still plays, unlit; SGPC sometimes uploads a day's file again, so to keep a day you can always test read-along on, save copies while the timings match (`curl -R -o apps/web/.dev-audio/recitation-YYYY-MM-DD.mp3 <url>`, likewise `katha-…`). The dev server serves them at `/dev-audio/` and the page falls back to them when they match; they are gitignored and never deployed.
+Reading settings never touch a cookie (it would bypass Void's cache): the server renders every view and translation, and a `<head>` script writes the reader's choices onto `<html>` for CSS to apply before first paint (`src/lib/settings.ts`). Lines light only when the recording's Last-Modified matches the timings (`src/lib/recording.ts`); when SGPC won't tell our server (it has answered it 403 since 30 Dec 2026), the recording plays, and lights once the player has loaded it and finds it as long as the timed one (`lengthMatches`); SGPC sometimes uploads a day's file again, so to keep a day you can always test read-along on, save copies while the timings match (`curl -R -o apps/web/.dev-audio/recitation-YYYY-MM-DD.mp3 <url>`, likewise `katha-…`). The dev server serves them at `/dev-audio/` and the page falls back to them when they match; they are gitignored and never deployed.
 
 The mobile app needs a dev build (MMKV is a native module, so Expo Go can't run it). From `apps/mobile`, with a UTF-8 locale (`LANG=en_US.UTF-8`); CocoaPods fails under any other:
 
@@ -90,7 +90,7 @@ pnpm exec expo run:ios     # prebuild, pods, build and install on the simulator,
 
 Use `pnpm exec`, not `npx`: the root `devEngines` rejects npm.
 
-Lines light only when the file at the audio URL is the one the timings were made from (`timingsMatch`); SGPC sometimes uploads a day's file again. To test read-along on a past day, serve saved copies (`vpx scripts/serve-audio.ts <dir>` from `apps/mobile`, files named `hukamnama-YYYY-MM-DD.mp3` and `katha-YYYY-MM-DD.mp3`, mtime set to the fixture's `lastModified`) and set Settings → Developer → Audio server to `http://localhost:8790`.
+In the app, lines light only when the file at the audio URL is the one the timings were made from (`timingsMatch`); SGPC sometimes uploads a day's file again. To test read-along on a past day, serve saved copies (`vpx scripts/serve-audio.ts <dir>` from `apps/mobile`, files named `hukamnama-YYYY-MM-DD.mp3` and `katha-YYYY-MM-DD.mp3`, mtime set to the fixture's `lastModified`) and set Settings → Developer → Audio server to `http://localhost:8790`.
 
 The app gets its days from https://hukamnama.app, or `EXPO_PUBLIC_API_ORIGIN` if set (a staging build), or in a dev build from Settings → Developer → Day server (for example the local `pnpm dev`). Until a day is fetched it has the fixtures. Every day it fetches is kept in MMKV. If today can't be fetched, it asks again by itself while in front, and says so under the date.
 
@@ -172,7 +172,7 @@ Void needs Node `^24.22.0 || >=26.12.0`; `.nvmrc` pins 24.22.3 (`nvm install`).
 - **Comments explain why**, often the incident or fact that forced the code (SGPC uploading a day's file again, for example). Keep them accurate when the code under them changes.
 - **Rules live in `@dh/core`**. Apps don't re-derive them.
 - **Sources are always named.** Every translation carries its BaniDB source key; the UI shows it.
-- **Audio timings are only trusted when `timingsMatch()`** says they belong to the file at the URL right now.
+- **Audio timings are only trusted when `timingsMatch()`** says they belong to the file at the URL right now, or, only when the website can't find out which file that is, `lengthMatches()`.
 - Imports inside packages use explicit `.ts` extensions; packages export their TypeScript source directly (no build step).
 
 ## The Sikh calendar

@@ -40,7 +40,7 @@ React is pinned to one version for both apps (`react: 19.3.0` in the catalog), b
 | `verses[]`                        | BaniDB verse id, Gurmukhi, larivaar, visraam (word index, `main` or `secondary`), translations `en`, `pa`, `hi`, `es` (each `{ text, source }` with the BaniDB source key), transliterations `en`, `hi`, `ur`, `ipa` |
 | `audio.recitation`, `audio.katha` | `url` (SGPC's dated file), `lastModified`, `durationSec`, `lines[]` (`{ verse, start, end }`) for the recitation, `chapters[]` (`{ start, verse?, label? }`) for the Katha                                           |
 
-`timingsMatch()` decides whether timings belong to the file at the URL now. SGPC sometimes uploads a day's file again (15 Jun 2025's file carries 19 Jun), so the tie is `lastModified`, never the date.
+`timingsMatch()` decides whether timings belong to the file at the URL now. SGPC sometimes uploads a day's file again (15 Jun 2025's file carries 19 Jun), so the tie is `lastModified`, never the date. Only when the website can't find out which file SGPC has (its server has been answered 403 since 30 Dec 2026) does `lengthMatches()` decide instead, by the recording's length, once the player has loaded it.
 
 `@dh/core`'s `sgpcAudioUrl(date, kind)` builds the dated URL: `https://hs.sgpc.net/hukamnamaaudio/SGPCNETddmmyy.mp3` and `https://hs.sgpc.net/kathaaudio/kathaddmmyy.mp3`. `recordingFor(day, kind)` gives any day its recording, stored or not.
 
@@ -201,7 +201,7 @@ Outcomes: `merged`, `current`, `waiting` (the day has no recording of that kind 
 - `src/days.server.ts` is the only way pages and `/api/days` get a `Day`: R2, then a past day built on first view, then the fixtures while R2 is empty. It also HEADs SGPC's files (`checkRecordings`), since SGPC sends no CORS headers. Pages call it through the server functions in `src/days.ts`; the `.server` name keeps its code (and `void/db`, which has no browser version) out of what readers download.
 - The calendar's list and "This Hukamnama on other days" are fetched by the browser (`src/lib/use-list.ts`), never put in the HTML: a past day's page is cached for a day.
 - Reading settings never touch a cookie (a cookie would bypass Void's cache). The server renders every view and translation; a `<head>` script writes the reader's choices from localStorage onto `<html>` before first paint (`src/lib/settings.ts`).
-- `src/lib/`: `player.ts` (one `<audio>`, Media Session), `recording.ts` (play and light only when Last-Modified matches), `katha-places.ts` (where a Katha was left), `timeline.ts` (deep links, `?t=`, `?line=`, `audio=katha`, are `@dh/core`'s), `stores.ts` (store URLs, empty until listings are live).
+- `src/lib/`: `player.ts` (one `<audio>`, Media Session), `recording.ts` (play, and light only when Last-Modified matches; if SGPC won't say, `player.ts` goes by the length), `katha-places.ts` (where a Katha was left), `timeline.ts` (deep links, `?t=`, `?line=`, `audio=katha`, are `@dh/core`'s), `stores.ts` (store URLs, empty until listings are live).
 - Dev: `pnpm dev` serves https://hukamnama.localhost through portless. Crons are triggered by a printed `curl` to `/__void/scheduled`. In dev, Void gives a framework-mode server no queue producer, so sends are logged; POST them to `/__void/queue` to run the consumer.
 
 ## Mobile app (`apps/mobile`)

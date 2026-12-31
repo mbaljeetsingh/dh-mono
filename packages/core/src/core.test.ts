@@ -8,6 +8,7 @@ import {
   parsePick,
   picked,
   larivaarClusters,
+  lengthMatches,
   parseDay,
   recordingFor,
   sgpcAudioUrl,
@@ -164,6 +165,21 @@ describe("read-along", () => {
     expect(timingsMatch(audio, "Tue, 01 Dec 2026 00:33:57 GMT")).toBe(true);
     expect(timingsMatch(audio, "Wed, 02 Dec 2026 00:40:12 GMT")).toBe(false);
     expect(timingsMatch(audio, null)).toBe(false);
+  });
+
+  it("knows the file the timings were made from by its length, to a second", () => {
+    for (const audio of [fixture.audio.recitation!, fixture.audio.katha!]) {
+      const seconds = audio.durationSec!;
+      expect(lengthMatches(audio, seconds)).toBe(true);
+      expect(lengthMatches(audio, seconds + 0.9)).toBe(true);
+      expect(lengthMatches(audio, seconds - 0.9)).toBe(true);
+      expect(lengthMatches(audio, seconds + 1.1)).toBe(false);
+      expect(lengthMatches(audio, seconds - 1.1)).toBe(false);
+      expect(lengthMatches(audio, Number.NaN)).toBe(false);
+      // Nothing to light, or nothing to compare with.
+      expect(lengthMatches({ ...audio, lines: [], chapters: [] }, seconds)).toBe(false);
+      expect(lengthMatches({ ...audio, durationSec: undefined }, seconds)).toBe(false);
+    }
   });
 });
 

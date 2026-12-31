@@ -95,8 +95,8 @@ export function DayView({
   const cue = key ? cueFor(day, link) : null;
 
   // A line becomes a time only through the timings, which may reach a held day after it
-  // opens (the day is fetched again for them): the audio is cued once they are here, as
-  // the web cues once the recording is known.
+  // opens (the day is fetched again for them): the audio is cued once they are here, as on
+  // the web.
   const cueKey = key && cue?.at != null ? `${key}@${cue.at}` : null;
   useEffect(() => {
     if (!cue || !cueKey || cueDone.current === cueKey) return;
